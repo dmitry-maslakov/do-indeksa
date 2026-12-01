@@ -32,7 +32,9 @@ const anonymousOnPrivacy = async (name: string) =>
 
 test("a first visit records the visit and the page", async ({ page }) => {
   const campaign = randomUUID();
-  await page.goto(at(`/bank?utm_source=e2e&utm_campaign=${campaign}`));
+  await page.goto(
+    at(`/bank?utm_source=e2e&utm_campaign=${campaign}&fbclid=e2e`),
+  );
   await expect
     .poll(() => visitOf(campaign))
     .toEqual(["page_view", "visit_started"]);

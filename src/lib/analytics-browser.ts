@@ -64,6 +64,8 @@ let pendingIntent: Intent | null | undefined;
 let intent: Intent | undefined;
 
 const isUtm = (key: string) => key.startsWith("utm_");
+const adClickIds = new Set(["fbclid", "gclid", "ttclid"]);
+const isTracking = (key: string) => isUtm(key) || adClickIds.has(key);
 
 export function utmOnly(url: URL) {
   for (const key of [...url.searchParams.keys()])
@@ -76,11 +78,11 @@ function currentPath() {
   return pathname + search;
 }
 
-function dropUtm() {
+function dropTracking() {
   const url = new URL(location.href);
-  const utm = [...url.searchParams.keys()].filter(isUtm);
-  for (const key of utm) url.searchParams.delete(key);
-  if (utm.length) history.replaceState(null, "", url);
+  const tracking = [...url.searchParams.keys()].filter(isTracking);
+  for (const key of tracking) url.searchParams.delete(key);
+  if (tracking.length) history.replaceState(null, "", url);
 }
 
 export function analyticsConsent() {
@@ -270,7 +272,7 @@ export function viewPage(pathname: string) {
   transition = undefined;
   if (!first) return;
   flush();
-  dropUtm();
+  dropTracking();
 }
 
 export const recordError = (kind: ErrorKind, digest?: string) =>
