@@ -1,13 +1,27 @@
-import { minuteMs } from "@/lib/dates";
+import type { Visit } from "@/db/columns";
+import { dayMs, minuteMs } from "@/lib/dates";
 
 interface TestProgress {
   current: number;
   answers: string[][];
 }
 
+interface TestTiming {
+  startedAt: number;
+  minutes: number;
+  visits: Visit[];
+}
+
+interface TestActivity {
+  updatedAt: number;
+  visits: Visit[];
+}
+
+const leftAfterMs = dayMs;
+
 export const isAnswered = (parts: string[]) => parts.some(Boolean);
 
-export const answeredCount = (test: TestProgress) =>
+export const answeredCount = (test: Pick<TestProgress, "answers">) =>
   test.answers.filter(isAnswered).length;
 
 export function nextIndex(test: TestProgress) {
@@ -16,7 +30,25 @@ export function nextIndex(test: TestProgress) {
   );
 }
 
-export const overtimeAt = (
-  test: { startedAt: number; minutes: number },
+const awayMs = (visits: Visit[]) =>
+  visits.reduce((away, visit, i) => {
+    const gap = visit.startedAt - (visits[i - 1]?.endedAt ?? visit.startedAt);
+    return gap > leftAfterMs ? away + gap : away;
+  }, 0);
+
+export const elapsedMs = (
+  test: Pick<TestTiming, "startedAt" | "visits">,
   now: number,
-) => now > test.startedAt + test.minutes * minuteMs;
+) => now - test.startedAt - awayMs(test.visits);
+
+export const overtimeMs = (test: TestTiming, now: number) =>
+  elapsedMs(test, now) - test.minutes * minuteMs;
+
+export const overtimeAt = (test: TestTiming, now: number) =>
+  overtimeMs(test, now) > 0;
+
+export const lastActiveAt = (test: TestActivity) =>
+  Math.max(test.updatedAt, test.visits.at(-1)?.endedAt ?? 0);
+
+export const isLeft = (test: TestActivity, now: number) =>
+  now - lastActiveAt(test) > leftAfterMs;

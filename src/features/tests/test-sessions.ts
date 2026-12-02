@@ -16,11 +16,17 @@ import {
   slotsOf,
 } from "@/features/variants/variants";
 import { weeklyVariant } from "@/features/variants/weekly";
-import { minuteMs } from "@/lib/dates";
 import { db, type Tx } from "@/server/db";
 import { gradeTest } from "./grade";
 import { review } from "./review";
-import { isAnswered, overtimeAt } from "./state";
+import {
+  answeredCount,
+  elapsedMs,
+  isAnswered,
+  isLeft,
+  overtimeAt,
+  overtimeMs,
+} from "./state";
 
 export const testInput = z.object({
   id: z.uuid(),
@@ -182,7 +188,8 @@ export async function finishTest(
     });
     if (!stored) return;
     const startedAt = stored.startedAt.getTime();
-    const overtime = overtimeAt({ startedAt, minutes }, now);
+    const timing = { startedAt, minutes, visits: test.draft.visits };
+    const overtime = overtimeAt(timing, now);
     await tx
       .update(testSessions)
       .set({ overtime })
@@ -235,10 +242,10 @@ export async function finishTest(
       now,
       tz,
     );
-    return { startedAt, overtime, graded, attempted };
+    return { timing, overtime, graded, attempted };
   });
   if (!finished) return;
-  const { startedAt, overtime, graded, attempted } = finished;
+  const { timing, overtime, graded, attempted } = finished;
   const answered = graded.filter((g) => g.answered);
   const { score, max, correct } = review(
     slotsOf(
@@ -258,9 +265,9 @@ export async function finishTest(
     correct,
     score,
     max_points: max,
-    elapsed_ms: now - startedAt,
+    elapsed_ms: elapsedMs(timing, now),
     overtime,
-    overtime_ms: overtime ? now - startedAt - minutes * minuteMs : undefined,
+    overtime_ms: overtime ? overtimeMs(timing, now) : undefined,
     unanswered: graded.flatMap((g, i) => (g.answered ? [] : [i + 1])),
     visits: test.draft.visits.length,
     positions_visited: new Set(test.draft.visits.map((v) => v.task)).size,
@@ -286,12 +293,28 @@ export const getUnfinishedTest = cache(
       .orderBy(desc(testSessions.updatedAt))
       .limit(1);
     if (!row?.draft) return undefined;
-    return {
+    const test = {
       id: row.id,
       variantId: row.variantId,
       startedAt: row.startedAt.getTime(),
       updatedAt: row.updatedAt.getTime(),
       draft: row.draft,
     };
+    const activity = { updatedAt: test.updatedAt, visits: test.draft.visits };
+    const empty = answeredCount(test.draft) === 0;
+    return empty && isLeft(activity, Date.now()) ? undefined : test;
   },
 );
+
+export async function dropDraft(profileId: string, id: string) {
+  await db
+    .update(testSessions)
+    .set({ draft: null, updatedAt: new Date() })
+    .where(
+      and(
+        eq(testSessions.id, id),
+        eq(testSessions.profileId, profileId),
+        isNull(testSessions.finishedAt),
+      ),
+    );
+}

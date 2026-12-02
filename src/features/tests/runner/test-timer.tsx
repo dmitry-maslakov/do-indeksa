@@ -3,11 +3,12 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { overtimeMs } from "@/features/tests/state";
 import { queueEvent } from "@/lib/analytics-browser";
-import { minuteMs, secondMs } from "@/lib/dates";
+import { secondMs } from "@/lib/dates";
 import type { LocalTest } from "./test-store";
 
-type Timing = Pick<LocalTest, "startedAt" | "minutes">;
+type Timing = Pick<LocalTest, "startedAt" | "minutes" | "visits">;
 
 const format = (ms: number) => {
   const s = Math.floor(ms / secondMs);
@@ -16,7 +17,7 @@ const format = (ms: number) => {
   return `${Math.floor(s / 3600)}:${mm}:${ss}`;
 };
 
-export function useClock({ startedAt, minutes }: Timing) {
+export function useClock(timing: Timing) {
   const [now, setNow] = useState(Date.now);
 
   useEffect(() => {
@@ -24,9 +25,11 @@ export function useClock({ startedAt, minutes }: Timing) {
     return () => clearInterval(id);
   }, []);
 
-  const left = startedAt + minutes * minuteMs - now;
-  const over = left < 0;
-  return { over, text: `${over ? "+" : ""}${format(Math.abs(left))}` };
+  const over = overtimeMs(timing, now);
+  return {
+    over: over > 0,
+    text: `${over > 0 ? "+" : ""}${format(Math.abs(over))}`,
+  };
 }
 
 export function TimeUp({ className }: { className?: string }) {
