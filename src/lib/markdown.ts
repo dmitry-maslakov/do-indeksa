@@ -1,5 +1,5 @@
 import { truncate } from "es-toolkit/compat";
-import type { Element, Root } from "hast";
+import type { Element, ElementContent, Root } from "hast";
 import { toString as plainText } from "mdast-util-to-string";
 import rehypeKatex from "rehype-katex";
 import rehypeStringify from "rehype-stringify";
@@ -44,6 +44,40 @@ export const mathTextOnce: Plugin<[], Root> = () => (tree) => {
   });
 };
 
+const span = (className: string, children: ElementContent[]): Element => ({
+  type: "element",
+  tagName: "span",
+  properties: { className: [className] },
+  children,
+});
+
+const punctuation = /^[,.;:!?)]+/;
+
+const isHtml = (node: ElementContent): node is Element =>
+  node.type === "element" && hasClass(node, "katex-html");
+
+const keepPunctuation: Plugin<[], Root> = () => (tree) => {
+  visit(tree, "element", (node, index, parent) => {
+    if (!hasClass(node, "katex") || !parent || index === undefined) return;
+    const next = parent.children[index + 1];
+    if (next?.type !== "text") return SKIP;
+    const [mark] = punctuation.exec(next.value) ?? [];
+    if (!mark) return SKIP;
+    next.value = next.value.slice(mark.length);
+    const html = node.children.find(isHtml);
+    if (html && html.children.length > 1)
+      html.children = [
+        span("whitespace-normal", html.children.slice(0, -1)),
+        ...html.children.slice(-1),
+      ];
+    parent.children[index] = span("whitespace-nowrap", [
+      node,
+      { type: "text", value: mark },
+    ]);
+    return SKIP;
+  });
+};
+
 export const markdown = (plugins: PluggableList = []) =>
   unified()
     .use(remarkParse)
@@ -52,6 +86,7 @@ export const markdown = (plugins: PluggableList = []) =>
     .use(remarkRehype)
     .use(rehypeKatex, { strict: "error" })
     .use(mathTextOnce)
+    .use(keepPunctuation)
     .use(rehypeStringify);
 
 const processor = markdown();
