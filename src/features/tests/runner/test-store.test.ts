@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { minuteMs } from "@/lib/dates";
+import { dayMs, minuteMs } from "@/lib/dates";
 import { type LocalTest, useTestStore } from "./test-store";
 
 const meta = {
@@ -92,6 +92,32 @@ describe("exam store", () => {
     const newer = { ...saved, updatedAt: Date.now() + 1 };
     store().restore("v", newer);
     expect(test()?.testId).toBe(newer.testId);
+  });
+
+  it("resumes a left test from the moment it was last seen", () => {
+    vi.useFakeTimers({ now: 30 * dayMs });
+    store().hold("v", { ...saved, updatedAt: 3000 });
+    store().resume("v");
+    expect(
+      test()?.visits.map(({ task, startedAt, endedAt }) => ({
+        task,
+        startedAt,
+        endedAt,
+      })),
+    ).toEqual([
+      { task: 0, startedAt: 0, endedAt: 5000 },
+      { task: 0, startedAt: 30 * dayMs, endedAt: 30 * dayMs },
+    ]);
+    expect(test()?.updatedAt).toBe(30 * dayMs);
+  });
+
+  it("marks the current visit as seen until now", () => {
+    vi.useFakeTimers({ now: 0 });
+    store().start("v", meta);
+    vi.setSystemTime(minuteMs);
+    store().seen("v");
+    expect(test()?.visits.at(-1)?.endedAt).toBe(minuteMs);
+    expect(test()?.updatedAt).toBe(0);
   });
 
   it("moves a test to the variant with a swapped task", () => {

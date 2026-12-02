@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Visit } from "@/db/columns";
+import { lastActiveAt } from "@/features/tests/state";
 
 interface TestMeta {
   title: string;
@@ -41,6 +42,9 @@ interface TestState {
   answer: (variantId: string, part: number, value: string) => void;
   go: (variantId: string, index: number) => void;
   restore: (variantId: string, test: LocalTest) => void;
+  hold: (variantId: string, test: LocalTest) => void;
+  resume: (variantId: string) => void;
+  seen: (variantId: string) => void;
   swap: (from: string, to: string) => void;
   clear: (variantId: string) => void;
 }
@@ -108,6 +112,26 @@ export const useTestStore = create<TestState>()(
             };
             return { tests: { ...s.tests, [variantId]: resumed } };
           }),
+        hold: (variantId, test) =>
+          set((s) => ({ tests: { ...s.tests, [variantId]: test } })),
+        resume: (variantId) =>
+          update(variantId, (test) => {
+            const now = Date.now();
+            const last = test.visits.at(-1);
+            const visits = last
+              ? test.visits.with(-1, { ...last, endedAt: lastActiveAt(test) })
+              : test.visits;
+            return {
+              ...test,
+              updatedAt: now,
+              visits: [...visits, visit(test.current, now)],
+            };
+          }),
+        seen: (variantId) =>
+          update(variantId, (test) => ({
+            ...test,
+            visits: visitsAt(test, Date.now()),
+          })),
         swap: (from, to) =>
           set((s) => {
             const { [from]: test, ...tests } = s.tests;

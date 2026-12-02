@@ -1,6 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { minuteMs } from "@/lib/dates";
-import { answeredCount, nextIndex, overtimeAt } from "./state";
+import { dayMs, hourMs, minuteMs } from "@/lib/dates";
+import {
+  answeredCount,
+  elapsedMs,
+  isLeft,
+  lastActiveAt,
+  nextIndex,
+  overtimeAt,
+} from "./state";
+
+const visit = (task: number, startedAt: number, endedAt: number) => ({
+  id: "00000000-0000-4000-8000-000000000000",
+  task,
+  startedAt,
+  endedAt,
+});
 
 const run = { current: 1, answers: [["2", ""], [""], ["", ""], ["x"]] };
 
@@ -18,8 +32,39 @@ describe("continue hints", () => {
   });
 
   it("tells a run finished after the limit from one in time", () => {
-    const at = { startedAt: 0, minutes: 240 };
+    const at = { startedAt: 0, minutes: 240, visits: [visit(0, 0, 0)] };
     expect(overtimeAt(at, 240 * minuteMs)).toBe(false);
     expect(overtimeAt(at, 240 * minuteMs + 1)).toBe(true);
+  });
+});
+
+describe("time away from a test", () => {
+  it("counts a break of up to a day", () => {
+    const visits = [
+      visit(0, 0, hourMs),
+      visit(1, dayMs + hourMs, dayMs + hourMs),
+    ];
+    expect(elapsedMs({ startedAt: 0, visits }, dayMs + 2 * hourMs)).toBe(
+      dayMs + 2 * hourMs,
+    );
+  });
+
+  it("leaves out each break longer than a day", () => {
+    const visits = [
+      visit(0, 0, hourMs),
+      visit(1, 30 * dayMs, 30 * dayMs + hourMs),
+      visit(2, 40 * dayMs, 40 * dayMs),
+    ];
+    const now = 40 * dayMs + hourMs;
+    expect(elapsedMs({ startedAt: 0, visits }, now)).toBe(3 * hourMs);
+    expect(overtimeAt({ startedAt: 0, minutes: 240, visits }, now)).toBe(false);
+  });
+
+  it("calls a test left a day after anything happened in it", () => {
+    const test = { updatedAt: hourMs, visits: [visit(0, 0, 2 * hourMs)] };
+    expect(lastActiveAt(test)).toBe(2 * hourMs);
+    expect(isLeft(test, dayMs + 2 * hourMs)).toBe(false);
+    expect(isLeft(test, dayMs + 2 * hourMs + 1)).toBe(true);
+    expect(isLeft({ ...test, updatedAt: dayMs }, 2 * dayMs)).toBe(false);
   });
 });
