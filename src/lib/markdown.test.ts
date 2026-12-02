@@ -112,3 +112,23 @@ describe("rendered formulas", () => {
     expect(glyphs.map(([, text]) => text).join("")).toBe("log2\u200bx");
   });
 });
+
+describe("punctuation after a formula", () => {
+  it("stays on the formula's line", async () => {
+    expect(await renderMarkdown("Neka je $x$, a $(y)$).", "test")).toMatch(
+      /^<p>Neka je <span class="whitespace-nowrap"><span class="katex">.+?<\/span>,<\/span> a <span class="whitespace-nowrap"><span class="katex">.+<\/span>\)\.<\/span><\/p>$/,
+    );
+  });
+
+  it("lets a long formula wrap before its last part", async () => {
+    expect(await renderMarkdown("$a=b$,", "test")).toContain(
+      '<span class="katex-html" aria-hidden="true"><span class="whitespace-normal"><span class="katex-base">',
+    );
+  });
+
+  it("leaves a formula followed by a word alone", async () => {
+    expect(await renderMarkdown("$x$ i $y$-osa", "test")).not.toContain(
+      "whitespace",
+    );
+  });
+});
