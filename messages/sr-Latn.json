@@ -239,7 +239,11 @@
     "answerHint": "Kucaj / za razlomak, sqrt za koren, pi za π, ^ za stepen. Ekvivalentni oblici se priznaju, npr. 1/2 i 0,5.",
     "fallback": "Nijedan zadatak ne odgovara izboru, pa je sastavljen test kao na ispitu.",
     "swap": "Zameni zadatak {number, number}",
-    "finishAnswered": "Odgovoreno <b>{done, number} od {total, number}</b>. Posle završetka odgovori se više ne mogu menjati."
+    "finishAnswered": "Odgovoreno <b>{done, number} od {total, number}</b>. Posle završetka odgovori se više ne mogu menjati.",
+    "leftTitle": "Test je započet pre {days, plural, one {# dan} few {# dana} other {# dana}}",
+    "leftText": "Odgovoreno <b>{done, number} od {total, number}</b>. Ako nastaviš, vreme dok te nije bilo se ne računa.",
+    "restart": "Počni iznova",
+    "resume": "Nastavi"
   },
   "Review": {
     "title": "Analiza",

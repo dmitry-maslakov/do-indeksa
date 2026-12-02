@@ -11,11 +11,11 @@ import {
 import { redirect } from "@/i18n/navigation";
 import { localeSchema } from "@/lib/page-query";
 import { timeZoneSchema } from "@/lib/time-zone";
-import { actionClient } from "@/server/action-client";
+import { actionClient, knownProfileClient } from "@/server/action-client";
 import { track } from "@/server/analytics";
 import { reviewHref } from "./review";
 import { testFinished } from "./test-events";
-import { finishTest, saveDraft, testInput } from "./test-sessions";
+import { dropDraft, finishTest, saveDraft, testInput } from "./test-sessions";
 
 export const saveTest = actionClient
   .inputSchema(testInput.extend({ exam: examPathSchema }))
@@ -33,6 +33,12 @@ export const saveTest = actionClient
         }),
         { profileId },
       );
+  });
+
+export const discardTest = knownProfileClient
+  .inputSchema(testInput.pick({ id: true }))
+  .action(async ({ parsedInput: { id }, ctx: { profileId } }) => {
+    if (profileId) await dropDraft(profileId, id);
   });
 
 export const submitTest = actionClient
