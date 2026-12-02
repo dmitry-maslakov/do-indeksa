@@ -6,7 +6,7 @@ import {
   takeInput,
   valueStats,
 } from "@/features/practice/answer/input-stats";
-import { answeredCount, overtimeAt } from "@/features/tests/state";
+import { answeredCount, elapsedMs, overtimeAt } from "@/features/tests/state";
 import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import type { VariantTask } from "@/features/variants/variants";
 import {
@@ -82,7 +82,7 @@ export function useTestViews(
       prev_position: prev && prev.task + 1,
       prev_dwell_ms: prev && prev.endedAt - prev.startedAt,
       answered: answeredCount(test),
-      elapsed_ms: Date.now() - test.startedAt,
+      elapsed_ms: elapsedMs(test, Date.now()),
     });
   };
 
@@ -133,7 +133,7 @@ export function useTestViews(
           test_session_id: testId,
           position: test.current + 1,
           answered: answeredCount(test),
-          elapsed_ms: now - test.startedAt,
+          elapsed_ms: elapsedMs(test, now),
           over: overtimeAt(test, now),
           exit,
           seq: now,

@@ -3,12 +3,17 @@
 import { useLocale, useTranslations } from "next-intl";
 import { isNavigationError } from "next-safe-action";
 import { useAction } from "next-safe-action/hooks";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
 import { fieldCount } from "@/features/catalog/choice";
-import { saveTest, submitTest } from "@/features/tests/actions";
-import { isAnswered, nextIndex } from "@/features/tests/state";
+import { discardTest, saveTest, submitTest } from "@/features/tests/actions";
+import {
+  answeredCount,
+  isAnswered,
+  isLeft,
+  nextIndex,
+} from "@/features/tests/state";
 import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import { swapTask } from "@/features/variants/actions";
 import type { ComposeMode } from "@/features/variants/custom/compose";
@@ -22,6 +27,7 @@ import { navigationStarted, queueEvent } from "@/lib/analytics-browser";
 import { secondMs } from "@/lib/dates";
 import { localTimeZone } from "@/lib/time-zone";
 import { useErrorText } from "@/lib/use-error-text";
+import { LeftDialog } from "./left-dialog";
 import { TestBar } from "./test-bar";
 import { TestGhost } from "./test-ghost";
 import { TestRail } from "./test-rail";
@@ -34,7 +40,8 @@ import {
 import { TestTask } from "./test-task";
 import { recordSwap, useTestViews } from "./use-test-views";
 
-const { start, answer, restore, swap, clear } = useTestStore.getState();
+const { start, answer, restore, hold, resume, seen, swap, clear } =
+  useTestStore.getState();
 
 interface TestRunnerProps {
   variantId: string;
@@ -55,7 +62,10 @@ const payload = (variantId: string, test: LocalTest) => ({
   draft: { answers: test.answers, visits: visitsAt(test, Date.now()) },
 });
 
-const failed = (kind: "test_save" | "test_finish", thrown?: unknown) =>
+const failed = (
+  kind: "test_save" | "test_finish" | "test_discard",
+  thrown?: unknown,
+) =>
   queueEvent("request_failed", {
     kind,
     reason: !thrown ? "server" : navigator.onLine ? "network" : "offline",
@@ -90,6 +100,9 @@ export function TestRunner({
       });
     },
   });
+  const { execute: discard } = useAction(discardTest, {
+    onError: ({ error }) => failed("test_discard", error.thrownError),
+  });
   const { executeAsync: swapTasks } = useAction(swapTask, {
     onError: () => toast.error(errorText()),
   });
@@ -115,20 +128,61 @@ export function TestRunner({
     [saved, variantId, title, minutes],
   );
   const synced = saved?.updatedAt ?? 0;
-  const open = useEffectEvent(() => {
-    if (!resumed) start(variantId, meta);
+  const [left, setLeft] = useState(false);
+  const settle = useEffectEvent((latest: LocalTest | undefined) => {
+    if (!latest || !isLeft(latest, Date.now())) return false;
+    if (answeredCount(latest) > 0) {
+      hold(variantId, latest);
+      setLeft(true);
+      return true;
+    }
+    clear(variantId);
+    start(variantId, meta);
+    return true;
+  });
+  const open = useEffectEvent((server: LocalTest | undefined) => {
+    const local = useTestStore.getState().tests[variantId];
+    const newer = server && (!local || server.updatedAt > local.updatedAt);
+    if (settle(newer ? server : local)) return;
+    if (server) restore(variantId, server);
+    start(variantId, meta);
   });
   useEffect(() => {
-    if (hydrated) open();
-  }, [hydrated]);
+    if (hydrated) open(resumed);
+  }, [hydrated, resumed]);
   useEffect(() => {
-    if (hydrated && resumed) restore(variantId, resumed);
-  }, [hydrated, resumed, variantId]);
+    if (left) return;
+    const stored = () => useTestStore.getState().tests[variantId];
+    const leave = () => {
+      const test = stored();
+      if (test && !isLeft(test, Date.now())) seen(variantId);
+    };
+    const back = () => {
+      if (document.visibilityState === "visible") settle(stored());
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") leave();
+      else back();
+    };
+    const id = setInterval(back, secondMs);
+    document.addEventListener("visibilitychange", onVisibility);
+    addEventListener("pagehide", leave);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+      removeEventListener("pagehide", leave);
+    };
+  }, [variantId, left]);
   useEffect(() => {
-    if (!test || test.updatedAt <= synced || test.updatedAt === test.startedAt)
+    if (
+      !test ||
+      left ||
+      test.updatedAt <= synced ||
+      test.updatedAt === test.startedAt
+    )
       return;
     const id = setTimeout(() => {
-      if (finishing.current) return;
+      if (finishing.current || settle(test)) return;
       saveTest({ ...payload(variantId, test), exam }).then(
         (result) =>
           (result?.serverError || result?.validationErrors) &&
@@ -137,13 +191,35 @@ export function TestRunner({
       );
     }, draftSaveMs);
     return () => clearTimeout(id);
-  }, [test, synced, variantId, exam]);
+  }, [test, left, synced, variantId, exam]);
   const { goTo, recordInput, stats } = useTestViews(
     { variantId, kind, tasks, saved, fallback },
     hydrated ? test?.testId : undefined,
   );
   const onAnswer = (part: number, value: string) =>
     answer(variantId, part, value);
+
+  if (left && test) {
+    return (
+      <>
+        <TestGhost />
+        <LeftDialog
+          test={test}
+          tasks={tasks.length}
+          onContinue={() => {
+            resume(variantId);
+            setLeft(false);
+          }}
+          onRestart={() => {
+            discard({ id: test.testId });
+            clear(variantId);
+            start(variantId, meta);
+            setLeft(false);
+          }}
+        />
+      </>
+    );
+  }
 
   const task = test && tasks[test.current];
   if (!test || !task) {

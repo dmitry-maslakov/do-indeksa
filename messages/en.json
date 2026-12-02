@@ -239,7 +239,11 @@
     "answerHint": "Type / for a fraction, sqrt for a root, pi for π, ^ for a power and → to leave it. Equivalent forms like 1/2 and 0.5 count.",
     "fallback": "No task matches your choice, so this is an exam-like test.",
     "swap": "Swap task {number, number}",
-    "finishAnswered": "Answered <b>{done, number} of {total, number}</b>. Once you finish, the answers can no longer be changed."
+    "finishAnswered": "Answered <b>{done, number} of {total, number}</b>. Once you finish, the answers can no longer be changed.",
+    "leftTitle": "You started this test {days, plural, one {# day} other {# days}} ago",
+    "leftText": "Answered <b>{done, number} of {total, number}</b>. If you continue, the time you were away doesn't count.",
+    "restart": "Start over",
+    "resume": "Continue"
   },
   "Review": {
     "title": "Review",

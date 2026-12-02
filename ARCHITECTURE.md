@@ -86,7 +86,7 @@ The task page, `checkAnswer` and the statuses read a sitting through the same `s
 
 ### A test is a draft until it is finished
 
-A running test lives in the browser (zustand with localStorage) and is saved as a draft in its `test_sessions` row, so it survives a reload or a switch to another device. The draft is never graded and stays out of history and statistics.
+A running test lives in the browser (zustand with localStorage) and is saved as a draft in its `test_sessions` row, so it survives a reload or a switch to another device. The draft is never graded and stays out of history and statistics. A test is left when nothing happened in it for more than a day: no answer, no move, no return to the page. An open page checks this every second and before each save, so a computer that slept asks as soon as it wakes. Its clock runs through shorter breaks, as on the real exam, and leaves out each longer one, which shows as a gap between two visits. A left test without answers is not offered again and starts fresh; one with answers asks whether to continue, which opens a visit after the gap, or start over, which drops the draft on the server.
 
 Finishing is one transaction: each visit to a task becomes a `mock` task session, the answers are graded into attempts, the draft is cleared and `finished_at` is set. The client picks the test id, so a second submit changes nothing. The finish action refreshes the page and redirects to the review, which arrives in the same response, and the runner drops its local copy of the test when the action rejects with that redirect. The score is points times the share of correct parts. It is practice feedback and says nothing about how FTN would grade the same work.
 
