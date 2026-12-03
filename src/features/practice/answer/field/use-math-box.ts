@@ -151,6 +151,7 @@ export function useMathBox(
         toggled,
         { signal },
       );
+      el.smartSuperscript = false;
       if (!boxed) return;
       greyDecimalComma(el);
       attachKeys(el, keysNow, signal);
