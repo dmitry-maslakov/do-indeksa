@@ -390,6 +390,17 @@ test("a field offers the keys its topic lists", async ({ page }) => {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 });
 
+test("an exponent keeps every digit typed into it", async ({ page }) => {
+  await open(page, "/bank/eks-001");
+  await enter(page, fields(page).first(), "2^10");
+  await expect(sent(page)).toHaveValue("2^{10}");
+  await open(page, "/bank/log-001");
+  await enter(page, fields(page).first(), "2^10");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.type("+1");
+  await expect(sent(page)).toHaveValue("2^{10}+1");
+});
+
 test("an answer typed in textbook notation is right", async ({ page }) => {
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
