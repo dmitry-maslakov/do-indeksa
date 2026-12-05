@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { ProgressBar } from "@/components/progress-bar";
 import { examOf } from "@/features/catalog/exams";
 import { TopicIcon } from "@/features/catalog/topic-icon";
@@ -19,6 +20,9 @@ const demo: { state: TopicState; fill: number }[] = [
 
 const stateAt = (i: number) =>
   demo[i] ?? { state: "notStarted" as const, fill: 0 };
+
+export const delayed = (seconds: number) =>
+  ({ "--delay": `${seconds}s` }) as CSSProperties;
 
 export const stuckTopic = (sample: string) =>
   examOf(sample).positions[demo.findIndex((d) => d.state === "warming")]?.topic;
@@ -40,6 +44,7 @@ export function TopicMapSample({ sample }: { sample: string }) {
         return (
           <span
             key={number}
+            style={delayed(i * 0.15)}
             className="flex items-center gap-3 border-b py-2.5 text-sm lg:gap-3.5 lg:py-3 lg:text-[15px] lg:leading-5"
           >
             <TopicIcon {...topicLook(topic)} size="md" />
@@ -49,12 +54,12 @@ export function TopicMapSample({ sample }: { sample: string }) {
             <ProgressBar
               value={fill}
               tone={stateBar[state]}
-              className="h-2 w-11 shrink-0 lg:w-16"
+              className="h-2 w-11 shrink-0 *:origin-left *:animate-sample-fill lg:w-16 motion-reduce:*:animate-none"
             />
             <span className="flex w-22 shrink-0 justify-end lg:w-24">
               <span
                 className={cn(
-                  "whitespace-nowrap rounded-full px-2.5 py-1 font-semibold text-xs lg:px-3",
+                  "animate-sample-pop whitespace-nowrap rounded-full px-2.5 py-1 font-semibold text-xs motion-reduce:animate-none lg:px-3",
                   statePill[state],
                   state === "notStarted" && "bg-card",
                 )}

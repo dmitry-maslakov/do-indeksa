@@ -45,7 +45,7 @@ function Section({
   children,
 }: SectionProps) {
   return (
-    <section className={cn("px-4 md:px-10", className)}>
+    <section className={cn("overflow-x-clip px-4 md:px-10", className)}>
       <div
         className={cn(
           "lg:mx-auto lg:flex lg:max-w-260 lg:items-start lg:gap-16",
