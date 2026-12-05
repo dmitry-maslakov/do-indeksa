@@ -336,7 +336,7 @@ const exams = defineCollection({
     summary: z.string().min(1).optional(),
     open: z.boolean().default(false),
     order: z.number().int(),
-    sampleTask: z.string().optional(),
+    sampleTasks: z.array(z.string()).length(3).optional(),
     about: z
       .strictObject({
         checked: isoDate.optional(),

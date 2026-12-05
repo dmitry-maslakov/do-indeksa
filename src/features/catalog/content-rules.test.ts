@@ -47,7 +47,7 @@ const open: ExamRecord = {
   tests: ["uni-math"],
   open: true,
   label: { ru: "Математика", en: "Mathematics" },
-  sampleTask: "task-1",
+  sampleTasks: ["task-1", "task-1b", "task-1c"],
   about: {
     rulesSources: [{ link: "rules" }],
     exemption: { sources: [{ cycle: 2026 }] },
@@ -67,6 +67,8 @@ const closed: ExamRecord = {
 
 const taskTopics = new Map([
   ["task-1", "algebra"],
+  ["task-1b", "algebra"],
+  ["task-1c", "algebra"],
   ["task-2", "geometry"],
 ]);
 
@@ -127,12 +129,12 @@ describe("examProblem", () => {
     ],
     [
       "a sample task of another topic",
-      { ...open, sampleTask: "task-2" },
+      { ...open, sampleTasks: ["task-1", "task-2", "task-1b"] },
       /not a task of a topic/,
     ],
     [
       "a sample task that does not exist",
-      { ...open, sampleTask: "nema" },
+      { ...open, sampleTasks: ["task-1", "task-1b", "nema"] },
       /unknown task "nema"/,
     ],
   ])("rejects %s", (_, exam, message) => {

@@ -1,5 +1,7 @@
 import { allExams, allTasks, allTopics } from "content-collections";
 import { sortBy } from "es-toolkit";
+import ru from "../messages/ru.json";
+import sr from "../messages/sr-Latn.json";
 import { expect, hydrated, test } from "./fixtures";
 
 const open = sortBy(
@@ -127,14 +129,43 @@ test("spans the same years as the exam page", async ({ page }) => {
   await expect(years.last()).toContainText(first);
 });
 
-test("shows the sample task of the exam", async ({ page }) => {
-  const task = allTasks.find((t) => t._meta.path === open[0]?.sampleTask);
-  test.skip(!task, "the first open exam has no sample task");
-  const topic = allTopics.find((t) => t.id === task?.topic);
+test("deals the sample tasks of the exam as a deck", async ({ page }) => {
+  const tasks = (open[0]?.sampleTasks ?? []).map((id) =>
+    allTasks.find((t) => t._meta.path === id),
+  );
+  test.skip(tasks.length === 0, "the first open exam has no sample tasks");
   await page.goto("/");
-  const card = page.getByRole("main").locator("article").last();
-  await expect(card.locator(".math-text")).toHaveText(/\S/);
-  await expect(card).toContainText(topic?.name["sr-Latn"] ?? "");
+  const cards = page.getByRole("main").locator("article:not([aria-hidden])");
+  await expect(cards).toHaveCount(tasks.length);
+  for (const [i, task] of tasks.entries()) {
+    const topic = allTopics.find((t) => t.id === task?.topic);
+    await expect(cards.nth(i).locator(".math-text")).toHaveText(/\S/);
+    await expect(cards.nth(i)).toContainText(topic?.name["sr-Latn"] ?? "");
+  }
+});
+
+test("shows one still task when motion is reduced", async ({ page }) => {
+  test.skip(!open[0]?.sampleTasks, "the first open exam has no sample tasks");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const cards = page.getByRole("main").locator("article:not([aria-hidden])");
+  await cards.first().scrollIntoViewIfNeeded();
+  await expect(cards.first()).toBeVisible();
+  await expect(cards.first()).toHaveCSS("opacity", "1");
+  await expect(cards.nth(1)).toBeHidden();
+});
+
+test("shows no action inside the samples", async ({ page }) => {
+  for (const [path, home] of [
+    ["/", sr.Home],
+    ["/ru", ru.Home],
+  ] as const) {
+    await page.goto(path);
+    const main = page.getByRole("main");
+    await expect(main).toContainText(home.weekly);
+    await expect(main).not.toContainText(home.continueTopic);
+    await expect(main).not.toContainText(home.startWeekly);
+  }
 });
 
 test("keeps the landing after its links are prefetched", async ({ page }) => {

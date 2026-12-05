@@ -115,6 +115,93 @@
     }
   }
 
+  --animate-sample-fill: sample-fill 9s ease-in-out var(--delay, 0s) infinite
+    both;
+
+  @keyframes sample-fill {
+    from,
+    8% {
+      transform: scaleX(0);
+    }
+    30%,
+    92% {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  --animate-sample-pop: sample-pop 9s ease-in-out var(--delay, 0s) infinite both;
+
+  @keyframes sample-pop {
+    from,
+    22% {
+      opacity: 0;
+    }
+    34%,
+    92% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  --animate-sample-rise: sample-rise 9s ease-in-out infinite both;
+
+  @keyframes sample-rise {
+    from,
+    44% {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    54%,
+    92% {
+      opacity: 1;
+      transform: none;
+    }
+    to {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  --animate-sample-in: sample-in 9s ease-out var(--delay, 0s) infinite both;
+
+  @keyframes sample-in {
+    from,
+    6% {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    14%,
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  --animate-sample-deck: sample-deck 9s ease-in-out var(--delay, 0s) infinite
+    both;
+
+  @keyframes sample-deck {
+    from {
+      opacity: 0;
+      transform: translateX(48px) rotate(2deg);
+    }
+    5%,
+    30% {
+      opacity: 1;
+      transform: none;
+    }
+    36%,
+    to {
+      opacity: 0;
+      transform: translateX(-48px) rotate(-2deg);
+    }
+  }
+
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(20 20 30 / 0.05);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-current: inset 3px 0 0 var(--foreground);
