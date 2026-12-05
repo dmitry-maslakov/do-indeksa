@@ -55,7 +55,7 @@ const open: ExamRecord = {
   tests: ["uni-math"],
   open: true,
   label: { ru: "Математика", en: "Mathematics" },
-  sampleTask: "task-1",
+  sampleTasks: ["task-1", "task-1b", "task-1c"],
   about: {
     rulesSources: [{ link: "rules" }],
     exemption: { sources: [{ cycle: 2026 }] },
@@ -75,6 +75,8 @@ const closed: ExamRecord = {
 
 const tasks = new Map([
   ["task-1", { topic: "algebra" }],
+  ["task-1b", { topic: "algebra" }],
+  ["task-1c", { topic: "algebra" }],
   ["task-2", { topic: "geometry" }],
   ["task-3", { topic: "algebra", exams: ["uni-m2"] }],
 ]);
@@ -96,7 +98,10 @@ describe("examProblem", () => {
   it("accepts a sample task of a topic the exam lists", () => {
     const listed = { ...open, topics: ["geometry", "algebra"] };
     expect(
-      examProblem({ ...listed, sampleTask: "task-2" }, context),
+      examProblem(
+        { ...listed, sampleTasks: ["task-2", "task-1", "task-1b"] },
+        context,
+      ),
     ).toBeUndefined();
   });
 
@@ -162,17 +167,17 @@ describe("examProblem", () => {
     ],
     [
       "a sample task of another topic",
-      { ...open, sampleTask: "task-2" },
+      { ...open, sampleTasks: ["task-1", "task-2", "task-1b"] },
       /not a task of the exam/,
     ],
     [
       "a sample task of another exam",
-      { ...open, sampleTask: "task-3" },
+      { ...open, sampleTasks: ["task-1", "task-1b", "task-3"] },
       /not a task of the exam/,
     ],
     [
       "a sample task that does not exist",
-      { ...open, sampleTask: "nema" },
+      { ...open, sampleTasks: ["task-1", "task-1b", "nema"] },
       /unknown task "nema"/,
     ],
   ])("rejects %s", (_, exam, message) => {

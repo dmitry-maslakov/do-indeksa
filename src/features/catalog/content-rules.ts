@@ -40,7 +40,7 @@ export interface ExamRecord {
   minutes?: number;
   summary?: string;
   label?: object;
-  sampleTask?: string;
+  sampleTasks?: string[];
   about?: { rulesSources: Ref[]; exemption?: { sources: Ref[] } };
 }
 
@@ -78,8 +78,8 @@ function closedProblem(exam: ExamRecord) {
     return;
   }
   if (!exam.summary) return "an exam without tests needs a summary";
-  if (exam.open || exam.about || exam.sampleTask)
-    return "an exam without tests is closed, without about and sampleTask";
+  if (exam.open || exam.about || exam.sampleTasks)
+    return "an exam without tests is closed, without about and sampleTasks";
 }
 
 function topicsProblem(
@@ -122,13 +122,13 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
     context,
   );
   if (unsourced) return unsourced;
-  const { sampleTask } = exam;
-  if (!sampleTask) return;
-  const task = context.taskOf(sampleTask);
-  if (!task) return `unknown task "${sampleTask}"`;
   const { id, topics = context.placeTopics } = exam;
-  if (!isOwn({ id, topics }, task))
-    return `"${sampleTask}" is not a task of the exam`;
+  for (const sampleTask of exam.sampleTasks ?? []) {
+    const task = context.taskOf(sampleTask);
+    if (!task) return `unknown task "${sampleTask}"`;
+    if (!isOwn({ id, topics }, task))
+      return `"${sampleTask}" is not a task of the exam`;
+  }
 }
 
 export function examsProblem(

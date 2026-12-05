@@ -7,7 +7,7 @@ tests: [ftn-math]
 points: 60
 open: true
 order: 1
-sampleTask: komb-002
+sampleTasks: [plan-001, log-001, eks-002]
 about:
   checked: 2026-01-01
   grading: method
