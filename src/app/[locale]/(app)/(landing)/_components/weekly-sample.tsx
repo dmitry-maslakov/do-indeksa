@@ -3,7 +3,7 @@ import { TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook } from "@/features/catalog/topics";
 import { WeeklyWave } from "@/features/tests/weekly/weekly-wave";
 import type { WeeklyVariant } from "@/features/variants/weekly";
-import { sampleTopics } from "./topic-map-sample";
+import { delayed, sampleTopics } from "./topic-map-sample";
 
 interface WeeklySampleProps {
   sample: string;
@@ -28,12 +28,15 @@ export function WeeklySample({ sample, weekly }: WeeklySampleProps) {
         </span>
       )}
       <span className="relative my-4 flex max-w-53 flex-wrap gap-2 lg:max-w-55">
-        {sampleTopics(sample).map((topic) => (
-          <TopicIcon key={topic} {...topicLook(topic)} size="md" />
+        {sampleTopics(sample).map((topic, i) => (
+          <span
+            key={topic}
+            style={delayed(i * 0.12)}
+            className="flex animate-sample-in motion-reduce:animate-none"
+          >
+            <TopicIcon {...topicLook(topic)} size="md" />
+          </span>
         ))}
-      </span>
-      <span className="relative flex h-12 items-center justify-center rounded-xl bg-card font-semibold text-sm lg:h-13">
-        {t("startWeekly")}
       </span>
     </div>
   );

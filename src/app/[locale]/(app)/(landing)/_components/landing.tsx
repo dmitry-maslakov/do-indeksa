@@ -7,6 +7,7 @@ import { officialYears } from "@/features/variants/variants";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { ExamChoice } from "./exam-choice";
 import { FormulaPoster } from "./formula-poster";
+import { SampleStage } from "./sample-stage";
 import { SuggestionSample } from "./suggestion-sample";
 import { TaskSample } from "./task-sample";
 import { TopicMapSample } from "./topic-map-sample";
@@ -42,7 +43,7 @@ function Section({
   children,
 }: SectionProps) {
   return (
-    <section className={cn("px-4 md:px-10", className)}>
+    <section className={cn("overflow-x-clip px-4 md:px-10", className)}>
       <div
         className={cn(
           "lg:mx-auto lg:flex lg:max-w-260 lg:items-start lg:gap-16",
@@ -95,10 +96,10 @@ export function Landing({ sample, weekly }: LandingProps) {
         sample={sample}
         className="pt-24 lg:pt-40"
       >
-        <div className="relative mt-6 flex flex-col pb-4.5 lg:mt-0 lg:w-139 lg:shrink-0 lg:pb-0">
+        <SampleStage className="relative mt-6 flex flex-col pb-4.5 lg:mt-0 lg:w-139 lg:shrink-0 lg:pb-0">
           <TopicMapSample sample={sample} />
           <SuggestionSample sample={sample} />
-        </div>
+        </SampleStage>
       </Section>
       <Section
         title={t("tasksTitle")}
@@ -108,7 +109,9 @@ export function Landing({ sample, weekly }: LandingProps) {
         className="pt-18 lg:pt-35"
       >
         <div className="mt-6 flex flex-col lg:mt-0 lg:w-139 lg:shrink-0">
-          <WeeklySample sample={sample} weekly={weekly} />
+          <SampleStage className="flex">
+            <WeeklySample sample={sample} weekly={weekly} />
+          </SampleStage>
           <TaskSample sample={sample} />
         </div>
       </Section>

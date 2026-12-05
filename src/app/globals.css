@@ -115,6 +115,66 @@
     }
   }
 
+  --animate-sample-fill: sample-fill 2s ease-in-out
+    calc(0.2s + var(--delay, 0s)) both;
+
+  @keyframes sample-fill {
+    from {
+      width: 0;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+  }
+
+  --animate-sample-pop: sample-pop 1s ease-in-out calc(1.4s + var(--delay, 0s))
+    both;
+
+  @keyframes sample-pop {
+    from {
+      opacity: 0;
+    }
+  }
+
+  --animate-sample-rise: sample-rise 0.9s ease-in-out 3.3s both;
+
+  @keyframes sample-rise {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+
+  --animate-sample-in: sample-in 0.7s ease-out calc(0.2s + var(--delay, 0s))
+    both;
+
+  @keyframes sample-in {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+
+  --animate-sample-deal: sample-deal 0.45s ease-in-out var(--delay, 0s) both;
+  --animate-sample-pass:
+    sample-deal 0.45s ease-in-out var(--delay, 0s) both,
+    sample-leave 0.55s ease-in-out calc(2.7s + var(--delay, 0s)) forwards;
+
+  @keyframes sample-deal {
+    from {
+      opacity: 0;
+      transform: translateX(48px) rotate(2deg);
+    }
+  }
+
+  @keyframes sample-leave {
+    to {
+      opacity: 0;
+      transform: translateX(-48px) rotate(-2deg);
+    }
+  }
+
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(20 20 30 / 0.05);
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.06);
   --shadow-current: inset 3px 0 0 var(--foreground);
