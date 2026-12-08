@@ -2,6 +2,7 @@ import "server-only";
 import katex from "katex";
 import { isBoxKind } from "@/features/catalog/boxes";
 import { pickedOf } from "@/features/catalog/choice";
+import { type AnswerForm, answerForms } from "@/features/catalog/forms";
 import { isYesNo, type Kind, kindOf } from "@/features/catalog/kinds";
 import { getTask } from "@/features/catalog/tasks";
 import type { PartAnswer, TaskAnswers } from "./review";
@@ -38,8 +39,12 @@ function partAnswer(
   };
 }
 
-function answersOfTask(taskId: string, given: string[] = []): PartAnswer[] {
-  const task = getTask(taskId);
+function answersOfTask(
+  form: AnswerForm,
+  taskId: string,
+  given: string[] = [],
+): PartAnswer[] {
+  const task = getTask(taskId, form);
   if (task?.choice) {
     const picked = pickedOf(given);
     return [
@@ -54,12 +59,27 @@ function answersOfTask(taskId: string, given: string[] = []): PartAnswer[] {
   );
 }
 
+export function formsOf(
+  test: AnswerForm,
+  attempts: { taskId: string; keyRev: string }[],
+) {
+  const keys = new Map(attempts.map((a) => [a.taskId, a.keyRev]));
+  return (taskId: string): AnswerForm =>
+    answerForms.find(
+      (form) => getTask(taskId, form)?.keyRev === keys.get(taskId),
+    ) ?? test;
+}
+
 export function answersOf(
+  formOf: (taskId: string) => AnswerForm,
   taskIds: string[],
   attempts: { taskId: string; answers: string[] }[],
 ): TaskAnswers {
   const given = new Map(attempts.map((a) => [a.taskId, a.answers]));
   return Object.fromEntries(
-    taskIds.map((taskId) => [taskId, answersOfTask(taskId, given.get(taskId))]),
+    taskIds.map((taskId) => [
+      taskId,
+      answersOfTask(formOf(taskId), taskId, given.get(taskId)),
+    ]),
   );
 }

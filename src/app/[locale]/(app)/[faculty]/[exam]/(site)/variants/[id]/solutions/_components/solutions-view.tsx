@@ -6,6 +6,7 @@ import { PageTitle } from "@/components/page-title";
 import { RailContent, RailPanel } from "@/components/rail";
 import { SectionLinks } from "@/components/section-links";
 import { Button } from "@/components/ui/button";
+import { testForm } from "@/features/catalog/exams";
 import { renderTask } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { solutionsTitle } from "@/features/variants/variant-title";
@@ -20,9 +21,10 @@ async function loadSolutions(
   taskIds: string[],
   locale: Locale,
 ) {
+  const form = testForm(examId);
   const solutions = await Promise.all(
     slotsOf(examId, taskIds).map(async (slot): Promise<Solution[]> => {
-      const html = await renderTask(slot.taskId);
+      const html = await renderTask(slot.taskId, form);
       if (!html) return [];
       const { statement, answer, solution } = html;
       const topic = topicName(slot.topic, locale);

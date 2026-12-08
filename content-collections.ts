@@ -14,16 +14,14 @@ import {
   programProblem,
 } from "./src/features/admission/content-rules";
 import { answerProblem, parseMath } from "./src/features/catalog/checker";
-import {
-  choiceProblem,
-  choiceResult,
-  optionLetters,
-} from "./src/features/catalog/choice";
+import { choiceResult, optionLetters } from "./src/features/catalog/choice";
 import {
   examProblem,
   facultyProblem,
+  taskProblem,
   variantProblem,
 } from "./src/features/catalog/content-rules";
+import { answerForms, servesTest } from "./src/features/catalog/forms";
 import {
   labelOf,
   markupOf,
@@ -139,9 +137,8 @@ const tasks = defineCollection({
     if (!topic.types.includes(task.type)) {
       throw new Error(`${origin}: unknown type "${task.type}"`);
     }
-    if (!check === !choice) {
-      throw new Error(`${origin}: a task is answered by check or by choice`);
-    }
+    const unanswerable = taskProblem({ answer, check, choice });
+    if (unanswerable) throw new Error(`${origin}: ${unanswerable}`);
     const markup = check?.map(markupOf) ?? [];
     const invalid = markup.find(
       (c) => c.kind !== "yesno" && !parseMath(c.expected).isValid,
@@ -172,13 +169,6 @@ const tasks = defineCollection({
           `${origin}: part ${i + 1}: expected "${c.expected}" ${unsent}`,
         );
     });
-    if (choice) {
-      const problem = choiceProblem(choice);
-      if (problem) throw new Error(`${origin}: choice: ${problem}`);
-      if (answer) {
-        throw new Error(`${origin}: a choice task shows its correct options`);
-      }
-    }
     await rendered(
       compact([
         content,
@@ -189,10 +179,13 @@ const tasks = defineCollection({
       ]),
       origin,
     );
-    if (!answer) {
-      const result = choice ? choiceResult(choice) : resultOf(markup);
-      await rendered([result], `${origin}: result`);
-    }
+    await rendered(
+      compact([
+        check && !answer && resultOf(markup),
+        choice && choiceResult(choice),
+      ]),
+      `${origin}: result`,
+    );
     for (const [i, c] of markup.entries()) {
       const { prefix, suffix, caption } = labelOf(c, i, markup.length);
       await rendered(
@@ -200,6 +193,9 @@ const tasks = defineCollection({
         `${origin}: part ${i + 1}`,
       );
     }
+    const choiceRev = choice
+      ? keyRevOf([...choice.options, ...choice.correct])
+      : null;
     return {
       id: task._meta.path,
       ...task,
@@ -212,11 +208,11 @@ const tasks = defineCollection({
       solution,
       check: markup,
       choice: choice ?? null,
-      keyRev: keyRevOf(
-        choice
-          ? [...choice.options, ...choice.correct]
-          : markup.map((c) => c.expected),
-      ),
+      keyRev:
+        choiceRev && !check
+          ? choiceRev
+          : keyRevOf(markup.map((c) => c.expected)),
+      choiceRev,
     };
   },
 });
@@ -285,7 +281,7 @@ const tests = defineCollection({
   schema: z.object({
     faculty: z.string(),
     subject: z.enum(["math", "physics", "logic"]),
-    answers: z.enum(["written", "choice"]),
+    answers: z.enum(answerForms),
     minutes: z.number().int().positive(),
     penalty: z.number().min(0).lt(1).default(0),
     positions: z
@@ -303,7 +299,11 @@ const tests = defineCollection({
     const { positions } = test;
     checkFaculty(test.faculty, documents(faculties), origin);
     const topicIds = new Set(documents(topics).map((t) => t._meta.path));
-    const covered = new Set(documents(tasks).map((t) => t.topic));
+    const covered = new Set(
+      documents(tasks)
+        .filter((t) => servesTest(test.answers, t))
+        .map((t) => t.topic),
+    );
     const unknown = positions.find((p) => !topicIds.has(p.topic));
     if (unknown) throw new Error(`${origin}: unknown topic "${unknown.topic}"`);
     const empty = positions.find((p) => !covered.has(p.topic));
@@ -370,6 +370,9 @@ const exams = defineCollection({
       }
       return test;
     });
+    if (uniqBy(parts, (test) => test.answers).length > 1) {
+      throw new Error(`${origin}: the tests are not answered in one form`);
+    }
     const positions = parts.flatMap((test) => test.positions);
     if (parts.length > 0 && sumBy(positions, (p) => p.points) !== exam.points) {
       throw new Error(`${origin}: the tests do not add up to ${exam.points}`);
@@ -647,6 +650,9 @@ const variants = defineCollection({
     variant.taskIds.forEach((taskId, i) => {
       const task = tasksById.get(taskId);
       if (!task) throw new Error(`${origin}: unknown task "${taskId}"`);
+      if (!servesTest(test.answers, task)) {
+        throw new Error(`${origin}: "${taskId}" has no options`);
+      }
       const source = examSource(task.source);
       if (
         variant.kind === "official" &&

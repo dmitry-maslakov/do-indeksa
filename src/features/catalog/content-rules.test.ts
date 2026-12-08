@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import type { Choice } from "./choice";
 import {
   type ExamContext,
   type ExamRecord,
   examProblem,
   facultyProblem,
+  taskProblem,
   variantProblem,
 } from "./content-rules";
 
@@ -160,6 +162,38 @@ describe("examProblem", () => {
     ],
   ])("rejects %s", (_, exam, message) => {
     expect(examProblem(exam, context)).toMatch(message);
+  });
+});
+
+describe("taskProblem", () => {
+  const answer = "$x=2$";
+  const check = [{ expected: "2" }];
+  const choice: Choice = {
+    many: false,
+    options: ["$1$", "$2$"],
+    correct: ["B"],
+  };
+
+  it.each([
+    { check },
+    { check, answer },
+    { choice },
+    { check, choice },
+    { check, choice, answer },
+  ])("accepts %j", (task) => {
+    expect(taskProblem(task)).toBeUndefined();
+  });
+
+  it.each([
+    [{}, /by check, by choice or both/],
+    [{ answer }, /by check, by choice or both/],
+    [{ choice, answer }, /shows its correct options/],
+    [
+      { check, choice: { ...choice, correct: ["C" as const] } },
+      /choice: "C" is not an option/,
+    ],
+  ])("rejects %j", (task, message) => {
+    expect(taskProblem(task)).toMatch(message);
   });
 });
 

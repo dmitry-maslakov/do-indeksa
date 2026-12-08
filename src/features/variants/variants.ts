@@ -8,14 +8,16 @@ import {
   examOf,
   examRecord,
   maxPlaces,
+  testForm,
 } from "@/features/catalog/exams";
+import type { AnswerForm } from "@/features/catalog/forms";
 import type { PartLabel } from "@/features/catalog/parts";
 import {
   getTask,
-  idsByTopic,
   renderChoice,
   renderParts,
   renderStatement,
+  testIdsByTopic,
 } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { customTaskIds } from "./variant-id";
@@ -57,8 +59,12 @@ export interface ExamVariant
   taskIds: string[];
 }
 
-export const positionPools = (examId: string) =>
-  examOf(examId).positions.map((p) => idsByTopic.get(p.topic) ?? []);
+export const testPool = (examId: string) => testIdsByTopic(testForm(examId));
+
+export const positionPools = (examId: string) => {
+  const pool = testPool(examId);
+  return examOf(examId).positions.map((p) => pool.get(p.topic) ?? []);
+};
 
 const customIds = (id: string) => customTaskIds(id, maxPlaces, getTask);
 
@@ -124,10 +130,11 @@ export async function tasksFor(
   examId: string,
   taskIds: string[],
   locale: Locale,
+  formOf: (taskId: string) => AnswerForm = () => testForm(examId),
 ): Promise<VariantTask[]> {
   const tasks = await Promise.all(
     slotsOf(examId, taskIds).map(async (slot) => {
-      const task = getTask(slot.taskId);
+      const task = getTask(slot.taskId, formOf(slot.taskId));
       if (!task) return [];
       return {
         ...slot,

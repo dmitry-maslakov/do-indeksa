@@ -16,6 +16,7 @@ import {
   type RenderedChoice,
 } from "./choice";
 import { examOf } from "./exams";
+import { type AnswerForm, inForm, servesTest } from "./forms";
 import { type Level, levelOf } from "./level";
 import {
   answerAddsText,
@@ -51,9 +52,17 @@ const unreleased = new Set(
   ),
 );
 
-export const tasks = allTasks.filter((t) => !unreleased.has(t.id));
+const tasksIn = (form: AnswerForm) =>
+  new Map(allTasks.map((t) => [t.id, inForm(t, form)]));
 
-const byId = new Map(allTasks.map((t) => [t.id, t]));
+const byForm = { written: tasksIn("written"), choice: tasksIn("choice") };
+
+export const getTask = (id: string, form: AnswerForm = "written") =>
+  byForm[form].get(id);
+
+export const tasks = [...byForm.written.values()].filter(
+  (t) => !unreleased.has(t.id),
+);
 
 const ordinals = new Map(
   Array.from(
@@ -70,6 +79,14 @@ export const idsByTopic = new Map(
   Array.from(byTopic, ([topic, group]) => [topic, group.map((t) => t.id)]),
 );
 
+export const testIdsByTopic = (answers: AnswerForm) =>
+  new Map(
+    Array.from(idsByTopic, ([topic, ids]) => [
+      topic,
+      ids.filter((id) => servesTest(answers, getTask(id, answers))),
+    ]),
+  );
+
 export const typesByTopic = new Map(
   Array.from(byTopic, ([topic, group]) => [
     topic,
@@ -77,10 +94,8 @@ export const typesByTopic = new Map(
   ]),
 );
 
-export const getTask = (id: string) => byId.get(id);
-
-export function taskFacts(examId: string, id: string) {
-  const task = byId.get(id);
+export function taskFacts(examId: string, id: string, form?: AnswerForm) {
+  const task = getTask(id, form);
   if (!task) throw new Error(`unknown task ${id}`);
   const exam = examSource(task.source);
   return {
@@ -115,7 +130,7 @@ type RenderedTask = {
   answerText: boolean;
 };
 
-const rendered = new LRUCache<string, RenderedTask>({
+const rendered = new LRUCache<Task, RenderedTask>({
   maxSize: 32 * 1024 * 1024,
   sizeCalculation: (html) =>
     sumBy(
@@ -151,7 +166,7 @@ const labelsOf = (task: Task) =>
     labelOf(c, i, all.length, symbolsByTopic.get(task.topic)),
   );
 
-const partLabels = new LRUCache<string, PartLabel[]>({
+const partLabels = new LRUCache<Task, PartLabel[]>({
   maxSize: 2 * 1024 * 1024,
   sizeCalculation: (parts) =>
     sumBy(
@@ -164,7 +179,7 @@ const partLabels = new LRUCache<string, PartLabel[]>({
 });
 
 export async function renderParts(task: Task) {
-  const cached = partLabels.get(task.id);
+  const cached = partLabels.get(task);
   if (cached) return cached;
   const optional = (source: string | null) =>
     source && renderMarkdown(source, task.id);
@@ -179,7 +194,7 @@ export async function renderParts(task: Task) {
       caption: await optional(p.caption),
     })),
   );
-  partLabels.set(task.id, parts);
+  partLabels.set(task, parts);
   return parts;
 }
 
@@ -203,11 +218,11 @@ export async function renderChoice({ id, choice }: Task) {
   return rendered;
 }
 
-export async function renderTask(id: string) {
-  const cached = rendered.get(id);
-  if (cached) return cached;
-  const task = getTask(id);
+export async function renderTask(id: string, form?: AnswerForm) {
+  const task = getTask(id, form);
   if (!task) return null;
+  const cached = rendered.get(task);
+  if (cached) return cached;
   const render = (source: string) => renderMarkdown(source, id);
   const unchecked = uncheckedLetters(task.text, labelsOf(task));
   const html = {
@@ -232,7 +247,7 @@ export async function renderTask(id: string) {
           task.check.map((c) => c.expected),
         )),
   };
-  rendered.set(id, html);
+  rendered.set(task, html);
   return html;
 }
 

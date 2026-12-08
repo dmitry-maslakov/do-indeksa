@@ -64,6 +64,7 @@ export const getTest = cache(async (profileId: string, key?: string) => {
   const rows = await testAttempts({
     taskId: attempts.taskId,
     answers: attempts.answers,
+    keyRev: attempts.keyRev,
     outcomes: attempts.outcomes,
     correct: attempts.correct,
   }).where(
