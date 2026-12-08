@@ -51,7 +51,9 @@ export async function TestScreen({
               saved={saved}
               fallback={fallback}
               swaps={
-                variant.kind === "custom" ? swapIds(variant.taskIds) : undefined
+                variant.kind === "custom"
+                  ? swapIds(examId, variant.taskIds)
+                  : undefined
               }
             />
           )}

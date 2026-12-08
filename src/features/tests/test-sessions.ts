@@ -6,7 +6,8 @@ import { z } from "zod";
 import { testDraft, type Visit } from "@/db/columns";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { checkerVersion } from "@/features/catalog/checker";
-import { maxPlaces } from "@/features/catalog/exams";
+import { maxPlaces, testForm } from "@/features/catalog/exams";
+import type { AnswerForm } from "@/features/catalog/forms";
 import { maxParts } from "@/features/catalog/parts";
 import { getTask } from "@/features/catalog/tasks";
 import {
@@ -121,6 +122,7 @@ async function storeAttempts(
   tx: Tx,
   profileId: string,
   testSessionId: string,
+  form: AnswerForm,
   graded: ReturnType<typeof gradeTest>,
   sessions: ReturnType<typeof sessionsOf>,
   now: number,
@@ -145,7 +147,7 @@ async function storeAttempts(
             lastSeenAt: new Date(now),
           })
           .returning({ id: taskSessions.id });
-    const task = getTask(g.taskId);
+    const task = getTask(g.taskId, form);
     if (!session || !task) continue;
     const [attempt] = await tx
       .insert(attempts)
@@ -180,6 +182,7 @@ export async function finishTest(
 ) {
   const variant = variantOf(examId, test.variantId);
   const minutes = minutesOf(examId, variant);
+  const form = testForm(examId);
   const now = Date.now();
   const finished = await db.transaction(async (tx) => {
     const [stored] = await upsert(tx, profileId, examId, test, {
@@ -224,7 +227,7 @@ export async function finishTest(
     }
     const graded = gradeTest(
       stored.taskIds.map((taskId) => {
-        const task = getTask(taskId);
+        const task = getTask(taskId, form);
         return {
           taskId,
           check: task?.check ?? [],
@@ -237,6 +240,7 @@ export async function finishTest(
       tx,
       profileId,
       test.id,
+      form,
       graded,
       sessions,
       now,

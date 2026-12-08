@@ -1,7 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { examPathSchema, inExam } from "@/features/catalog/exams";
+import { examPathSchema, inExam, testForm } from "@/features/catalog/exams";
 import { taskFacts } from "@/features/catalog/tasks";
 import { attemptFacts, gradedFacts } from "@/features/practice/answer/answers";
 import {
@@ -20,13 +20,14 @@ import { dropDraft, finishTest, saveDraft, testInput } from "./test-sessions";
 export const saveTest = actionClient
   .inputSchema(testInput.extend({ exam: examPathSchema }))
   .action(async ({ parsedInput: { exam, ...test }, ctx: { profileId } }) => {
+    const form = testForm(exam);
     const { kind, answered } = await saveDraft(profileId, exam, test);
     for (const { taskId, position, answers } of answered)
       await track(
         answerSaved,
         async () => ({
-          ...taskFacts(exam, taskId),
-          ...gradedFacts(taskId, answers),
+          ...taskFacts(exam, taskId, form),
+          ...gradedFacts(taskId, answers, form),
           test_session_id: test.id,
           position,
           variant_kind: kind,
@@ -61,7 +62,12 @@ export const submitTest = actionClient
           await track(
             answerSubmitted,
             async () => ({
-              ...(await attemptFacts(profileId, examId, attempt)),
+              ...(await attemptFacts(
+                profileId,
+                examId,
+                attempt,
+                testForm(examId),
+              )),
               ...facts,
               context: "test",
               test_session_id: test.id,

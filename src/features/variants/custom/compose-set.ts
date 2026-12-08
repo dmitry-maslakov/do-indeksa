@@ -1,6 +1,10 @@
 import "server-only";
-import { getTask, idsByTopic } from "@/features/catalog/tasks";
-import { inExamOrder, positionPools } from "@/features/variants/variants";
+import { getTask } from "@/features/catalog/tasks";
+import {
+  inExamOrder,
+  positionPools,
+  testPool,
+} from "@/features/variants/variants";
 import { compose, swap } from "./compose";
 
 export const composeTaskIds = (
@@ -9,14 +13,16 @@ export const composeTaskIds = (
   seed: string,
 ) => {
   const { ids, fallback } = compose(
-    { byPosition: positionPools(examId), byTopic: idsByTopic },
+    { byPosition: positionPools(examId), byTopic: testPool(examId) },
     input,
     seed,
   );
   return { ids: inExamOrder(examId, ids), fallback };
 };
 
-export const swapIds = (ids: string[]) =>
-  ids.map((id, i) =>
-    swap(idsByTopic.get(getTask(id)?.topic ?? "") ?? [], ids, i),
+export const swapIds = (examId: string, ids: string[]) => {
+  const pool = testPool(examId);
+  return ids.map((id, i) =>
+    swap(pool.get(getTask(id)?.topic ?? "") ?? [], ids, i),
   );
+};

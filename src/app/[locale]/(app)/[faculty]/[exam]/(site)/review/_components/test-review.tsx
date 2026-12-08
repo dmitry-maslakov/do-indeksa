@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
-import { answersOf } from "@/features/tests/comparisons";
+import { testForm } from "@/features/catalog/exams";
+import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
 import { review } from "@/features/tests/review";
 import { findSetCode } from "@/features/variants/custom/sets";
@@ -23,12 +24,13 @@ export async function TestReview({
   const locale = await getLocale();
   const strip = await getTranslations("SignInStrip");
   const variant = getVariant(examId, found.test.variantId);
+  const formOf = formsOf(testForm(examId), found.attempts);
   const [tasks, code] = await Promise.all([
-    tasksFor(examId, found.test.taskIds, locale),
+    tasksFor(examId, found.test.taskIds, locale, formOf),
     variant?.kind === "custom" && findSetCode(variant.taskIds),
   ]);
   const result = review(tasks, found.attempts);
-  const answers = answersOf(found.test.taskIds, found.attempts);
+  const answers = answersOf(formOf, found.test.taskIds, found.attempts);
   const entries: ReviewEntry[] = result.rows.map((row) => {
     const ms = row.attempt?.durationMs ?? 0;
     return {

@@ -6,6 +6,7 @@ import {
   gradeTask,
   refusalOf,
 } from "@/features/catalog/checker";
+import type { AnswerForm } from "@/features/catalog/forms";
 import { getTask } from "@/features/catalog/tasks";
 import {
   factsAt,
@@ -62,8 +63,12 @@ export async function submitAnswer(
   });
 }
 
-export function gradedFacts(taskId: string, answers: string[]) {
-  const task = getTask(taskId);
+export function gradedFacts(
+  taskId: string,
+  answers: string[],
+  form?: AnswerForm,
+) {
+  const task = getTask(taskId, form);
   if (!task) throw new Error(`unknown task ${taskId}`);
   const graded = gradeTask(task, answers);
   const outcomes = graded.map((g) => g.outcome);
@@ -81,6 +86,7 @@ export const attemptFacts = async (
   profileId: string,
   examId: string,
   attempt: typeof attempts.$inferSelect,
+  form?: AnswerForm,
 ) => ({
   ...(await factsAt(
     profileId,
@@ -88,12 +94,13 @@ export const attemptFacts = async (
     attempt.taskId,
     attempt.sessionId,
     attempt.createdAt,
+    form,
   )),
   answer_client_id: attempt.clientId,
   correct: attempt.correct,
   verdict: verdictOf(attempt.outcomes),
   outcomes: attempt.outcomes,
   answers: attempt.answers,
-  reasons: gradedFacts(attempt.taskId, attempt.answers).reasons,
+  reasons: gradedFacts(attempt.taskId, attempt.answers, form).reasons,
   checker: attempt.checker,
 });

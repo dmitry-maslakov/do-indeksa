@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { at, expect, finish, test } from "./fixtures";
+import { answer, at, expect, finish, test } from "./fixtures";
 
 test.skip(
   process.env.CONTENT_DIR === "bank",
@@ -86,4 +86,28 @@ test("a test scores options in proportion and shows them in the review", async (
   await expect(task).toContainText("4,8 od 6");
   await expect(task.getByText("označeno, netačno")).toBeVisible();
   await expect(task.getByText("označeno, tačno")).toHaveCount(3);
+});
+
+test("a task with an answer and options is written in practice", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-002"));
+  await answer(page, "1");
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await check(page);
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator("math-field[read-only]")).toBeVisible();
+});
+
+test("a task with an answer and options is written in a written test", async ({
+  page,
+}) => {
+  await page.goto(at("/variants/set-eks-002"));
+  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+  await answer(page, "1");
+  await expect(page.getByRole("radio")).toHaveCount(0);
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await expect(page.getByRole("article")).toContainText("6 od 6");
 });

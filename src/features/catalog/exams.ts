@@ -6,6 +6,7 @@ import type { Locale } from "next-intl";
 import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { faculties, facultyOf } from "./faculties";
+import type { AnswerForm } from "./forms";
 
 const withBankTopics = (topics: string[]) =>
   union(
@@ -122,6 +123,9 @@ const tests = new Map(allTests.map((t) => [t.id, t]));
 
 export const examTests = (id: string) =>
   examRecord(id).tests.flatMap((test) => tests.get(test) ?? []);
+
+export const testForm = (examId: string): AnswerForm =>
+  examTests(examId)[0]?.answers ?? "written";
 
 export function testFaculty(id: string) {
   const test = tests.get(id);

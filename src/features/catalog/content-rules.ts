@@ -1,5 +1,6 @@
 import { routing } from "@/i18n/routing";
 import { legacyPages } from "@/lib/legacy-addresses";
+import { type Choice, choiceProblem } from "./choice";
 
 export type Ref = { cycle: number; section?: string } | { link: string };
 
@@ -112,6 +113,22 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   if (!topic) return `unknown task "${sampleTask}"`;
   if (!(exam.topics ?? context.placeTopics).includes(topic))
     return `"${sampleTask}" is not a task of a topic of the exam`;
+}
+
+export function taskProblem({
+  answer,
+  check,
+  choice,
+}: {
+  answer?: string;
+  check?: unknown[];
+  choice?: Choice;
+}) {
+  if (!check && !choice)
+    return "a task is answered by check, by choice or both";
+  if (!check && answer) return "a choice task shows its correct options";
+  const problem = choice && choiceProblem(choice);
+  return problem && `choice: ${problem}`;
 }
 
 export function variantProblem(variant: {
