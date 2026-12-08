@@ -4,6 +4,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { breadcrumbList, JsonLd } from "@/components/json-ld";
 import {
   examAt,
+  examCode,
+  examHeading,
   examHours,
   examOf,
   examRecord,
@@ -37,12 +39,12 @@ export async function generateMetadata({
     title: {
       absolute: t("metaTitle", {
         short: faculty.short,
-        exam: exam.title,
+        exam: examCode(exam),
         subject: test?.subject ?? "",
       }),
     },
     description: t("metaDescription", {
-      exam: exam.title,
+      exam: examCode(exam),
       short: faculty.short,
       city:
         locale === routing.defaultLocale ? faculty.cityLocative : faculty.city,
@@ -73,7 +75,7 @@ export default async function AboutPage({
           { name: meta("title"), href: "/" },
           { name: faculty.short, href: `/${faculty.id}` },
           {
-            name: `${exam.title} · ${exam.name}`,
+            name: examHeading(exam, routing.defaultLocale),
             href: `${exam.path}/about`,
           },
         ])}

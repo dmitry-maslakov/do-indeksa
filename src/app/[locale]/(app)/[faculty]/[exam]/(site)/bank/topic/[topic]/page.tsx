@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { bankHref } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { examAt, examNames, inExam } from "@/features/catalog/exams";
 import { topicName, topics } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { Bank, BankResults } from "../../_components/bank-results";
@@ -24,11 +24,15 @@ export async function generateMetadata({
     getTranslations("Metadata"),
     getLocale(),
   ]);
+  const examId = examAt(exam);
   const name = topicName(topic, locale);
   return {
     title: meta("bankTopic", { topic: name }),
-    description: meta("bankTopicDescription", { topic: name }),
-    alternates: alternates(inExam(examAt(exam), bankHref({ topic })), locale),
+    description: meta("bankTopicDescription", {
+      ...examNames(examId, locale),
+      topic: name,
+    }),
+    alternates: alternates(inExam(examId, bankHref({ topic })), locale),
   };
 }
 

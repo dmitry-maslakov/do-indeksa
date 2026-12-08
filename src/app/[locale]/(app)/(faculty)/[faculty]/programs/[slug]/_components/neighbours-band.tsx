@@ -6,6 +6,7 @@ import {
   type Program,
   programExam,
 } from "@/features/admission/programs";
+import { examCode } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
@@ -29,7 +30,10 @@ export async function NeighboursBand({ program }: { program: Program }) {
   const papers = exam.about && officialYears(exam.id);
 
   return (
-    <Band name="neighbours" title={t("neighboursTitle", { exam: exam.title })}>
+    <Band
+      name="neighbours"
+      title={t("neighboursTitle", { exam: examCode(exam) })}
+    >
       <ul className="border-t [&>li]:border-b">
         {list.map((neighbour, i) => (
           <li key={neighbour.slug}>
@@ -59,7 +63,7 @@ export async function NeighboursBand({ program }: { program: Program }) {
         {papers && (
           <Link exam={exam.path} href="/about#arhiva" className={action}>
             {t("archive", {
-              exam: exam.title,
+              exam: examCode(exam),
               first: String(papers.first),
               last: String(papers.last),
             })}

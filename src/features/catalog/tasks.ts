@@ -26,7 +26,7 @@ import {
   resultOf,
   uncheckedLetters,
 } from "./parts";
-import { examSource } from "./source";
+import { type ExamSource, examSource } from "./source";
 import { topicName, topics } from "./topics";
 
 export interface TaskSummary {
@@ -35,6 +35,16 @@ export interface TaskSummary {
   topic: string;
   difficulty: number;
   level: Level;
+  exam: ExamSource | null;
+}
+
+export function sourceIn(
+  examId: string,
+  { source }: Pick<Task, "source">,
+): ExamSource | null {
+  const exam = examSource(source);
+  const own = exam?.faculty === examOf(examId).facultyShort;
+  return exam && { ...exam, faculty: own ? "own" : exam.faculty };
 }
 
 export function summarize(examId: string, task: Task): TaskSummary {
@@ -44,6 +54,7 @@ export function summarize(examId: string, task: Task): TaskSummary {
     topic: task.topic,
     difficulty: task.difficulty,
     level: levelOf(task.difficulty),
+    exam: sourceIn(examId, task),
   };
 }
 
@@ -276,8 +287,7 @@ function heading(
   const topic = topicName(task.topic, locale);
   const exam = examSource(task.source);
   if (exam) {
-    const year = String(exam.year);
-    const place = meta("examTaskPlace", { year, position: exam.position });
+    const place = meta("examTaskPlace", { ...exam, year: String(exam.year) });
     return { place, subject: topic };
   }
   const number = ordinalsOf(examId).get(task.id);

@@ -1,12 +1,12 @@
 import "server-only";
 import { allExams, allTests, allTopics } from "content-collections";
-import { pick, sortBy, union } from "es-toolkit";
+import { pick, sortBy, union, uniq } from "es-toolkit";
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
 import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { type ExamContent, isOwn } from "./exam-content";
-import { faculties, facultyOf } from "./faculties";
+import { faculties, facultyNames, facultyOf } from "./faculties";
 import type { AnswerForm } from "./forms";
 import { rankedOf, topicsOf } from "./places";
 
@@ -116,6 +116,36 @@ export function examLabel({ name, label }: Exam, locale: Locale) {
   return labels[locale] ?? name;
 }
 
+const isCoded = ({ title, name }: Pick<Exam, "title" | "name">) =>
+  title !== name;
+
+export const examCode = (exam: Pick<Exam, "title" | "name">) =>
+  isCoded(exam) ? exam.title : "none";
+
+const examTitle = (exam: Exam, locale: Locale) =>
+  isCoded(exam) ? exam.title : examLabel(exam, locale);
+
+export const examHeading = (exam: Exam, locale: Locale) =>
+  isCoded(exam)
+    ? `${exam.title} · ${examLabel(exam, locale)}`
+    : examLabel(exam, locale);
+
+export const examNames = (id: string, locale: Locale) => {
+  const exam = examRecord(id);
+  return {
+    ...facultyNames(exam.faculty, locale),
+    exam: examCode(exam),
+    title: examTitle(exam, locale),
+  };
+};
+
+const [onlyFaculty, ...otherFaculties] = uniq(openExams.map((e) => e.faculty));
+
+export const siteNames = (locale: Locale) =>
+  onlyFaculty && otherFaculties.length === 0
+    ? facultyNames(onlyFaculty, locale)
+    : { faculty: "none", city: "", inCity: "" };
+
 export const examHours = ({ minutes }: Pick<Exam, "minutes">) =>
   ((minutes ?? 0) * minuteMs) / hourMs;
 
@@ -146,7 +176,9 @@ export const examGroups = (locale: Locale) =>
       exams: openExams
         .filter((e) => e.faculty === faculty.id)
         .map((e) => ({
-          ...pick(e, ["id", "path", "title", "tone"]),
+          ...pick(e, ["id", "path", "tone"]),
+          title: examTitle(e, locale),
+          code: examCode(e),
           name: examLabel(e, locale),
           about: e.about !== undefined,
         })),

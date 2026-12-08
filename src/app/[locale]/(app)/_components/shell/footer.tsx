@@ -7,10 +7,11 @@ const linkClass = "underline-offset-4 hover:text-foreground hover:underline";
 
 interface FooterProps {
   note?: ReactNode;
+  faculty: string;
   className?: string;
 }
 
-export function Footer({ note, className }: FooterProps) {
+export function Footer({ note, faculty, className }: FooterProps) {
   const t = useTranslations("Footer");
 
   return (
@@ -31,7 +32,7 @@ export function Footer({ note, className }: FooterProps) {
       <Link href="/terms" exam={null} className={linkClass}>
         {t("terms")}
       </Link>
-      {!note && <span>{t("unofficial")}</span>}
+      {!note && <span>{t("unofficial", { faculty })}</span>}
     </footer>
   );
 }

@@ -2,19 +2,28 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { findTasks } from "@/features/bank/search";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { examAt, examNames, inExam } from "@/features/catalog/exams";
 import { alternates } from "@/i18n/alternates";
 import { Bank, BankResults } from "./_components/bank-results";
+
+const integral = { q: "\\int" };
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/bank">): Promise<Metadata> {
-  const t = await getTranslations("Metadata");
-  const href = inExam(examAt(await params), "/bank");
+  const [t, locale] = await Promise.all([
+    getTranslations("Metadata"),
+    getLocale(),
+  ]);
+  const examId = examAt(await params);
+  const names = examNames(examId, locale);
   return {
-    title: t("bankTitle"),
-    description: t("bankDescription"),
-    alternates: alternates(href, await getLocale()),
+    title: t("bankTitle", names),
+    description: t("bankDescription", {
+      ...names,
+      integrals: findTasks(examId, integral).length > 0 ? "yes" : "no",
+    }),
+    alternates: alternates(inExam(examId, "/bank"), locale),
   };
 }
 

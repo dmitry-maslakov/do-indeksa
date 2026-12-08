@@ -1,7 +1,8 @@
 import "server-only";
 import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
-import { bankOf, getTask } from "@/features/catalog/tasks";
+import { type ExamSource, examSource } from "@/features/catalog/source";
+import { bankOf, getTask, sourceIn } from "@/features/catalog/tasks";
 import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { difficultyOf } from "@/features/progress/learning/types";
 import {
@@ -17,14 +18,14 @@ import { earlierGroups, type Period } from "./earlier";
 import { type Pick, planQueue, startSize, upcomingSize } from "./picks";
 import type { PickReason } from "./recommendation";
 import { similarPool } from "./similar";
-import { examYear, previewHtml } from "./task-preview";
+import { previewHtml } from "./task-preview";
 import { earlierRuns, visitOf } from "./visit";
 
 export interface QueueRow {
   id: string;
   html: string;
   label: string;
-  year: number | null;
+  exam: ExamSource | null;
   level: Level;
   status?: TouchStatus;
   before?: Answered;
@@ -73,7 +74,7 @@ const poolOf = (ids: string[]) =>
         topic: task.topic,
         type: task.type,
         difficulty: difficultyOf(task.difficulty),
-        exam: examYear(id) !== null,
+        exam: examSource(task.source) !== null,
       },
     ];
   });
@@ -95,7 +96,11 @@ async function plan({ topic, profileId, examId, current }: PoolInput) {
   return { touched, queue, now };
 }
 
-const rowOf = (id: string, status?: TouchStatus): QueueRow[] => {
+const rowOf = (
+  examId: string,
+  id: string,
+  status?: TouchStatus,
+): QueueRow[] => {
   const task = getTask(id);
   if (!task) return [];
   return [
@@ -103,7 +108,7 @@ const rowOf = (id: string, status?: TouchStatus): QueueRow[] => {
       id,
       html: previewHtml(id),
       label: task.preview.replaceAll("$", ""),
-      year: examYear(id),
+      exam: sourceIn(examId, task),
       level: levelOf(task.difficulty),
       status,
     },
@@ -180,7 +185,7 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
   const beforeOf = (id: string): Before | undefined =>
     queue.repeated.includes(id) ? "repeat" : earlierOf(id);
   const row = (id: string, pick?: Pick) =>
-    rowOf(id, statuses.get(id)).map((r) => ({
+    rowOf(input.examId, id, statuses.get(id)).map((r) => ({
       ...r,
       repeat: pick?.repeat ?? queue.repeated.includes(id),
       reason: pick?.reason,
@@ -213,7 +218,7 @@ export async function loadEarlier(
     groups: groups.map(({ key, period, tasks }) => ({
       key,
       period,
-      rows: tasks.flatMap((t) => rowOf(t.id, t.result)),
+      rows: tasks.flatMap((t) => rowOf(examId, t.id, t.result)),
     })),
   };
 }

@@ -13,6 +13,11 @@ const badge = cva("inline-flex shrink-0 items-center justify-center", {
   },
 });
 
+const maxLetters = 3;
+
+const lettersOf = (title: string) =>
+  title.length > maxLetters ? title.charAt(0) : title;
+
 interface ExamBadgeProps {
   exam: { title: string; tone?: Tone };
   size: "dot" | "sm" | "pill" | "md";
@@ -30,7 +35,7 @@ export function ExamBadge({ exam, size, className }: ExamBadgeProps) {
         className,
       )}
     >
-      {size !== "dot" && exam.title}
+      {size !== "dot" && lettersOf(exam.title)}
     </span>
   );
 }

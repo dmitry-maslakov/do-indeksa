@@ -13,7 +13,7 @@ vi.mock("content-collections", async (importOriginal) => {
         ...task,
         id: "from-exam",
         difficulty: 4,
-        source: "Prijemni 2019, zadatak 3",
+        source: "FTN prijemni 2019, zadatak 3",
       },
       { ...task, id: "our-own", difficulty: 2, source: "Do indeksa" },
     ],

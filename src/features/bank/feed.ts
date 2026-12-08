@@ -1,7 +1,7 @@
 import "server-only";
 import type { Locale } from "next-intl";
 import type { Level } from "@/features/catalog/level";
-import { type ExamSource, examSource } from "@/features/catalog/source";
+import type { ExamSource } from "@/features/catalog/source";
 import {
   getTask,
   renderStatement,
@@ -30,7 +30,7 @@ async function cardOf(task: TaskSummary, locale: Locale): Promise<BankCard> {
       name: topicName(task.topic, locale),
       ...topicLook(task.topic),
     },
-    exam: examSource(content.source),
+    exam: task.exam,
     level: task.level,
     statement: await renderStatement(content),
   };

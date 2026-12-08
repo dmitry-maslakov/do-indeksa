@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
 import { SearchTabs } from "@/components/search-tabs";
-import { examAt, examOf, inExam } from "@/features/catalog/exams";
+import { examAt, examNames, examOf, inExam } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { weakTopics } from "@/features/progress/progress";
 import { getTaskStats } from "@/features/progress/task-stats";
@@ -22,12 +22,16 @@ import { loadWeeklyTest } from "./_components/weekly-test";
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/variants">): Promise<Metadata> {
-  const t = await getTranslations("Metadata");
-  const href = inExam(examAt(await params), "/variants");
+  const [t, locale] = await Promise.all([
+    getTranslations("Metadata"),
+    getLocale(),
+  ]);
+  const examId = examAt(await params);
+  const names = examNames(examId, locale);
   return {
-    title: t("variantsTitle"),
-    description: t("variantsDescription"),
-    alternates: alternates(href, await getLocale()),
+    title: t("variantsTitle", names),
+    description: t("variantsDescription", names),
+    alternates: alternates(inExam(examId, "/variants"), locale),
   };
 }
 

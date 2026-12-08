@@ -1,9 +1,10 @@
 import "server-only";
 import type { Locale, useTranslations } from "next-intl";
 import { topicName } from "@/features/catalog/topics";
-import type { BankQuery } from "./search";
+import { type BankQuery, paperFaculty } from "./search";
 
 export function activeFilters(
+  examId: string,
   { topic, number, source, level, status }: BankQuery,
   t: ReturnType<typeof useTranslations<"Bank">>,
   locale: Locale,
@@ -11,20 +12,22 @@ export function activeFilters(
   return [
     topic && topicName(topic, locale),
     number && t("position", { number }),
-    source && t("labelSource", { source }),
+    source && t("labelSource", { source, faculty: paperFaculty(examId) }),
     level && t("taskLevel", { level }),
     status && t("labelStatus", { status }),
   ].filter(Boolean);
 }
 
 export function filterLabel(
+  examId: string,
   filters: BankQuery,
   t: ReturnType<typeof useTranslations<"Bank">>,
   locale: Locale,
 ) {
   const query = filters.q && t("labelQuery", { query: filters.q });
   return (
-    [...activeFilters(filters, t, locale), query].filter(Boolean).join(" · ") ||
-    t("all")
+    [...activeFilters(examId, filters, t, locale), query]
+      .filter(Boolean)
+      .join(" · ") || t("all")
   );
 }

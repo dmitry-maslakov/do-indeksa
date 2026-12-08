@@ -37,11 +37,7 @@ function StatusMark({
 function Source({ exam }: Pick<BankCard, "exam">) {
   const t = useTranslations("Bank");
   if (!exam) return <span>{t("sources", { source: "ours" })}</span>;
-  return (
-    <ExamMark>
-      {t("exam", { year: String(exam.year), position: exam.position })}
-    </ExamMark>
-  );
+  return <ExamMark>{t("exam", { ...exam, year: String(exam.year) })}</ExamMark>;
 }
 
 interface TaskCardProps {

@@ -2,7 +2,9 @@ import type { allExams } from "content-collections";
 import { range } from "es-toolkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  examHeading,
   examLabel,
+  examNames,
   examOf,
   examRecord,
   firstOpenExam,
@@ -80,5 +82,35 @@ describe("examLabel", () => {
     const exam = examRecord("ftn-p1");
     expect(examLabel(exam, "ru")).toBe(exam.label?.ru);
     expect(examLabel(exam, "sr-Latn")).toBe(exam.name);
+  });
+});
+
+describe("examNames", () => {
+  afterEach(() => {
+    vi.doUnmock("content-collections");
+  });
+
+  it("calls an exam by its code", () => {
+    expect(examNames("ftn-p1", "ru")).toEqual({
+      faculty: "FTN",
+      city: "Нови-Сад",
+      inCity: "Нови-Сад",
+      exam: "P1",
+      title: "P1",
+    });
+    expect(examNames("ftn-p1", "sr-Latn").inCity).toBe("Novom Sadu");
+    expect(examHeading(examRecord("ftn-p1"), "en")).toBe("P1 · Mathematics");
+  });
+
+  it("calls an exam without a code by its name", async () => {
+    const exams = await withExams((exam) => [
+      { ...exam, id: "ftn-p1", title: exam.name, open: true },
+    ]);
+    const exam = exams.examRecord("ftn-p1");
+    expect(exams.examNames("ftn-p1", "sr-Latn")).toMatchObject({
+      exam: "none",
+      title: exam.name,
+    });
+    expect(exams.examHeading(exam, "sr-Latn")).toBe(exam.name);
   });
 });

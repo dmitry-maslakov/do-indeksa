@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { allExams, allFaculties } from "content-collections";
 import { sortBy } from "es-toolkit";
+import { createTranslator } from "next-intl";
 import en from "../messages/en.json";
 import ru from "../messages/ru.json";
 import sr from "../messages/sr-Latn.json";
@@ -64,18 +65,24 @@ test(
   },
 );
 
-const menuLinks = ({ ExamSwitcher }: Pick<typeof en, "ExamSwitcher">) => ({
-  about: ExamSwitcher.about.replace("{exam}", exam.title),
-  programs: ExamSwitcher.faculty.replace("{faculty}", faculty.short),
-  all: ExamSwitcher.all,
-});
+function menuLinks(
+  locale: "sr-Latn" | "en",
+  messages: Pick<typeof en, "ExamSwitcher">,
+) {
+  const t = createTranslator({ locale, messages, namespace: "ExamSwitcher" });
+  return {
+    about: t("about", { exam: exam?.title ?? "" }),
+    programs: t("faculty", { faculty: faculty?.short ?? "" }),
+    all: t("all"),
+  };
+}
 
 test(
   "the exam menu leads to the exam page and the faculty page",
   { tag: "@responsive" },
   async ({ page, errors }, { project }) => {
     const phone = project.name === "mobile";
-    const { about, programs, all } = menuLinks(sr);
+    const { about, programs, all } = menuLinks("sr-Latn", sr);
     const rowOf = (list: Locator, name: string) =>
       list.getByRole(phone ? "link" : "menuitem", { name });
 
@@ -122,7 +129,7 @@ test(
         .getByRole("link", { name: "All exams" })
         .or(list.getByRole("menuitem", { name: "All exams" })),
     ).toHaveAttribute("href", "/en?pick=1");
-    const { about, programs } = menuLinks(en);
+    const { about, programs } = menuLinks("en", en);
     await expect(
       list
         .getByRole("link", { name: about })

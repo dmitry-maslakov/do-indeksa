@@ -263,6 +263,9 @@ const faculties = defineCollection({
     universityGenitive: z.string().min(1),
     city: z.string().min(1),
     cityLocative: z.string().min(1),
+    cityLabel: z
+      .strictObject({ ru: z.string().min(1), en: z.string().min(1) })
+      .optional(),
     site: z.url(),
     order: z.number().int(),
     checked: isoDate.optional(),

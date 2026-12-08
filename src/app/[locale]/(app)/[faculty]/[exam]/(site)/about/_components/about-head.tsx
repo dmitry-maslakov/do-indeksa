@@ -4,8 +4,9 @@ import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { SourceLine } from "@/features/admission/source-line";
 import {
+  examCode,
+  examHeading,
   examHours,
-  examLabel,
   examRecord,
   examTests,
 } from "@/features/catalog/exams";
@@ -69,14 +70,12 @@ export async function AboutHead({ examId }: { examId: string }) {
               {faculty.short}
             </Link>
           </li>
-          <li aria-current="page">
-            {exam.title} · {examLabel(exam, locale)}
-          </li>
+          <li aria-current="page">{examHeading(exam, locale)}</li>
         </ol>
       </nav>
       <PageTitle size="lg" className="mt-2">
         {t("title", {
-          exam: exam.title,
+          exam: examCode(exam),
           short: faculty.short,
           subject: test?.subject ?? "",
         })}
@@ -116,7 +115,7 @@ export async function AboutHead({ examId }: { examId: string }) {
         render={<Link href="/" data-intent={intentOf({ via: "about" })} />}
         className="mt-6 h-12 w-full text-base lg:w-auto"
       >
-        {t("practice", { exam: exam.title })}
+        {t("practice", { exam: examCode(exam) })}
       </Button>
       <nav aria-label={t("onPage")} className="mt-3">
         <ul className="flex flex-wrap gap-x-5">

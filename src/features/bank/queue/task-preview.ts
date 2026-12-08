@@ -2,7 +2,6 @@ import "server-only";
 import { escape as escapeHtml } from "es-toolkit";
 import katex from "katex";
 import { LRUCache } from "lru-cache";
-import { examSource } from "@/features/catalog/source";
 import { getTask } from "@/features/catalog/tasks";
 
 const toHtml = (part: string, index: number) =>
@@ -25,8 +24,3 @@ export function previewHtml(id: string) {
   previews.set(id, html);
   return html;
 }
-
-export const examYear = (id: string) => {
-  const task = getTask(id);
-  return (task && examSource(task.source)?.year) ?? null;
-};

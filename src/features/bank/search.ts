@@ -1,5 +1,5 @@
 import "server-only";
-import { memoize, orderBy } from "es-toolkit";
+import { compact, memoize, orderBy, uniq } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
 import { examSource } from "@/features/catalog/source";
@@ -34,6 +34,11 @@ const ordersOf = memoize((examId: string) => {
       ["asc"],
     );
   return { number: sortedBy(0), easy: sortedBy(1), hard: sortedBy(-1) };
+});
+
+export const paperFaculty = memoize((examId: string) => {
+  const papers = bankOf(examId).tasks.map((t) => examSource(t.source)?.faculty);
+  return uniq(compact(papers)).join(", ") || examOf(examId).facultyShort;
 });
 
 export function searchBank(

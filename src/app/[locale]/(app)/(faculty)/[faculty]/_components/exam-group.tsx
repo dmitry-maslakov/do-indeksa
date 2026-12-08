@@ -9,10 +9,16 @@ import {
 } from "@/features/admission/admissions";
 import { FilterGroup } from "@/features/admission/program-search";
 import type { facultyPrograms } from "@/features/admission/programs";
-import { examHours, type facultyExams } from "@/features/catalog/exams";
+import {
+  examCode,
+  examHeading,
+  examHours,
+  type facultyExams,
+} from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { intentOf } from "@/lib/analytics-browser";
 import { ProgramRow } from "./program-row";
 
@@ -62,7 +68,7 @@ async function ExamHead({
           open ? "font-semibold text-lg" : "font-medium text-base",
         )}
       >
-        {t("examLabel", { title: exam.title, name: exam.name })}
+        {examHeading(exam, routing.defaultLocale)}
       </Heading>
       <p className="max-w-[56ch] text-balance text-[13px] text-muted-foreground">
         {composition}
@@ -81,7 +87,7 @@ async function ExamHead({
             }
             className="px-4.5"
           >
-            {t("practice", { exam: exam.title })}
+            {t("practice", { exam: examCode(exam) })}
           </Button>
           {exam.about && (
             <Link
@@ -90,7 +96,7 @@ async function ExamHead({
               data-intent={intentOf({ via: "faculty_about" })}
               className="font-medium text-[15px] text-data underline-offset-3 hover:underline"
             >
-              {t("aboutExam", { exam: exam.title })}
+              {t("aboutExam", { exam: examCode(exam) })}
             </Link>
           )}
         </div>
@@ -138,7 +144,7 @@ export async function ExamGroup({
           <table className="block w-full">
             <caption className="sr-only">
               {t("caption", {
-                exam: exam.title,
+                exam: examCode(exam),
                 places: facts.schoolYear(current.year),
                 results: results ? "yes" : "no",
                 year,

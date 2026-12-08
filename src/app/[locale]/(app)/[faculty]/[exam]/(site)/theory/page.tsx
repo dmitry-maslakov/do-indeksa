@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { examAt, examNames, inExam } from "@/features/catalog/exams";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import { toneStyle } from "@/features/catalog/topic-look";
 import { topicLook, topicName } from "@/features/catalog/topics";
@@ -12,12 +12,16 @@ import { Link } from "@/i18n/navigation";
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory">): Promise<Metadata> {
-  const t = await getTranslations("Metadata");
-  const href = inExam(examAt(await params), "/theory");
+  const [t, locale] = await Promise.all([
+    getTranslations("Metadata"),
+    getLocale(),
+  ]);
+  const examId = examAt(await params);
+  const names = examNames(examId, locale);
   return {
-    title: t("theoryTitle"),
-    description: t("theoryDescription"),
-    alternates: alternates(href, await getLocale()),
+    title: t("theoryTitle", names),
+    description: t("theoryDescription", names),
+    alternates: alternates(inExam(examId, "/theory"), locale),
   };
 }
 

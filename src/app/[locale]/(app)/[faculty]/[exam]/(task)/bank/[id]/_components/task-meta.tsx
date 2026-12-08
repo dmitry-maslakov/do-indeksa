@@ -73,13 +73,12 @@ export function TaskMeta({ id, topic, exam, level, ...props }: TaskMetaProps) {
         {exam ? (
           <>
             <span className="md:hidden">
-              <ExamMark>{t("exam", { year: String(exam.year) })}</ExamMark>
+              <ExamMark>
+                {t("exam", { ...exam, year: String(exam.year) })}
+              </ExamMark>
             </span>
             <span className="hidden md:inline">
-              {bank("exam", {
-                year: String(exam.year),
-                position: exam.position,
-              })}
+              {bank("exam", { ...exam, year: String(exam.year) })}
             </span>
           </>
         ) : (
