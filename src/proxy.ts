@@ -12,6 +12,7 @@ import {
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { bankHref, pageOf } from "@/features/bank/params";
+import { servesExam } from "@/features/catalog/exam-content";
 import {
   aboutPaths,
   examByPath,
@@ -27,11 +28,14 @@ import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
 const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
-const taskIds = idsOf(allTaskIds);
-const topicIds = idsOf(allTheoryIds);
 const variantIds = idsOf(allVariants);
 const bankTopicIds = idsOf(allTopics);
-const topicExists = (topic: string) => topicIds.has(topic);
+const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
+const theories = new Map(allTheoryIds.map((t) => [t.id, t]));
+const serves = (examId: string, page?: { exams?: string[] }) =>
+  page !== undefined && servesExam(examId, page);
+const hasTheory = (examId: string, topic: string) =>
+  serves(examId, theories.get(topic));
 const facultyIds = idsOf(allFaculties);
 const aboutExams = new Set(aboutPaths);
 const checkedPrograms = new Set(
@@ -42,20 +46,29 @@ const serbianOnly = new Set<RouteTemplate>([
   "/[faculty]/programs/[slug]",
 ]);
 
+const examPages: Partial<
+  Record<RouteTemplate, (examId: string, ...ids: string[]) => boolean>
+> = {
+  "/bank/[id]": (examId, id) => serves(examId, tasks.get(id)),
+  "/theory/[topic]": hasTheory,
+  "/theory/[topic]/methods": hasTheory,
+  "/theory/[topic]/methods/[method]": (examId, topic, slug) =>
+    hasTheory(examId, topic) &&
+    serves(
+      examId,
+      allMethodSlugs.find((m) => m.topic === topic && m.slug === slug),
+    ),
+};
+
 const contentPages: Partial<
   Record<RouteTemplate, (...ids: string[]) => boolean>
 > = {
-  "/bank/[id]": (id) => taskIds.has(id),
   "/bank/topic/[topic]": (topic) => bankTopicIds.has(topic),
   "/bank/topic/[topic]/[page]": (topic, page) =>
     bankTopicIds.has(topic) && pageOf(page) !== undefined,
-  "/theory/[topic]": topicExists,
-  "/theory/[topic]/methods": topicExists,
-  "/theory/[topic]/methods/[method]": (topic, slug) =>
-    allMethodSlugs.some((m) => m.topic === topic && m.slug === slug),
   "/variants/[id]": (id) =>
     variantIds.has(id) ||
-    customTaskIds(id, maxPlaces, (taskId) => taskIds.has(taskId)) !== undefined,
+    customTaskIds(id, maxPlaces, (taskId) => tasks.has(taskId)) !== undefined,
   "/variants/[id]/solutions": (id) => variantIds.has(id),
   "/[faculty]": (faculty) => facultyIds.has(faculty),
   "/[faculty]/programs/[slug]": (faculty, slug) =>
@@ -105,7 +118,8 @@ async function respond(request: NextRequest) {
     !request.nextUrl.searchParams.has(pickParam) &&
     returningTo(request);
   if (target) return toExam(request, locale, target);
-  if (exam && !examByPath(exam)) return notFound(request, locale);
+  const examId = exam ? examByPath(exam) : undefined;
+  if (exam && !examId) return notFound(request, locale);
   if (route === "/about" && !(exam && aboutExams.has(exam)))
     return notFound(request, locale);
   const topic = request.nextUrl.searchParams.get("topic");
@@ -116,7 +130,10 @@ async function respond(request: NextRequest) {
     url.searchParams.delete("topic");
     return NextResponse.redirect(url, 308);
   }
-  if (contentPages[route]?.(...params) === false)
+  if (
+    contentPages[route]?.(...params) === false ||
+    (examId && examPages[route]?.(examId, ...params) === false)
+  )
     return notFound(request, locale);
   if (serbianOnly.has(route) && locale !== routing.defaultLocale)
     return toSerbian(request, locale);

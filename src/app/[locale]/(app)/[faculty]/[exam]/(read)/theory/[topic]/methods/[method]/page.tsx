@@ -2,7 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { canonicalHref } from "@/features/catalog/exams";
+import { canonicalHref, examAt } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { getMethod, methodsOf, theoryMethods } from "@/features/theory/theory";
 import {
@@ -23,8 +23,8 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]/methods/[method]">): Promise<Metadata> {
-  const { topic, method: slug } = await params;
-  const method = getMethod(topic, slug);
+  const { topic, method: slug, ...exam } = await params;
+  const method = getMethod(examAt(exam), topic, slug);
   if (!method) return {};
   const [meta, locale] = await Promise.all([
     getTranslations("Metadata"),
@@ -38,7 +38,7 @@ export async function generateMetadata({
     title: meta("theoryMethod", names),
     description: meta("theoryMethodDescription", names),
     ...untranslated(
-      canonicalHref(topic, `/theory/${topic}/methods/${slug}`),
+      canonicalHref(method, `/theory/${topic}/methods/${slug}`),
       locale,
     ),
   };
@@ -47,11 +47,12 @@ export async function generateMetadata({
 export default async function MethodPage({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]/methods/[method]">) {
-  const { topic, method: slug } = await params;
-  const method = getMethod(topic, slug);
+  const { topic, method: slug, ...exam } = await params;
+  const examId = examAt(exam);
+  const method = getMethod(examId, topic, slug);
   if (!method) notFound();
   const t = await getTranslations("Theory");
-  const methods = methodsOf(topic);
+  const methods = methodsOf(examId, topic);
   const index = methods.indexOf(method);
   const prev = methods[index - 1];
   const next = methods[index + 1];

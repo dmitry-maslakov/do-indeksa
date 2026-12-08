@@ -14,7 +14,8 @@ export default async function TopicLayout({
   children,
 }: LayoutProps<"/[locale]/[faculty]/[exam]/theory/[topic]">) {
   const { topic, ...exam } = await params;
-  const theory = getTheory(topic);
+  const examId = examAt(exam);
+  const theory = getTheory(examId, topic);
   if (!theory) notFound();
   const [locale, t] = await Promise.all([
     getLocale(),
@@ -30,12 +31,12 @@ export default async function TopicLayout({
         <RailPanel label={t("title")}>
           <TheoryRail
             topic={topic}
-            topics={union(theoriesOf(examAt(exam)), [theory]).map((x) => ({
+            topics={union(theoriesOf(examId), [theory]).map((x) => ({
               id: x.topic,
               name: topicName(x.topic, locale),
             }))}
             sections={theory.sections}
-            methods={methodsOf(topic).map((m) => ({
+            methods={methodsOf(examId, topic).map((m) => ({
               slug: m.slug,
               name: <InlineMarkdown source={m.name} />,
               when: <InlineMarkdown source={m.when} />,

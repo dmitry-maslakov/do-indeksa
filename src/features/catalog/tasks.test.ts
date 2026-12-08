@@ -7,8 +7,8 @@ import en from "../../../messages/en.json";
 import ru from "../../../messages/ru.json";
 import sr from "../../../messages/sr-Latn.json";
 import {
+  bankOf,
   getTask,
-  idsByTopic,
   renderParts,
   renderStatement,
   renderTask,
@@ -18,7 +18,6 @@ import {
   taskIdSchema,
   tasks,
   taskTitle,
-  typesByTopic,
 } from "./tasks";
 
 vi.mock("@/lib/markdown", async (importOriginal) => {
@@ -42,6 +41,10 @@ const fromExam = {
 
 const byId = (pick: (t: (typeof tasks)[number]) => string) =>
   Object.fromEntries(tasks.map((t) => [t.id, pick(t)]));
+
+const examId = "ftn-p1";
+
+const { idsByTopic, typesByTopic } = bankOf(examId);
 
 describe("task index", () => {
   it("finds every task by id", () => {
@@ -161,29 +164,29 @@ describe("task titles", () => {
 
   it("name the topic and the task's number in it", () => {
     const meta = metaIn("sr-Latn");
-    expect(taskTitle(getTask("log-001") as Task, "sr-Latn", meta)).toBe(
+    expect(taskTitle(examId, getTask("log-001") as Task, "sr-Latn", meta)).toBe(
       "Logaritmi, zadatak 1: Rešiti jednačinu",
     );
-    expect(taskTitle(getTask("eks-003") as Task, "en", metaIn("en"))).toMatch(
-      /^Exponential equations and inequalities, task 3: /,
-    );
+    expect(
+      taskTitle(examId, getTask("eks-003") as Task, "en", metaIn("en")),
+    ).toMatch(/^Exponential equations and inequalities, task 3: /);
   });
 
   it("name the year and the position of an exam task", () => {
-    expect(taskTitle(fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
+    expect(taskTitle(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
       "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i…",
     );
   });
 
   it("are cut from a heading that keeps the whole subject", () => {
-    expect(taskHeading(fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
+    expect(taskHeading(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
       "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
     );
   });
 
   it.each(routing.locales)("are short and unique in %s", (locale) => {
     const meta = metaIn(locale);
-    const titles = tasks.map((t) => taskTitle(t, locale, meta));
+    const titles = tasks.map((t) => taskTitle(examId, t, locale, meta));
     for (const title of titles) {
       expect(title.length).toBeLessThanOrEqual(60);
       expect(title).not.toMatch(/[\\$^_{}]/);
@@ -195,7 +198,12 @@ describe("task titles", () => {
 describe("task descriptions", () => {
   it("put the task's place before the statement", () => {
     expect(
-      taskDescription(getTask("log-001") as Task, "sr-Latn", metaIn("sr-Latn")),
+      taskDescription(
+        examId,
+        getTask("log-001") as Task,
+        "sr-Latn",
+        metaIn("sr-Latn"),
+      ),
     ).toBe(
       "Logaritmi, zadatak 1 za prijemni iz matematike. Rešiti jednačinu… Sa nagoveštajima i rešenjem.",
     );
@@ -206,14 +214,16 @@ describe("task descriptions", () => {
       ...getTask("log-001"),
       source: "FTN prijemni 2025, zadatak 3",
     } as Task;
-    expect(taskDescription(task, "sr-Latn", metaIn("sr-Latn"))).toBe(
+    expect(taskDescription(examId, task, "sr-Latn", metaIn("sr-Latn"))).toBe(
       "FTN prijemni 2025, zadatak 3. Rešiti jednačinu… Sa nagoveštajima i rešenjem.",
     );
   });
 
   it.each(routing.locales)("are short and unique in %s", (locale) => {
     const meta = metaIn(locale);
-    const descriptions = tasks.map((t) => taskDescription(t, locale, meta));
+    const descriptions = tasks.map((t) =>
+      taskDescription(examId, t, locale, meta),
+    );
     for (const description of descriptions) {
       expect(description.length).toBeLessThanOrEqual(160);
     }
@@ -225,10 +235,10 @@ describe("task numbers", () => {
   const taskOn = (topic: string) => ({ id: "t", topic, difficulty: 2 }) as Task;
 
   it("take the exam position of the topic", () => {
-    expect(summarize("ftn-p1", taskOn("logarithms")).number).toBe(3);
+    expect(summarize(examId, taskOn("logarithms")).number).toBe(3);
   });
 
   it("are missing for topics outside the exam", () => {
-    expect(summarize("ftn-p1", taskOn("sequences")).number).toBeNull();
+    expect(summarize(examId, taskOn("sequences")).number).toBeNull();
   });
 });

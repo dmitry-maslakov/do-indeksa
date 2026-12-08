@@ -13,11 +13,11 @@ import {
 import type { AnswerForm } from "@/features/catalog/forms";
 import type { PartLabel } from "@/features/catalog/parts";
 import {
+  bankOf,
   getTask,
   renderChoice,
   renderParts,
   renderStatement,
-  testIdsByTopic,
 } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { customTaskIds } from "./variant-id";
@@ -59,7 +59,7 @@ export interface ExamVariant
   taskIds: string[];
 }
 
-export const testPool = (examId: string) => testIdsByTopic(testForm(examId));
+export const testPool = (examId: string) => bankOf(examId).testIdsByTopic;
 
 export const positionPools = (examId: string) => {
   const pool = testPool(examId);

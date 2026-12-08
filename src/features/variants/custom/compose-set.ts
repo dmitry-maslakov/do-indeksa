@@ -1,5 +1,6 @@
 import "server-only";
 import type { Task } from "content-collections";
+import { memoize } from "es-toolkit";
 import { examOf } from "@/features/catalog/exams";
 import { getTask } from "@/features/catalog/tasks";
 import {
@@ -23,12 +24,12 @@ interface ComposeInput {
 
 const isRanked = (examId: string) => examOf(examId).rankedPlaces.length > 0;
 
-const ownTasks = (examId: string) => {
+const ownTasks = memoize((examId: string) => {
   const pool = testPool(examId);
   return examOf(examId)
     .topics.flatMap((topic) => pool.get(topic) ?? [])
     .flatMap((id) => getTask(id) ?? []);
-};
+});
 
 function drawFor(examId: string, size: number, seed: string) {
   if (!isRanked(examId))

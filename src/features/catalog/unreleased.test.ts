@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { getTask, idsByTopic, tasks, typesByTopic } from "./tasks";
+import { bankOf, getTask, tasks } from "./tasks";
 
 vi.mock("content-collections", async (importOriginal) => {
   const content = await importOriginal<typeof import("content-collections")>();
@@ -19,6 +19,8 @@ vi.mock("content-collections", async (importOriginal) => {
     ],
   };
 });
+
+const { idsByTopic, typesByTopic } = bankOf("ftn-p1");
 
 describe("an unreleased week", () => {
   it("keeps its tasks out of the lists but finds them by id", () => {

@@ -1,7 +1,7 @@
 import { hasLocale } from "next-intl";
 import { nextTasks } from "@/features/bank/queue/queue";
 import { examByParams, inExam } from "@/features/catalog/exams";
-import { idsByTopic } from "@/features/catalog/tasks";
+import { bankOf } from "@/features/catalog/tasks";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getProfileId } from "@/server/profile";
@@ -12,8 +12,8 @@ export async function GET(
 ) {
   const { locale, topic, faculty, exam } = await params;
   const examId = examByParams({ faculty, exam });
-  const first = idsByTopic.get(topic)?.[0];
-  if (!first || !examId || !hasLocale(routing.locales, locale)) {
+  const first = examId && bankOf(examId).idsByTopic.get(topic)?.[0];
+  if (!first || !hasLocale(routing.locales, locale)) {
     return new Response(null, { status: 404 });
   }
   const starts = await nextTasks(await getProfileId(), examId, [topic]);

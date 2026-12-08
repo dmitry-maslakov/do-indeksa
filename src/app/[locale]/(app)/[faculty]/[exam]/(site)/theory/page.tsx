@@ -54,7 +54,7 @@ export default async function TheoryPage({
                   <span className="text-muted-foreground text-sm">
                     {t("counts", {
                       sections: sections.length,
-                      methods: methodsOf(topic).length,
+                      methods: methodsOf(examId, topic).length,
                     })}
                   </span>
                 </span>

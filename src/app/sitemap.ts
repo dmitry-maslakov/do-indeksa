@@ -2,6 +2,7 @@ import { chunk } from "es-toolkit";
 import type { MetadataRoute } from "next";
 import { checkedPrograms } from "@/features/admission/programs";
 import { bankHref } from "@/features/bank/params";
+import type { ExamContent } from "@/features/catalog/exam-content";
 import {
   aboutPaths,
   canonicalExam,
@@ -22,8 +23,7 @@ import { siteUrl } from "@/lib/site";
 
 const urlsPerSitemap = 10_000;
 
-const inSearch = ({ topic }: { topic: string }) =>
-  Boolean(canonicalExam(topic));
+const inSearch = (content: ExamContent) => Boolean(canonicalExam(content));
 
 const examPages = (examId: string) => [
   "/",
@@ -49,14 +49,14 @@ const untranslatedPages = [
   ...checkedPrograms.map((p) => `/${p.faculty}/programs/${p.slug}`),
   ...theories
     .filter(inSearch)
-    .flatMap(({ topic }) =>
-      [`/theory/${topic}`, `/theory/${topic}/methods`].map((href) =>
-        canonicalHref(topic, href),
+    .flatMap((theory) =>
+      [`/theory/${theory.topic}`, `/theory/${theory.topic}/methods`].map(
+        (href) => canonicalHref(theory, href),
       ),
     ),
   ...theoryMethods
     .filter(inSearch)
-    .map((m) => canonicalHref(m.topic, `/theory/${m.topic}/methods/${m.slug}`)),
+    .map((m) => canonicalHref(m, `/theory/${m.topic}/methods/${m.slug}`)),
   ...openExamIds.flatMap((id) =>
     contentVariants.map((v) => inExam(id, `/variants/${v.id}/solutions`)),
   ),
@@ -86,7 +86,7 @@ const sitemaps = (): MetadataRoute.Sitemap[] => [
   ...chunk(
     tasks
       .filter(inSearch)
-      .map((t) => inDefaultLocale(canonicalHref(t.topic, `/bank/${t.id}`))),
+      .map((t) => inDefaultLocale(canonicalHref(t, `/bank/${t.id}`))),
     urlsPerSitemap,
   ),
 ];

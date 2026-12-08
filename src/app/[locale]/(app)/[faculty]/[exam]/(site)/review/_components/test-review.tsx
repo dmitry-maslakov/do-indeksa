@@ -1,6 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
 import { testForm } from "@/features/catalog/exams";
+import { taskHref } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
 import { review } from "@/features/tests/review";
@@ -35,6 +36,7 @@ export async function TestReview({
     const ms = row.attempt?.durationMs ?? 0;
     return {
       taskId: row.taskId,
+      href: taskHref(examId, row.taskId),
       number: row.number,
       topicName: row.topicName,
       statement: row.statement,

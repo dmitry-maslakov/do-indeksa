@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
 import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
+import { type ExamContent, isOwn } from "./exam-content";
 import { faculties, facultyOf } from "./faculties";
 import type { AnswerForm } from "./forms";
 import { rankedOf, topicsOf } from "./places";
@@ -93,11 +94,11 @@ export function firstOpenExam() {
 export const bankTopicsOf = (examId: string) =>
   withBankTopics(examOf(examId).topics);
 
-export const canonicalExam = (topic: string) =>
-  openExamIds.find((id) => examOf(id).topics.includes(topic));
+export const canonicalExam = (content: ExamContent) =>
+  openExamIds.find((id) => isOwn(examOf(id), content));
 
-export const canonicalHref = (topic: string, href: string) =>
-  inExam(canonicalExam(topic) ?? firstOpenExam(), href);
+export const canonicalHref = (content: ExamContent, href: string) =>
+  inExam(canonicalExam(content) ?? firstOpenExam(), href);
 
 export const facultyExams = (faculty: string) =>
   ordered.filter((e) => e.faculty === faculty);

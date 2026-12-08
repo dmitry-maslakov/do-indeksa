@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
+import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import {
   gridWeeks,
@@ -46,6 +47,7 @@ async function loadStats(examId: string) {
     mistakes: topicMistakes(outcomes).map((row) => ({
       topic: row.topic,
       name: topicName(row.topic, locale),
+      own: bankOf(examId).idsByTopic.has(row.topic),
       tasks: row.tasks,
       wrong: row.wrong,
       minutes: toMinutes(row.meanMs),
