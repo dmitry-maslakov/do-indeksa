@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useSyncExternalStore } from "react";
 import { LoadMore } from "@/components/load-more";
 import type { TaskStatuses } from "@/features/progress/status";
+import { useExamPath } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { type Page, useFeed } from "@/lib/use-feed";
 import type { BankCard } from "./feed";
@@ -65,7 +66,8 @@ export function BankFeed({
   statuses,
 }: BankFeedProps) {
   const t = useTranslations("Bank");
-  const feed = useFeed("bank", first, { search, keep: true, offset });
+  const exam = useExamPath();
+  const feed = useFeed("bank", first, { search, exam, keep: true, offset });
   const next = feed.data.pages.at(-1)?.next;
   const hydrated = useSyncExternalStore(
     () => noop,

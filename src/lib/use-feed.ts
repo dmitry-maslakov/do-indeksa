@@ -11,6 +11,7 @@ type List = BrowserEvents["list_page_loaded"]["list"];
 
 interface FeedOptions {
   search?: string;
+  exam?: string;
   keep?: boolean;
   offset?: number;
 }
@@ -18,16 +19,17 @@ interface FeedOptions {
 export function useFeed<T>(
   list: List,
   first: Page<T>,
-  { search = "", keep = false, offset = 0 }: FeedOptions = {},
+  { search = "", exam, keep = false, offset = 0 }: FeedOptions = {},
 ) {
   const locale = useLocale();
   const path = `/api/${list}`;
   return useInfiniteQuery({
-    queryKey: [path, locale, search, offset],
+    queryKey: [path, locale, exam, search, offset],
     queryFn: async ({ pageParam, signal }): Promise<Page<T>> => {
       const params = new URLSearchParams(search);
       params.set("offset", String(pageParam));
       params.set("locale", locale);
+      if (exam) params.set("exam", exam);
       const response = await fetch(`${path}?${params}`, { signal });
       if (!response.ok)
         throw new Error(`${path} failed: ${response.status}`, {
