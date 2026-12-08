@@ -8,10 +8,10 @@ import { TaskSignInStrip } from "@/features/account/sign-in-strip";
 import { bankHref } from "@/features/bank/params";
 import { canonicalHref, examAt, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
-import { examSource } from "@/features/catalog/source";
 import {
   bankOf,
   renderTask,
+  sourceIn,
   taskDescription,
   taskHeading,
   taskIn,
@@ -79,7 +79,7 @@ export default async function SolvePage({
   const meta = {
     id,
     topic,
-    exam: examSource(task.source),
+    exam: sourceIn(examId, task),
     level: levelOf(task.difficulty),
   };
   const feed = {

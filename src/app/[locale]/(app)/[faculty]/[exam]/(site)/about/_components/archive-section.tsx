@@ -2,7 +2,12 @@ import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
-import { examHours, examOf, examRecord } from "@/features/catalog/exams";
+import {
+  examCode,
+  examHours,
+  examOf,
+  examRecord,
+} from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
@@ -136,7 +141,7 @@ export async function ArchiveSection({
           })}
         {sitting &&
           ` ${t("sitting", {
-            exam: exam.title,
+            exam: examCode(exam),
             year: String(admission.year),
             day: facts.day(sitting.date),
             from: facts.clock(sitting.from),

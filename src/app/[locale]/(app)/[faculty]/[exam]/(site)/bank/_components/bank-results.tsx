@@ -119,7 +119,7 @@ export function BankResults({
               className="flex-1"
             />
             <FiltersSheet
-              active={activeFilters(filters, t, locale).length}
+              active={activeFilters(examId, filters, t, locale).length}
               count={tasks.length}
             >
               <BankFilters examId={examId} topic={filters.topic} />
@@ -129,7 +129,7 @@ export function BankResults({
         <ResultsHead
           key={search}
           count={tasks.length}
-          label={filterLabel(filters, t, locale)}
+          label={filterLabel(examId, filters, t, locale)}
           shown={pending ? undefined : resultsShown(filters, tasks.length)}
         />
         {tasks.length === 0 ? (

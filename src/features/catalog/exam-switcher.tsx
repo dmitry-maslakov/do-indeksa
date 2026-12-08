@@ -69,7 +69,7 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
   const entries = entriesOf(groups, current);
   const links: ExamLink[] = compact([
     exam.about && {
-      label: t("about", { exam: exam.title }),
+      label: t("about", { exam: exam.code }),
       exam: exam.path,
       href: "/about",
       intent: intentOf({ via: "switcher_about" }),

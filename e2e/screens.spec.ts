@@ -237,11 +237,14 @@ test("keeps missing pages out of search before scripts run", async ({
   }
 });
 
-test("shares every page with the site image", async ({ page, request }) => {
-  for (const [path, locale] of [
-    ["/", "sr-Latn"],
-    ["/bank/eks-001", "sr-Latn"],
-    ["/ru/theory", "ru"],
+test("shares an exam's pages with the image of its faculty", async ({
+  page,
+  request,
+}) => {
+  for (const [path, folder] of [
+    ["/", "/sr-Latn"],
+    [at("/bank/eks-001"), "/sr-Latn/ftn"],
+    [at("/ru/theory"), "/ru/ftn"],
   ] as const) {
     await page.goto(path);
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
@@ -253,7 +256,7 @@ test("shares every page with the site image", async ({ page, request }) => {
         .locator('meta[property="og:image"]')
         .getAttribute("content")) ?? "",
     ).pathname;
-    expect(image, path).toBe(`/${locale}/opengraph-image`);
+    expect(image, path).toMatch(new RegExp(`^${folder}/opengraph-image`));
     const res = await request.get(image);
     expect(res.headers()["content-type"], path).toBe("image/png");
   }

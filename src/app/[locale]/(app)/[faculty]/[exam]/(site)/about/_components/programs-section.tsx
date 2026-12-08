@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
 import { facultyPrograms } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
-import { examRecord } from "@/features/catalog/exams";
+import { examCode, examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -32,9 +32,9 @@ export async function ProgramsSection({ examId }: { examId: string }) {
   return (
     <AboutSection
       id="smerovi"
-      title={t("programsTitle", { exam: exam.title })}
+      title={t("programsTitle", { exam: examCode(exam) })}
       caption={t("programsCaption", {
-        exam: exam.title,
+        exam: examCode(exam),
         count: programs.length,
         schoolYear: facts.schoolYear(year),
         pages: programs.some((p) => p.checked) ? "yes" : "no",

@@ -4,8 +4,10 @@ import { MathHtml } from "@/components/math-html";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { type Program, programExam } from "@/features/admission/programs";
+import { examCode, examHeading } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { Link } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { intentOf } from "@/lib/analytics-browser";
 import { renderMarkdown } from "@/lib/markdown";
 import { ModuleMap } from "./module-map";
@@ -17,7 +19,7 @@ async function ExamRow({ program }: { program: Program }) {
     getTranslations("Faculty"),
   ]);
   const exam = programExam(program);
-  const label = tf("examLabel", { title: exam.title, name: exam.name });
+  const label = examHeading(exam, routing.defaultLocale);
 
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-x-10 gap-y-3 border-t pt-3 lg:mt-5 lg:justify-start">
@@ -50,7 +52,7 @@ async function ExamRow({ program }: { program: Program }) {
         }
         className="h-12 px-5 text-base lg:h-11 lg:px-6"
       >
-        {tf("practice", { exam: exam.title })}
+        {tf("practice", { exam: examCode(exam) })}
       </Button>
     </div>
   );

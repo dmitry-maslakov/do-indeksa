@@ -5,6 +5,7 @@ university: Univerzitet u Novom Sadu
 universityGenitive: Univerziteta u Novom Sadu
 city: Novi Sad
 cityLocative: Novom Sadu
+cityLabel: { ru: Нови-Сад, en: Novi Sad }
 site: https://ftn.uns.ac.rs
 order: 1
 checked: 2026-01-01

@@ -1,9 +1,8 @@
 import { cn } from "cn";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExamBadge } from "@/features/catalog/exam-badge";
-import { examRecord } from "@/features/catalog/exams";
-import { facultyOf } from "@/features/catalog/faculties";
+import { examNames, examRecord } from "@/features/catalog/exams";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { ExamChoice } from "./exam-choice";
 import { FormulaPoster } from "./formula-poster";
@@ -14,15 +13,12 @@ import { WeeklySample } from "./weekly-sample";
 
 function SampleCaption({ sample }: { sample: string }) {
   const t = useTranslations("Landing");
-  const exam = examRecord(sample);
+  const { faculty, title } = examNames(sample, useLocale());
 
   return (
     <p className="mt-4 flex items-center gap-2 font-medium text-sm lg:mt-2">
-      <ExamBadge exam={exam} size="sm" />
-      {t("sample", {
-        faculty: facultyOf(exam.faculty).short,
-        exam: exam.title,
-      })}
+      <ExamBadge exam={examRecord(sample)} size="sm" />
+      {t("sample", { faculty, exam: title })}
     </p>
   );
 }

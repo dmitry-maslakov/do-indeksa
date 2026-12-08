@@ -1,6 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
-import { testForm, testPenalty } from "@/features/catalog/exams";
+import {
+  examOf,
+  examRecord,
+  testForm,
+  testPenalty,
+} from "@/features/catalog/exams";
 import { taskHref } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
@@ -30,6 +35,7 @@ export async function TestReview({
     tasksFor(examId, found.test.taskIds, locale, formOf),
     variant?.kind === "custom" && findSetCode(variant.taskIds),
   ]);
+  const byMethod = examRecord(examId).about?.grading === "method";
   const result = review(tasks, found.attempts);
   const answers = answersOf(formOf, found.test.taskIds, found.attempts);
   const entries: ReviewEntry[] = result.rows.map((row) => {
@@ -64,6 +70,7 @@ export async function TestReview({
         title={
           variant ? await variantTitle(variant, locale) : found.test.variantId
         }
+        faculty={byMethod ? examOf(examId).facultyShort : "none"}
         original={variant?.original}
         finishedAt={found.test.finishedAt}
       >

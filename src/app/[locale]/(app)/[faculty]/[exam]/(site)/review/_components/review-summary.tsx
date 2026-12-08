@@ -19,6 +19,7 @@ interface ReviewSummaryProps {
   variantId: string;
   href: string;
   title: string;
+  faculty: string;
   original?: string;
   finishedAt: Date;
   children?: ReactNode;
@@ -32,6 +33,7 @@ export function ReviewSummary({
   variantId,
   href,
   title,
+  faculty,
   original,
   finishedAt,
   children,
@@ -114,7 +116,11 @@ export function ReviewSummary({
           {penalty ? t("rulesLink") : t("estimateLink")}
         </summary>
         <p className="mt-2 max-w-xl text-[13px] text-muted-foreground leading-normal">
-          {penalty ? <ScoringRules penalty={penalty} /> : t("estimate")}
+          {penalty ? (
+            <ScoringRules penalty={penalty} />
+          ) : (
+            t("estimate", { faculty })
+          )}
         </p>
       </details>
       {children}

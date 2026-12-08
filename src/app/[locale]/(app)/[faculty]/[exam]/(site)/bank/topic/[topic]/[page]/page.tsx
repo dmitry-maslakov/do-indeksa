@@ -9,7 +9,7 @@ import {
   pageOffset,
 } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { examAt, examNames, inExam } from "@/features/catalog/exams";
 import { topicName, topics } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -38,7 +38,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/bank/topic/[topic]/[page]">): Promise<Metadata> {
   const { topic, page: value, ...exam } = await params;
-  const page = pageIn(examAt(exam), topic, value);
+  const examId = examAt(exam);
+  const page = pageIn(examId, topic, value);
   if (!page) return {};
   const [meta, locale] = await Promise.all([
     getTranslations("Metadata"),
@@ -47,11 +48,11 @@ export async function generateMetadata({
   const name = topicName(topic, locale);
   return {
     title: meta("bankTopicPage", { topic: name, page }),
-    description: meta("bankTopicDescription", { topic: name }),
-    alternates: alternates(
-      inExam(examAt(exam), bankPageHref(topic, page)),
-      locale,
-    ),
+    description: meta("bankTopicDescription", {
+      ...examNames(examId, locale),
+      topic: name,
+    }),
+    alternates: alternates(inExam(examId, bankPageHref(topic, page)), locale),
   };
 }
 

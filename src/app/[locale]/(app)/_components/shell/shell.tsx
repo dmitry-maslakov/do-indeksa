@@ -1,6 +1,7 @@
 import { cn } from "cn";
+import { useLocale } from "next-intl";
 import type { ReactNode } from "react";
-import { examOf } from "@/features/catalog/exams";
+import { examNames, examOf, siteNames } from "@/features/catalog/exams";
 import { ExamBase } from "@/i18n/navigation";
 import { BottomNav } from "./bottom-nav";
 import { Footer } from "./footer";
@@ -29,6 +30,9 @@ export function Shell({
   note,
   children,
 }: ShellProps) {
+  const locale = useLocale();
+  const names = exam ? examNames(exam, locale) : siteNames(locale);
+
   return (
     <div
       className={cn(
@@ -51,6 +55,7 @@ export function Shell({
         <>
           <Footer
             note={note}
+            faculty={names.faculty}
             className={cn(mode === "task" && "max-md:hidden")}
           />
           {exam && (

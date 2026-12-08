@@ -56,9 +56,11 @@ export function QueueMeta({
           {t("repeat")}
         </Part>
       )}
-      {task.year && (
+      {task.exam && (
         <Part>
-          <ExamMark>{t("exam", { year: String(task.year) })}</ExamMark>
+          <ExamMark>
+            {t("exam", { ...task.exam, year: String(task.exam.year) })}
+          </ExamMark>
         </Part>
       )}
       {(state !== "past" || !result) && (

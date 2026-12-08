@@ -6,7 +6,7 @@ const row = (id: string, rest: Partial<QueueRow> = {}): QueueRow => ({
   id,
   html: id,
   label: id,
-  year: null,
+  exam: null,
   level: "easy",
   ...rest,
 });

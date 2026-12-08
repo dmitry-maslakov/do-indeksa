@@ -12,6 +12,7 @@ import {
   renderParts,
   renderStatement,
   renderTask,
+  sourceIn,
   summarize,
   taskDescription,
   taskHeading,
@@ -240,5 +241,18 @@ describe("task numbers", () => {
 
   it("are missing for topics outside the exam", () => {
     expect(summarize(examId, taskOn("sequences")).number).toBeNull();
+  });
+});
+
+describe("past papers", () => {
+  it("name their faculty in an exam of another one", () => {
+    expect(sourceIn(examId, fromExam)).toEqual({
+      faculty: "own",
+      year: 2019,
+      position: 4,
+    });
+    const source = "ETF prijemni 2019, zadatak 4";
+    expect(sourceIn(examId, { source })?.faculty).toBe("ETF");
+    expect(sourceIn(examId, { source: "Do indeksa" })).toBeNull();
   });
 });

@@ -11,6 +11,7 @@ export async function TaskSample({ sample }: { sample: string }) {
   const { sampleTask } = examRecord(sample);
   const task = sampleTask && getTask(sampleTask);
   if (!task) return null;
+  const paper = examSource(task.source);
   const [t, locale, statement] = await Promise.all([
     getTranslations("Bank"),
     getLocale(),
@@ -25,9 +26,9 @@ export async function TaskSample({ sample }: { sample: string }) {
       </span>
       <span className="flex gap-3 text-sm text-subtle">
         <span>
-          {t("sources", {
-            source: examSource(task.source) ? "exam" : "ours",
-          })}
+          {paper
+            ? t("sources", { source: "exam", faculty: paper.faculty })
+            : t("sources", { source: "ours" })}
         </span>
         <span>{t("taskLevel", { level: levelOf(task.difficulty) })}</span>
       </span>
