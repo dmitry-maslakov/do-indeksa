@@ -4,15 +4,16 @@ import { checkedPrograms } from "@/features/admission/programs";
 import { bankHref } from "@/features/bank/params";
 import {
   aboutPaths,
+  canonicalExam,
   canonicalHref,
-  firstOpenExam,
+  examOf,
   inExam,
   openExamIds,
 } from "@/features/catalog/exams";
 import { faculties } from "@/features/catalog/faculties";
 import { tasks } from "@/features/catalog/tasks";
 import { topics } from "@/features/catalog/topics";
-import { theoriesOf, theoryMethods } from "@/features/theory/theory";
+import { theories, theoryMethods } from "@/features/theory/theory";
 import { contentVariants } from "@/features/variants/variants";
 import { languages } from "@/i18n/alternates";
 import { getPathname } from "@/i18n/navigation";
@@ -21,10 +22,15 @@ import { siteUrl } from "@/lib/site";
 
 const urlsPerSitemap = 10_000;
 
-const examPages = [
+const inSearch = ({ topic }: { topic: string }) =>
+  Boolean(canonicalExam(topic));
+
+const examPages = (examId: string) => [
   "/",
   "/bank",
-  ...topics.map((t) => bankHref({ topic: t.id })),
+  ...topics
+    .filter((t) => examOf(examId).topics.includes(t.id))
+    .map((t) => bankHref({ topic: t.id })),
   "/variants",
   ...contentVariants.map((v) => `/variants/${v.id}`),
   "/theory",
@@ -34,21 +40,23 @@ const translatedPages = [
   "/",
   "/privacy",
   "/terms",
-  ...openExamIds.flatMap((id) => examPages.map((href) => inExam(id, href))),
+  ...openExamIds.flatMap((id) => examPages(id).map((href) => inExam(id, href))),
 ];
 
 const untranslatedPages = [
   ...faculties.map((f) => `/${f.id}`),
   ...aboutPaths.map((path) => `${path}/about`),
   ...checkedPrograms.map((p) => `/${p.faculty}/programs/${p.slug}`),
-  ...theoriesOf(firstOpenExam()).flatMap(({ topic }) =>
-    [`/theory/${topic}`, `/theory/${topic}/methods`].map((href) =>
-      canonicalHref(topic, href),
+  ...theories
+    .filter(inSearch)
+    .flatMap(({ topic }) =>
+      [`/theory/${topic}`, `/theory/${topic}/methods`].map((href) =>
+        canonicalHref(topic, href),
+      ),
     ),
-  ),
-  ...theoryMethods.map((m) =>
-    canonicalHref(m.topic, `/theory/${m.topic}/methods/${m.slug}`),
-  ),
+  ...theoryMethods
+    .filter(inSearch)
+    .map((m) => canonicalHref(m.topic, `/theory/${m.topic}/methods/${m.slug}`)),
   ...openExamIds.flatMap((id) =>
     contentVariants.map((v) => inExam(id, `/variants/${v.id}/solutions`)),
   ),
@@ -76,7 +84,9 @@ const sitemaps = (): MetadataRoute.Sitemap[] => [
     ...untranslatedPages.map(inDefaultLocale),
   ],
   ...chunk(
-    tasks.map((t) => inDefaultLocale(canonicalHref(t.topic, `/bank/${t.id}`))),
+    tasks
+      .filter(inSearch)
+      .map((t) => inDefaultLocale(canonicalHref(t.topic, `/bank/${t.id}`))),
     urlsPerSitemap,
   ),
 ];

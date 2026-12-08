@@ -1,6 +1,7 @@
 import "server-only";
 import { memoize, orderBy } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
+import { examOf } from "@/features/catalog/exams";
 import { examSource } from "@/features/catalog/source";
 import { summarize, type TaskSummary, tasks } from "@/features/catalog/tasks";
 import type { TaskStatuses } from "@/features/progress/status";
@@ -13,13 +14,16 @@ interface Entry {
   summary: TaskSummary;
   text: string;
   exam: boolean;
+  own: boolean;
 }
 
 const ordersOf = memoize((examId: string) => {
+  const { topics } = examOf(examId);
   const entries: Entry[] = tasks.map((task) => ({
     summary: summarize(examId, task),
     text: fold(`${task.id} ${task.text} ${task.source}`),
     exam: examSource(task.source) !== null,
+    own: topics.includes(task.topic),
   }));
   const sortedBy = (order: -1 | 0 | 1) =>
     orderBy(
@@ -38,9 +42,9 @@ export function searchBank(
   const sorted = ordersOf(examId)[sort ?? "number"];
   return sorted
     .filter(
-      ({ summary, text, exam }) =>
+      ({ summary, text, exam, own }) =>
         (!query || text.includes(query)) &&
-        (!topic || summary.topic === topic) &&
+        (topic ? summary.topic === topic : own) &&
         (!source || exam === (source === "exam")) &&
         (!level || summary.level === level) &&
         (!number || summary.number === number),

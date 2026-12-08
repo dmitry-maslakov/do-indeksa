@@ -1,11 +1,17 @@
 import "server-only";
 import { allExams, allTests, allTopics } from "content-collections";
-import { pick, sortBy } from "es-toolkit";
+import { pick, sortBy, union } from "es-toolkit";
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
 import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { faculties, facultyOf } from "./faculties";
+
+const withBankTopics = (topics: string[]) =>
+  union(
+    topics,
+    allTopics.map((t) => t.id),
+  );
 
 const buildExam = ({
   id,
@@ -13,6 +19,7 @@ const buildExam = ({
   faculty,
   title,
   positions,
+  topics = withBankTopics(positions.map((p) => p.topic)),
 }: (typeof allExams)[number]) => {
   const byTopic = new Map(positions.map((p) => [p.topic, p]));
   return {
@@ -21,10 +28,7 @@ const buildExam = ({
     facultyShort: facultyOf(faculty).short,
     title,
     positions,
-    topics: [
-      ...positions.map((p) => p.topic),
-      ...allTopics.map((t) => t.id).filter((topic) => !byTopic.has(topic)),
-    ],
+    topics,
     numberOf: (topic: string) => byTopic.get(topic)?.number ?? null,
   };
 };
@@ -82,11 +86,14 @@ export function firstOpenExam() {
   return exam.id;
 }
 
-export function canonicalHref(topic: string, href: string) {
-  const exam = openExams.find((e) => examOf(e.id).topics.includes(topic));
-  if (!exam) throw new Error(`no open exam has ${topic}`);
-  return inExam(exam.id, href);
-}
+export const bankTopicsOf = (examId: string) =>
+  withBankTopics(examOf(examId).topics);
+
+export const canonicalExam = (topic: string) =>
+  openExamIds.find((id) => examOf(id).topics.includes(topic));
+
+export const canonicalHref = (topic: string, href: string) =>
+  inExam(canonicalExam(topic) ?? firstOpenExam(), href);
 
 export const facultyExams = (faculty: string) =>
   ordered.filter((e) => e.faculty === faculty);

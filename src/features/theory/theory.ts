@@ -3,10 +3,10 @@ import { allMethods, allTheories } from "content-collections";
 import { sortBy } from "es-toolkit";
 import { examOf } from "@/features/catalog/exams";
 
+export const theories = allTheories;
+
 export const theoriesOf = (examId: string) =>
-  sortBy(allTheories, [
-    (t) => examOf(examId).numberOf(t.topic) ?? Number.POSITIVE_INFINITY,
-  ]);
+  examOf(examId).topics.flatMap((topic) => getTheory(topic) ?? []);
 
 export const getTheory = (topic: string) =>
   allTheories.find((t) => t.topic === topic);

@@ -74,13 +74,21 @@ const context: ExamContext = {
   exams: [open, closed],
   links: ["rules"],
   years: [2025, 2026],
-  topics: ["algebra"],
+  bankTopics: ["algebra", "geometry"],
+  placeTopics: ["algebra"],
   topicOf: (task) => taskTopics.get(task),
 };
 
 describe("examProblem", () => {
   it.each([open, closed])("accepts $id", (exam) => {
     expect(examProblem(exam, context)).toBeUndefined();
+  });
+
+  it("accepts a sample task of a topic the exam lists", () => {
+    const listed = { ...open, topics: ["geometry", "algebra"] };
+    expect(
+      examProblem({ ...listed, sampleTask: "task-2" }, context),
+    ).toBeUndefined();
   });
 
   it.each<[string, ExamRecord, RegExp]>([
@@ -104,6 +112,21 @@ describe("examProblem", () => {
       "an exam without tests with an about page",
       { ...closed, about: open.about },
       /without tests is closed/,
+    ],
+    [
+      "a topic the bank lacks",
+      { ...open, topics: ["algebra", "physics"] },
+      /unknown topic "physics"/,
+    ],
+    [
+      "a repeated topic",
+      { ...open, topics: ["algebra", "geometry", "algebra"] },
+      /"algebra" is listed twice/,
+    ],
+    [
+      "topics without the topic of a place",
+      { ...open, topics: ["geometry"] },
+      /miss "algebra"/,
     ],
     [
       "an open exam without a label",

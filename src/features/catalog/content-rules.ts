@@ -30,6 +30,7 @@ export interface ExamRecord {
   segment: string;
   title: string;
   order: number;
+  topics?: string[];
   tests: string[];
   open: boolean;
   minutes?: number;
@@ -43,7 +44,8 @@ export interface ExamContext {
   exams: Pick<ExamRecord, "id" | "faculty" | "title" | "order">[];
   links: string[];
   years: number[];
-  topics: string[];
+  bankTopics: string[];
+  placeTopics: string[];
   topicOf: (task: string) => string | undefined;
 }
 
@@ -67,6 +69,19 @@ function closedProblem(exam: ExamRecord) {
     return "an exam without tests is closed, without about and sampleTask";
 }
 
+function topicsProblem(
+  { topics }: ExamRecord,
+  { bankTopics, placeTopics }: ExamContext,
+) {
+  if (!topics) return;
+  const unknown = topics.find((topic) => !bankTopics.includes(topic));
+  if (unknown) return `unknown topic "${unknown}"`;
+  const repeated = topics.find((topic, i) => topics.indexOf(topic) !== i);
+  if (repeated) return `the topic "${repeated}" is listed twice`;
+  const missed = placeTopics.find((topic) => !topics.includes(topic));
+  if (missed) return `topics miss "${missed}", the topic of a place`;
+}
+
 export function examProblem(exam: ExamRecord, context: ExamContext) {
   if (!/^[a-z0-9]+$/.test(exam.segment) || examPages.includes(exam.segment))
     return `"${exam.segment}" cannot be the address of an exam`;
@@ -79,6 +94,8 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   if (twin) return `"${twin.id}" has the same title or order`;
   const closed = closedProblem(exam);
   if (closed) return closed;
+  const listed = topicsProblem(exam, context);
+  if (listed) return listed;
   if (exam.open && !exam.label) return "an open exam needs a label";
   if (exam.about && !exam.open) return "only an open exam has an about page";
   const refs = [
@@ -93,7 +110,7 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   if (!sampleTask) return;
   const topic = context.topicOf(sampleTask);
   if (!topic) return `unknown task "${sampleTask}"`;
-  if (!context.topics.includes(topic))
+  if (!(exam.topics ?? context.placeTopics).includes(topic))
     return `"${sampleTask}" is not a task of a topic of the exam`;
 }
 

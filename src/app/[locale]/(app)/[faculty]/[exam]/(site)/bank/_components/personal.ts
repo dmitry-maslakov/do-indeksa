@@ -8,7 +8,7 @@ export async function loadPersonal(examId: string, topic: string) {
   const profileId = await getProfileId();
   const [statuses, starts] = await Promise.all([
     getTaskStatuses(profileId),
-    nextTasks(profileId, examId),
+    nextTasks(profileId, examId, [topic]),
   ]);
   return {
     statuses,

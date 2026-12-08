@@ -98,7 +98,7 @@ export function BankResults({
     <div className="grid grid-cols-1 items-start gap-14 lg:grid-cols-[320px_minmax(0,1fr)]">
       <aside className="sticky top-3 hidden flex-col gap-4 rounded-2xl bg-muted p-4 lg:flex">
         {tabs}
-        <BankFilters examId={examId} variant="card">
+        <BankFilters examId={examId} topic={filters.topic} variant="card">
           <FilterLabel text={t("search")}>
             <FilterSearch
               variant="card"
@@ -122,7 +122,7 @@ export function BankResults({
               active={activeFilters(filters, t, locale).length}
               count={tasks.length}
             >
-              <BankFilters examId={examId} />
+              <BankFilters examId={examId} topic={filters.topic} />
             </FiltersSheet>
           </div>
         </div>
