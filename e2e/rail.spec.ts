@@ -213,10 +213,16 @@ test("the list follows the student and offers a way back once scrolled away", as
   const { current, list, rows } = rail(page);
   await expect(current).toBeVisible();
 
-  for (let i = 0; i < 8; i++) await skip(page);
+  const height = await list.evaluate((el) => el.clientHeight);
+  const depth = async () =>
+    (await topOf(current, list)) + (await scrollTop(list));
+  for (let skips = 1; (await depth()) < height; skips++) {
+    await skip(page);
+    await settled(page, list);
+    await expect(rows).toHaveCount(skips + 6);
+  }
   await expect(current).toBeInViewport();
   await expect.poll(() => scrollTop(list)).toBeGreaterThan(0);
-  await expect.poll(() => rows.count()).toBe(14);
   await settled(page, list);
   const placed = await topOf(current, list);
   await skip(page);
