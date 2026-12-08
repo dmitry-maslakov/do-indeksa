@@ -10,11 +10,11 @@ import { canonicalHref, examAt, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
 import { examSource } from "@/features/catalog/source";
 import {
-  getTask,
+  bankOf,
   renderTask,
   taskDescription,
   taskHeading,
-  tasks,
+  taskIn,
   taskTitle,
 } from "@/features/catalog/tasks";
 import { topicLook, topicName } from "@/features/catalog/topics";
@@ -36,24 +36,27 @@ export function generateStaticParams({
 }: {
   params: { locale: string; faculty: string; exam: string };
 }) {
+  const examId = examAt(params);
   const shells =
     params.locale === routing.defaultLocale
-      ? firstTasks(examAt(params))
-      : tasks.slice(0, 1);
+      ? firstTasks(examId)
+      : bankOf(examId).tasks.slice(0, 1);
   return shells.map((t) => ({ id: t.id }));
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/bank/[id]">): Promise<Metadata> {
-  const task = getTask((await params).id);
+  const { id, ...exam } = await params;
+  const examId = examAt(exam);
+  const task = taskIn(examId, id);
   if (!task) return {};
   const meta = await getTranslations("Metadata");
   const locale = await getLocale();
   return {
-    title: taskTitle(task, locale, meta),
-    description: taskDescription(task, locale, meta),
-    ...untranslated(canonicalHref(task.topic, `/bank/${task.id}`), locale),
+    title: taskTitle(examId, task, locale, meta),
+    description: taskDescription(examId, task, locale, meta),
+    ...untranslated(canonicalHref(task, `/bank/${task.id}`), locale),
   };
 }
 
@@ -61,7 +64,8 @@ export default async function SolvePage({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/bank/[id]">) {
   const { id, ...exam } = await params;
-  const task = getTask(id);
+  const examId = examAt(exam);
+  const task = taskIn(examId, id);
   if (!task) notFound();
 
   const [locale, t, html] = await Promise.all([
@@ -70,7 +74,6 @@ export default async function SolvePage({
     renderTask(id),
   ]);
   if (!html) notFound();
-  const examId = examAt(exam);
   const personal = loadPersonal({ examId, id, topic: task.topic });
   const topic = topicName(task.topic, locale);
   const meta = {
@@ -102,7 +105,7 @@ export default async function SolvePage({
         look={topicLook(task.topic)}
       />
       <article className="flex min-w-0 max-w-task flex-1 flex-col pt-1">
-        <h1 className="sr-only">{taskHeading(task, locale, t)}</h1>
+        <h1 className="sr-only">{taskHeading(examId, task, locale, t)}</h1>
         <div className="flex min-h-10 items-start md:items-center">
           <Suspense fallback={<TaskMeta {...meta} />}>
             <TaskMeta {...meta} before={personal.then((p) => p.queue.before)} />

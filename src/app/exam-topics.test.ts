@@ -80,16 +80,16 @@ describe("an exam with a list of topics", () => {
 
 describe("canonicalHref", () => {
   it("is in the first open exam that has the topic", () => {
-    expect(canonicalHref("logarithms", "/bank/log-001")).toBe(
+    expect(canonicalHref({ topic: "logarithms" }, "/bank/log-001")).toBe(
       "/ftn/p1/bank/log-001",
     );
-    expect(canonicalHref("combinatorics", "/bank/komb-002")).toBe(
+    expect(canonicalHref({ topic: "combinatorics" }, "/bank/komb-002")).toBe(
       "/ftn/p2/bank/komb-002",
     );
   });
 
   it("is in the first open exam when none has the topic", () => {
-    expect(canonicalHref("complex-numbers", "/bank/kb-003")).toBe(
+    expect(canonicalHref({ topic: "complex-numbers" }, "/bank/kb-003")).toBe(
       "/ftn/p1/bank/kb-003",
     );
   });

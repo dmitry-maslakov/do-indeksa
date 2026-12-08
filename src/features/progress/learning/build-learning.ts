@@ -1,6 +1,6 @@
 import { memoize } from "es-toolkit";
 import { bankTopicsOf } from "@/features/catalog/exams";
-import { typesByTopic } from "@/features/catalog/tasks";
+import { bankOf } from "@/features/catalog/tasks";
 import { topicAbilities } from "./ability/starting";
 import { observe } from "./observation";
 import { taskHistory } from "./repeats/history";
@@ -43,6 +43,7 @@ function buildLearning(
     logs.firstAttempts.flatMap((attempt) => observe(attempt, now) ?? []),
     (o) => o.topic,
   );
+  const { typesByTopic } = bankOf(examId);
   const abilities = topicAbilities(bankTopicsOf(examId), observations);
   const topics = [...abilities].map(([topic, ability]) => {
     const mine = observations.get(topic) ?? [];

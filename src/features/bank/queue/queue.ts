@@ -1,8 +1,7 @@
 import "server-only";
-import { findTasks } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
-import { getTask } from "@/features/catalog/tasks";
+import { bankOf, getTask } from "@/features/catalog/tasks";
 import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { difficultyOf } from "@/features/progress/learning/types";
 import {
@@ -62,7 +61,7 @@ interface PoolInput {
 }
 
 const topicIds = (examId: string, topic: string) =>
-  findTasks(examId, { topic }).map((t) => t.id);
+  bankOf(examId).idsByTopic.get(topic) ?? [];
 
 const poolOf = (ids: string[]) =>
   ids.flatMap((id): Candidate[] => {

@@ -1,4 +1,5 @@
 import type { Task } from "content-collections";
+import { range } from "es-toolkit";
 import { describe, expect, it, vi } from "vitest";
 import { searchBank } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
@@ -55,6 +56,10 @@ vi.mock("content-collections", async (importOriginal) => {
       ...tasks("logarithms", "log", [1, 2]),
       ...tasks("trigonometry", "trig", [1]),
       ...tasks("combinatorics", "komb", [1]),
+      ...tasks("trigonometry", "foreign", [1]).map((task) => ({
+        ...task,
+        exams: ["ftn-chosen"],
+      })),
     ],
     allTests: [
       ...content.allTests,
@@ -81,6 +86,17 @@ describe("a test whose places have no topics", () => {
     expect(levels).toHaveLength(4);
     expect(ids.filter((id) => of(id).topic === "logarithms")).toHaveLength(2);
     expect(ids.filter((id) => of(id).topic === "trigonometry")).toHaveLength(2);
+  });
+
+  it("leaves out a task for another exam", () => {
+    const drawn = range(50).flatMap(
+      (seed) => composeTaskIds(exam, full, String(seed)).ids,
+    );
+    const swapped = swapIds(exam, ["trig1-1", "trig2-1"]).flat();
+    expect(drawn).toContain("trig1-1");
+    expect([...drawn, ...swapped].filter((id) => id?.startsWith("f"))).toEqual(
+      [],
+    );
   });
 
   it("is the same for a seed", () => {

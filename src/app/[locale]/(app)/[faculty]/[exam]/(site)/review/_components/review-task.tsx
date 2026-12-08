@@ -103,16 +103,19 @@ export function ReviewTask({
           className="2xl:col-start-2 2xl:row-span-3 2xl:row-start-1 2xl:self-start 2xl:rounded-2xl 2xl:bg-muted 2xl:p-5"
         />
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 self-start">
-          <Link
-            href={`/bank/${entry.taskId}`}
-            target="_blank"
-            rel="noopener"
-            data-intent={intentOf({ via: "review", placement: "review_row" })}
-            className="inline-flex items-center gap-1 rounded-sm font-semibold text-muted-foreground text-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {t("toBank")}
-            <ArrowUpRightIcon aria-hidden className="size-4" />
-          </Link>
+          {entry.href && (
+            <Link
+              exam={null}
+              href={entry.href}
+              target="_blank"
+              rel="noopener"
+              data-intent={intentOf({ via: "review", placement: "review_row" })}
+              className="inline-flex items-center gap-1 rounded-sm font-semibold text-muted-foreground text-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {t("toBank")}
+              <ArrowUpRightIcon aria-hidden className="size-4" />
+            </Link>
+          )}
           <Link
             href={`/bank/similar/${entry.taskId}`}
             prefetch={false}

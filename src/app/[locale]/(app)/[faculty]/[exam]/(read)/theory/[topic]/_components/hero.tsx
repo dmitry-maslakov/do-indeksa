@@ -32,8 +32,8 @@ export function TopicHero({
   const locale = useLocale();
   const number = examOf(examId).numberOf(topic);
   const counts = t("counts", {
-    sections: getTheory(topic)?.sections.length ?? 0,
-    methods: methodsOf(topic).length,
+    sections: getTheory(examId, topic)?.sections.length ?? 0,
+    methods: methodsOf(examId, topic).length,
   });
 
   return (

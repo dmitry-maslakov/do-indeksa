@@ -1,6 +1,6 @@
 import "server-only";
 import { allTasks, allVariants, type Task } from "content-collections";
-import { sumBy } from "es-toolkit";
+import { memoize, sumBy, uniq } from "es-toolkit";
 import { truncate } from "es-toolkit/compat";
 import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
@@ -15,7 +15,8 @@ import {
   pickOf,
   type RenderedChoice,
 } from "./choice";
-import { examOf } from "./exams";
+import { servesExam } from "./exam-content";
+import { canonicalExam, examOf, inExam, testForm } from "./exams";
 import { type AnswerForm, inForm, servesTest } from "./forms";
 import { type Level, levelOf } from "./level";
 import {
@@ -64,35 +65,44 @@ export const tasks = [...byForm.written.values()].filter(
   (t) => !unreleased.has(t.id),
 );
 
-const ordinals = new Map(
-  Array.from(
-    Map.groupBy(
-      allTasks.filter((t) => !examSource(t.source)),
-      (t) => t.topic,
-    ).values(),
-  ).flatMap((group) => group.map((t, i) => [t.id, i + 1] as const)),
-);
+export function taskIn(examId: string, id: string) {
+  const task = getTask(id);
+  return task && servesExam(examId, task) ? task : undefined;
+}
 
-const byTopic = Map.groupBy(tasks, (t) => t.topic);
+export function taskHref(examId: string, id: string) {
+  const task = getTask(id);
+  const exam =
+    task && (servesExam(examId, task) ? examId : canonicalExam(task));
+  return exam && inExam(exam, `/bank/${id}`);
+}
 
-export const idsByTopic = new Map(
-  Array.from(byTopic, ([topic, group]) => [topic, group.map((t) => t.id)]),
-);
+export const bankOf = memoize((examId: string) => {
+  const form = testForm(examId);
+  const own = tasks.filter((t) => servesExam(examId, t));
+  const byTopic = Map.groupBy(own, (t) => t.topic);
+  const perTopic = (pick: (group: Task[]) => string[]) =>
+    new Map(Array.from(byTopic, ([topic, group]) => [topic, pick(group)]));
+  const idsOf = (group: Task[]) => group.map((t) => t.id);
+  return {
+    tasks: own,
+    idsByTopic: perTopic(idsOf),
+    testIdsByTopic: perTopic((group) =>
+      idsOf(group).filter((id) => servesTest(form, getTask(id, form))),
+    ),
+    typesByTopic: perTopic((group) => uniq(group.map((t) => t.type))),
+  };
+});
 
-export const testIdsByTopic = (answers: AnswerForm) =>
-  new Map(
-    Array.from(idsByTopic, ([topic, ids]) => [
-      topic,
-      ids.filter((id) => servesTest(answers, getTask(id, answers))),
-    ]),
+const ordinalsOf = memoize((examId: string) => {
+  const ours = allTasks.filter(
+    (t) => servesExam(examId, t) && !examSource(t.source),
   );
-
-export const typesByTopic = new Map(
-  Array.from(byTopic, ([topic, group]) => [
-    topic,
-    [...new Set(group.map((t) => t.type))],
-  ]),
-);
+  const groups = [...Map.groupBy(ours, (t) => t.topic).values()];
+  return new Map(
+    groups.flatMap((group) => group.map((t, i) => [t.id, i + 1] as const)),
+  );
+});
 
 export function taskFacts(examId: string, id: string, form?: AnswerForm) {
   const task = getTask(id, form);
@@ -258,6 +268,7 @@ const cut = (text: string, length: number) =>
   truncate(text, { length, separator: " ", omission: "…" });
 
 function heading(
+  examId: string,
   task: Task,
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
@@ -269,7 +280,7 @@ function heading(
     const place = meta("examTaskPlace", { year, position: exam.position });
     return { place, subject: topic };
   }
-  const number = ordinals.get(task.id);
+  const number = ordinalsOf(examId).get(task.id);
   if (number === undefined) throw new Error(`unknown task ${task.id}`);
   return {
     place: meta("taskPlace", { topic, number }),
@@ -278,27 +289,30 @@ function heading(
 }
 
 export function taskHeading(
+  examId: string,
   task: Task,
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
 ) {
-  return meta("task", heading(task, locale, meta));
+  return meta("task", heading(examId, task, locale, meta));
 }
 
 export function taskTitle(
+  examId: string,
   task: Task,
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
 ) {
-  return cut(taskHeading(task, locale, meta), titleLength);
+  return cut(taskHeading(examId, task, locale, meta), titleLength);
 }
 
 export function taskDescription(
+  examId: string,
   task: Task,
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
 ) {
-  const { place } = heading(task, locale, meta);
+  const { place } = heading(examId, task, locale, meta);
   return cut(
     meta("taskDescription", {
       place,

@@ -17,10 +17,13 @@ import { answerProblem, parseMath } from "./src/features/catalog/checker";
 import { choiceResult, optionLetters } from "./src/features/catalog/choice";
 import {
   examProblem,
+  examsProblem,
   facultyProblem,
+  methodProblem,
   placeProblem,
   placesProblem,
   taskProblem,
+  testTaskProblem,
   variantProblem,
 } from "./src/features/catalog/content-rules";
 import { answerForms, servesTest } from "./src/features/catalog/forms";
@@ -96,6 +99,11 @@ const pairOf = (path: string) => {
   return { faculty, name };
 };
 
+const withIds = <T extends { _meta: { path: string } }>(files: T[]) =>
+  files.map((file) => ({ ...file, id: file._meta.path }));
+
+const examList = z.array(z.string()).min(1).optional();
+
 const namesOf = (files: { _meta: { path: string } }[], faculty: string) =>
   files
     .map((file) => pairOf(file._meta.path))
@@ -133,6 +141,7 @@ const tasks = defineCollection({
     hints: z.array(z.string().min(1)).max(3).default([]),
     solution: z.string().min(1),
     type: z.string().min(1),
+    exams: examList,
   }),
   transform: async (
     { content, answer, check, choice, hints, solution, ...task },
@@ -144,6 +153,8 @@ const tasks = defineCollection({
     if (!topic.types.includes(task.type)) {
       throw new Error(`${origin}: unknown type "${task.type}"`);
     }
+    const unfit = examsProblem(task, withIds(documents(exams)));
+    if (unfit) throw new Error(`${origin}: ${unfit}`);
     const unanswerable = taskProblem({ answer, check, choice });
     if (unanswerable) throw new Error(`${origin}: ${unanswerable}`);
     const markup = check?.map(markupOf) ?? [];
@@ -228,8 +239,8 @@ const taskIds = defineCollection({
   name: "taskIds",
   directory: `${root}/tasks`,
   include: "*.md",
-  schema: z.object({ content: z.string() }),
-  transform: (task) => ({ id: task._meta.path }),
+  schema: z.object({ content: z.string(), exams: examList }),
+  transform: ({ _meta, exams }) => ({ id: _meta.path, exams }),
 });
 
 const faculties = defineCollection({
@@ -398,16 +409,12 @@ const exams = defineCollection({
     const problem = examProblem(
       { ...exam, id, segment },
       {
-        exams: (await collection.documents()).map((e) => ({
-          ...e,
-          id: e._meta.path,
-        })),
+        exams: withIds(await collection.documents()),
         links: Object.keys(links ?? {}),
         years: namesOf(documents(admissionYears), faculty).map(Number),
         bankTopics: documents(topics).map((t) => t._meta.path),
         placeTopics: topicsOf(positions),
-        topicOf: (task) =>
-          documents(tasks).find((t) => t._meta.path === task)?.topic,
+        taskOf: (task) => documents(tasks).find((t) => t._meta.path === task),
       },
     );
     if (problem) throw new Error(`${origin}: ${problem}`);
@@ -600,9 +607,7 @@ const admissions = defineCollection({
         Number(year) ===
         Math.max(...namesOf(documents(admissionYears), faculty).map(Number)),
       programs: namesOf(documents(programs), faculty),
-      exams: documents(exams)
-        .filter((e) => e.faculty === faculty)
-        .map((e) => ({ ...e, id: e._meta.path })),
+      exams: withIds(documents(exams)).filter((e) => e.faculty === faculty),
     });
     if (problem) throw new Error(`${origin}: ${problem}`);
     await renders(
@@ -654,10 +659,8 @@ const variants = defineCollection({
     const week = variant.kind === "weekly" ? weekOf(id, origin) : undefined;
     const test = documents(tests).find((t) => t._meta.path === variant.test);
     if (!test) throw new Error(`${origin}: unknown test "${variant.test}"`);
-    const tasksById = new Map(documents(tasks).map((t) => [t._meta.path, t]));
-    const topicLists = documents(exams)
-      .filter((e) => e.tests.includes(variant.test))
-      .map((e) => e.topics ?? []);
+    const tasksById = new Map(withIds(documents(tasks)).map((t) => [t.id, t]));
+    const examRecords = withIds(documents(exams));
     if (variant.taskIds.length !== test.positions.length) {
       throw new Error(`${origin}: expected ${test.positions.length} tasks`);
     }
@@ -670,6 +673,8 @@ const variants = defineCollection({
       if (!servesTest(test.answers, task)) {
         throw new Error(`${origin}: "${taskId}" has no options`);
       }
+      const foreign = testTaskProblem(variant.test, task, examRecords);
+      if (foreign) throw new Error(`${origin}: ${foreign}`);
       const source = examSource(task.source);
       if (
         variant.kind === "official" &&
@@ -684,7 +689,7 @@ const variants = defineCollection({
         throw new Error(`${origin}: task ${i + 1} is named ${id}-NN`);
       }
       const place = test.positions[i];
-      const misplaced = place && placeProblem(place, task, topicLists);
+      const misplaced = place && placeProblem(place, task);
       if (misplaced) throw new Error(`${origin}: "${taskId}" ${misplaced}`);
       if (week && place && "topic" in place && task.difficulty < 3) {
         throw new Error(`${origin}: "${taskId}" is easier than difficulty 3`);
@@ -709,7 +714,7 @@ const theories = defineCollection({
   name: "theories",
   directory: theoryRoot,
   include: "*/index.md",
-  schema: z.object({ content: z.string().min(1) }),
+  schema: z.object({ content: z.string().min(1), exams: examList }),
   transform: async (theory, { documents, cache }) => {
     const { content, _meta } = theory;
     const origin = _meta.filePath;
@@ -717,6 +722,11 @@ const theories = defineCollection({
     if (!documents(topics).some((t) => t._meta.path === topic)) {
       throw new Error(`${origin}: unknown topic "${topic}"`);
     }
+    const unfit = examsProblem(
+      { topic, exams: theory.exams },
+      withIds(documents(exams)),
+    );
+    if (unfit) throw new Error(`${origin}: ${unfit}`);
     await cache(content, (source) =>
       renderMarkdown(source, origin, theoryMarkdown).then(() => true),
     );
@@ -749,14 +759,18 @@ const methods = defineCollection({
     name: z.string().min(1),
     when: z.string().min(1),
     order: z.number().int(),
+    exams: examList,
     content: z.string().min(1),
   }),
   transform: async (method, { documents, cache }) => {
     const origin = method._meta.filePath;
     const { topic, slug } = methodParts(method._meta.path);
-    if (!documents(theories).some((t) => t._meta.directory === topic)) {
-      throw new Error(`${origin}: no theory for topic "${topic}"`);
-    }
+    const theory = documents(theories).find((t) => t._meta.directory === topic);
+    if (!theory) throw new Error(`${origin}: no theory for topic "${topic}"`);
+    const unfit =
+      examsProblem({ ...method, topic }, withIds(documents(exams))) ??
+      methodProblem(method, theory);
+    if (unfit) throw new Error(`${origin}: ${unfit}`);
     await cache([method.name, method.when], (sources) =>
       Promise.all(sources.map((s) => renderMarkdown(s, origin))).then(
         () => true,
@@ -765,7 +779,7 @@ const methods = defineCollection({
     await cache(method.content, (source) =>
       renderMarkdown(source, origin, theoryMarkdown).then(() => true),
     );
-    return { ...method, topic, slug };
+    return { ...method, topic, slug, exams: method.exams ?? theory.exams };
   },
 });
 
@@ -773,16 +787,16 @@ const theoryIds = defineCollection({
   name: "theoryIds",
   directory: theoryRoot,
   include: "*/index.md",
-  schema: z.object({ content: z.string() }),
-  transform: (theory) => ({ id: theory._meta.directory }),
+  schema: z.object({ content: z.string(), exams: examList }),
+  transform: ({ _meta, exams }) => ({ id: _meta.directory, exams }),
 });
 
 const methodSlugs = defineCollection({
   name: "methodSlugs",
   directory: theoryRoot,
   include: "*/methods/*.md",
-  schema: z.object({ content: z.string() }),
-  transform: (method) => methodParts(method._meta.path),
+  schema: z.object({ content: z.string(), exams: examList }),
+  transform: ({ _meta, exams }) => ({ ...methodParts(_meta.path), exams }),
 });
 
 export default defineConfig({

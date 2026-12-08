@@ -3,7 +3,7 @@ import { memoize, orderBy } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
 import { examSource } from "@/features/catalog/source";
-import { summarize, type TaskSummary, tasks } from "@/features/catalog/tasks";
+import { bankOf, summarize, type TaskSummary } from "@/features/catalog/tasks";
 import type { TaskStatuses } from "@/features/progress/status";
 import { fold } from "@/lib/text";
 import type { bankParsers } from "./params";
@@ -19,7 +19,7 @@ interface Entry {
 
 const ordersOf = memoize((examId: string) => {
   const { topics, placeTopics } = examOf(examId);
-  const entries: Entry[] = tasks.map((task) => ({
+  const entries: Entry[] = bankOf(examId).tasks.map((task) => ({
     summary: summarize(examId, task),
     text: fold(`${task.id} ${task.text} ${task.source}`),
     exam: examSource(task.source) !== null,

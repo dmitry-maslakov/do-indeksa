@@ -7,6 +7,7 @@ import type { Segment } from "@/lib/strip";
 
 export interface ReviewEntry {
   taskId: string;
+  href?: string;
   number: number;
   topicName: string;
   statement: string;

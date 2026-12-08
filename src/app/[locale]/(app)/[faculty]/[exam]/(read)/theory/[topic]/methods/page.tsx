@@ -19,8 +19,10 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]/methods">): Promise<Metadata> {
-  const { topic } = await params;
-  if (!getTheory(topic)) return {};
+  const { topic, ...exam } = await params;
+  const examId = examAt(exam);
+  const theory = getTheory(examId, topic);
+  if (!theory) return {};
   const [meta, locale] = await Promise.all([
     getTranslations("Metadata"),
     getLocale(),
@@ -30,11 +32,11 @@ export async function generateMetadata({
     title: meta("theoryMethods", { topic: name }),
     description: meta("theoryMethodsDescription", {
       topic: name,
-      methods: methodsOf(topic)
+      methods: methodsOf(examId, topic)
         .map((m) => headline(m.name))
         .join(", "),
     }),
-    ...untranslated(canonicalHref(topic, `/theory/${topic}/methods`), locale),
+    ...untranslated(canonicalHref(theory, `/theory/${topic}/methods`), locale),
   };
 }
 
@@ -42,9 +44,10 @@ export default async function MethodsPage({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]/methods">) {
   const { topic, ...exam } = await params;
-  if (!getTheory(topic)) notFound();
+  const examId = examAt(exam);
+  if (!getTheory(examId, topic)) notFound();
   const t = await getTranslations("Theory");
-  const methods = methodsOf(topic);
+  const methods = methodsOf(examId, topic);
 
   return (
     <>
@@ -54,7 +57,7 @@ export default async function MethodsPage({
         page="methods"
         className="flex flex-col gap-5.5 md:gap-10"
       >
-        <TopicHero examId={examAt(exam)} topic={topic} />
+        <TopicHero examId={examId} topic={topic} />
         <PhoneTabs topic={topic} methods={methods.length} active="methods" />
         <ul className="flex flex-col gap-2">
           {methods.map((m) => (

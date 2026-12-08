@@ -17,8 +17,8 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]">): Promise<Metadata> {
-  const { topic } = await params;
-  const theory = getTheory(topic);
+  const { topic, ...exam } = await params;
+  const theory = getTheory(examAt(exam), topic);
   if (!theory) return {};
   const [meta, locale] = await Promise.all([
     getTranslations("Metadata"),
@@ -31,7 +31,7 @@ export async function generateMetadata({
       topic: name,
       sections: theory.sections.map((s) => s.title).join(", "),
     }),
-    ...untranslated(canonicalHref(topic, `/theory/${topic}`), locale),
+    ...untranslated(canonicalHref(theory, `/theory/${topic}`), locale),
   };
 }
 
@@ -39,7 +39,8 @@ export default async function TheoryTopicPage({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]">) {
   const { topic, ...exam } = await params;
-  const theory = getTheory(topic);
+  const examId = examAt(exam);
+  const theory = getTheory(examId, topic);
   if (!theory) notFound();
   const t = await getTranslations("Theory");
 
@@ -51,10 +52,10 @@ export default async function TheoryTopicPage({
         page="topic"
         className="flex flex-col gap-7.5 md:gap-10"
       >
-        <TopicHero examId={examAt(exam)} topic={topic} />
+        <TopicHero examId={examId} topic={topic} />
         <PhoneTabs
           topic={topic}
-          methods={methodsOf(topic).length}
+          methods={methodsOf(examId, topic).length}
           active="theory"
         />
         <TheoryMarkdown

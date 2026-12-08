@@ -4,10 +4,13 @@ import {
   type ExamContext,
   type ExamRecord,
   examProblem,
+  examsProblem,
   facultyProblem,
+  methodProblem,
   placeProblem,
   placesProblem,
   taskProblem,
+  testTaskProblem,
   variantProblem,
 } from "./content-rules";
 
@@ -69,9 +72,10 @@ const closed: ExamRecord = {
   summary: "Opis",
 };
 
-const taskTopics = new Map([
-  ["task-1", "algebra"],
-  ["task-2", "geometry"],
+const tasks = new Map([
+  ["task-1", { topic: "algebra" }],
+  ["task-2", { topic: "geometry" }],
+  ["task-3", { topic: "algebra", exams: ["uni-m2"] }],
 ]);
 
 const context: ExamContext = {
@@ -80,7 +84,7 @@ const context: ExamContext = {
   years: [2025, 2026],
   bankTopics: ["algebra", "geometry"],
   placeTopics: ["algebra"],
-  topicOf: (task) => taskTopics.get(task),
+  taskOf: (id) => tasks.get(id),
 };
 
 describe("examProblem", () => {
@@ -163,7 +167,12 @@ describe("examProblem", () => {
     [
       "a sample task of another topic",
       { ...open, sampleTask: "task-2" },
-      /not a task of a topic/,
+      /not a task of the exam/,
+    ],
+    [
+      "a sample task of another exam",
+      { ...open, sampleTask: "task-3" },
+      /not a task of the exam/,
     ],
     [
       "a sample task that does not exist",
@@ -172,6 +181,70 @@ describe("examProblem", () => {
     ],
   ])("rejects %s", (_, exam, message) => {
     expect(examProblem(exam, context)).toMatch(message);
+  });
+});
+
+const known = [
+  { ...open, topics: ["algebra"] },
+  { ...closed, tests: ["uni-math", "uni-logic"] },
+];
+
+describe("examsProblem", () => {
+  it.each([
+    { topic: "geometry" },
+    { topic: "algebra", exams: ["uni-m1"] },
+    { topic: "algebra", exams: ["uni-m1", "uni-m2"] },
+    { topic: "geometry", exams: ["uni-m2"] },
+  ])("accepts %j", (content) => {
+    expect(examsProblem(content, known)).toBeUndefined();
+  });
+
+  it("rejects an unknown exam", () => {
+    const content = { topic: "algebra", exams: ["uni-m1", "uni-m9"] };
+    expect(examsProblem(content, known)).toMatch(/unknown exam "uni-m9"/);
+  });
+
+  it("rejects an exam without the topic", () => {
+    const content = { topic: "geometry", exams: ["uni-m1"] };
+    expect(examsProblem(content, known)).toMatch(
+      /"uni-m1" has no topic "geometry"/,
+    );
+  });
+});
+
+describe("methodProblem", () => {
+  it("accepts a method for some exams of its theory", () => {
+    const method = { exams: ["uni-m1"] };
+    expect(methodProblem(method, {})).toBeUndefined();
+    expect(methodProblem({}, method)).toBeUndefined();
+    expect(
+      methodProblem(method, { exams: ["uni-m1", "uni-m2"] }),
+    ).toBeUndefined();
+  });
+
+  it("rejects a method for an exam that its theory is not for", () => {
+    expect(
+      methodProblem({ exams: ["uni-m1", "uni-m2"] }, { exams: ["uni-m1"] }),
+    ).toMatch(/not for "uni-m2"/);
+  });
+});
+
+describe("testTaskProblem", () => {
+  const task = { id: "task-1", topic: "algebra" };
+
+  it("accepts a task that every exam of the test has", () => {
+    expect(testTaskProblem("uni-math", task, known)).toBeUndefined();
+    const named = { ...task, exams: ["uni-m2"] };
+    expect(testTaskProblem("uni-logic", named, known)).toBeUndefined();
+  });
+
+  it.each([
+    ["for another exam", { ...task, exams: ["uni-m2"] }],
+    ["of a topic the exam lacks", { ...task, topic: "geometry" }],
+  ])("rejects a task %s", (_, other) => {
+    expect(testTaskProblem("uni-math", other, known)).toMatch(
+      /"task-1" is not a task of "uni-m1"/,
+    );
   });
 });
 
@@ -231,17 +304,15 @@ describe("placesProblem", () => {
 });
 
 describe("placeProblem", () => {
-  const task = { topic: "algebra", difficulty: 3 };
+  const task = { difficulty: 3 };
 
   it("takes any task on a place with a topic", () => {
-    expect(placeProblem({ topic: "geometry" }, task, [])).toBeUndefined();
+    expect(placeProblem({ topic: "geometry" }, task)).toBeUndefined();
   });
 
-  it("takes a task of the place's difficulty and the exam's topics", () => {
-    const place = { difficulty: [3, 4] };
-    expect(placeProblem(place, task, [["algebra"]])).toBeUndefined();
-    expect(placeProblem(place, task, [["geometry"]])).toMatch(/not of a topic/);
-    expect(placeProblem({ difficulty: [1, 2] }, task, [["algebra"]])).toBe(
+  it("takes a task of the place's difficulty", () => {
+    expect(placeProblem({ difficulty: [3, 4] }, task)).toBeUndefined();
+    expect(placeProblem({ difficulty: [1, 2] }, task)).toBe(
       "is not of difficulty 1 or 2",
     );
   });

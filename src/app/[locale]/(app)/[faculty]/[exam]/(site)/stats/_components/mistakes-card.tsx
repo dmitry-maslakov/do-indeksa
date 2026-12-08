@@ -9,6 +9,7 @@ import { Link } from "@/i18n/navigation";
 interface MistakeRow {
   topic: string;
   name: string;
+  own: boolean;
   tasks: number;
   wrong: number;
   minutes: number;
@@ -62,13 +63,17 @@ export function MistakesCard({ rows }: { rows: MistakeRow[] }) {
               {visible.map((row) => (
                 <tr key={row.topic} className="border-t">
                   <th scope="row" className="py-2.5 pr-2 text-left font-medium">
-                    <Link
-                      href={`/bank/start/${row.topic}`}
-                      prefetch={false}
-                      className="rounded-sm outline-none hover:underline hover:underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      {row.name}
-                    </Link>
+                    {row.own ? (
+                      <Link
+                        href={`/bank/start/${row.topic}`}
+                        prefetch={false}
+                        className="rounded-sm outline-none hover:underline hover:underline-offset-3 focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        {row.name}
+                      </Link>
+                    ) : (
+                      row.name
+                    )}
                   </th>
                   <td className={`${cell} text-muted-foreground`}>
                     {row.tasks}

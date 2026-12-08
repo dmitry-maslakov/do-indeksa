@@ -2,6 +2,7 @@ import { isEqual, range, zipWith } from "es-toolkit";
 import { routing } from "@/i18n/routing";
 import { legacyPages } from "@/lib/legacy-addresses";
 import { type Choice, choiceProblem } from "./choice";
+import { type ExamContent, isOwn, servesExam } from "./exam-content";
 import { type Place, rankedOf } from "./places";
 
 export type Ref = { cycle: number; section?: string } | { link: string };
@@ -49,7 +50,7 @@ export interface ExamContext {
   years: number[];
   bankTopics: string[];
   placeTopics: string[];
-  topicOf: (task: string) => string | undefined;
+  taskOf: (id: string) => ExamContent | undefined;
 }
 
 function refProblem(ref: Ref, { links, years }: ExamContext) {
@@ -115,10 +116,38 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   }
   const { sampleTask } = exam;
   if (!sampleTask) return;
-  const topic = context.topicOf(sampleTask);
-  if (!topic) return `unknown task "${sampleTask}"`;
-  if (!(exam.topics ?? context.placeTopics).includes(topic))
-    return `"${sampleTask}" is not a task of a topic of the exam`;
+  const task = context.taskOf(sampleTask);
+  if (!task) return `unknown task "${sampleTask}"`;
+  const { id, topics = context.placeTopics } = exam;
+  if (!isOwn({ id, topics }, task))
+    return `"${sampleTask}" is not a task of the exam`;
+}
+
+export function examsProblem(
+  { topic, exams = [] }: ExamContent,
+  known: Pick<ExamRecord, "id" | "topics">[],
+) {
+  for (const id of exams) {
+    const exam = known.find((e) => e.id === id);
+    if (!exam) return `unknown exam "${id}"`;
+    if (!isOwn(exam, { topic })) return `"${id}" has no topic "${topic}"`;
+  }
+}
+
+type Listed = Pick<ExamContent, "exams">;
+
+export function methodProblem({ exams = [] }: Listed, theory: Listed) {
+  const missed = exams.find((id) => !servesExam(id, theory));
+  if (missed) return `the theory of the topic is not for "${missed}"`;
+}
+
+export function testTaskProblem(
+  test: string,
+  task: ExamContent & { id: string },
+  exams: Pick<ExamRecord, "id" | "topics" | "tests">[],
+) {
+  const exam = exams.find((e) => e.tests.includes(test) && !isOwn(e, task));
+  if (exam) return `"${task.id}" is not a task of "${exam.id}"`;
 }
 
 export function taskProblem({
@@ -158,16 +187,10 @@ export function placesProblem(places: Place[]) {
     return "places without topics go from easy to hard";
 }
 
-export function placeProblem(
-  place: Place,
-  task: { topic: string; difficulty: number },
-  topicLists: string[][],
-) {
+export function placeProblem(place: Place, task: { difficulty: number }) {
   if ("topic" in place) return;
   if (!place.difficulty.includes(task.difficulty))
     return `is not of difficulty ${place.difficulty.join(" or ")}`;
-  if (topicLists.some((topics) => !topics.includes(task.topic)))
-    return "is not of a topic of the exam";
 }
 
 export function variantProblem(variant: {
