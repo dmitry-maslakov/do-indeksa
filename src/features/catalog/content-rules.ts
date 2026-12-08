@@ -1,6 +1,8 @@
+import { isEqual, range, zipWith } from "es-toolkit";
 import { routing } from "@/i18n/routing";
 import { legacyPages } from "@/lib/legacy-addresses";
 import { type Choice, choiceProblem } from "./choice";
+import { type Place, rankedOf } from "./places";
 
 export type Ref = { cycle: number; section?: string } | { link: string };
 
@@ -71,10 +73,14 @@ function closedProblem(exam: ExamRecord) {
 }
 
 function topicsProblem(
-  { topics }: ExamRecord,
+  { topics, tests }: ExamRecord,
   { bankTopics, placeTopics }: ExamContext,
 ) {
-  if (!topics) return;
+  if (!topics) {
+    if (tests.length > 0 && placeTopics.length === 0)
+      return "an exam whose places have no topics lists its topics";
+    return;
+  }
   const unknown = topics.find((topic) => !bankTopics.includes(topic));
   if (unknown) return `unknown topic "${unknown}"`;
   const repeated = topics.find((topic, i) => topics.indexOf(topic) !== i);
@@ -129,6 +135,39 @@ export function taskProblem({
   if (!check && answer) return "a choice task shows its correct options";
   const problem = choice && choiceProblem(choice);
   return problem && `choice: ${problem}`;
+}
+
+const climbs = (values: number[]) =>
+  values.every((value, i) => value >= (values[i - 1] ?? value));
+
+export function placesProblem(places: Place[]) {
+  const ranks = rankedOf(places).map((p) => p.difficulty);
+  if (ranks.length === 0) return;
+  if (ranks.length < places.length)
+    return "either every place has a topic or none has";
+  const lows = ranks.map((r) => Math.min(...r));
+  const highs = ranks.map((r) => Math.max(...r));
+  if (
+    !isEqual(
+      ranks,
+      zipWith(lows, highs, (low, high) => range(low, high + 1)),
+    )
+  )
+    return "the difficulties of a place go up one by one";
+  if (![lows, highs].every(climbs))
+    return "places without topics go from easy to hard";
+}
+
+export function placeProblem(
+  place: Place,
+  task: { topic: string; difficulty: number },
+  topicLists: string[][],
+) {
+  if ("topic" in place) return;
+  if (!place.difficulty.includes(task.difficulty))
+    return `is not of difficulty ${place.difficulty.join(" or ")}`;
+  if (topicLists.some((topics) => !topics.includes(task.topic)))
+    return "is not of a topic of the exam";
 }
 
 export function variantProblem(variant: {

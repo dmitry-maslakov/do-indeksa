@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { uniq } from "es-toolkit";
 import { useLocale, useTranslations } from "next-intl";
 import { ProgressBar } from "@/components/progress-bar";
 import { examOf } from "@/features/catalog/exams";
@@ -20,8 +21,13 @@ const demo: { state: TopicState; fill: number }[] = [
 const stateAt = (i: number) =>
   demo[i] ?? { state: "notStarted" as const, fill: 0 };
 
+export function sampleTopics(sample: string) {
+  const { placeTopics, topics } = examOf(sample);
+  return placeTopics.length > 0 ? uniq(placeTopics) : topics;
+}
+
 export const stuckTopic = (sample: string) =>
-  examOf(sample).positions[demo.findIndex((d) => d.state === "warming")]?.topic;
+  sampleTopics(sample)[demo.findIndex((d) => d.state === "warming")];
 
 export function TopicMapSample({ sample }: { sample: string }) {
   const t = useTranslations("Home");
@@ -35,11 +41,11 @@ export function TopicMapSample({ sample }: { sample: string }) {
       <span className="mb-1 block font-semibold text-base leading-6.5 lg:text-lg">
         {t("topicMap")}
       </span>
-      {examOf(sample).positions.map(({ number, topic }, i) => {
+      {sampleTopics(sample).map((topic, i) => {
         const { state, fill } = stateAt(i);
         return (
           <span
-            key={number}
+            key={topic}
             className="flex items-center gap-3 border-b py-2.5 text-sm lg:gap-3.5 lg:py-3 lg:text-[15px] lg:leading-5"
           >
             <TopicIcon {...topicLook(topic)} size="md" />

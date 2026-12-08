@@ -40,14 +40,16 @@ export function BankFilters({
         ))}
       </FilterSelect>
       {children}
-      <FilterSelect name="number" label={t("number")} variant={variant}>
-        <NativeSelectOption value="">{t("any")}</NativeSelectOption>
-        {exam.positions.map((p) => (
-          <NativeSelectOption key={p.number} value={p.number}>
-            {t("position", { number: p.number })}
-          </NativeSelectOption>
-        ))}
-      </FilterSelect>
+      {exam.placeTopics.length > 0 && (
+        <FilterSelect name="number" label={t("number")} variant={variant}>
+          <NativeSelectOption value="">{t("any")}</NativeSelectOption>
+          {exam.positions.map((p) => (
+            <NativeSelectOption key={p.number} value={p.number}>
+              {t("position", { number: p.number })}
+            </NativeSelectOption>
+          ))}
+        </FilterSelect>
+      )}
       <FilterSelect name="source" label={t("source")} variant={variant}>
         <NativeSelectOption value="">{t("allSources")}</NativeSelectOption>
         {sources.map((source) => (

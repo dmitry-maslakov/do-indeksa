@@ -36,17 +36,17 @@ export async function Bank({
   offset = 0,
   searchParams,
 }: BankProps) {
-  const filters = { ...(await loadBankFilters(searchParams)), topic };
-  if (offset > 0 && !pagedTopic(filters)) {
+  const { topics, placeTopics } = examOf(examId);
+  const loaded = await loadBankFilters(searchParams);
+  const number = placeTopics.length > 0 ? loaded.number : null;
+  const filters = { ...loaded, topic, number };
+  if ((offset > 0 && !pagedTopic(filters)) || number !== loaded.number) {
     redirect({
       href: inExam(examId, bankHref(filters)),
       locale: await getLocale(),
     });
   }
-  const personal = loadPersonal(
-    examId,
-    topic ?? examOf(examId).positions[0]?.topic ?? "",
-  );
+  const personal = loadPersonal(examId, topic ?? topics[0] ?? "");
   const statuses = filters.status ? (await personal).statuses : undefined;
 
   return (
@@ -79,7 +79,7 @@ export function BankResults({
   const locale = useLocale();
   const search = serializeBankFilters(filters);
   const pending = !personal;
-  const start = `/bank/start/${filters.topic ?? examOf(examId).positions[0]?.topic}`;
+  const start = `/bank/start/${filters.topic ?? examOf(examId).topics[0]}`;
   const list = bankHref(filters);
   const tabs = (
     <Suspense

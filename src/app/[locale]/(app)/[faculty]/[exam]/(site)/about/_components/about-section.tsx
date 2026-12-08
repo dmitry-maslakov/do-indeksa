@@ -31,6 +31,8 @@ export function AboutSection({
 
 export const listClass = "border-t [&>li]:border-b";
 
+export const nameClass = "font-medium underline-offset-3 group-hover:underline";
+
 export const actionClass =
   "inline-flex min-h-11 items-center font-medium text-[15px] text-data underline-offset-3 hover:underline";
 

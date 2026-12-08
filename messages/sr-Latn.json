@@ -573,7 +573,7 @@
   },
   "ExamAbout": {
     "metaTitle": "{short} {exam} prijemni iz {subject, select, math {matematike} physics {fizike} other {logike}}: oblasti, bodovanje i stari prijemni",
-    "metaDescription": "Prijemni {exam} na {short}-u u {city}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {hours, plural, one {# sat} few {# sata} other {# sati}}, do {points} bodova{grading, select, method {, boduje se postupak} other {}}. Oblasti po zadacima i prijemni {from}–{to} sa rešenjima.",
+    "metaDescription": "Prijemni {exam} na {short}-u u {city}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {hours, plural, one {# sat} few {# sata} other {# sati}}, do {points} bodova{grading, select, method {, boduje se postupak} other {}}. {places, select, yes {Oblasti po zadacima} other {Oblasti}} i prijemni {from}–{to} sa rešenjima.",
     "crumbs": "Putanja",
     "title": "Prijemni {exam} iz {subject, select, math {matematike} physics {fizike} other {logike}} na {short}-u",
     "faculty": "{name} u {cityLocative}",

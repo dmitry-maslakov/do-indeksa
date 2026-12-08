@@ -453,7 +453,7 @@
   },
   "ExamAbout": {
     "metaTitle": "{short} {exam}: вступительный по {subject, select, math {математике} physics {физике} other {логике}} — темы, баллы и прошлые экзамены",
-    "metaDescription": "Вступительный экзамен {exam}, {short}, {city}: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {hours, plural, one {# час} few {# часа} other {# часов}}, до {points} баллов{grading, select, method {, оценивается ход решения} other {}}. Темы по задачам и экзамены {from}–{to} с решениями.",
+    "metaDescription": "Вступительный экзамен {exam}, {short}, {city}: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {hours, plural, one {# час} few {# часа} other {# часов}}, до {points} баллов{grading, select, method {, оценивается ход решения} other {}}. {places, select, yes {Темы по задачам} other {Темы}} и экзамены {from}–{to} с решениями.",
     "crumbs": "Навигационная цепочка",
     "title": "Вступительный экзамен {exam} по {subject, select, math {математике} physics {физике} other {логике}} в {short}",
     "faculty": "{name} u {cityLocative}",

@@ -5,6 +5,7 @@ import { breadcrumbList, JsonLd } from "@/components/json-ld";
 import {
   examAt,
   examHours,
+  examOf,
   examRecord,
   examTests,
 } from "@/features/catalog/exams";
@@ -51,6 +52,7 @@ export async function generateMetadata({
       grading: exam.about?.grading ?? "",
       from: String(years.first),
       to: String(years.last),
+      places: examOf(exam.id).placeTopics.length > 0 ? "yes" : "no",
     }),
     ...untranslated(`${exam.path}/about`, locale),
   };

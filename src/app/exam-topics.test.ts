@@ -16,7 +16,9 @@ vi.mock("content-collections", async (importOriginal) => {
     path: `/ftn/${segment}`,
     order,
     topics,
-    positions: p1?.positions.filter((p) => topics.includes(p.topic)),
+    positions: p1?.positions.filter(
+      (p) => "topic" in p && topics.includes(p.topic),
+    ),
   });
   return {
     ...content,

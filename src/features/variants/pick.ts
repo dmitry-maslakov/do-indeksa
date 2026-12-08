@@ -6,7 +6,7 @@ function hash(seed: string) {
   return h >>> 0;
 }
 
-function random(seed: string) {
+export function random(seed: string) {
   let a = hash(seed);
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -16,14 +16,19 @@ function random(seed: string) {
   };
 }
 
-export function pick<T>(groups: T[][], size: number, seed: string): T[] {
-  const next = random(seed);
-  const order = groups.flatMap((group, i) => (group.length > 0 ? [i] : []));
+export function shuffle<T>(items: T[], next: () => number) {
+  const order = [...items];
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(next() * (i + 1));
-    [order[i], order[j]] = [order[j] as number, order[i] as number];
+    [order[i], order[j]] = [order[j] as T, order[i] as T];
   }
-  return order
+  return order;
+}
+
+export function pick<T>(groups: T[][], size: number, seed: string): T[] {
+  const next = random(seed);
+  const filled = groups.flatMap((group, i) => (group.length > 0 ? [i] : []));
+  return shuffle(filled, next)
     .slice(0, size)
     .sort((a, b) => a - b)
     .map((i) => {

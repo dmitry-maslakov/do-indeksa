@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
-import { examHours, examRecord } from "@/features/catalog/exams";
+import { examHours, examOf, examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
@@ -68,7 +68,7 @@ export async function ArchiveSection({
   const exam = examRecord(examId);
   const { short } = facultyOf(exam.faculty);
   const papers = examPapers(examId);
-  const places = exam.positions.map((p) => p.topic);
+  const { placeTopics } = examOf(examId);
   const admission = currentAdmission(exam.faculty);
   const [sitting] = admission.schedule?.exams[examId] ?? [];
   const papersLink = exam.about?.papers;
@@ -118,7 +118,7 @@ export async function ArchiveSection({
               <PaperCaption
                 paper={paper}
                 latest={i === 0}
-                different={differentLayout(paper, places)}
+                different={differentLayout(paper, placeTopics)}
                 short={short}
               />
             </li>

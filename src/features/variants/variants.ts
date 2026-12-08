@@ -1,6 +1,6 @@
 import "server-only";
 import { allVariants, type Task, type Variant } from "content-collections";
-import { sumBy } from "es-toolkit";
+import { minBy, sumBy } from "es-toolkit";
 import type { Locale } from "next-intl";
 import type { RenderedChoice } from "@/features/catalog/choice";
 import {
@@ -63,13 +63,12 @@ export const testPool = (examId: string) => testIdsByTopic(testForm(examId));
 
 export const positionPools = (examId: string) => {
   const pool = testPool(examId);
-  return examOf(examId).positions.map((p) => pool.get(p.topic) ?? []);
+  return examOf(examId).placeTopics.map((topic) => pool.get(topic) ?? []);
 };
 
-const customIds = (id: string) => customTaskIds(id, maxPlaces, getTask);
-
 export const isVariant = (id: string) =>
-  allVariants.some((v) => v.id === id) || customIds(id) !== undefined;
+  allVariants.some((v) => v.id === id) ||
+  customTaskIds(id, maxPlaces, getTask) !== undefined;
 
 export function getVariant(
   examId: string,
@@ -77,14 +76,18 @@ export function getVariant(
 ): ExamVariant | undefined {
   const variant = allVariants.find((v) => v.id === id);
   if (variant) return variant;
-  const taskIds = customIds(id);
+  const taskIds = customTaskIds(id, examOf(examId).positions.length, getTask);
   if (taskIds)
     return { id, kind: "custom", taskIds: inExamOrder(examId, taskIds) };
 }
 
 export const inExamOrder = (examId: string, ids: string[]) => {
   const topics = bankTopicsOf(examId);
-  const rank = (id: string) => topics.indexOf(getTask(id)?.topic ?? "");
+  const ranked = examOf(examId).rankedPlaces.length > 0;
+  const rank = (id: string) => {
+    const task = getTask(id);
+    return ranked ? (task?.difficulty ?? 0) : topics.indexOf(task?.topic ?? "");
+  };
   return ids.toSorted((a, b) => rank(a) - rank(b));
 };
 
@@ -97,21 +100,32 @@ export interface Slot {
   scoring: Task["scoring"];
 }
 
-export const slotsOf = (examId: string, taskIds: string[]): Slot[] =>
-  taskIds
-    .flatMap((id) => getTask(id) ?? [])
-    .flatMap((task, index) => {
-      const place = examOf(examId).positions[index];
-      if (!place) return [];
-      return {
-        taskId: task.id,
-        number: place.number,
-        topic: task.topic,
-        points: place.points,
-        minutes: place.minutes,
-        scoring: task.scoring,
-      };
-    });
+function placesFor(examId: string, tasks: Task[]) {
+  const { positions, rankedPlaces } = examOf(examId);
+  if (tasks.length >= rankedPlaces.length) return positions;
+  return tasks.map(({ difficulty }) =>
+    minBy(rankedPlaces, (place) =>
+      Math.min(...place.difficulty.map((d) => Math.abs(d - difficulty))),
+    ),
+  );
+}
+
+export function slotsOf(examId: string, taskIds: string[]): Slot[] {
+  const tasks = taskIds.flatMap((id) => getTask(id) ?? []);
+  const places = placesFor(examId, tasks);
+  return tasks.flatMap((task, index) => {
+    const place = places[index];
+    if (!place) return [];
+    return {
+      taskId: task.id,
+      number: index + 1,
+      topic: task.topic,
+      points: place.points,
+      minutes: place.minutes,
+      scoring: task.scoring,
+    };
+  });
+}
 
 export const minutesOf = (examId: string, variant: ExamVariant) =>
   sumBy(slotsOf(examId, variant.taskIds), (slot) => slot.minutes);

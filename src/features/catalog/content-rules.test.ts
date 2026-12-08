@@ -5,6 +5,8 @@ import {
   type ExamRecord,
   examProblem,
   facultyProblem,
+  placeProblem,
+  placesProblem,
   taskProblem,
   variantProblem,
 } from "./content-rules";
@@ -90,6 +92,14 @@ describe("examProblem", () => {
     const listed = { ...open, topics: ["geometry", "algebra"] };
     expect(
       examProblem({ ...listed, sampleTask: "task-2" }, context),
+    ).toBeUndefined();
+  });
+
+  it("wants topics listed when the places have none", () => {
+    const noPlaces = { ...context, placeTopics: [] };
+    expect(examProblem(open, noPlaces)).toMatch(/lists its topics/);
+    expect(
+      examProblem({ ...open, topics: ["algebra"] }, noPlaces),
     ).toBeUndefined();
   });
 
@@ -194,6 +204,46 @@ describe("taskProblem", () => {
     ],
   ])("rejects %j", (task, message) => {
     expect(taskProblem(task)).toMatch(message);
+  });
+});
+
+describe("placesProblem", () => {
+  const ranked = (...places: number[][]) =>
+    places.map((difficulty) => ({ difficulty }));
+
+  it.each([
+    { places: [{ topic: "algebra" }, { topic: "geometry" }] },
+    { places: ranked([1], [1, 2], [2, 3], [3], [4, 5]) },
+    { places: ranked([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]) },
+  ])("accepts $places", ({ places }) => {
+    expect(placesProblem(places)).toBeUndefined();
+  });
+
+  it.each([
+    [[{ topic: "algebra" }, ...ranked([1])], /every place has a topic or none/],
+    [ranked([1, 3]), /one by one/],
+    [ranked([2, 1]), /one by one/],
+    [ranked([2], [1]), /easy to hard/],
+    [ranked([1, 2, 3], [1, 2]), /easy to hard/],
+  ])("rejects %j", (places, message) => {
+    expect(placesProblem(places)).toMatch(message);
+  });
+});
+
+describe("placeProblem", () => {
+  const task = { topic: "algebra", difficulty: 3 };
+
+  it("takes any task on a place with a topic", () => {
+    expect(placeProblem({ topic: "geometry" }, task, [])).toBeUndefined();
+  });
+
+  it("takes a task of the place's difficulty and the exam's topics", () => {
+    const place = { difficulty: [3, 4] };
+    expect(placeProblem(place, task, [["algebra"]])).toBeUndefined();
+    expect(placeProblem(place, task, [["geometry"]])).toMatch(/not of a topic/);
+    expect(placeProblem({ difficulty: [1, 2] }, task, [["algebra"]])).toBe(
+      "is not of difficulty 1 or 2",
+    );
   });
 });
 

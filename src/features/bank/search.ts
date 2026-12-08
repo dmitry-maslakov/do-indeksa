@@ -18,17 +18,19 @@ interface Entry {
 }
 
 const ordersOf = memoize((examId: string) => {
-  const { topics } = examOf(examId);
+  const { topics, placeTopics } = examOf(examId);
   const entries: Entry[] = tasks.map((task) => ({
     summary: summarize(examId, task),
     text: fold(`${task.id} ${task.text} ${task.source}`),
     exam: examSource(task.source) !== null,
     own: topics.includes(task.topic),
   }));
+  const placeOf = ({ number, topic }: TaskSummary) =>
+    placeTopics.length > 0 ? number : topics.indexOf(topic);
   const sortedBy = (order: -1 | 0 | 1) =>
     orderBy(
       entries,
-      [(e) => order * e.summary.difficulty, (e) => e.summary.number],
+      [(e) => order * e.summary.difficulty, (e) => placeOf(e.summary)],
       ["asc"],
     );
   return { number: sortedBy(0), easy: sortedBy(1), hard: sortedBy(-1) };

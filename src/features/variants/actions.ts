@@ -3,7 +3,7 @@
 import { uniq } from "es-toolkit";
 import type { Locale } from "next-intl";
 import { z } from "zod";
-import { examPathSchema, inExam, maxPlaces } from "@/features/catalog/exams";
+import { examOf, examPathSchema, inExam } from "@/features/catalog/exams";
 import { taskIdSchema } from "@/features/catalog/tasks";
 import { topics } from "@/features/catalog/topics";
 import { redirect } from "@/i18n/navigation";
@@ -15,6 +15,9 @@ import { saveSet } from "./custom/sets";
 import { inExamOrder } from "./variants";
 
 const topicIds = topics.map((t) => t.id);
+
+const fits = (examId: string, size: number) =>
+  size <= examOf(examId).positions.length;
 
 async function openSet(
   { examId, locale }: { examId: string; locale: Locale },
@@ -28,16 +31,18 @@ async function openSet(
 
 export const composeVariant = baseClient
   .inputSchema(
-    z.object({
-      locale: localeSchema,
-      exam: examPathSchema,
-      mode: z.enum(composeModes),
-      topics: z
-        .array(z.string())
-        .max(topicIds.length)
-        .transform((ids) => topicIds.filter((id) => ids.includes(id))),
-      count: z.int().positive().max(maxPlaces).optional(),
-    }),
+    z
+      .object({
+        locale: localeSchema,
+        exam: examPathSchema,
+        mode: z.enum(composeModes),
+        topics: z
+          .array(z.string())
+          .max(topicIds.length)
+          .transform((ids) => topicIds.filter((id) => ids.includes(id))),
+        count: z.int().positive().optional(),
+      })
+      .refine(({ exam, count = 1 }) => fits(exam, count)),
   )
   .action(async ({ parsedInput: { locale, exam, mode, topics, count } }) => {
     const { ids, fallback } = composeTaskIds(
@@ -54,11 +59,13 @@ export const composeVariant = baseClient
 
 export const swapTask = baseClient
   .inputSchema(
-    z.object({
-      locale: localeSchema,
-      exam: examPathSchema,
-      taskIds: z.array(taskIdSchema).min(1).max(maxPlaces),
-    }),
+    z
+      .object({
+        locale: localeSchema,
+        exam: examPathSchema,
+        taskIds: z.array(taskIdSchema).min(1),
+      })
+      .refine(({ exam, taskIds }) => fits(exam, taskIds.length)),
   )
   .action(async ({ parsedInput: { locale, exam, taskIds } }) => {
     await openSet(
