@@ -1,3 +1,4 @@
+import { union } from "es-toolkit";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -80,7 +81,7 @@ export default async function SolvePage({
   };
   const feed = {
     topic: task.topic,
-    topics: examOf(examId).topics.map((topic) => ({
+    topics: union(examOf(examId).topics, [task.topic]).map((topic) => ({
       id: topic,
       name: topicName(topic, locale),
     })),

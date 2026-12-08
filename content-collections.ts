@@ -330,6 +330,7 @@ const exams = defineCollection({
       .strictObject({ ru: z.string().min(1), en: z.string().min(1) })
       .optional(),
     tone: z.enum(tones).optional(),
+    topics: z.array(z.string()).min(1).optional(),
     tests: z.array(z.string()).default([]),
     points: z.number().int().positive(),
     minutes: z.number().int().positive().optional(),
@@ -386,7 +387,8 @@ const exams = defineCollection({
         })),
         links: Object.keys(links ?? {}),
         years: namesOf(documents(admissionYears), faculty).map(Number),
-        topics: positions.map((p) => p.topic),
+        bankTopics: documents(topics).map((t) => t._meta.path),
+        placeTopics: positions.map((p) => p.topic),
         topicOf: (task) =>
           documents(tasks).find((t) => t._meta.path === task)?.topic,
       },

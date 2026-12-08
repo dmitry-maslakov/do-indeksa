@@ -16,7 +16,7 @@ export async function GET(
   if (!first || !examId || !hasLocale(routing.locales, locale)) {
     return new Response(null, { status: 404 });
   }
-  const starts = await nextTasks(await getProfileId(), examId);
+  const starts = await nextTasks(await getProfileId(), examId, [topic]);
   const next = starts.get(topic)?.id;
   const href = getPathname({
     href: inExam(examId, `/bank/${next ?? first}`),

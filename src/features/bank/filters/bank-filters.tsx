@@ -11,19 +11,29 @@ import { ResetLink } from "./reset-link";
 
 interface BankFiltersProps {
   examId: string;
+  topic?: string | null;
   variant?: ComponentProps<typeof NativeSelect>["variant"];
   children?: ReactNode;
 }
 
-export function BankFilters({ examId, variant, children }: BankFiltersProps) {
+export function BankFilters({
+  examId,
+  topic: current,
+  variant,
+  children,
+}: BankFiltersProps) {
   const t = useTranslations("Bank");
   const locale = useLocale();
+  const exam = examOf(examId);
+  const shown = topics.filter(
+    ({ id }) => id === current || exam.topics.includes(id),
+  );
 
   return (
     <>
       <FilterSelect name="topic" label={t("topic")} variant={variant}>
         <NativeSelectOption value="">{t("allTopics")}</NativeSelectOption>
-        {topics.map((topic) => (
+        {shown.map((topic) => (
           <NativeSelectOption key={topic.id} value={topic.id}>
             {topic.name[locale]}
           </NativeSelectOption>
@@ -32,7 +42,7 @@ export function BankFilters({ examId, variant, children }: BankFiltersProps) {
       {children}
       <FilterSelect name="number" label={t("number")} variant={variant}>
         <NativeSelectOption value="">{t("any")}</NativeSelectOption>
-        {examOf(examId).positions.map((p) => (
+        {exam.positions.map((p) => (
           <NativeSelectOption key={p.number} value={p.number}>
             {t("position", { number: p.number })}
           </NativeSelectOption>

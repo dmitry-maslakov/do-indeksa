@@ -111,17 +111,18 @@ const rowOf = (id: string, status?: TouchStatus): QueueRow[] => {
   ];
 };
 
-export async function nextTasks(profileId: string, examId: string) {
-  const topics = examOf(examId).topics.map((topic) => ({
-    topic,
-    ids: topicIds(examId, topic),
-  }));
+export async function nextTasks(
+  profileId: string,
+  examId: string,
+  topics = examOf(examId).topics,
+) {
   const [{ touches, statuses }, { now, learningAt }] = await Promise.all([
     getTouched(profileId),
     getTimeline(profileId, examId),
   ]);
   return new Map(
-    topics.flatMap(({ topic, ids }) => {
+    topics.flatMap((topic) => {
+      const ids = topicIds(examId, topic);
       const own = new Set(ids);
       const mine = touches.filter((t) => own.has(t.taskId));
       const { upcoming } = planQueue({

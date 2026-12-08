@@ -3,7 +3,12 @@ import { allVariants, type Task, type Variant } from "content-collections";
 import { sumBy } from "es-toolkit";
 import type { Locale } from "next-intl";
 import type { RenderedChoice } from "@/features/catalog/choice";
-import { examOf, examRecord, maxPlaces } from "@/features/catalog/exams";
+import {
+  bankTopicsOf,
+  examOf,
+  examRecord,
+  maxPlaces,
+} from "@/features/catalog/exams";
 import type { PartLabel } from "@/features/catalog/parts";
 import {
   getTask,
@@ -72,7 +77,7 @@ export function getVariant(
 }
 
 export const inExamOrder = (examId: string, ids: string[]) => {
-  const { topics } = examOf(examId);
+  const topics = bankTopicsOf(examId);
   const rank = (id: string) => topics.indexOf(getTask(id)?.topic ?? "");
   return ids.toSorted((a, b) => rank(a) - rank(b));
 };

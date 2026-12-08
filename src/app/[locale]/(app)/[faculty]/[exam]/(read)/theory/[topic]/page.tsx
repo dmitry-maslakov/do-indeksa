@@ -3,19 +3,15 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { canonicalHref, examAt } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
-import { getTheory, methodsOf, theoriesOf } from "@/features/theory/theory";
+import { getTheory, methodsOf, theories } from "@/features/theory/theory";
 import { TheoryMarkdown } from "@/features/theory/theory-markdown";
 import { untranslated } from "@/i18n/alternates";
 import { TopicHero } from "./_components/hero";
 import { BackBar, PhoneTabs } from "./_components/phone-nav";
 import { TheoryArticle } from "./_components/theory-article";
 
-export function generateStaticParams({
-  params,
-}: {
-  params: { faculty: string; exam: string };
-}) {
-  return theoriesOf(examAt(params)).map((t) => ({ topic: t.topic }));
+export function generateStaticParams() {
+  return theories.map((t) => ({ topic: t.topic }));
 }
 
 export async function generateMetadata({

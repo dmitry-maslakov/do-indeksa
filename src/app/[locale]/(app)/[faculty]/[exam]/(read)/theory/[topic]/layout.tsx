@@ -1,3 +1,4 @@
+import { union } from "es-toolkit";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { RailPanel } from "@/components/rail";
@@ -29,7 +30,7 @@ export default async function TopicLayout({
         <RailPanel label={t("title")}>
           <TheoryRail
             topic={topic}
-            topics={theoriesOf(examAt(exam)).map((x) => ({
+            topics={union(theoriesOf(examAt(exam)), [theory]).map((x) => ({
               id: x.topic,
               name: topicName(x.topic, locale),
             }))}
