@@ -1,4 +1,5 @@
 import type { allExams } from "content-collections";
+import { range } from "es-toolkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   examLabel,
@@ -51,15 +52,14 @@ describe("examOf", () => {
   });
 
   it("lists the topics of the positions first and the others after", () => {
-    const { positions, topics } = examOf("ftn-p1");
-    expect(topics.slice(0, positions.length)).toEqual(
-      positions.map((p) => p.topic),
-    );
+    const { positions, placeTopics, topics } = examOf("ftn-p1");
+    expect(placeTopics).toHaveLength(positions.length);
+    expect(topics.slice(0, positions.length)).toEqual(placeTopics);
   });
 
   it("gives every position topic its number", () => {
-    const { numberOf, positions } = examOf("ftn-p1");
-    for (const p of positions) expect(numberOf(p.topic)).toBe(p.number);
+    const { numberOf, placeTopics } = examOf("ftn-p1");
+    expect(placeTopics.map(numberOf)).toEqual(range(1, placeTopics.length + 1));
   });
 
   it("has no number for a topic outside the exam", () => {

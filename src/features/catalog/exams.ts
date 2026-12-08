@@ -7,6 +7,7 @@ import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { faculties, facultyOf } from "./faculties";
 import type { AnswerForm } from "./forms";
+import { rankedOf, topicsOf } from "./places";
 
 const withBankTopics = (topics: string[]) =>
   union(
@@ -20,17 +21,19 @@ const buildExam = ({
   faculty,
   title,
   positions,
-  topics = withBankTopics(positions.map((p) => p.topic)),
+  topics = withBankTopics(topicsOf(positions)),
 }: (typeof allExams)[number]) => {
-  const byTopic = new Map(positions.map((p) => [p.topic, p]));
+  const placeTopics = topicsOf(positions);
   return {
     id,
     path,
     facultyShort: facultyOf(faculty).short,
     title,
     positions,
+    placeTopics,
+    rankedPlaces: rankedOf(positions),
     topics,
-    numberOf: (topic: string) => byTopic.get(topic)?.number ?? null,
+    numberOf: (topic: string) => placeTopics.indexOf(topic) + 1 || null,
   };
 };
 

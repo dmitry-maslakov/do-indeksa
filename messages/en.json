@@ -453,7 +453,7 @@
   },
   "ExamAbout": {
     "metaTitle": "{short} {exam} entrance exam in {subject, select, math {mathematics} physics {physics} other {logic}}: topics, scoring and past papers",
-    "metaDescription": "{exam} entrance exam, {short} in {city}: {tasks, plural, one {# task} other {# tasks}}, {hours, plural, one {# hour} other {# hours}}, up to {points} points{grading, select, method {, the working is graded} other {}}. Topics by task and past papers {from}–{to} with solutions.",
+    "metaDescription": "{exam} entrance exam, {short} in {city}: {tasks, plural, one {# task} other {# tasks}}, {hours, plural, one {# hour} other {# hours}}, up to {points} points{grading, select, method {, the working is graded} other {}}. {places, select, yes {Topics by task} other {Topics}} and past papers {from}–{to} with solutions.",
     "crumbs": "Breadcrumbs",
     "title": "{short} {exam} entrance exam in {subject, select, math {mathematics} physics {physics} other {logic}}",
     "faculty": "{name} u {cityLocative}",

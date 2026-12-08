@@ -1,9 +1,9 @@
 import { useTranslations } from "next-intl";
-import { examOf } from "@/features/catalog/exams";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook } from "@/features/catalog/topics";
 import { WeeklyWave } from "@/features/tests/weekly/weekly-wave";
 import type { WeeklyVariant } from "@/features/variants/weekly";
+import { sampleTopics } from "./topic-map-sample";
 
 interface WeeklySampleProps {
   sample: string;
@@ -12,7 +12,6 @@ interface WeeklySampleProps {
 
 export function WeeklySample({ sample, weekly }: WeeklySampleProps) {
   const t = useTranslations("Home");
-  const { positions } = examOf(sample);
 
   return (
     <div
@@ -29,8 +28,8 @@ export function WeeklySample({ sample, weekly }: WeeklySampleProps) {
         </span>
       )}
       <span className="relative my-4 flex max-w-53 flex-wrap gap-2 lg:max-w-55">
-        {positions.map(({ number, topic }) => (
-          <TopicIcon key={number} {...topicLook(topic)} size="md" />
+        {sampleTopics(sample).map((topic) => (
+          <TopicIcon key={topic} {...topicLook(topic)} size="md" />
         ))}
       </span>
       <span className="relative flex h-12 items-center justify-center rounded-xl bg-card font-semibold text-sm lg:h-13">

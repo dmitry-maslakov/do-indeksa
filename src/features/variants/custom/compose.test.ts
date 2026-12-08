@@ -1,45 +1,82 @@
 import { describe, expect, it } from "vitest";
-import { compose, swap } from "./compose";
-
-const pool = {
-  byPosition: [["a1", "a2"], ["b1", "b2"], ["c1"]],
-  byTopic: new Map([
-    ["a", ["a1", "a2"]],
-    ["b", ["b1", "b2"]],
-    ["c", ["c1"]],
-  ]),
-};
-const input = { mode: "exam" as const, topics: [] };
+import { compose, drawByDifficulty, drawByTopic, swap } from "./compose";
 
 describe("compose", () => {
-  it("takes one task per position like the exam", () => {
-    const { ids, fallback } = compose(pool, input, "s");
-    expect(ids.map((id) => id[0])).toEqual(["a", "b", "c"]);
-    expect(fallback).toBe(false);
+  const exam = ["a1", "b1"];
+  const draw = (topics?: string[]) =>
+    topics ? topics.filter((t) => t === "a") : exam;
+
+  it("draws like the exam", () => {
+    expect(compose(draw, "exam", ["a"])).toEqual({
+      ids: exam,
+      fallback: false,
+    });
   });
 
-  it("draws only from chosen topics", () => {
-    const topics = compose(
-      pool,
-      { ...input, mode: "topics", topics: ["b"] },
-      "s",
-    );
-    expect(topics.ids.sort()).toEqual(["b1", "b2"]);
-    expect(topics.fallback).toBe(false);
-  });
-
-  it("limits the test to the chosen size", () => {
-    expect(compose(pool, { ...input, size: 2 }, "s").ids).toHaveLength(2);
+  it("draws from the chosen topics", () => {
+    expect(compose(draw, "topics", ["a", "z"])).toEqual({
+      ids: ["a"],
+      fallback: false,
+    });
   });
 
   it("falls back to the exam when nothing matches", () => {
-    const { ids, fallback } = compose(
-      pool,
-      { ...input, mode: "topics", topics: ["z"] },
-      "s",
-    );
-    expect(ids).toHaveLength(3);
-    expect(fallback).toBe(true);
+    expect(compose(draw, "topics", ["z"])).toEqual({
+      ids: exam,
+      fallback: true,
+    });
+  });
+});
+
+describe("drawByTopic", () => {
+  const pool = {
+    byPosition: [["a1", "a2"], ["b1", "b2"], ["c1"]],
+    byTopic: new Map([
+      ["a", ["a1", "a2"]],
+      ["b", ["b1", "b2"]],
+      ["c", ["c1"]],
+    ]),
+  };
+
+  it("takes one task per position like the exam", () => {
+    const ids = drawByTopic(pool, 3, "s")();
+    expect(ids.map((id) => id[0])).toEqual(["a", "b", "c"]);
+  });
+
+  it("draws only from chosen topics", () => {
+    expect(drawByTopic(pool, 3, "s")(["b"]).sort()).toEqual(["b1", "b2"]);
+  });
+
+  it("limits the test to the chosen size", () => {
+    expect(drawByTopic(pool, 2, "s")()).toHaveLength(2);
+  });
+});
+
+describe("drawByDifficulty", () => {
+  const places = [[1], [1], [2], [2], [3], [3]];
+  const tasks = ["a", "b"].flatMap((topic) =>
+    places.flatMap(([difficulty = 1], i) => ({
+      id: `${topic}${difficulty}-${i}`,
+      topic,
+      difficulty,
+    })),
+  );
+  const draw = (size: number, topics?: string[]) =>
+    drawByDifficulty({ places, tasks }, size, "s")(topics);
+
+  it("fills every place", () => {
+    expect(draw(6).map((id) => id[1])).toEqual(["1", "1", "2", "2", "3", "3"]);
+  });
+
+  it("spreads a short test over the places", () => {
+    expect(draw(3).map((id) => id[1])).toEqual(["1", "2", "3"]);
+  });
+
+  it("draws only from chosen topics", () => {
+    const ids = draw(6, ["b"]);
+    expect(ids).toHaveLength(6);
+    expect(ids.every((id) => id.startsWith("b"))).toBe(true);
+    expect(draw(6, ["z"])).toEqual([]);
   });
 });
 

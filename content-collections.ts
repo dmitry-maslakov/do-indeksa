@@ -18,6 +18,8 @@ import { choiceResult, optionLetters } from "./src/features/catalog/choice";
 import {
   examProblem,
   facultyProblem,
+  placeProblem,
+  placesProblem,
   taskProblem,
   variantProblem,
 } from "./src/features/catalog/content-rules";
@@ -32,6 +34,7 @@ import {
   resultOf,
   statementLetters,
 } from "./src/features/catalog/parts";
+import { topicsOf } from "./src/features/catalog/places";
 import { examSource } from "./src/features/catalog/source";
 import { symbolNames } from "./src/features/catalog/symbols";
 import { tones, topicIconSchema } from "./src/features/catalog/topic-look";
@@ -76,6 +79,10 @@ const pointRange = z.strictObject({
   max: z.number().int().positive(),
 });
 const count = z.number().int().nonnegative().nullable();
+const placeWorth = {
+  points: z.number().int().positive(),
+  minutes: z.number().int().positive(),
+};
 
 const renders = (cache: Context["cache"], sources: string[], origin: string) =>
   cache(sources, (list) =>
@@ -286,11 +293,13 @@ const tests = defineCollection({
     penalty: z.number().min(0).lt(1).default(0),
     positions: z
       .array(
-        z.object({
-          topic: z.string(),
-          points: z.number().int().positive(),
-          minutes: z.number().int().positive(),
-        }),
+        z.union([
+          z.strictObject({ topic: z.string(), ...placeWorth }),
+          z.strictObject({
+            difficulty: z.array(z.number().int().min(1).max(5)).min(1),
+            ...placeWorth,
+          }),
+        ]),
       )
       .min(1),
   }),
@@ -304,10 +313,13 @@ const tests = defineCollection({
         .filter((t) => servesTest(test.answers, t))
         .map((t) => t.topic),
     );
-    const unknown = positions.find((p) => !topicIds.has(p.topic));
-    if (unknown) throw new Error(`${origin}: unknown topic "${unknown.topic}"`);
-    const empty = positions.find((p) => !covered.has(p.topic));
-    if (empty) throw new Error(`${origin}: no tasks for "${empty.topic}"`);
+    const problem = placesProblem(positions);
+    if (problem) throw new Error(`${origin}: ${problem}`);
+    const placeTopics = topicsOf(positions);
+    const unknown = placeTopics.find((topic) => !topicIds.has(topic));
+    if (unknown) throw new Error(`${origin}: unknown topic "${unknown}"`);
+    const empty = placeTopics.find((topic) => !covered.has(topic));
+    if (empty) throw new Error(`${origin}: no tasks for "${empty}"`);
     const minutes = sumBy(positions, (p) => p.minutes);
     if (minutes !== test.minutes) {
       throw new Error(`${origin}: positions take ${minutes} minutes`);
@@ -381,6 +393,8 @@ const exams = defineCollection({
     const links = documents(faculties).find(
       (f) => f._meta.path === faculty,
     )?.links;
+    const misplaced = placesProblem(positions);
+    if (misplaced) throw new Error(`${origin}: ${misplaced}`);
     const problem = examProblem(
       { ...exam, id, segment },
       {
@@ -391,7 +405,7 @@ const exams = defineCollection({
         links: Object.keys(links ?? {}),
         years: namesOf(documents(admissionYears), faculty).map(Number),
         bankTopics: documents(topics).map((t) => t._meta.path),
-        placeTopics: positions.map((p) => p.topic),
+        placeTopics: topicsOf(positions),
         topicOf: (task) =>
           documents(tasks).find((t) => t._meta.path === task)?.topic,
       },
@@ -641,6 +655,9 @@ const variants = defineCollection({
     const test = documents(tests).find((t) => t._meta.path === variant.test);
     if (!test) throw new Error(`${origin}: unknown test "${variant.test}"`);
     const tasksById = new Map(documents(tasks).map((t) => [t._meta.path, t]));
+    const topicLists = documents(exams)
+      .filter((e) => e.tests.includes(variant.test))
+      .map((e) => e.topics ?? []);
     if (variant.taskIds.length !== test.positions.length) {
       throw new Error(`${origin}: expected ${test.positions.length} tasks`);
     }
@@ -666,7 +683,10 @@ const variants = defineCollection({
       if (week && taskId !== `${id}-${String(i + 1).padStart(2, "0")}`) {
         throw new Error(`${origin}: task ${i + 1} is named ${id}-NN`);
       }
-      if (week && task.difficulty < 3) {
+      const place = test.positions[i];
+      const misplaced = place && placeProblem(place, task, topicLists);
+      if (misplaced) throw new Error(`${origin}: "${taskId}" ${misplaced}`);
+      if (week && place && "topic" in place && task.difficulty < 3) {
         throw new Error(`${origin}: "${taskId}" is easier than difficulty 3`);
       }
     });
