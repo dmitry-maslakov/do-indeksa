@@ -10,6 +10,9 @@ import { FinishDialog } from "./finish-dialog";
 import type { LocalTest } from "./test-store";
 import { TestTimer } from "./test-timer";
 
+const showRow = (row: HTMLButtonElement | null) =>
+  row?.scrollIntoView({ block: "nearest" });
+
 interface TestRailProps {
   test: LocalTest;
   code?: string;
@@ -57,9 +60,10 @@ export function TestRail({
           return (
             <RailButton
               key={task.taskId}
+              ref={current ? showRow : undefined}
               current={current}
               onClick={() => onGo(i)}
-              className="h-10 shrink-0 items-center gap-2.5 px-3"
+              className="h-10 shrink-0 scroll-mt-8 items-center gap-2.5 px-3"
             >
               <span
                 className={cn(

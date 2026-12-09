@@ -14,6 +14,8 @@ import { usePoints } from "@/lib/use-points";
 export const tableGrid =
   "md:grid-cols-[--spacing(40)_minmax(0,1fr)_--spacing(18)_--spacing(24)] md:gap-5 md:px-6";
 
+const cellsInLine = 10;
+
 const thisYear = (at: number) =>
   belgradeDate(new Date(at)).slice(0, 4) === belgradeDate().slice(0, 4);
 
@@ -93,7 +95,7 @@ export function ExamRow({
             total: segments.length,
           })}
           style={{
-            gridTemplateColumns: `repeat(${test.examTasks}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${Math.min(test.examTasks, cellsInLine)}, minmax(0, 1fr))`,
           }}
           className="col-span-2 row-start-2 grid gap-1 md:col-span-1 md:row-start-auto"
         >
