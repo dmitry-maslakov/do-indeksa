@@ -12,16 +12,12 @@ const ordered = allPrograms.toSorted((a, b) =>
 type ProgramRecord = (typeof ordered)[number];
 
 export type Program = ProgramRecord &
-  Required<
-    Pick<ProgramRecord, "checked" | "espb" | "degree" | "department" | "choice">
-  > & {
+  Required<Pick<ProgramRecord, "checked" | "espb" | "degree" | "choice">> & {
     links: Required<Pick<ProgramRecord["links"], "plan">>;
   };
 
 const isChecked = (p: ProgramRecord): p is Program =>
-  Boolean(
-    p.checked && p.espb && p.degree && p.department && p.choice && p.links.plan,
-  );
+  Boolean(p.checked && p.espb && p.degree && p.choice && p.links.plan);
 
 export const facultyPrograms = (faculty: string) =>
   ordered.filter((p) => p.faculty === faculty);

@@ -32,6 +32,7 @@ export async function AboutHead({ examId }: { examId: string }) {
     t("answers", { answers: test?.answers ?? "" }),
     t("points", {
       same: points.length === 1 ? "yes" : "no",
+      min: String(Math.min(...points)),
       max: String(Math.max(...points)),
       grading: exam.about?.grading ?? "",
     }),

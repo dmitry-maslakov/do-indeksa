@@ -1,7 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { getSessionCookie } from "better-auth/cookies";
 import {
-  allFaculties,
   allMethodSlugs,
   allPrograms,
   allTaskIds,
@@ -21,6 +20,7 @@ import {
   firstOpenExam,
   openExamPath,
 } from "@/features/catalog/exams";
+import { faculties } from "@/features/catalog/faculties";
 import { customTaskIds } from "@/features/variants/variant-id";
 import { examCookie, profileCookie } from "@/lib/cookies";
 import { pickParam, type RouteTemplate, routeOf } from "@/lib/routes";
@@ -38,7 +38,7 @@ const serves = (examId: string, page?: { exams?: string[] }) =>
   page !== undefined && servesExam(examId, page);
 const hasTheory = (examId: string, topic: string) =>
   serves(examId, theories.get(topic));
-const facultyIds = idsOf(allFaculties);
+const facultyIds = idsOf(faculties);
 const aboutExams = new Set(aboutPaths);
 const checkedPrograms = new Set(
   allPrograms.filter((p) => p.checked).map((p) => p.id),

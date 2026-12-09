@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
 import { facultyPrograms } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
@@ -20,9 +20,10 @@ const rowClass = "flex min-h-13 items-center py-3.5 font-medium";
 const linkClass = "text-data underline-offset-3 hover:underline";
 
 export async function ProgramsSection({ examId }: { examId: string }) {
-  const [t, facts] = await Promise.all([
+  const [t, facts, format] = await Promise.all([
     getTranslations("ExamAbout"),
     getFacts(),
+    getFormatter(),
   ]);
   const exam = examRecord(examId);
   const faculty = facultyOf(exam.faculty);
@@ -66,6 +67,9 @@ export async function ProgramsSection({ examId }: { examId: string }) {
             examMin: String(scoring.exam.min),
             examMax: String(scoring.exam.max),
             max: String(scoring.school.max + scoring.exam.max),
+            factor: scoring.exam.factor
+              ? format.number(scoring.exam.factor)
+              : "none",
           })}
         </p>{" "}
         <SourceLine

@@ -64,7 +64,7 @@ export async function ArchiveSection({
   years,
 }: {
   examId: string;
-  years: Years;
+  years?: Years;
 }) {
   const [t, facts] = await Promise.all([
     getTranslations("ExamAbout"),
@@ -82,16 +82,19 @@ export async function ArchiveSection({
     <AboutSection
       id="arhiva"
       title={t("archiveTitle")}
-      caption={t.rich("archiveCaption", {
-        tasks: exam.positions.length,
-        from: String(years.last),
-        to: String(years.first),
-        hours: examHours(exam),
-        short,
-        nowrap,
-      })}
+      caption={
+        years &&
+        t.rich("archiveCaption", {
+          tasks: exam.positions.length,
+          from: String(years.last),
+          to: String(years.first),
+          hours: examHours(exam),
+          short,
+          nowrap,
+        })
+      }
     >
-      <ul className={cn(listClass, "sm:max-w-88")}>
+      <ul className={cn(listClass, "empty:hidden sm:max-w-88")}>
         {papers.map((paper, i) => {
           const year = String(paper.year);
           return (
@@ -130,7 +133,7 @@ export async function ArchiveSection({
           );
         })}
       </ul>
-      <p className={noteClass}>
+      <p className={years && noteClass}>
         {papersLink &&
           t.rich("papers", {
             link: () => (
@@ -148,9 +151,10 @@ export async function ArchiveSection({
             to: sitting.to ? facts.clock(sitting.to) : "",
             closed: sitting.to ? "yes" : "no",
             schoolYear: facts.schoolYear(admission.year),
-            missing: papers.some((p) => p.year === admission.year)
-              ? "no"
-              : "yes",
+            missing:
+              years && papers.every((p) => p.year !== admission.year)
+                ? "yes"
+                : "no",
           })}`}
       </p>
     </AboutSection>

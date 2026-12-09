@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { NativeSelect } from "@/components/ui/native-select";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { sources, statusFilters } from "@/features/bank/params";
-import { paperFaculty } from "@/features/bank/search";
+import { paperFaculties } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
 import { levels } from "@/features/catalog/level";
 import { topics } from "@/features/catalog/topics";
@@ -26,6 +26,7 @@ export function BankFilters({
   const t = useTranslations("Bank");
   const locale = useLocale();
   const exam = examOf(examId);
+  const faculty = paperFaculties(examId);
   const shown = topics.filter(
     ({ id }) => id === current || exam.topics.includes(id),
   );
@@ -51,14 +52,16 @@ export function BankFilters({
           ))}
         </FilterSelect>
       )}
-      <FilterSelect name="source" label={t("source")} variant={variant}>
-        <NativeSelectOption value="">{t("allSources")}</NativeSelectOption>
-        {sources.map((source) => (
-          <NativeSelectOption key={source} value={source}>
-            {t("sources", { source, faculty: paperFaculty(examId) })}
-          </NativeSelectOption>
-        ))}
-      </FilterSelect>
+      {faculty && (
+        <FilterSelect name="source" label={t("source")} variant={variant}>
+          <NativeSelectOption value="">{t("allSources")}</NativeSelectOption>
+          {sources.map((source) => (
+            <NativeSelectOption key={source} value={source}>
+              {t("sources", { source, faculty })}
+            </NativeSelectOption>
+          ))}
+        </FilterSelect>
+      )}
       <FilterSelect name="level" label={t("level")} variant={variant}>
         <NativeSelectOption value="">{t("anyLevel")}</NativeSelectOption>
         {levels.map((level) => (

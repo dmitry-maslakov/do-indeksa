@@ -23,17 +23,14 @@ export async function Figure({ value, kind, short }: FigureProps) {
 }
 
 export async function getBound() {
-  const [t, facts] = await Promise.all([
-    getTranslations("Faculty"),
-    getFacts(),
-  ]);
+  const t = await getTranslations("Faculty");
   return (
     b: { over: number } | { atLeast: number },
     unit: "yes" | "no" = "yes",
   ) =>
     "over" in b
-      ? t("bound", { kind: "over", points: facts.count(b.over), unit })
-      : t("bound", { kind: "atLeast", points: facts.count(b.atLeast), unit });
+      ? t("bound", { kind: "over", points: b.over, unit })
+      : t("bound", { kind: "atLeast", points: b.atLeast, unit });
 }
 
 export const figureNote =

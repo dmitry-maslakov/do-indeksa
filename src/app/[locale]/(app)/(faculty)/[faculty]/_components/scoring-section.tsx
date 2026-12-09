@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import {
   currentAdmission,
   latestResults,
@@ -10,9 +10,10 @@ import { getFacts } from "@/i18n/facts";
 import { InfoSection } from "./info-section";
 
 export async function ScoringSection({ faculty }: { faculty: string }) {
-  const [t, facts, bound] = await Promise.all([
+  const [t, facts, format, bound] = await Promise.all([
     getTranslations("Faculty"),
     getFacts(),
+    getFormatter(),
     getBound(),
   ]);
   const current = currentAdmission(faculty);
@@ -28,6 +29,9 @@ export async function ScoringSection({ faculty }: { faculty: string }) {
           schoolMax: String(scoring.school.max),
           examMin: String(scoring.exam.min),
           examMax: String(scoring.exam.max),
+          factor: scoring.exam.factor
+            ? format.number(scoring.exam.factor)
+            : "none",
         })}
       </p>
       <p>

@@ -10,7 +10,11 @@ import {
 
 describe("programs", () => {
   it("gives a page only to a checked programme", () => {
-    expect(checkedPrograms.map((p) => p.slug)).toEqual(["ra", "siit"]);
+    expect(checkedPrograms.map((p) => p.slug)).toEqual([
+      "ra",
+      "softver",
+      "siit",
+    ]);
     expect(getProgram("ftn", "ra")?.name).toBe("Računarstvo i automatika");
     expect(getProgram("ftn", "geodezija")).toBeUndefined();
     expect(getProgram("ftn", "nema-smera")).toBeUndefined();

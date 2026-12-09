@@ -16,9 +16,9 @@ const choiceExam = "ftn-chosen";
 
 vi.mock("content-collections", async (importOriginal) => {
   const content = await importOriginal<typeof import("content-collections")>();
-  const [record] = content.allExams;
+  const record = content.allExams.find((e) => e.id === "ftn-p1");
   const [template] = content.allTasks;
-  const [test] = content.allTests;
+  const test = content.allTests.find((t) => t.id === "ftn-math");
   const tasks = (topic: string, name: string, copies: number[]) =>
     copies.flatMap((copy) =>
       [1, 2, 3, 4, 5].map((difficulty) => ({

@@ -65,7 +65,6 @@ function checkedProblem(program: ProgramRecord, examOpen: boolean) {
     "the intro (text after the frontmatter)": program.content.trim(),
     espb: program.espb,
     degree: program.degree,
-    department: program.department,
     plan: program.plan.length,
     choice: program.choice,
     "links.plan": program.links.plan,
@@ -158,10 +157,9 @@ export interface AdmissionRecord {
   statistics?: string;
   scoring: {
     school: { min: number; max: number };
-    exam: { min: number; max: number };
+    exam: { min: number; max: number; factor?: number };
   };
   thresholds: { budget: Bound; self: Bound; examMin?: number };
-  tieBreak?: string;
   wishes?: { also: Record<string, string[]> };
   schedule?: { exams: Record<string, unknown[]> };
   fees?: object;
@@ -230,8 +228,8 @@ function examsProblem(
 }
 
 function newestProblem(admission: AdmissionRecord, context: AdmissionContext) {
-  const { tieBreak, wishes, schedule, fees } = admission;
-  const missing = Object.entries({ tieBreak, wishes, schedule, fees }).find(
+  const { wishes, schedule, fees } = admission;
+  const missing = Object.entries({ wishes, schedule, fees }).find(
     ([, value]) => !value,
   )?.[0];
   if (missing) return `the newest year needs ${missing}`;
@@ -243,9 +241,11 @@ function newestProblem(admission: AdmissionRecord, context: AdmissionContext) {
     return `the newest year needs places and tuition of ${unfilled}`;
   const unscheduled = context.exams.find((e) => !schedule?.exams[e.id]);
   if (unscheduled) return `the newest year needs the date of ${unscheduled.id}`;
-  const max = admission.scoring.exam.max;
-  const off = context.exams.find((e) => e.tests.length > 0 && e.points !== max);
-  if (off) return `${off.id} gives ${off.points} points, not ${max}`;
+  const { max, factor = 1 } = admission.scoring.exam;
+  const off = context.exams.find(
+    (e) => e.tests.length > 0 && e.points * factor !== max,
+  );
+  if (off) return `${off.id} gives ${off.points * factor} points, not ${max}`;
 }
 
 export function admissionProblem(

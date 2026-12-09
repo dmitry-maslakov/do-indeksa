@@ -1,17 +1,22 @@
 import "server-only";
-import { allFaculties } from "content-collections";
+import { allExams, allFaculties } from "content-collections";
 import { sortBy } from "es-toolkit";
 import type { Locale } from "next-intl";
 import { routing } from "@/i18n/routing";
 
-export const faculties = sortBy(allFaculties, ["order"]);
+const byId = new Map(allFaculties.map((f) => [f.id, f]));
 
-const byId = new Map(faculties.map((f) => [f.id, f]));
+export const faculties = sortBy(
+  allFaculties.filter(({ id }) =>
+    allExams.some((e) => e.open && e.faculty === id),
+  ),
+  ["order"],
+);
 
-export const getFaculty = (id: string) => byId.get(id);
+export const getFaculty = (id: string) => faculties.find((f) => f.id === id);
 
 export function facultyOf(id: string) {
-  const faculty = getFaculty(id);
+  const faculty = byId.get(id);
   if (!faculty) throw new Error(`faculty ${id} is missing`);
   return faculty;
 }

@@ -7,8 +7,8 @@ const written = "ftn-p1";
 
 vi.mock("content-collections", async (importOriginal) => {
   const content = await importOriginal<typeof import("content-collections")>();
-  const [test] = content.allTests;
-  const exam = content.allExams.find((e) => e.open);
+  const test = content.allTests.find((t) => t.id === "ftn-math");
+  const exam = content.allExams.find((e) => e.id === "ftn-p1");
   return {
     ...content,
     allTests: [

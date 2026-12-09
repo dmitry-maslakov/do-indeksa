@@ -1,5 +1,5 @@
 import "server-only";
-import { compact, memoize, orderBy, uniq } from "es-toolkit";
+import { memoize, orderBy, uniq } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
 import { examSource } from "@/features/catalog/source";
@@ -36,11 +36,6 @@ const ordersOf = memoize((examId: string) => {
   return { number: sortedBy(0), easy: sortedBy(1), hard: sortedBy(-1) };
 });
 
-export const paperFaculty = memoize((examId: string) => {
-  const papers = bankOf(examId).tasks.map((t) => examSource(t.source)?.faculty);
-  return uniq(compact(papers)).join(", ") || examOf(examId).facultyShort;
-});
-
 export function searchBank(
   examId: string,
   { q, number, topic, source, level, sort }: BankQuery,
@@ -73,3 +68,11 @@ export const findTasks = (
   filters: BankQuery,
   statuses?: TaskStatuses,
 ) => filterByStatus(searchBank(examId, filters), filters.status, statuses);
+
+export const paperFaculties = memoize((examId: string) => {
+  const { facultyShort } = examOf(examId);
+  const shorts = searchBank(examId, { source: "exam" }).map(({ exam }) =>
+    exam?.faculty === "own" ? facultyShort : exam?.faculty,
+  );
+  return uniq(shorts).join(", ");
+});

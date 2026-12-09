@@ -12,8 +12,12 @@ import { ExamRow } from "./exam-row";
 import { TestHistory } from "./test-history";
 import { TestsTable } from "./tests-table";
 
-export const tabs = ["official", "curated", "history"] as const;
-type Tab = (typeof tabs)[number];
+const kinds = ["official", "curated"] as const;
+
+type Kind = (typeof kinds)[number];
+
+export const kindsOf = (examId: string): readonly Kind[] =>
+  kinds.filter((kind) => variantsOf(examId)[kind].length > 0);
 
 async function loadHistory(examId: string) {
   return testPage(await getProfileId(), examId, 0, await getLocale());
@@ -34,10 +38,11 @@ export async function CatalogTab({
 }: Pick<PageProps<"/[locale]/[faculty]/[exam]/variants">, "searchParams"> & {
   examId: string;
 }) {
-  const { tab: raw } = await searchParams;
-  const tab: Tab = tabs.find((x) => x === raw) ?? "official";
+  const { tab } = await searchParams;
+  const [first, ...rest] = kindsOf(examId);
+  const kind = rest.find((x) => x === tab) ?? first;
 
-  if (tab === "history") {
+  if (tab === "history" || !kind) {
     return (
       <Suspense fallback={<TestsTable first="attempt">{null}</TestsTable>}>
         <Await promise={loadHistory(examId)}>
@@ -48,14 +53,14 @@ export async function CatalogTab({
   }
 
   return (
-    <Suspense fallback={<VariantTable examId={examId} tab={tab} pending />}>
+    <Suspense fallback={<VariantTable examId={examId} kind={kind} pending />}>
       <Await
         promise={loadLatest(
           examId,
-          variantsOf(examId)[tab].map((v) => v.id),
+          variantsOf(examId)[kind].map((v) => v.id),
         )}
       >
-        {(tests) => <VariantTable examId={examId} tab={tab} tests={tests} />}
+        {(tests) => <VariantTable examId={examId} kind={kind} tests={tests} />}
       </Await>
     </Suspense>
   );
@@ -63,18 +68,18 @@ export async function CatalogTab({
 
 export function VariantTable({
   examId,
-  tab,
+  kind,
   tests = [],
   pending,
 }: {
   examId: string;
-  tab: Exclude<Tab, "history">;
+  kind: Kind;
   tests?: TestSummary[];
   pending?: boolean;
 }) {
   return (
-    <TestsTable first={tab === "official" ? "year" : "test"}>
-      {variantsOf(examId)[tab].map((v) => (
+    <TestsTable first={kind === "official" ? "year" : "test"}>
+      {variantsOf(examId)[kind].map((v) => (
         <ExamRow
           key={v.id}
           title={v.title}

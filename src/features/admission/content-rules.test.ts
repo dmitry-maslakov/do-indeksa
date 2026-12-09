@@ -264,7 +264,6 @@ const older: AdmissionRecord = {
 const newest: AdmissionRecord = {
   scoring: older.scoring,
   thresholds: older.thresholds,
-  tieBreak: "exam",
   wishes: { also: { "uni-m1": ["uni-m2"], "uni-m2": [] } },
   schedule: { exams: { "uni-m1": [{}], "uni-m2": [{}] } },
   fees: {},
@@ -292,6 +291,17 @@ describe("admissionProblem", () => {
 
   it("accepts the newest year", () => {
     expect(admissionProblem(newest, latest)).toBeUndefined();
+  });
+
+  it("multiplies the points of a test by the factor", () => {
+    const scoring = {
+      ...newest.scoring,
+      exam: { min: 0, max: 60, factor: 0.6 },
+    };
+    const exams = latest.exams.map((e) => ({ ...e, points: 100 }));
+    expect(
+      admissionProblem({ ...newest, scoring }, { ...latest, exams }),
+    ).toBeUndefined();
   });
 
   const row = (programs: AdmissionRecord["programs"]) => ({
@@ -366,12 +376,6 @@ describe("admissionProblem", () => {
   });
 
   it.each<[string, AdmissionRecord, AdmissionContext, RegExp]>([
-    [
-      "no tieBreak",
-      { ...newest, tieBreak: undefined },
-      latest,
-      /needs tieBreak/,
-    ],
     ["no fees", { ...newest, fees: undefined }, latest, /needs fees/],
     [
       "a programme without tuition",

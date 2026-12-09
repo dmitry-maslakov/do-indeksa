@@ -105,7 +105,6 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   const listed = topicsProblem(exam, context);
   if (listed) return listed;
   if (exam.open && !exam.label) return "an open exam needs a label";
-  if (exam.about && !exam.open) return "only an open exam has an about page";
   const refs = [
     ...(exam.about?.rulesSources ?? []),
     ...(exam.about?.exemption?.sources ?? []),
