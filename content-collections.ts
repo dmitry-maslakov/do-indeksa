@@ -248,8 +248,8 @@ const taskIds = defineCollection({
   name: "taskIds",
   directory: `${root}/tasks`,
   include: "*.md",
-  schema: z.object({ content: z.string(), exams: examList }),
-  transform: ({ _meta, exams }) => ({ id: _meta.path, exams }),
+  schema: z.object({ content: z.string(), topic: z.string(), exams: examList }),
+  transform: ({ _meta, topic, exams }) => ({ id: _meta.path, topic, exams }),
 });
 
 const faculties = defineCollection({
