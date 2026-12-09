@@ -6,6 +6,7 @@ const open = sortBy(
   allExams.filter((e) => e.open),
   ["order"],
 );
+const faculties = new Set(open.map((e) => e.faculty));
 const examButtons = (page: import("@playwright/test").Page) =>
   page
     .getByRole("main")
@@ -20,7 +21,7 @@ test("shows the landing to a new visitor", async ({ page }) => {
   await expect(examButtons(page).first()).toHaveAttribute("href", "/ftn/p1");
   await expect(page.getByRole("main").getByRole("button")).toHaveCount(0);
   await expect(page.getByRole("main").getByRole("link")).toHaveCount(
-    open.length + 1,
+    open.length + faculties.size,
   );
   await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
 });
@@ -105,10 +106,12 @@ test("leads the exam button into its exam", async ({ page }) => {
 
 test("leads to the faculty page by programme", async ({ page }) => {
   await page.goto("/");
-  const link = page.getByRole("main").getByRole("link").last();
-  await expect(link).toHaveAttribute("href", "/ftn");
+  for (const faculty of faculties)
+    await expect(
+      page.getByRole("main").locator(`a[href="/${faculty}"]`),
+    ).toBeVisible();
   await page.goto("/ru");
-  await page.getByRole("main").getByRole("link").last().click();
+  await page.getByRole("main").getByRole("link").nth(open.length).click();
   await expect(page).toHaveURL(/^[^?]*\/\/[^/]+\/ftn$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
@@ -161,7 +164,6 @@ test("describes the landing for search", async ({ page }) => {
     .split("\n")
     .find((line) => line.includes(" · "));
   const [faculty] = place?.split(" · ") ?? [];
-  const faculties = new Set(open.map((e) => e.faculty));
   const years = place?.match(/\d{4}–\d{4}/)?.[0];
   await expect(page).toHaveTitle(
     `Do indeksa — prijemni iz matematike${faculties.size === 1 ? ` za ${faculty}` : ""}`,

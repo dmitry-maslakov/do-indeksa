@@ -1,11 +1,21 @@
 import { mapValues } from "es-toolkit";
 import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { Fragment, type ReactNode } from "react";
 import { ExamBadge } from "@/features/catalog/exam-badge";
-import { type ExamGroup, examGroups } from "@/features/catalog/exams";
+import {
+  type ExamGroup,
+  examGroups,
+  examHours,
+  examRecord,
+} from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
+
+const whole = (chunks: ReactNode) => (
+  <span className="whitespace-nowrap">{chunks}</span>
+);
 
 interface ExamButtonProps {
   exam: ExamGroup["exams"][number];
@@ -16,7 +26,8 @@ interface ExamButtonProps {
 function ExamButton({ exam, faculty, rank }: ExamButtonProps) {
   const t = useTranslations("Landing");
   const years = officialYears(exam.id);
-  const place = { faculty: faculty.short, city: faculty.city };
+  const record = examRecord(exam.id);
+  const place = { faculty: faculty.short, city: faculty.city, whole };
 
   return (
     <Link
@@ -32,14 +43,12 @@ function ExamButton({ exam, faculty, rank }: ExamButtonProps) {
         </span>
         <span className="font-medium text-[13px] leading-4.5 md:whitespace-nowrap md:text-sm md:leading-5">
           {years
-            ? t.rich("placeYears", {
+            ? t.rich("placeYears", { ...place, ...mapValues(years, String) })
+            : t.rich("placeFormat", {
                 ...place,
-                ...mapValues(years, String),
-                whole: (chunks) => (
-                  <span className="whitespace-nowrap">{chunks}</span>
-                ),
-              })
-            : t("place", place)}
+                tasks: record.positions.length,
+                hours: examHours(record),
+              })}
         </span>
       </span>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card font-semibold text-[15px] leading-5 md:w-auto md:gap-2 md:pr-3 md:pl-4">
@@ -56,7 +65,7 @@ function ExamButton({ exam, faculty, rank }: ExamButtonProps) {
 export function ExamChoice() {
   const t = useTranslations("Landing");
   const groups = examGroups(useLocale());
-  const [faculty] = groups;
+  const several = groups.length > 1;
   const exams = groups.flatMap((group) =>
     group.exams.map((exam) => ({ exam, faculty: group })),
   );
@@ -76,16 +85,26 @@ export function ExamChoice() {
           />
         ))}
       </div>
-      {faculty && (
-        <Link
-          exam={null}
-          href={`/${faculty.id}`}
-          data-intent={intentOf({ via: "landing_programs" })}
-          className="mt-4 rounded-sm font-medium text-[15px] text-data outline-none focus-visible:ring-2 focus-visible:ring-ring md:mt-5 md:text-base"
-        >
-          {t("byProgram")}
-        </Link>
-      )}
+      <p className="mt-4 font-medium text-[15px] md:mt-5 md:text-base">
+        {several && `${t("unsure")} `}
+        <span className="inline-block">
+          {groups.map(({ id, short }, i) => (
+            <Fragment key={id}>
+              {i > 0 && " · "}
+              <Link
+                exam={null}
+                href={`/${id}`}
+                data-intent={intentOf({ via: "landing_programs", rank: i + 1 })}
+                className="rounded-sm text-data outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {several
+                  ? whole(t("programsOf", { faculty: short }))
+                  : t("byProgram")}
+              </Link>
+            </Fragment>
+          ))}
+        </span>
+      </p>
     </>
   );
 }
