@@ -9,6 +9,7 @@ import { fieldCount, type RenderedChoice } from "@/features/catalog/choice";
 import type { PartLabel } from "@/features/catalog/parts";
 import { checkAnswer, saveSkip } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
+import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import { useErrorText } from "@/lib/use-error-text";
 import { ActionBar, type NextTask } from "./action-bar";
@@ -55,6 +56,7 @@ export function AnswerForm({
   afterCorrect,
 }: AnswerFormProps) {
   const t = useTranslations("Solve");
+  const exam = useExamPath();
   const { executeAsync, result, isPending, hasErrored } =
     useAction(checkAnswer);
   const errorText = useErrorText();
@@ -102,7 +104,8 @@ export function AnswerForm({
     onSkip: () => {
       const recorded = help.recorded();
       const skip = help.track(
-        async (sessionId) => (await saveSkip({ taskId, sessionId }))?.data,
+        async (sessionId) =>
+          (await saveSkip({ taskId, sessionId, exam }))?.data,
       );
       return recorded ? undefined : skip;
     },
@@ -144,6 +147,7 @@ export function AnswerForm({
       className="mt-6 flex max-w-task flex-col gap-4 md:mt-8"
     >
       <input type="hidden" name="taskId" value={taskId} />
+      <input type="hidden" name="exam" value={exam} />
       {choice ? (
         <ChoiceField
           id={`answer-${taskId}`}

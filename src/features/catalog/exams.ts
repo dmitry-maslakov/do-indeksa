@@ -82,6 +82,8 @@ export const examPathSchema = z
   .refine((path) => openByPath.has(path))
   .transform(openExamAt);
 
+export const requestExamSchema = examPathSchema.default(firstOpenExam);
+
 export const inExam = (examId: string, href: string) =>
   `${examOf(examId).path}${href === "/" ? "" : href}`;
 

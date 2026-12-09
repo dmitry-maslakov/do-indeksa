@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { MathHtml } from "@/components/math-html";
 import { saveReveal } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
+import { useExamPath } from "@/i18n/navigation";
 import { blocksOf, cardsOf, type HelpHtml, isHint, offered } from "./help";
 import type { RevealPart } from "./reveals";
 
@@ -85,13 +86,14 @@ function Chip({
 
 export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const t = useTranslations("Solve");
+  const exam = useExamPath();
   const { track, note, opened, correct, open } = useTaskSession();
   const choose = (part: RevealPart) => () => {
     if (!isHint(part)) note({ revealed: true });
     track(
       async (sessionId) =>
-        (await saveReveal({ taskId, part, owner: { sessionId } }))?.data ??
-        undefined,
+        (await saveReveal({ taskId, part, owner: { sessionId }, exam }))
+          ?.data ?? undefined,
     );
     open(part);
   };

@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 import { reportKinds } from "@/db/columns";
-import { firstOpenExam } from "@/features/catalog/exams";
+import { requestExamSchema } from "@/features/catalog/exams";
 import { maxParts } from "@/features/catalog/parts";
 import { taskFacts, taskIdSchema } from "@/features/catalog/tasks";
 import {
@@ -69,11 +69,12 @@ export const checkAnswer = actionClient
       answer: zfd.repeatable(z.array(z.string().max(500)).max(maxParts)),
       sessionId: zfd.text(z.uuid().optional()),
       clientId: zfd.text(z.uuid()),
+      exam: requestExamSchema,
     }),
   )
   .action(
     async ({
-      parsedInput: { taskId, answer, sessionId, clientId },
+      parsedInput: { taskId, answer, sessionId, clientId, exam },
       ctx: { profileId },
     }) => {
       const submitted = await submitAnswer(profileId, {
@@ -84,13 +85,12 @@ export const checkAnswer = actionClient
       });
       if ("sitting" in submitted) return { sitting: submitted.sitting };
       const { session, attempt, outcomes, problems, correct } = submitted;
-      const examId = firstOpenExam();
-      await trackOpening(profileId, examId, taskId, session, sessionId);
+      await trackOpening(profileId, exam, taskId, session, sessionId);
       if (attempt)
         await track(
           answerSubmitted,
           async () => ({
-            ...(await attemptFacts(profileId, examId, attempt)),
+            ...(await attemptFacts(profileId, exam, attempt)),
             context: "practice",
           }),
           { profileId },
@@ -106,23 +106,26 @@ export const saveReveal = actionClient
       taskId: taskIdSchema,
       part: revealPartSchema,
       owner: revealOwner,
+      exam: requestExamSchema,
     }),
   )
   .action(
-    async ({ parsedInput: { taskId, part, owner }, ctx: { profileId } }) => {
+    async ({
+      parsedInput: { taskId, part, owner, exam },
+      ctx: { profileId },
+    }) => {
       const revealed = await recordReveal(profileId, taskId, part, owner);
       if (!revealed) return;
       const { session } = revealed;
       const test = "testSessionId" in owner ? owner.testSessionId : undefined;
       const previous = "sessionId" in owner ? owner.sessionId : undefined;
-      const examId = firstOpenExam();
-      await trackOpening(profileId, examId, taskId, session, previous);
+      await trackOpening(profileId, exam, taskId, session, previous);
       await track(
         helpRevealed,
         async () => ({
           ...(await factsAt(
             profileId,
-            examId,
+            exam,
             taskId,
             session.id,
             revealed.createdAt,
@@ -143,6 +146,7 @@ export const keepTaskSession = actionClient
       taskId: taskIdSchema,
       sessionId: z.uuid().optional(),
       tz: timeZoneSchema,
+      exam: requestExamSchema,
       intent: z
         .unknown()
         .transform((value) => taskIntent.safeParse(value).data)
@@ -151,38 +155,37 @@ export const keepTaskSession = actionClient
   )
   .action(
     async ({
-      parsedInput: { taskId, sessionId, tz, intent },
+      parsedInput: { taskId, sessionId, tz, exam, intent },
       ctx: { profileId },
     }) => {
       const session = await keepSession(profileId, taskId, sessionId, tz);
-      await trackOpening(
-        profileId,
-        firstOpenExam(),
-        taskId,
-        session,
-        sessionId,
-        intent,
-      );
+      await trackOpening(profileId, exam, taskId, session, sessionId, intent);
       return session.id;
     },
   );
 
 export const saveSkip = actionClient
   .inputSchema(
-    z.object({ taskId: taskIdSchema, sessionId: z.uuid().optional() }),
+    z.object({
+      taskId: taskIdSchema,
+      sessionId: z.uuid().optional(),
+      exam: requestExamSchema,
+    }),
   )
   .action(
-    async ({ parsedInput: { taskId, sessionId }, ctx: { profileId } }) => {
+    async ({
+      parsedInput: { taskId, sessionId, exam },
+      ctx: { profileId },
+    }) => {
       const { session, createdAt } = await recordSkip(
         profileId,
         taskId,
         sessionId,
       );
-      const examId = firstOpenExam();
-      await trackOpening(profileId, examId, taskId, session, sessionId);
+      await trackOpening(profileId, exam, taskId, session, sessionId);
       await track(
         taskSkipped,
-        () => factsAt(profileId, examId, taskId, session.id, createdAt),
+        () => factsAt(profileId, exam, taskId, session.id, createdAt),
         { profileId },
       );
       refresh();
@@ -196,17 +199,18 @@ export const reportTask = actionClient
       taskId: taskIdSchema,
       kind: z.enum(reportKinds),
       message: z.string().trim().max(1000),
+      exam: requestExamSchema,
     }),
   )
-  .action(async ({ parsedInput, ctx: { profileId } }) => {
-    await saveReport(profileId, parsedInput);
+  .action(async ({ parsedInput: { exam, ...report }, ctx: { profileId } }) => {
+    await saveReport(profileId, report);
     await track(
       taskReported,
       {
-        ...taskFacts(firstOpenExam(), parsedInput.taskId),
-        kind: parsedInput.kind,
-        has_message: parsedInput.message.length > 0,
-        message_len: parsedInput.message.length,
+        ...taskFacts(exam, report.taskId),
+        kind: report.kind,
+        has_message: report.message.length > 0,
+        message_len: report.message.length,
       },
       { profileId },
     );
