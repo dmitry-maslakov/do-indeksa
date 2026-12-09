@@ -23,6 +23,7 @@ import {
   placeProblem,
   placesProblem,
   refsProblem,
+  sectionsProblem,
   taskProblem,
   testTaskProblem,
   variantProblem,
@@ -765,23 +766,32 @@ const theories = defineCollection({
   name: "theories",
   directory: theoryRoot,
   include: "*/index.md",
-  schema: z.object({ content: z.string().min(1), exams: examList }),
-  transform: async (theory, { documents, cache }) => {
-    const { content, _meta } = theory;
+  schema: z.object({
+    content: z.string().min(1),
+    exams: examList,
+    sections: z.record(z.string(), z.array(z.string()).min(1)).default({}),
+  }),
+  transform: async ({ sections: limits, ...theory }, { documents, cache }) => {
+    const { content, exams: listed, _meta } = theory;
     const origin = _meta.filePath;
     const topic = _meta.directory;
     if (!documents(topics).some((t) => t._meta.path === topic)) {
       throw new Error(`${origin}: unknown topic "${topic}"`);
     }
-    const unfit = examsProblem(
-      { topic, exams: theory.exams },
-      withIds(documents(exams)),
-    );
+    const parts = sections(content);
+    const scope = { topic, exams: listed };
+    const known = withIds(documents(exams));
+    const unfit =
+      examsProblem(scope, known) ??
+      sectionsProblem(
+        limits,
+        { ...scope, titles: parts.map((p) => p.title) },
+        known,
+      );
     if (unfit) throw new Error(`${origin}: ${unfit}`);
     await cache(content, (source) =>
       renderMarkdown(source, origin, theoryMarkdown).then(() => true),
     );
-    const parts = sections(content);
     if (uniqBy(parts, (p) => p.id).length !== parts.length) {
       throw new Error(`${origin}: section titles must differ`);
     }
@@ -791,7 +801,7 @@ const theories = defineCollection({
     return {
       ...theory,
       topic,
-      sections: parts,
+      sections: parts.map((p) => ({ ...p, exams: limits[p.title] })),
       images: Object.fromEntries(files),
     };
   },

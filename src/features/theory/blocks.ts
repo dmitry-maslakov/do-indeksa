@@ -40,6 +40,17 @@ export const sections = (source: string) =>
     .children.filter(isSection)
     .map((heading) => ({ id: sectionId(heading), title: plainText(heading) }));
 
+export function keepSections(source: string, ids: string[]) {
+  const starts = theoryMarkdown.parse(source).children.filter(isSection);
+  const offset = (i: number) => starts[i]?.position?.start.offset;
+  const kept = starts.map((heading, i) =>
+    ids.includes(sectionId(heading))
+      ? source.slice(offset(i), offset(i + 1))
+      : "",
+  );
+  return source.slice(0, offset(0)) + kept.join("");
+}
+
 export function images(source: string) {
   const urls: string[] = [];
   visit(theoryMarkdown.parse(source), "image", (node) => {

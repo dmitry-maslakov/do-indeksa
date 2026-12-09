@@ -1,16 +1,33 @@
 import "server-only";
-import { allMethods, allTheories } from "content-collections";
-import { sortBy } from "es-toolkit";
+import { allMethods, allTheories, type Theory } from "content-collections";
+import { memoize, sortBy } from "es-toolkit";
 import { servesExam } from "@/features/catalog/exam-content";
 import { examOf } from "@/features/catalog/exams";
+import { keepSections } from "./blocks";
 
 export const theories = allTheories;
 
-export const theoriesOf = (examId: string) =>
-  examOf(examId).topics.flatMap((topic) => getTheory(examId, topic) ?? []);
+function theoryIn(examId: string, theory: Theory): Theory {
+  const sections = theory.sections.filter((s) => servesExam(examId, s));
+  if (sections.length === theory.sections.length) return theory;
+  const ids = sections.map((s) => s.id);
+  return { ...theory, sections, content: keepSections(theory.content, ids) };
+}
+
+const byTopic = memoize(
+  (examId: string) =>
+    new Map(
+      allTheories
+        .filter((t) => servesExam(examId, t))
+        .map((t) => [t.topic, theoryIn(examId, t)]),
+    ),
+);
 
 export const getTheory = (examId: string, topic: string) =>
-  allTheories.find((t) => t.topic === topic && servesExam(examId, t));
+  byTopic(examId).get(topic);
+
+export const theoriesOf = (examId: string) =>
+  examOf(examId).topics.flatMap((topic) => getTheory(examId, topic) ?? []);
 
 export const theoryMethods = sortBy(allMethods, ["order"]);
 

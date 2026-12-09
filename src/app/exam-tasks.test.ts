@@ -12,7 +12,12 @@ import {
   taskIn,
   taskTitle,
 } from "@/features/catalog/tasks";
-import { getMethod, methodsOf, theoriesOf } from "@/features/theory/theory";
+import {
+  getMethod,
+  getTheory,
+  methodsOf,
+  theoriesOf,
+} from "@/features/theory/theory";
 import {
   composeTaskIds,
   swapIds,
@@ -71,7 +76,12 @@ vi.mock("content-collections", async (importOriginal) => {
       type: task.id === "eks-002" ? "own-type" : task.type,
     })),
     allTaskIds: content.allTaskIds.map(marked),
-    allTheories: content.allTheories.map(inTheory),
+    allTheories: content.allTheories.map((theory) => ({
+      ...inTheory(theory),
+      sections: theory.sections.map((section) =>
+        section.id === "grafik" ? { ...section, exams: ["ftn-p1"] } : section,
+      ),
+    })),
     allTheoryIds: content.allTheoryIds.map(inTheory),
     allMethods: content.allMethods.map(method),
     allMethodSlugs: content.allMethodSlugs.map(method),
@@ -194,6 +204,16 @@ describe("theory that names its exams", () => {
       slugs(first).filter((slug) => slug !== "same-base"),
     );
     expect(getMethod(second, topic, "same-base")).toBeUndefined();
+  });
+
+  it("keeps a section for the exams of the section", () => {
+    const titles = (examId: string) =>
+      getTheory(examId, topic)?.sections.map((s) => s.title);
+    expect(titles(first)).toEqual(["Osnovni pojmovi", "Grafik"]);
+    expect(titles(second)).toEqual(["Osnovni pojmovi"]);
+    expect(getTheory(first, topic)?.content).toContain("## Grafik");
+    expect(getTheory(second, topic)?.content).toContain("## Osnovni pojmovi");
+    expect(getTheory(second, topic)?.content).not.toContain("## Grafik");
   });
 
   it("has a page in those exams only", async () => {
