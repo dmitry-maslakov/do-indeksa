@@ -565,7 +565,7 @@ const admissions = defineCollection({
     tieBreak: z.enum(["exam"]).optional(),
     wishes: z
       .strictObject({
-        max: z.number().int().positive(),
+        max: z.number().int().positive().optional(),
         also: z.record(z.string(), z.array(z.string())),
         ranking: md,
         section: z.string().min(1).optional(),
