@@ -160,6 +160,7 @@ interface AdmissionRow {
   budget?: Count;
   self?: Count;
   tuition?: Count;
+  foreignTuition?: number;
   cutoff?: { budget: number | null; self: number | null; missing?: string };
 }
 
@@ -174,7 +175,7 @@ export interface AdmissionRecord {
   thresholds: { budget: Bound; self: Bound; examMin?: number };
   wishes?: { also: Record<string, string[]> };
   schedule?: { exams: Record<string, unknown[]>; sources?: Ref[] };
-  fees?: object;
+  fees?: { foreignTuition?: number };
   programs: Record<string, AdmissionRow>;
 }
 
@@ -212,6 +213,8 @@ function rowProblem(
     return "a row has places or cutoffs";
   if (!row.cutoff !== !admission.statistics)
     return "a year has cutoffs exactly when it has statistics";
+  if (admission.fees?.foreignTuition && row.foreignTuition)
+    return "the foreign tuition is in fees or in the rows, not in both";
   const { school, exam } = admission.scoring;
   for (const column of columns) {
     const score = row.cutoff?.[column];

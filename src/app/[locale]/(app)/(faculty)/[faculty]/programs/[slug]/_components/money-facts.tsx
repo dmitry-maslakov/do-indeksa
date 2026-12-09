@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { MathHtml } from "@/components/math-html";
 import {
   currentAdmission,
+  foreignTuition,
   type ProgramYear,
   type Run,
   runs,
@@ -28,7 +29,9 @@ export async function MoneyFacts({
     getFormatter(),
   ]);
   const { short } = facultyOf(program.faculty);
-  const { fees } = currentAdmission(program.faculty);
+  const current = currentAdmission(program.faculty);
+  const { fees } = current;
+  const foreign = foreignTuition(current, program.slug);
   const school = (year: number) =>
     t("schoolYear", { year: facts.schoolYear(year) });
   const years = (list: number[]) => format.list(list.toSorted().map(school));
@@ -117,10 +120,7 @@ export async function MoneyFacts({
             <span className="font-semibold">{t("tuitionLead")}</span>{" "}
             {compact([
               tuitionText,
-              fees?.foreignTuition &&
-                t("foreignTuition", {
-                  amount: facts.euro(fees.foreignTuition),
-                }),
+              foreign && t("foreignTuition", { amount: facts.euro(foreign) }),
             ]).join(" ")}
           </li>
         )}

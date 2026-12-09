@@ -3,6 +3,7 @@ import { ArrowDownIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import {
   currentAdmission,
+  foreignTuition,
   latestResults,
 } from "@/features/admission/admissions";
 import { Figure } from "@/features/admission/figure";
@@ -52,7 +53,7 @@ export async function NowTable({
   const cutoff = latest?.programs[program.slug]?.cutoff;
   const year = facts.schoolYear(current.year);
   const resultsYear = latest ? facts.schoolYear(latest.year) : "";
-  const foreign = current.fees?.foreignTuition;
+  const foreign = foreignTuition(current, program.slug);
   const note = [
     foreign && t("foreignTuition", { amount: facts.euro(foreign) }),
     cutoff && t("cutoffsMeaning", { year: resultsYear }),
