@@ -4,10 +4,12 @@ import { expect, test } from "./fixtures";
 
 const exam = "/ftn/p1";
 
+const task = allTasks.find((t) => t.exams?.includes("ftn-p1") ?? true);
+
 const pages = [
   exam,
   `${exam}/bank`,
-  `${exam}/bank/${allTasks[0]?.id}`,
+  `${exam}/bank/${task?.id}`,
   `${exam}/variants`,
   `${exam}/variants/ftn-p1-2025/solutions`,
   `${exam}/theory`,
@@ -57,7 +59,7 @@ for (const path of pages) {
 
 test("stays in the exam when moving between tasks", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`${exam}/bank/${allTasks[0]?.id}`);
+  await page.goto(`${exam}/bank/${task?.id}`);
   const rows = page
     .getByRole("complementary", { name: "Preporučeno" })
     .locator("a[data-id]:not([aria-current=page])");
