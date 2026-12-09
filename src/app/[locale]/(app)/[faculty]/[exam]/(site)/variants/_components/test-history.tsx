@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
 import { LoadMore } from "@/components/load-more";
 import type { TestSummary } from "@/features/tests/summaries";
+import { useExamPath } from "@/i18n/navigation";
 import { type Page, useFeed } from "@/lib/use-feed";
 import { ExamRow } from "./exam-row";
 import { TestsTable } from "./tests-table";
@@ -40,7 +41,8 @@ function HistoryRow({ test }: { test: TestSummary }) {
 
 function TestFeed({ first }: { first: Page<TestSummary> }) {
   const t = useTranslations("Bank");
-  const feed = useFeed("tests", first);
+  const exam = useExamPath();
+  const feed = useFeed("tests", first, { exam });
 
   return (
     <>

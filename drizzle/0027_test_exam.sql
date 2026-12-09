@@ -1,0 +1,1 @@
+ALTER TABLE "test_sessions" ADD COLUMN "exam_id" text DEFAULT 'ftn-p1' NOT NULL;

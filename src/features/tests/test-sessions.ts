@@ -60,6 +60,7 @@ const upsert = (
     .values({
       id,
       profileId,
+      examId,
       kind: variant.kind,
       variantId,
       taskIds: variant.taskIds,
@@ -76,6 +77,9 @@ const upsert = (
       ),
     })
     .returning({
+      examId: testSessions.examId,
+      kind: testSessions.kind,
+      variantId: testSessions.variantId,
       startedAt: testSessions.startedAt,
       taskIds: testSessions.taskIds,
     });
@@ -93,14 +97,15 @@ export async function saveDraft(
       and(eq(testSessions.id, test.id), eq(testSessions.profileId, profileId)),
     );
   const [stored] = await upsert(db, profileId, examId, test, {});
+  if (!stored) return;
   const answered = test.draft.answers.flatMap((answers, index) => {
-    const taskId = stored?.taskIds[index];
+    const taskId = stored.taskIds[index];
     const changed = !isEqual(answers, before?.draft?.answers[index]);
     return taskId && changed && isAnswered(answers)
       ? [{ taskId, position: index + 1, answers }]
       : [];
   });
-  return { kind: variantOf(examId, test.variantId).kind, answered };
+  return { examId: stored.examId, kind: stored.kind, answered };
 }
 
 function sessionsOf(
@@ -180,9 +185,6 @@ export async function finishTest(
   test: TestInput,
   tz: string | undefined,
 ) {
-  const variant = variantOf(examId, test.variantId);
-  const minutes = minutesOf(examId, variant);
-  const form = testForm(examId);
   const now = Date.now();
   const finished = await db.transaction(async (tx) => {
     const [stored] = await upsert(tx, profileId, examId, test, {
@@ -191,6 +193,8 @@ export async function finishTest(
     });
     if (!stored) return;
     const startedAt = stored.startedAt.getTime();
+    const minutes = minutesOf(stored.examId, stored);
+    const form = testForm(stored.examId);
     const timing = { startedAt, minutes, visits: test.draft.visits };
     const overtime = overtimeAt(timing, now);
     await tx
@@ -246,25 +250,25 @@ export async function finishTest(
       now,
       tz,
     );
-    return { timing, overtime, graded, attempted };
+    return { stored, timing, overtime, graded, attempted };
   });
   if (!finished) return;
-  const { timing, overtime, graded, attempted } = finished;
+  const { stored, timing, overtime, graded, attempted } = finished;
   const answered = graded.filter((g) => g.answered);
   const { score, max, correct } = review(
     slotsOf(
-      examId,
+      stored.examId,
       graded.map((g) => g.taskId),
     ),
     answered,
   );
   const facts = {
     test_session_id: test.id,
-    variant_id: variant.id,
-    variant_kind: variant.kind,
+    variant_id: stored.variantId,
+    variant_kind: stored.kind,
     tasks: graded.length,
-    minutes,
-    weekly: weeklyVariant(examId)?.id === variant.id,
+    minutes: timing.minutes,
+    weekly: weeklyVariant(stored.examId)?.id === stored.variantId,
     answered: answered.length,
     correct,
     score,
@@ -276,12 +280,13 @@ export async function finishTest(
     visits: test.draft.visits.length,
     positions_visited: new Set(test.draft.visits.map((v) => v.task)).size,
   };
-  return { facts, attempted };
+  return { examId: stored.examId, facts, attempted };
 }
 
 export const getUnfinishedTest = cache(
   async (
     profileId: string,
+    examId: string,
     variantId: string,
   ): Promise<UnfinishedTest | undefined> => {
     const [row] = await db
@@ -291,6 +296,7 @@ export const getUnfinishedTest = cache(
         and(
           eq(testSessions.profileId, profileId),
           isNull(testSessions.finishedAt),
+          eq(testSessions.examId, examId),
           eq(testSessions.variantId, variantId),
         ),
       )

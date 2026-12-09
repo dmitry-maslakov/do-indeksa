@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { dayMs, minuteMs } from "@/lib/dates";
-import { type LocalTest, useTestStore } from "./test-store";
+import { type LocalTest, testKey, useTestStore } from "./test-store";
 
 const meta = {
   title: "2026",
@@ -164,11 +164,11 @@ describe("exam store", () => {
 });
 
 describe("persisted tests", () => {
-  it("drops tests stored in an older shape", async () => {
+  const rehydrated = async (version: number) => {
     const items = new Map([
       [
         "do-indeksa-exam",
-        JSON.stringify({ state: { tests: { v: saved } }, version: 2 }),
+        JSON.stringify({ state: { tests: { v: saved } }, version }),
       ],
     ]);
     vi.stubGlobal("localStorage", {
@@ -179,6 +179,14 @@ describe("persisted tests", () => {
     vi.resetModules();
     const { useTestStore: persisted } = await import("./test-store");
     await persisted.persist.rehydrate();
-    expect(persisted.getState().tests).toEqual({});
+    return persisted.getState().tests;
+  };
+
+  it("drops tests stored in an older shape", async () => {
+    expect(await rehydrated(2)).toEqual({});
+  });
+
+  it("moves tests stored without an exam to the first exam", async () => {
+    expect(await rehydrated(4)).toEqual({ [testKey("/ftn/p1", "v")]: saved });
   });
 });

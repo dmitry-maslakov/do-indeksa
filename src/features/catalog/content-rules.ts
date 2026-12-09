@@ -10,7 +10,7 @@ export type Ref = { cycle: number; section?: string } | { link: string };
 const reserved = new Set<string>([
   ...routing.locales,
   ...["privacy", "terms", "api", "sitemap", "robots", "404", "opengraph-image"],
-  ...legacyPages.flatMap(({ source }) =>
+  ...legacyPages().flatMap(({ source }) =>
     (source.split("/")[1] ?? "").replace(/[()]/g, "").split("|"),
   ),
 ]);

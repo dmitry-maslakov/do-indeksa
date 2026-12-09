@@ -20,13 +20,15 @@ import { dropDraft, finishTest, saveDraft, testInput } from "./test-sessions";
 export const saveTest = actionClient
   .inputSchema(testInput.extend({ exam: examPathSchema }))
   .action(async ({ parsedInput: { exam, ...test }, ctx: { profileId } }) => {
-    const form = testForm(exam);
-    const { kind, answered } = await saveDraft(profileId, exam, test);
+    const saved = await saveDraft(profileId, exam, test);
+    if (!saved) return;
+    const { examId, kind, answered } = saved;
+    const form = testForm(examId);
     for (const { taskId, position, answers } of answered)
       await track(
         answerSaved,
         async () => ({
-          ...taskFacts(exam, taskId, form),
+          ...taskFacts(examId, taskId, form),
           ...gradedFacts(taskId, answers, form),
           test_session_id: test.id,
           position,
@@ -52,10 +54,11 @@ export const submitTest = actionClient
   )
   .action(
     async ({
-      parsedInput: { tz, locale, exam: examId, ...test },
+      parsedInput: { tz, locale, exam, ...test },
       ctx: { profileId },
     }) => {
-      const finished = await finishTest(profileId, examId, test, tz);
+      const finished = await finishTest(profileId, exam, test, tz);
+      const examId = finished?.examId ?? exam;
       if (finished) {
         await track(testFinished, finished.facts, { profileId });
         for (const { attempt, ...facts } of finished.attempted)

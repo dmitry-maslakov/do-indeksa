@@ -36,7 +36,7 @@ export async function TestScreen({
       <Suspense fallback={<TestGhost />}>
         <Await
           promise={getProfileId().then((id) =>
-            getUnfinishedTest(id, variant.id),
+            getUnfinishedTest(id, examId, variant.id),
           )}
         >
           {(saved) => (

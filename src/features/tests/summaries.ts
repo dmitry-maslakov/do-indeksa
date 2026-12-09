@@ -17,6 +17,7 @@ import { review } from "./review";
 
 export interface TestRow {
   id: string;
+  examId: string;
   variantId: string;
   taskIds: string[];
   finishedAt: Date;
@@ -41,7 +42,6 @@ export interface TestSummary {
 
 export async function summarizeTests(
   profileId: string,
-  examId: string,
   tests: TestRow[],
   locale: Locale,
 ): Promise<TestSummary[]> {
@@ -52,6 +52,7 @@ export async function summarizeTests(
   const byTest = Map.groupBy(attempts, (a) => a.testId);
   return Promise.all(
     tests.map(async (test) => {
+      const { examId } = test;
       const variant = getVariant(examId, test.variantId);
       const result = review(
         slotsOf(examId, test.taskIds),
@@ -87,14 +88,9 @@ export async function testPage(
   offset: number,
   locale: Locale,
 ): Promise<Page<TestSummary>> {
-  const rows = await getTests(profileId, pageSize + 1, offset);
+  const rows = await getTests(profileId, examId, pageSize + 1, offset);
   return {
-    items: await summarizeTests(
-      profileId,
-      examId,
-      rows.slice(0, pageSize),
-      locale,
-    ),
+    items: await summarizeTests(profileId, rows.slice(0, pageSize), locale),
     next: rows.length > pageSize ? offset + pageSize : null,
   };
 }
@@ -107,8 +103,7 @@ export async function summarizeLatest(
 ) {
   return summarizeTests(
     profileId,
-    examId,
-    await getLatestTests(profileId, variantIds),
+    await getLatestTests(profileId, examId, variantIds),
     locale,
   );
 }
