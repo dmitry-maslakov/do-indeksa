@@ -24,6 +24,7 @@ export async function FacultyFacts({ faculty: id }: { faculty: string }) {
         years &&
         t("levelRule", {
           years,
+          count: programs.length,
           applied: programs.some((p) => p.level === "applied") ? "yes" : "no",
         })}{" "}
       {t("university", {
