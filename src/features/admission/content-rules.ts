@@ -69,7 +69,7 @@ const anchors = ["upis", "predmeti", "slicni"];
 const tagsOf = (p: Pick<ProgramRecord, "short" | "aliases">) =>
   compact([p.short, ...p.aliases]);
 
-function checkedProblem(program: ProgramRecord, examOpen: boolean) {
+function checkedProblem(program: ProgramRecord) {
   const missing = Object.entries({
     "the intro (text after the frontmatter)": program.content.trim(),
     espb: program.espb,
@@ -79,7 +79,6 @@ function checkedProblem(program: ProgramRecord, examOpen: boolean) {
     "links.plan": program.links.plan,
   }).find(([, value]) => !value)?.[0];
   if (missing) return `a checked programme needs ${missing}`;
-  if (!examOpen) return "a checked programme needs an open exam";
 }
 
 function planProblem({ plan, years }: ProgramRecord) {
@@ -125,12 +124,11 @@ function similarProblem(program: ProgramRecord, others: ProgramRecord[]) {
 export function programProblem(
   program: ProgramRecord,
   siblings: ProgramRecord[],
-  examOpen: boolean,
 ) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(program.slug))
     return "a programme file name is lower-case words joined by dashes";
   if (program.checked) {
-    const problem = checkedProblem(program, examOpen);
+    const problem = checkedProblem(program);
     if (problem) return problem;
   }
   const exams = [program.exam, ...program.otherExams];

@@ -117,7 +117,7 @@ describe("programProblem", () => {
   const siblings = [checked, plain, siit];
 
   it.each([checked, plain, siit])("accepts $slug", (program) => {
-    expect(programProblem(program, siblings, true)).toBeUndefined();
+    expect(programProblem(program, siblings)).toBeUndefined();
   });
 
   it.each<[string, ProgramRecord, RegExp]>([
@@ -252,11 +252,7 @@ describe("programProblem", () => {
       /home department/,
     ],
   ])("rejects %s", (_, program, message) => {
-    expect(programProblem(program, siblings, true)).toMatch(message);
-  });
-
-  it("rejects a checked programme of a closed exam", () => {
-    expect(programProblem(checked, siblings, false)).toMatch(/open exam/);
+    expect(programProblem(program, siblings)).toMatch(message);
   });
 });
 

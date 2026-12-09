@@ -13,7 +13,8 @@ const ordered = allPrograms.toSorted((a, b) =>
 type ProgramRecord = (typeof ordered)[number];
 
 export type Program = ProgramRecord &
-  Required<Pick<ProgramRecord, "checked" | "espb" | "degree" | "choice">> & {
+  Required<Pick<ProgramRecord, "espb" | "degree" | "choice">> & {
+    checked: string;
     links: Required<Pick<ProgramRecord["links"], "plan">>;
   };
 

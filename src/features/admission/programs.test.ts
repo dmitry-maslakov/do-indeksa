@@ -11,7 +11,7 @@ import {
 } from "./programs";
 
 describe("programs", () => {
-  it("gives a page only to a checked programme", () => {
+  it("gives a page only to a checked programme of an open exam", () => {
     expect(checkedPrograms.map((p) => p.slug)).toEqual([
       "ra",
       "softver",
