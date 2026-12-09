@@ -453,7 +453,7 @@
     "span": "od {from} do {to}",
     "word": "{n, plural, =1 {jedan} =2 {dva} =3 {tri} =4 {četiri} =5 {pet} =6 {šest} other {#}}",
     "unpublished": "{short} nije objavio",
-    "sourceLine": "Izvor: {lead, select, yes {{short}, } other {}}<list></list>.",
+    "sourceLine": "Izvor: {lead, select, yes {{short}, } other {}}<list></list>{stop}",
     "konkurs": "konkurs {short}-a za upis {year}.",
     "section": ", tačka {section}{more, select, yes {,} other {}}",
     "linkTitle": "{mixed, select, yes {„<link>{title}</link>“} other {<link>{title}</link>}}",

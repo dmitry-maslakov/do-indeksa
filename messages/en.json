@@ -453,7 +453,7 @@
     "span": "from {from} to {to}",
     "word": "{n, plural, =1 {one} =2 {two} =3 {three} =4 {four} =5 {five} =6 {six} other {#}}",
     "unpublished": "{short} has not published it",
-    "sourceLine": "Source: {lead, select, yes {{short}, } other {}}<list></list>.",
+    "sourceLine": "Source: {lead, select, yes {{short}, } other {}}<list></list>{stop}",
     "konkurs": "{short} admission call for {year}",
     "section": ", section {section}{more, select, yes {,} other {}}",
     "linkTitle": "{mixed, select, yes {“<link>{title}</link>”} other {<link>{title}</link>}}",
