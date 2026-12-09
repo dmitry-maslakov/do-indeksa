@@ -1,4 +1,9 @@
-import { allExams, allFaculties, allVariants } from "content-collections";
+import {
+  allExams,
+  allFaculties,
+  allTests,
+  allVariants,
+} from "content-collections";
 import { sortBy } from "es-toolkit";
 import { expect, test } from "./fixtures";
 
@@ -11,6 +16,9 @@ const exam = sortBy(
 ).find(({ tests }) => variantsOf(tests).every((v) => v.kind !== "official"));
 const path = exam?.path ?? "";
 const own = variantsOf(exam?.tests ?? []);
+const tests = own.filter(
+  (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),
+);
 const foreign = allVariants.filter((v) => !own.includes(v));
 const { short = "" } = allFaculties.find((f) => f.id === exam?.faculty) ?? {};
 
@@ -68,6 +76,65 @@ test("the tests page starts with our tests", async ({ page }) => {
     ).toHaveAttribute("href", `${path}/variants/${ours.id}`);
 });
 
+test("the exam page states what an answer costs", async ({ page }) => {
+  const [ours] = allTests.filter(({ id }) => exam?.tests.includes(id));
+  const { wrong, blank = 0 } = ours?.penalty ?? {};
+  const share = wrong && "share" in wrong ? wrong.share : undefined;
+  test.skip(!exam?.about || !share, "the exam has no page or no such penalty");
+  for (const [prefix, locale, dontKnow] of [
+    ["", "sr-Latn", "Ne znam"],
+    ["/ru", "ru", "Не знаю"],
+    ["/en", "en", "I don't know"],
+  ] as const) {
+    await page.goto(`${prefix}${path}/about`);
+    const rule = page
+      .getByRole("main")
+      .getByRole("listitem")
+      .filter({ hasText: /\d\s?%/ });
+    await expect(rule).toContainText(dontKnow);
+    await expect(rule).toContainText(
+      new RegExp(`\\b${Math.round((share ?? 0) * 100)}\\s?%`),
+    );
+    await expect(rule).toContainText(` ${blank.toLocaleString(locale)} `);
+  }
+});
+
+test("the legend explains a test with a penalty", async ({ page }) => {
+  const [ours] = allTests.filter(({ id }) => exam?.tests.includes(id));
+  test.skip(!ours?.penalty, "the tests have no penalty");
+  await page.goto(`${path}/variants`);
+  const main = page.getByRole("main");
+  for (const name of ["tačno", "netačno", "ne znam", "bez odgovora"])
+    await expect(main.getByText(name, { exact: true })).toBeVisible();
+  await expect(main.getByText("delimično", { exact: true })).toHaveCount(0);
+});
+
+test("the home page links our tests and the exam page", async ({ page }) => {
+  test.skip(tests.length === 0 || !exam?.about, "nothing to link");
+  await page.goto(path);
+  const card = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Probni testovi" }) });
+  for (const { id } of tests.slice(0, 8))
+    await expect(
+      card.locator(`a[href="${path}/variants/${id}"]`),
+    ).toBeVisible();
+  await expect(card.getByRole("link", { name: "O ispitu" })).toHaveAttribute(
+    "href",
+    `${path}/about`,
+  );
+  await expect(card.getByRole("link", { name: "Svi testovi" })).toHaveAttribute(
+    "href",
+    `${path}/variants`,
+  );
+});
+
+test("the bank has no source filter", async ({ page }) => {
+  await page.goto(`${path}/bank`);
+  await expect(page.getByLabel("Tema").first()).toBeAttached();
+  await expect(page.getByLabel("Izvor")).toHaveCount(0);
+});
+
 test("the exam page has no archive and links the official one", async ({
   page,
 }) => {
@@ -75,10 +142,13 @@ test("the exam page has no archive and links the official one", async ({
   await page.goto(`${path}/about`);
   const archive = page.locator("#arhiva");
   await expect(archive.getByRole("listitem")).toHaveCount(0);
-  await expect(archive.getByRole("link")).toHaveAttribute(
-    "href",
-    exam?.about?.papers.url ?? "",
-  );
+  const hrefs = await archive
+    .getByRole("link")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  expect(hrefs).toEqual([
+    exam?.about?.papers.url,
+    ...(tests.length > 0 ? [`${path}/variants`] : []),
+  ]);
 });
 
 test("a variant opens only in the exam of its test", async ({ request }) => {
