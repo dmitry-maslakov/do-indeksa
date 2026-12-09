@@ -40,7 +40,7 @@ export async function ModuleMap({ program }: { program: Program }) {
             href="#predmeti"
             className={cn(plateLink, "min-h-11 text-muted-foreground")}
           >
-            {t("shared")}
+            {program.beforeModules ?? t("shared")}
           </Link>
         </dd>
         <dt className={cn(year, "row-[2/span_var(--n)] mt-2")}>

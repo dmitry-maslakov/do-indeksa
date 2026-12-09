@@ -502,6 +502,7 @@ const programs = defineCollection({
     choice: md.optional(),
     moduleKind: z.enum(["module", "track", "orientation"]).default("module"),
     modulesFrom: z.number().int().positive().optional(),
+    beforeModules: z.string().min(1).optional(),
     modules: z
       .array(
         z.strictObject({
