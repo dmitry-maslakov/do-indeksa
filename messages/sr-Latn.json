@@ -486,7 +486,7 @@
     "srSelf": "samofinansiranje",
     "applied": "strukovne studije, {years, plural, one {# godina} few {# godine} other {# godina}}",
     "foreignTuition": "Za strane državljane školarina iznosi {amount} godišnje.",
-    "levelRule": "Svi smerovi su osnovne akademske studije od {years, plural, one {# godine} few {# godine} other {# godina}}{applied, select, yes {, osim označenih kao strukovne} other {}}.",
+    "levelRule": "{applied, select, yes {Svi smerovi} other {{count, plural, =1 {Jedini smer} =2 {Oba smera} other {Svi smerovi}}}} su osnovne akademske studije od {years, plural, one {# godine} few {# godine} other {# godina}}{applied, select, yes {, osim označenih kao strukovne} other {}}.",
     "university": "{short} je deo {university}.",
     "scoringTitle": "Kako se računaju bodovi",
     "scoringTotal": "Najviše je {max} bodova: od {schoolMin} do {schoolMax} iz srednje škole i od {examMin} do {examMax} na prijemnom.{factor, select, none {} other { Rezultat testa množi se sa {factor}.}} Bodovi iz škole su zbir proseka sva četiri razreda, pomnožen sa 2.",
