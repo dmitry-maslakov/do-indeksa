@@ -4,6 +4,11 @@ export const optionLetters = ["A", "B", "C", "D", "E", "F"] as const;
 
 export type OptionLetter = (typeof optionLetters)[number];
 
+export const dontKnow = "N";
+
+export const isDontKnow = (answers: readonly string[] | undefined) =>
+  answers?.[0] === dontKnow;
+
 export interface Choice {
   many: boolean;
   options: string[];
@@ -55,6 +60,8 @@ export function gradeChoice(
   answers: string[],
 ): PartOutcome[] {
   const letters = lettersOf(options);
+  if (isDontKnow(answers))
+    return (many ? letters : [dontKnow]).map(() => "dontKnow");
   if (!many) {
     const given = answers[0] ?? "";
     if (!given) return ["empty"];

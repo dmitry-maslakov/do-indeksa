@@ -1,5 +1,13 @@
 import "server-only";
-import { and, eq, gte, inArray, type SQL } from "drizzle-orm";
+import {
+  and,
+  arrayContains,
+  eq,
+  gte,
+  inArray,
+  not,
+  type SQL,
+} from "drizzle-orm";
 import { cache } from "react";
 import { isPractice, type SessionKind } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
@@ -185,7 +193,12 @@ export async function getActivity(profileId: string): Promise<TaskActivity[]> {
     })
     .from(attempts)
     .innerJoin(taskSessions, eq(taskSessions.id, attempts.sessionId))
-    .where(eq(attempts.profileId, profileId));
+    .where(
+      and(
+        eq(attempts.profileId, profileId),
+        not(arrayContains(attempts.outcomes, ["dontKnow"])),
+      ),
+    );
   return rows.flatMap((row) => {
     const task = getTask(row.taskId);
     return task ? { ...row, topic: task.topic } : [];

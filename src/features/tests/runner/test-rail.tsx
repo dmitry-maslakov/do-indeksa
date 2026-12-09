@@ -16,6 +16,7 @@ interface TestRailProps {
   tasks: VariantTask[];
   pending: boolean;
   onGo: (index: number) => void;
+  onSkip: (blanks: number[]) => void;
   onFinish: () => void;
 }
 
@@ -25,6 +26,7 @@ export function TestRail({
   tasks,
   pending,
   onGo,
+  onSkip,
   onFinish,
 }: TestRailProps) {
   const t = useTranslations("Exam");
@@ -94,6 +96,7 @@ export function TestRail({
           test={test}
           tasks={tasks}
           pending={pending}
+          onSkip={onSkip}
           onFinish={onFinish}
           trigger={
             <Button variant="ghost" className="h-11.5 rounded-xl bg-card" />

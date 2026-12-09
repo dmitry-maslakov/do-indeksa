@@ -6,7 +6,7 @@ import {
   defineCollection,
   defineConfig,
 } from "@content-collections/core";
-import { compact, sumBy, uniqBy } from "es-toolkit";
+import { compact, isEqual, sumBy, uniqBy, uniqWith } from "es-toolkit";
 import { z } from "zod";
 import {
   admissionProblem,
@@ -82,6 +82,13 @@ const pointRange = z.strictObject({
   max: z.number().int().positive(),
 });
 const count = z.number().int().nonnegative().nullable();
+const penalty = z.strictObject({
+  wrong: z.union([
+    z.strictObject({ share: z.number().gt(0).lt(1) }),
+    z.strictObject({ points: z.number().positive() }),
+  ]),
+  blank: z.number().positive(),
+});
 const placeWorth = {
   points: z.number().int().positive(),
   minutes: z.number().int().positive(),
@@ -301,7 +308,7 @@ const tests = defineCollection({
     subject: z.enum(["math", "physics", "logic"]),
     answers: z.enum(answerForms),
     minutes: z.number().int().positive(),
-    penalty: z.number().min(0).lt(1).default(0),
+    penalty: penalty.optional(),
     positions: z
       .array(
         z.union([
@@ -318,6 +325,9 @@ const tests = defineCollection({
     const origin = test._meta.filePath;
     const { positions } = test;
     checkFaculty(test.faculty, documents(faculties), origin);
+    if (test.penalty && test.answers !== "choice") {
+      throw new Error(`${origin}: only a choice test has a penalty`);
+    }
     const topicIds = new Set(documents(topics).map((t) => t._meta.path));
     const covered = new Set(
       documents(tasks)
@@ -395,6 +405,10 @@ const exams = defineCollection({
     });
     if (uniqBy(parts, (test) => test.answers).length > 1) {
       throw new Error(`${origin}: the tests are not answered in one form`);
+    }
+    const penalties = parts.map((test) => test.penalty);
+    if (uniqWith(penalties, isEqual).length > 1) {
+      throw new Error(`${origin}: the tests do not have one penalty`);
     }
     const positions = parts.flatMap((test) => test.positions);
     if (parts.length > 0 && sumBy(positions, (p) => p.points) !== exam.points) {

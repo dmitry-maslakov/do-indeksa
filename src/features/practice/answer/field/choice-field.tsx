@@ -16,6 +16,8 @@ import {
 } from "react";
 import type { PartOutcome } from "@/db/columns";
 import {
+  dontKnow,
+  isDontKnow,
   lettersOf,
   pickedOf,
   pickOf,
@@ -24,6 +26,7 @@ import {
 } from "@/features/catalog/choice";
 import { StatusIcon } from "@/features/progress/status-icon";
 import { countPick, type InputStats } from "../input-stats";
+import { DontKnowBody, type Stakes, StakesLine } from "./dont-know";
 import {
   OptionBody,
   type OptionLook,
@@ -41,6 +44,7 @@ interface ChoiceFieldProps {
   value: string[];
   result?: ChoiceResult;
   locked?: boolean;
+  stakes?: Stakes;
   stats: RefObject<InputStats>;
   onChange: (value: string[]) => void;
 }
@@ -79,19 +83,21 @@ export function ChoiceField({
   value,
   result,
   locked = false,
+  stakes,
   stats,
   onChange,
 }: ChoiceFieldProps) {
   const t = useTranslations("Choice");
   const list = useRef<HTMLDivElement>(null);
   const letters = lettersOf(choice.options);
-  const picked = pickedOf(value);
+  const picked = isDontKnow(value) ? [dontKnow] : pickedOf(value);
   const pick = pickOf(choice);
   const change = (next: string[]) => {
     countPick(stats.current);
-    onChange(sentOf(choice, next));
+    onChange(next.at(-1) === dontKnow ? [dontKnow] : sentOf(choice, next));
   };
-  useLetterKeys(!locked, letters, (letter) => {
+  const keys = stakes ? [...letters, dontKnow] : letters;
+  useLetterKeys(!locked, keys, (letter) => {
     change(choice.many ? xor(picked, [letter]) : [letter]);
     list.current
       ?.querySelector<HTMLElement>(`[data-letter="${letter}"]`)
@@ -106,16 +112,17 @@ export function ChoiceField({
       ?.click();
   };
   const howto = `${id}-howto`;
+  const stakesId = `${id}-stakes`;
   const group = {
     ref: list,
     id,
     "aria-label": t("label"),
-    "aria-describedby": howto,
+    "aria-describedby": stakes ? `${howto} ${stakesId}` : howto,
     className: optionList(choice.short),
     onKeyDown: submit,
   };
   const items = (Root: typeof Radio.Root | typeof Checkbox.Root) =>
-    letters.map((letter, i) => {
+    keys.map((letter, i) => {
       const look = lookOf(choice.many ? i : 0, picked.includes(letter), result);
       return (
         <Root
@@ -128,16 +135,21 @@ export function ChoiceField({
           className={cn(
             optionRow({ size: "lg", look }),
             locked ? "cursor-default" : look === "idle" && "hover:bg-untouched",
+            letter === dontKnow && "col-span-full mt-2",
           )}
         >
-          <OptionBody
-            letter={letter}
-            html={choice.options[i] ?? ""}
-            many={choice.many}
-            look={look}
-            size="lg"
-            end={<Mark look={look} />}
-          />
+          {letter === dontKnow ? (
+            <DontKnowBody many={choice.many} look={look} />
+          ) : (
+            <OptionBody
+              letter={letter}
+              html={choice.options[i] ?? ""}
+              many={choice.many}
+              look={look}
+              size="lg"
+              end={<Mark look={look} />}
+            />
+          )}
         </Root>
       );
     });
@@ -166,6 +178,7 @@ export function ChoiceField({
           {items(Radio.Root)}
         </RadioGroup>
       )}
+      {stakes && <StakesLine id={stakesId} stakes={stakes} />}
       <p
         className={cn(
           "hidden text-[13px] text-subtle",

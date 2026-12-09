@@ -25,7 +25,7 @@ export const optionRow = cva(
   },
 );
 
-const key = cva(
+export const optionKey = cva(
   "grid shrink-0 place-items-center font-semibold leading-none ring-inset",
   {
     variants: {
@@ -62,7 +62,7 @@ export function OptionBody({
 }: OptionBodyProps) {
   return (
     <>
-      <span className={key({ size, many, look })}>{letter}</span>
+      <span className={optionKey({ size, many, look })}>{letter}</span>
       <MathHtml as="span" html={html} className="min-w-0 flex-1 [&_p]:inline" />
       {end}
     </>

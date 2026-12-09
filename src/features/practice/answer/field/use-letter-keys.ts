@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent } from "react";
-import { isLetter, type OptionLetter } from "@/features/catalog/choice";
 
 const typing =
   "input, textarea, select, math-field, [contenteditable], [role=menu], [role=listbox]";
@@ -8,8 +7,8 @@ const dialog = "[role=dialog], [role=alertdialog]";
 
 export function useLetterKeys(
   enabled: boolean,
-  letters: OptionLetter[],
-  onLetter: (letter: OptionLetter) => void,
+  letters: string[],
+  onLetter: (letter: string) => void,
 ) {
   const press = useEffectEvent((event: globalThis.KeyboardEvent) => {
     const letter = event.key.toUpperCase();
@@ -17,7 +16,7 @@ export function useLetterKeys(
       (event.target as Element).closest?.(typing) ||
       document.querySelector(dialog);
     if (event.altKey || event.ctrlKey || event.metaKey || busy) return;
-    if (!isLetter(letter) || !letters.includes(letter)) return;
+    if (!letters.includes(letter)) return;
     event.preventDefault();
     onLetter(letter);
   });

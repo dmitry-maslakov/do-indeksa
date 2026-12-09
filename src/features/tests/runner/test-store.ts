@@ -40,6 +40,7 @@ interface TestState {
   tests: Record<string, LocalTest>;
   start: (variantId: string, meta: TestMeta) => void;
   answer: (variantId: string, part: number, value: string) => void;
+  fill: (variantId: string, tasks: number[], answers: string[]) => void;
   go: (variantId: string, index: number) => void;
   restore: (variantId: string, test: LocalTest) => void;
   hold: (variantId: string, test: LocalTest) => void;
@@ -89,6 +90,14 @@ export const useTestStore = create<TestState>()(
             updatedAt: Date.now(),
             answers: test.answers.map((a, i) =>
               i === test.current ? withPart(a, part, value) : a,
+            ),
+          })),
+        fill: (variantId, tasks, answers) =>
+          update(variantId, (test) => ({
+            ...test,
+            updatedAt: Date.now(),
+            answers: test.answers.map((a, i) =>
+              tasks.includes(i) ? [...answers] : a,
             ),
           })),
         go: (variantId, index) =>

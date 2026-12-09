@@ -17,6 +17,7 @@ export interface ReviewEntry {
   points: number;
   earned: number;
   segment: Segment;
+  penalized: boolean;
   ms: number;
   minutesSpent: number;
   answers: PartAnswer[];

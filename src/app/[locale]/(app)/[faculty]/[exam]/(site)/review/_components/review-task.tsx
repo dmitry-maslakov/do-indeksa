@@ -13,10 +13,16 @@ import { ReportTask } from "@/features/practice/report-task";
 import { RevealSolution } from "@/features/practice/reveal/reveal";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
+import { usePoints } from "@/lib/use-points";
 import { Answers } from "./review-answers";
 import { ChoiceAnswers } from "./review-choice";
 import type { ReviewEntry } from "./review-entry";
 import { Statement } from "./review-statement";
+
+export const chipOf = ({ segment, penalized }: ReviewEntry) =>
+  penalized && segment === "none"
+    ? "border border-input border-dashed text-subtle"
+    : segmentTone[segment].chip;
 
 export function TaskBadge({
   entry,
@@ -29,7 +35,7 @@ export function TaskBadge({
     <span
       className={cn(
         "grid size-6 shrink-0 place-items-center rounded-full font-bold text-xs tabular-nums",
-        segmentTone[entry.segment].chip,
+        chipOf(entry),
         className,
       )}
     >
@@ -63,6 +69,7 @@ export function ReviewTask({
 }: ReviewTaskProps) {
   const t = useTranslations("Review");
   const solve = useTranslations("Solve");
+  const points = usePoints();
 
   return (
     <article
@@ -81,9 +88,14 @@ export function ReviewTask({
               {" · "}
             </>
           )}
-          <span className="font-semibold text-foreground">
+          <span
+            className={cn(
+              "font-semibold",
+              entry.earned < 0 ? "text-error-text" : "text-foreground",
+            )}
+          >
             {t("earned", {
-              earned: entry.earned,
+              earned: points(entry.earned),
               points: entry.points,
             })}
           </span>

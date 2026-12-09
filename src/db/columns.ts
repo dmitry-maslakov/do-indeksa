@@ -1,6 +1,12 @@
 import { z } from "zod";
 
-export const partOutcomes = ["right", "wrong", "empty", "unreadable"] as const;
+export const partOutcomes = [
+  "right",
+  "wrong",
+  "empty",
+  "unreadable",
+  "dontKnow",
+] as const;
 
 export type PartOutcome = (typeof partOutcomes)[number];
 

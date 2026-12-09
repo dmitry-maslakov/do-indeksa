@@ -55,6 +55,13 @@ describe("gradeChoice", () => {
   });
 });
 
+describe("don't know", () => {
+  it("is an outcome of its own", () => {
+    expect(gradeChoice(one, ["N"])).toEqual(["dontKnow"]);
+    expect(gradeChoice(many, ["N"])).toEqual(Array(5).fill("dontKnow"));
+  });
+});
+
 describe("sent answers", () => {
   it("sends one letter for a single choice", () => {
     expect(sentOf(one, ["C"])).toEqual(["C"]);

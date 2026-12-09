@@ -79,7 +79,7 @@ export const testFinished = defineEvent("test_finished", {
   weekly: z.boolean(),
   answered: count,
   correct: count,
-  score: z.number().min(0),
+  score: z.number(),
   max_points: count,
   elapsed_ms: duration,
   overtime: z.boolean(),
