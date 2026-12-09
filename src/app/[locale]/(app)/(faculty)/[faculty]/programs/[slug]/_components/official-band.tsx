@@ -41,7 +41,7 @@ export async function OfficialBand({ program }: { program: Program }) {
             <ExternalLink
               href={link.url}
               className={cn(
-                "flex min-h-11 items-center gap-1 border-b text-[15px] text-data underline-offset-3 hover:underline",
+                "block min-h-11 border-b py-2.5 text-[15px] text-data underline-offset-3 hover:underline",
                 i === 0 && "border-t",
               )}
             >

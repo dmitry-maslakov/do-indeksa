@@ -33,12 +33,17 @@ export async function SourceLine({
   ]);
   const { short } = facultyOf(faculty);
   const sources = resolveRefs(faculty, refs);
+  const konkurs = (year: number) =>
+    t("konkurs", { short, year: facts.schoolYear(year) });
+  const last = sources.at(-1);
+  const stopped =
+    last?.kind === "cycle" && !last.section && konkurs(last.year).endsWith(".");
   const mixed = sources.some((source) => source.kind === "cycle");
   const items = sources.map((source, i) =>
     source.kind === "cycle" ? (
       <span key={source.url + source.section}>
         <ExternalLink href={source.url} className={linkClassName}>
-          {t("konkurs", { short, year: facts.schoolYear(source.year) })}
+          {konkurs(source.year)}
         </ExternalLink>
         {source.section &&
           t("section", {
@@ -66,6 +71,7 @@ export async function SourceLine({
       {t.rich("sourceLine", {
         short,
         lead: sources[0]?.kind === "link" ? "yes" : "no",
+        stop: stopped ? "" : ".",
         list: () => format.list(items),
       })}
       {children && <> {children}</>}

@@ -77,7 +77,7 @@ async function Modules({ program }: { program: Program }) {
           {module.url && (
             <ExternalLink
               href={module.url}
-              className="mt-1.5 inline-flex items-center gap-0.5 text-[13px] text-data underline-offset-3 hover:underline"
+              className="mt-1.5 inline-block text-[13px] text-data underline-offset-3 hover:underline"
             >
               {t("modulePlan", { kind: program.moduleKind, short })}
             </ExternalLink>

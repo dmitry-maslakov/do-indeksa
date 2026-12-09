@@ -80,7 +80,7 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
       </p>
       {wishesHtml && (
         <div id="zelje" className="mt-3">
-          <MathHtml html={wishesHtml} className="leading-normal" />
+          <MathHtml html={wishesHtml} className="leading-normal [&_p+p]:mt-3" />
         </div>
       )}
       <SourceLine
@@ -106,7 +106,7 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
           <li key={link.title}>
             <ExternalLink
               href={link.url}
-              className="flex min-h-12 items-center gap-1 border-b font-medium text-[15px] text-data hover:underline"
+              className="flex min-h-12 items-center gap-1 border-b py-2 font-medium text-[15px] text-data hover:underline"
               iconClassName="size-4"
             >
               <span>{link.title}</span>
