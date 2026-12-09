@@ -60,10 +60,10 @@ function Card({
     <div className="@container">
       <section className="relative flex flex-col items-start overflow-hidden rounded-xl bg-lime px-5 py-6 @4xl:grid @4xl:min-h-35 @4xl:content-center @4xl:grid-cols-[auto_1fr_auto] @4xl:items-center @4xl:gap-x-8 @4xl:gap-y-2 @4xl:px-8">
         <WeeklyWave className="@4xl:w-1/3" />
-        <h2 className="relative font-semibold text-xl tracking-tight @4xl:col-start-1 @4xl:row-start-1">
+        <h2 className="relative font-semibold text-xl tracking-tight @4xl:col-start-1 @4xl:self-end @4xl:row-start-1">
           {home("weekly")}
         </h2>
-        <div className="relative mt-1 @4xl:col-start-1 @4xl:row-start-2 @4xl:mt-0">
+        <div className="relative mt-1 @4xl:col-start-1 @4xl:row-start-2 @4xl:mt-0 @4xl:self-start">
           {loading ? (
             <Skeleton className="h-14 w-28 rounded-lg bg-card/50" />
           ) : test ? (
@@ -94,7 +94,7 @@ function Card({
         </div>
         <div
           className={cn(
-            "relative my-4 flex max-w-50 flex-wrap @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:my-0 @4xl:max-w-none @4xl:flex-nowrap @4xl:justify-self-center",
+            "relative my-4 flex max-w-50 flex-wrap @4xl:col-start-2 @4xl:row-span-2 @4xl:row-start-1 @4xl:my-0 @4xl:max-w-108 @4xl:justify-self-center",
             test || loading ? "gap-1" : "gap-2",
           )}
         >

@@ -90,7 +90,8 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
         entries={entries}
         links={links}
         pill={pill}
-        title={exam.title}
+        label={exam.code === "none" ? group.short : pill}
+        short={exam.code === "none" ? group.short : exam.title}
       />
     </>
   );
@@ -168,8 +169,9 @@ function ExamSheet({
   entries,
   links,
   pill,
-  title,
-}: ExamListProps & { title: string }) {
+  label,
+  short,
+}: ExamListProps & { label: string; short: string }) {
   const t = useTranslations("ExamSwitcher");
   const [open, setOpen] = useState(false);
 
@@ -185,8 +187,8 @@ function ExamSheet({
           />
         }
       >
-        <span className="max-xs:hidden">{pill}</span>
-        <span className="xs:hidden">{title}</span>
+        <span className="max-xs:hidden">{label}</span>
+        <span className="xs:hidden">{short}</span>
         <ChevronDownIcon className="size-3.5" />
       </DrawerTrigger>
       <DrawerContent title={t("label")}>
@@ -198,7 +200,7 @@ function ExamSheet({
             {t("label")}
           </p>
           {entries.map((group) => {
-            const label = t("group", {
+            const place = t("group", {
               faculty: group.short,
               city: group.city,
             });
@@ -208,9 +210,9 @@ function ExamSheet({
                   aria-hidden="true"
                   className="pt-2.5 pb-1 text-subtle text-xs"
                 >
-                  {label}
+                  {place}
                 </p>
-                <ul aria-label={label}>
+                <ul aria-label={place}>
                   {group.exams.map((exam) => (
                     <li key={exam.id} className="-mx-2 flex">
                       <Link
