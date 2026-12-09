@@ -387,6 +387,15 @@ describe("admissionProblem", () => {
       /without a dot/,
     ],
     [
+      "a foreign tuition of the faculty beside one of a programme",
+      {
+        ...newest,
+        fees: { foreignTuition: 1000 },
+        programs: { ra: { ...newest.programs.ra, foreignTuition: 2000 } },
+      },
+      /not in both/,
+    ],
+    [
       "scoring with an unknown source",
       {
         ...older,

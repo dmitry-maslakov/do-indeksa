@@ -16,5 +16,5 @@ schedule:
   finalRankLists: 2026-06-20
 fees: {}
 programs:
-  er: { budget: 20, self: 10, tuition: 100000 }
+  er: { budget: 20, self: 10, tuition: 100000, foreignTuition: 2000 }
   softver: { budget: 10, self: 10, tuition: 100000 }

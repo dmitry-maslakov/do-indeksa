@@ -627,6 +627,7 @@ const admissions = defineCollection({
         budget: count.optional(),
         self: count.optional(),
         tuition: z.number().int().positive().nullable().optional(),
+        foreignTuition: z.number().int().positive().optional(),
         cutoff: z
           .strictObject({
             budget: score.nullable(),

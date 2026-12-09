@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   currentAdmission,
+  foreignTuition,
   latestResults,
   programHistory,
   resultYears,
@@ -14,6 +15,11 @@ describe("admissions", () => {
   it("takes the newest year and the newest year with results", () => {
     expect(currentAdmission("ftn").year).toBe(2026);
     expect(latestResults("ftn")?.year).toBe(2025);
+  });
+
+  it("takes the foreign tuition of the programme or of the faculty", () => {
+    expect(foreignTuition(currentAdmission("etf"), "er")).toBe(2000);
+    expect(foreignTuition(currentAdmission("ftn"), "ra")).toBe(1000);
   });
 
   it("orders programmes by the Serbian alphabet", () => {
