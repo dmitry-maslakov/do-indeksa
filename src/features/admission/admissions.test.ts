@@ -19,6 +19,7 @@ describe("admissions", () => {
   it("orders programmes by the Serbian alphabet", () => {
     expect(facultyPrograms("ftn").map((p) => p.slug)).toEqual([
       "geodezija",
+      "mehatronika",
       "ra",
       "siit",
     ]);

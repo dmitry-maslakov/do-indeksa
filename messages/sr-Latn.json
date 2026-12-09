@@ -566,7 +566,7 @@
     "wishes": "Na prijavi može da se navede najviše {max} {count, plural, one {smer} few {smera} other {smerova}}.",
     "wishesLink": "Kako idu želje",
     "archive": "Prijemni {exam, select, none {iz matematike} other {{exam}}} {first}–{last} sa rešenjima",
-    "allPrograms": "Svi smerovi {short}-a",
+    "allPrograms": "{count, plural, =2 {Oba smera} other {Svi smerovi}} {short}-a",
     "officialTitle": "Zvanične stranice {short}-a",
     "page": "Stranica smera",
     "planPdf": "Plan studija (PDF)"

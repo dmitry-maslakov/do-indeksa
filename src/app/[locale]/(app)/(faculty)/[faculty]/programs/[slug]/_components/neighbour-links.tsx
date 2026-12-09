@@ -1,0 +1,60 @@
+import { cn } from "cn";
+import { getTranslations } from "next-intl/server";
+import { currentAdmission } from "@/features/admission/admissions";
+import {
+  facultyPrograms,
+  type Program,
+  programExam,
+} from "@/features/admission/programs";
+import { examCode } from "@/features/catalog/exams";
+import { facultyOf } from "@/features/catalog/faculties";
+import { officialYears } from "@/features/variants/variants";
+import { getFacts } from "@/i18n/facts";
+import { Link } from "@/i18n/navigation";
+
+const action = "text-data underline-offset-3 hover:underline";
+
+export async function NeighbourLinks({
+  program,
+  className,
+}: {
+  program: Program;
+  className: string;
+}) {
+  const [t, facts] = await Promise.all([
+    getTranslations("Program"),
+    getFacts(),
+  ]);
+  const { faculty } = program;
+  const { short } = facultyOf(faculty);
+  const exam = programExam(program);
+  const { wishes } = currentAdmission(faculty);
+  const papers = exam.about && officialYears(exam.id);
+
+  return (
+    <div className={cn("space-y-3 text-[15px]", className)}>
+      {wishes && (
+        <p>
+          {t("wishes", { max: facts.word(wishes.max), count: wishes.max })}{" "}
+          <Link href={`/${faculty}#zelje`} className={action}>
+            {t("wishesLink")}
+          </Link>
+        </p>
+      )}
+      <p className="flex flex-col gap-2 lg:flex-row lg:gap-6">
+        {papers && (
+          <Link exam={exam.path} href="/about#arhiva" className={action}>
+            {t("archive", {
+              exam: examCode(exam),
+              first: String(papers.first),
+              last: String(papers.last),
+            })}
+          </Link>
+        )}
+        <Link href={`/${faculty}#${exam.segment}`} className={action}>
+          {t("allPrograms", { short, count: facultyPrograms(faculty).length })}
+        </Link>
+      </p>
+    </div>
+  );
+}

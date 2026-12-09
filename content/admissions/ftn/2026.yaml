@@ -22,4 +22,5 @@ fees: { foreignTuition: 1000 }
 programs:
   siit: { budget: 10, self: 10, tuition: 100000 }
   ra: { budget: 20, self: 10, tuition: 100000 }
+  mehatronika: { budget: 10, self: 10, tuition: 100000 }
   geodezija: { budget: 10, self: 5, tuition: 100000 }
