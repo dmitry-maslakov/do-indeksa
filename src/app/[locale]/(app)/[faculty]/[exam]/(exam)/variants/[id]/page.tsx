@@ -4,14 +4,18 @@ import { examAt, inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
 import { findSetCode, saveSet } from "@/features/variants/custom/sets";
 import { variantMetadata } from "@/features/variants/variant-title";
-import { contentVariants, getVariant } from "@/features/variants/variants";
+import {
+  getVariant,
+  listedVariants,
+  variantsOf,
+} from "@/features/variants/variants";
 import { alternates } from "@/i18n/alternates";
 import { redirect } from "@/i18n/navigation";
 
 export const instant = false;
 
 export function generateStaticParams() {
-  return contentVariants.map((v) => ({ id: v.id }));
+  return listedVariants.map((v) => ({ id: v.id }));
 }
 
 export async function generateMetadata({
@@ -22,7 +26,7 @@ export async function generateMetadata({
   const variant = getVariant(examId, id);
   if (!variant) return {};
   const metadata = await variantMetadata(examId, variant);
-  return contentVariants.some((v) => v.id === id)
+  return variantsOf(examId).listed.some((v) => v.id === id)
     ? {
         ...metadata,
         alternates: alternates(

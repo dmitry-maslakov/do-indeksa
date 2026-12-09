@@ -15,7 +15,7 @@ import { faculties } from "@/features/catalog/faculties";
 import { tasks } from "@/features/catalog/tasks";
 import { topics } from "@/features/catalog/topics";
 import { theories, theoryMethods } from "@/features/theory/theory";
-import { contentVariants } from "@/features/variants/variants";
+import { variantsOf } from "@/features/variants/variants";
 import { languages } from "@/i18n/alternates";
 import { getPathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -32,7 +32,7 @@ const examPages = (examId: string) => [
     .filter((t) => examOf(examId).topics.includes(t.id))
     .map((t) => bankHref({ topic: t.id })),
   "/variants",
-  ...contentVariants.map((v) => `/variants/${v.id}`),
+  ...variantsOf(examId).listed.map((v) => `/variants/${v.id}`),
   "/theory",
 ];
 
@@ -58,7 +58,7 @@ const untranslatedPages = [
     .filter(inSearch)
     .map((m) => canonicalHref(m, `/theory/${m.topic}/methods/${m.slug}`)),
   ...openExamIds.flatMap((id) =>
-    contentVariants.map((v) => inExam(id, `/variants/${v.id}/solutions`)),
+    variantsOf(id).listed.map((v) => inExam(id, `/variants/${v.id}/solutions`)),
   ),
 ];
 

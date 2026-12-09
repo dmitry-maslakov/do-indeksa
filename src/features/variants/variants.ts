@@ -1,6 +1,6 @@
 import "server-only";
 import { allVariants, type Task, type Variant } from "content-collections";
-import { minBy, sumBy } from "es-toolkit";
+import { memoize, minBy, sumBy } from "es-toolkit";
 import type { Locale } from "next-intl";
 import type { RenderedChoice } from "@/features/catalog/choice";
 import {
@@ -24,20 +24,37 @@ import {
 import { topicName } from "@/features/catalog/topics";
 import { customTaskIds } from "./variant-id";
 
-export const officialVariants = allVariants
+const official = allVariants
   .filter((v) => v.kind === "official")
   .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
 
-export const examPapers = (examId: string) => {
+const curated = allVariants.filter(
+  (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),
+);
+
+const weekly = allVariants.filter((v) => v.kind === "weekly");
+
+export const listedVariants = [...official, ...curated];
+
+export const variantsOf = memoize((examId: string) => {
   const { tests } = examRecord(examId);
-  return officialVariants
-    .filter((v) => tests.includes(v.test))
-    .map((v) => ({
-      ...v,
-      year: v.year ?? 0,
-      topics: v.taskIds.map((id) => getTask(id)?.topic ?? ""),
-    }));
-};
+  const own = (variants: Variant[]) =>
+    variants.filter((v) => tests.includes(v.test));
+  return {
+    all: own(allVariants),
+    official: own(official),
+    curated: own(curated),
+    weekly: own(weekly),
+    listed: own(listedVariants),
+  };
+});
+
+export const examPapers = (examId: string) =>
+  variantsOf(examId).official.map((v) => ({
+    ...v,
+    year: v.year ?? 0,
+    topics: v.taskIds.map((id) => getTask(id)?.topic ?? ""),
+  }));
 
 export function officialYears(...examIds: string[]) {
   const years = examIds.flatMap((id) => examPapers(id).map((p) => p.year));
@@ -45,14 +62,6 @@ export function officialYears(...examIds: string[]) {
   const last = Math.max(...years);
   return years.length && first ? { first, last } : undefined;
 }
-
-export const curatedVariants = allVariants.filter(
-  (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),
-);
-
-export const weeklyVariants = allVariants.filter((v) => v.kind === "weekly");
-
-export const contentVariants = [...officialVariants, ...curatedVariants];
 
 export interface ExamVariant
   extends Pick<Variant, "id">,
@@ -76,7 +85,7 @@ export function getVariant(
   examId: string,
   id: string,
 ): ExamVariant | undefined {
-  const variant = allVariants.find((v) => v.id === id);
+  const variant = variantsOf(examId).all.find((v) => v.id === id);
   if (variant) return variant;
   const taskIds = customTaskIds(id, examOf(examId).positions.length, getTask);
   if (taskIds)
@@ -132,11 +141,13 @@ export function slotsOf(examId: string, taskIds: string[]): Slot[] {
   });
 }
 
-export const minutesOf = (examId: string, variant: ExamVariant) =>
-  sumBy(slotsOf(examId, variant.taskIds), (slot) => slot.minutes);
+type WithTasks = Pick<ExamVariant, "taskIds">;
 
-export const pointsOf = (examId: string, variant: ExamVariant) =>
-  sumBy(slotsOf(examId, variant.taskIds), (slot) => slot.points);
+export const minutesOf = (examId: string, { taskIds }: WithTasks) =>
+  sumBy(slotsOf(examId, taskIds), (slot) => slot.minutes);
+
+export const pointsOf = (examId: string, { taskIds }: WithTasks) =>
+  sumBy(slotsOf(examId, taskIds), (slot) => slot.points);
 
 export interface VariantTask extends Slot {
   topicName: string;

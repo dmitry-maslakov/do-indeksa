@@ -5,16 +5,16 @@ import { setId } from "./variant-id";
 import {
   getVariant,
   isVariant,
-  officialVariants,
   officialYears,
   slotsOf,
+  variantsOf,
 } from "./variants";
 
 const exam = "ftn-p1";
 
 describe("getVariant", () => {
   it("finds a variant from the bank", () => {
-    const official = officialVariants[0];
+    const official = variantsOf(exam).official[0];
     expect(official && getVariant(exam, official.id)).toBe(official);
   });
 
@@ -41,7 +41,7 @@ describe("getVariant", () => {
 describe("isVariant", () => {
   it("knows bank variants and custom sets up to the exam size", () => {
     const ids = tasks.slice(0, maxPlaces + 1).map((t) => t.id);
-    expect(isVariant(officialVariants[0]?.id ?? "")).toBe(true);
+    expect(isVariant(variantsOf(exam).official[0]?.id ?? "")).toBe(true);
     expect(isVariant("set-log-001.kb-003")).toBe(true);
     expect(isVariant(setId(ids))).toBe(false);
     expect(isVariant("nope")).toBe(false);
@@ -101,7 +101,7 @@ describe("slotsOf", () => {
 
 describe("officialYears", () => {
   it("spans the official papers of the exams and nothing for an exam without", () => {
-    const years = officialVariants.flatMap((v) => v.year ?? []);
+    const years = variantsOf(exam).official.flatMap((v) => v.year ?? []);
     const span = { first: Math.min(...years), last: Math.max(...years) };
     expect(officialYears(exam)).toEqual(span);
     expect(officialYears(exam, "ftn-p3")).toEqual(span);
