@@ -35,11 +35,12 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
   const wishesHtml =
     wishes &&
     (await renderMarkdown(
-      [
-        t("wishes", { max: facts.word(wishes.max), count: wishes.max }),
+      compact([
+        wishes.max &&
+          t("wishes", { max: facts.word(wishes.max), count: wishes.max }),
         ...also,
         wishes.ranking,
-      ].join(" "),
+      ]).join(" "),
       id,
     ));
   const list = compact([

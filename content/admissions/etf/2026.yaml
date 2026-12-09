@@ -6,7 +6,6 @@ thresholds:
   budget: { atLeast: 51 }
   self: { atLeast: 40 }
 wishes:
-  max: 2
   also: {}
   ranking: Opis rangiranja.
 schedule:
