@@ -166,6 +166,14 @@ describe("a task that names its exams", () => {
     expect(await found("/ftn/p2/bank/eks-003")).toBe(true);
   });
 
+  it("makes a topic list only where the exam has a task of the topic", async () => {
+    expect(await found("/ftn/p1/bank/topic/exponential-equations")).toBe(true);
+    expect(await found("/ftn/p1/bank/topic/logarithms")).toBe(false);
+    expect(await found("/ftn/p1/bank/topic/logarithms/2")).toBe(false);
+    expect(await found("/ftn/p1/bank?topic=logarithms")).toBe(false);
+    expect(await found("/ftn/p2/bank/topic/logarithms")).toBe(true);
+  });
+
   it("is numbered among the tasks of the exam", () => {
     const meta = createTranslator({
       locale: "sr-Latn",

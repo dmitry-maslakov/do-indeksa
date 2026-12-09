@@ -5,9 +5,9 @@ import {
   allPrograms,
   allTaskIds,
   allTheoryIds,
-  allTopics,
   allVariants,
 } from "content-collections";
+import { memoize } from "es-toolkit";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { bankHref, pageOf } from "@/features/bank/params";
@@ -31,8 +31,14 @@ const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
 const testOf = new Map(allVariants.map((v) => [v.id, v.test]));
 const hasVariant = (examId: string, id: string) =>
   examRecord(examId).tests.includes(testOf.get(id) ?? "");
-const bankTopicIds = idsOf(allTopics);
 const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
+const topicsOf = memoize(
+  (examId: string) =>
+    new Set(
+      allTaskIds.filter((t) => servesExam(examId, t)).map((t) => t.topic),
+    ),
+);
+const hasTopic = (examId: string, topic: string) => topicsOf(examId).has(topic);
 const theories = new Map(allTheoryIds.map((t) => [t.id, t]));
 const serves = (examId: string, page?: { exams?: string[] }) =>
   page !== undefined && servesExam(examId, page);
@@ -52,6 +58,9 @@ const examPages: Partial<
   Record<RouteTemplate, (examId: string, ...ids: string[]) => boolean>
 > = {
   "/bank/[id]": (examId, id) => serves(examId, tasks.get(id)),
+  "/bank/topic/[topic]": hasTopic,
+  "/bank/topic/[topic]/[page]": (examId, topic, page) =>
+    hasTopic(examId, topic) && pageOf(page) !== undefined,
   "/theory/[topic]": hasTheory,
   "/theory/[topic]/methods": hasTheory,
   "/theory/[topic]/methods/[method]": (examId, topic, slug) =>
@@ -71,9 +80,6 @@ const examPages: Partial<
 const contentPages: Partial<
   Record<RouteTemplate, (...ids: string[]) => boolean>
 > = {
-  "/bank/topic/[topic]": (topic) => bankTopicIds.has(topic),
-  "/bank/topic/[topic]/[page]": (topic, page) =>
-    bankTopicIds.has(topic) && pageOf(page) !== undefined,
   "/[faculty]": (faculty) => facultyIds.has(faculty),
   "/[faculty]/programs/[slug]": (faculty, slug) =>
     checkedPrograms.has(`${faculty}/${slug}`),
@@ -128,7 +134,8 @@ async function respond(request: NextRequest) {
     return notFound(request, locale);
   const topic = request.nextUrl.searchParams.get("topic");
   if (route === "/bank" && topic !== null) {
-    if (topic && !bankTopicIds.has(topic)) return notFound(request, locale);
+    if (topic && !(examId && hasTopic(examId, topic)))
+      return notFound(request, locale);
     const url = request.nextUrl.clone();
     url.pathname = url.pathname.replace(/\/bank$/, bankHref({ topic }));
     url.searchParams.delete("topic");
