@@ -38,6 +38,10 @@ export const listClass = "border-t [&>li]:border-b";
 
 export const nameClass = "font-medium underline-offset-3 group-hover:underline";
 
+export const rowClass = "flex min-h-13 items-center py-3.5 font-medium";
+
+export const linkClass = "text-data underline-offset-3 hover:underline";
+
 export const actionClass =
   "inline-flex min-h-11 items-center font-medium text-[15px] text-data underline-offset-3 hover:underline";
 

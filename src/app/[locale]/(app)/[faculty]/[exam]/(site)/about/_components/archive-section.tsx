@@ -10,13 +10,14 @@ import {
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { differentLayout } from "@/features/variants/exam-layout";
-import { examPapers } from "@/features/variants/variants";
+import { examPapers, variantsOf } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import {
   AboutSection,
   actionClass,
+  linkClass,
   listClass,
   noteClass,
   nowrap,
@@ -73,6 +74,7 @@ export async function ArchiveSection({
   const exam = examRecord(examId);
   const { short } = facultyOf(exam.faculty);
   const papers = examPapers(examId);
+  const tests = variantsOf(examId).curated.length;
   const { placeTopics } = examOf(examId);
   const admission = currentAdmission(exam.faculty);
   const [sitting] = admission.schedule?.exams[examId] ?? [];
@@ -140,6 +142,20 @@ export async function ArchiveSection({
               <ExternalLink href={papersLink.url} className={quietLink}>
                 {t("documentTitle", { title: papersLink.title, short })}
               </ExternalLink>
+            ),
+          })}{" "}
+        {!years &&
+          tests > 0 &&
+          t.rich("ownTests", {
+            count: tests,
+            short,
+            link: (chunks) => (
+              <Link
+                href="/variants"
+                className={cn("whitespace-nowrap font-medium", linkClass)}
+              >
+                {chunks}
+              </Link>
             ),
           })}
         {sitting &&
