@@ -522,8 +522,7 @@ const programs = defineCollection({
     const siblings = (await collection.documents())
       .filter((p) => pairOf(p._meta.path).faculty === faculty)
       .map((p) => ({ ...p, slug: pairOf(p._meta.path).name }));
-    const open = own.some((e) => e.open && e.id === program.exam);
-    const problem = programProblem({ ...program, slug }, siblings, open);
+    const problem = programProblem({ ...program, slug }, siblings);
     if (problem) throw new Error(`${origin}: ${problem}`);
     await renders(
       cache,
@@ -539,6 +538,9 @@ const programs = defineCollection({
     );
     return {
       ...program,
+      checked: own.some((e) => e.open && e.id === program.exam)
+        ? program.checked
+        : undefined,
       id: program._meta.path,
       faculty,
       slug,
