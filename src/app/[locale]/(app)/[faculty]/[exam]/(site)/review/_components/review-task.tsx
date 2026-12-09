@@ -7,7 +7,7 @@ import {
   ChevronRightIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { segmentTone } from "@/components/segment-tone";
+import { chipOf } from "@/components/segment-tone";
 import { Button } from "@/components/ui/button";
 import { ReportTask } from "@/features/practice/report-task";
 import { RevealSolution } from "@/features/practice/reveal/reveal";
@@ -18,11 +18,6 @@ import { Answers } from "./review-answers";
 import { ChoiceAnswers } from "./review-choice";
 import type { ReviewEntry } from "./review-entry";
 import { Statement } from "./review-statement";
-
-export const chipOf = ({ segment, penalized }: ReviewEntry) =>
-  penalized && segment === "none"
-    ? "border border-input border-dashed text-subtle"
-    : segmentTone[segment].chip;
 
 export function TaskBadge({
   entry,
@@ -35,7 +30,7 @@ export function TaskBadge({
     <span
       className={cn(
         "grid size-6 shrink-0 place-items-center rounded-full font-bold text-xs tabular-nums",
-        chipOf(entry),
+        chipOf(entry.segment, entry.penalized),
         className,
       )}
     >

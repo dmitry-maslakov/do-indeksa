@@ -1,6 +1,7 @@
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
+import { testPenalty } from "@/features/catalog/exams";
 import {
   summarizeLatest,
   type TestSummary,
@@ -18,6 +19,8 @@ type Kind = (typeof kinds)[number];
 
 export const kindsOf = (examId: string): readonly Kind[] =>
   kinds.filter((kind) => variantsOf(examId)[kind].length > 0);
+
+const isPenalized = (examId: string) => testPenalty(examId) !== undefined;
 
 async function loadHistory(examId: string) {
   return testPage(await getProfileId(), examId, 0, await getLocale());
@@ -43,10 +46,17 @@ export async function CatalogTab({
   const kind = rest.find((x) => x === tab) ?? first;
 
   if (tab === "history" || !kind) {
+    const penalized = isPenalized(examId);
     return (
-      <Suspense fallback={<TestsTable first="attempt">{null}</TestsTable>}>
+      <Suspense
+        fallback={
+          <TestsTable first="attempt" penalized={penalized}>
+            {null}
+          </TestsTable>
+        }
+      >
         <Await promise={loadHistory(examId)}>
-          {(first) => <TestHistory first={first} />}
+          {(first) => <TestHistory first={first} penalized={penalized} />}
         </Await>
       </Suspense>
     );
@@ -78,7 +88,10 @@ export function VariantTable({
   pending?: boolean;
 }) {
   return (
-    <TestsTable first={kind === "official" ? "year" : "test"}>
+    <TestsTable
+      first={kind === "official" ? "year" : "test"}
+      penalized={isPenalized(examId)}
+    >
       {variantsOf(examId)[kind].map((v) => (
         <ExamRow
           key={v.id}
