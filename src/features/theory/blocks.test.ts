@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderMarkdown } from "@/lib/markdown";
-import { images, sections, theoryMarkdown } from "./blocks";
+import { images, keepSections, sections, theoryMarkdown } from "./blocks";
 
 const render = (source: string) =>
   renderMarkdown(source, "theory.md", theoryMarkdown);
@@ -23,6 +23,14 @@ describe("theory markdown", () => {
     const source = "Uvod.\n\n## Jednačine\n\nTekst.\n\n### Detalj";
     expect(sections(source)).toEqual([{ id: "jednacine", title: "Jednačine" }]);
     expect(await render(source)).toContain('<h2 id="jednacine">');
+  });
+
+  it("keeps the introduction and the sections it is given", () => {
+    const source = "Uvod.\n\n## Prvi\n\nA.\n\n## Drugi\n\nB.\n\n## Treći\n\nC.";
+    expect(keepSections(source, ["prvi", "treci"])).toBe(
+      "Uvod.\n\n## Prvi\n\nA.\n\n## Treći\n\nC.",
+    );
+    expect(keepSections(source, ["drugi"])).toBe("Uvod.\n\n## Drugi\n\nB.\n\n");
   });
 
   it("lists images", () => {

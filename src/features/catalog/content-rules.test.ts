@@ -9,6 +9,7 @@ import {
   methodProblem,
   placeProblem,
   placesProblem,
+  sectionsProblem,
   taskProblem,
   testTaskProblem,
   variantProblem,
@@ -221,6 +222,36 @@ describe("methodProblem", () => {
     expect(
       methodProblem({ exams: ["uni-m1", "uni-m2"] }, { exams: ["uni-m1"] }),
     ).toMatch(/not for "uni-m2"/);
+  });
+});
+
+describe("sectionsProblem", () => {
+  const theory = { topic: "algebra", titles: ["Uvod", "Grafik"] };
+
+  it("accepts a section for some exams", () => {
+    expect(sectionsProblem({}, theory, known)).toBeUndefined();
+    expect(
+      sectionsProblem({ Grafik: ["uni-m1"] }, theory, known),
+    ).toBeUndefined();
+    const own = { ...theory, titles: ["Uvod"], exams: ["uni-m1"] };
+    expect(sectionsProblem({ Uvod: ["uni-m1"] }, own, known)).toBeUndefined();
+  });
+
+  it.each([
+    [{ Integral: ["uni-m1"] }, theory, /no section "Integral"/],
+    [{ Grafik: ["uni-m9"] }, theory, /"Grafik": unknown exam "uni-m9"/],
+    [
+      { Grafik: ["uni-m1"] },
+      { ...theory, exams: ["uni-m2"] },
+      /"Grafik": the theory of the topic is not for "uni-m1"/,
+    ],
+    [
+      { Uvod: ["uni-m1"], Grafik: ["uni-m1"] },
+      theory,
+      /no section is for "uni-m2"/,
+    ],
+  ])("rejects %j", (limits, theory, message) => {
+    expect(sectionsProblem(limits, theory, known)).toMatch(message);
   });
 });
 

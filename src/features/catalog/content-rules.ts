@@ -149,6 +149,30 @@ export function methodProblem({ exams = [] }: Listed, theory: Listed) {
   if (missed) return `the theory of the topic is not for "${missed}"`;
 }
 
+export function sectionsProblem(
+  limits: Record<string, string[]>,
+  theory: ExamContent & { titles: string[] },
+  known: Pick<ExamRecord, "id" | "topics" | "tests">[],
+) {
+  for (const [title, exams] of Object.entries(limits)) {
+    if (!theory.titles.includes(title)) return `no section "${title}"`;
+    const problem =
+      examsProblem({ topic: theory.topic, exams }, known) ??
+      methodProblem({ exams }, theory);
+    if (problem) return `section "${title}": ${problem}`;
+  }
+  const bare = known.find(
+    (exam) =>
+      exam.tests.length > 0 &&
+      theory.titles.length > 0 &&
+      isOwn(exam, theory) &&
+      theory.titles.every(
+        (title) => !servesExam(exam.id, { exams: limits[title] }),
+      ),
+  );
+  if (bare) return `no section is for "${bare.id}", name the exams in exams`;
+}
+
 export function testTaskProblem(
   test: string,
   task: ExamContent & { id: string },
