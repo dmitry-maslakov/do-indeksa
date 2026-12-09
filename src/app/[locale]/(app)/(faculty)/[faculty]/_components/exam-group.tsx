@@ -38,18 +38,22 @@ async function ExamHead({
   const t = await getTranslations("Faculty");
   const Heading = open ? "h2" : "h3";
   const hours = examHours(exam);
+  const { factor } = currentAdmission(exam.faculty).scoring.exam;
+  const unit = factor ? "test" : "admission";
   const composition =
     exam.positions.length > 0
       ? t("composition", {
           tasks: exam.positions.length,
           hours,
           points: String(exam.points),
+          unit,
         })
       : exam.minutes
         ? t("summaryTimed", {
             summary: exam.summary ?? "",
             hours,
             points: String(exam.points),
+            unit,
           })
         : exam.summary;
 
