@@ -1,6 +1,8 @@
 import { cn } from "cn";
 import type { ReactNode } from "react";
 
+export const wideBand = "lg:mx-[calc(50%-(--spacing(100)))]";
+
 interface BandProps {
   name: string;
   id?: string;
@@ -31,13 +33,7 @@ export function Band({
       {meta && (
         <div className="mt-1 text-[13px] text-muted-foreground">{meta}</div>
       )}
-      <div
-        className={cn(
-          "mt-4 min-w-0",
-          wide && "lg:mx-[calc(50%-(--spacing(100)))]",
-          className,
-        )}
-      >
+      <div className={cn("mt-4 min-w-0", wide && wideBand, className)}>
         {children}
       </div>
     </section>

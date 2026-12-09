@@ -24,7 +24,10 @@ describe("programs", () => {
     const ra = getProgram("ftn", "ra");
     expect(
       ra && neighbours(ra).map(({ slug, linked }) => ({ slug, linked })),
-    ).toEqual([{ slug: "siit", linked: true }]);
+    ).toEqual([
+      { slug: "mehatronika", linked: false },
+      { slug: "siit", linked: true },
+    ]);
     expect(ra && programExam(ra).id).toBe("ftn-p1");
   });
 
