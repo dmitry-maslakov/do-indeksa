@@ -1,6 +1,6 @@
 import "server-only";
 import { allTasks, allVariants, type Task } from "content-collections";
-import { memoize, sumBy, uniq } from "es-toolkit";
+import { memoize, sortBy, sumBy, uniq } from "es-toolkit";
 import { truncate } from "es-toolkit/compat";
 import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
@@ -47,6 +47,9 @@ export function sourceIn(
   return exam && { ...exam, faculty: own ? "own" : exam.faculty };
 }
 
+export const isOwnPaper = (examId: string, task: Pick<Task, "source">) =>
+  sourceIn(examId, task)?.faculty === "own";
+
 export function summarize(examId: string, task: Task): TaskSummary {
   return {
     id: task.id,
@@ -90,7 +93,10 @@ export function taskHref(examId: string, id: string) {
 
 export const bankOf = memoize((examId: string) => {
   const form = testForm(examId);
-  const own = tasks.filter((t) => servesExam(examId, t));
+  const own = sortBy(
+    tasks.filter((t) => servesExam(examId, t)),
+    [(t) => Number((sourceIn(examId, t)?.faculty ?? "own") !== "own")],
+  );
   const byTopic = Map.groupBy(own, (t) => t.topic);
   const perTopic = (pick: (group: Task[]) => string[]) =>
     new Map(Array.from(byTopic, ([topic, group]) => [topic, pick(group)]));

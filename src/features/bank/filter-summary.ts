@@ -1,7 +1,8 @@
 import "server-only";
 import type { Locale, useTranslations } from "next-intl";
+import { examOf } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
-import { type BankQuery, paperFaculties } from "./search";
+import type { BankQuery } from "./search";
 
 export function activeFilters(
   examId: string,
@@ -12,7 +13,8 @@ export function activeFilters(
   return [
     topic && topicName(topic, locale),
     number && t("position", { number }),
-    source && t("labelSource", { source, faculty: paperFaculties(examId) }),
+    source &&
+      t("labelSource", { source, faculty: examOf(examId).facultyShort }),
     level && t("taskLevel", { level }),
     status && t("labelStatus", { status }),
   ].filter(Boolean);
