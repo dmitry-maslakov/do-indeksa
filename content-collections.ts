@@ -22,6 +22,7 @@ import {
   methodProblem,
   placeProblem,
   placesProblem,
+  refsProblem,
   taskProblem,
   testTaskProblem,
   variantProblem,
@@ -270,6 +271,13 @@ const faculties = defineCollection({
     order: z.number().int(),
     checked: isoDate.optional(),
     links: z.record(linkKey, link).default({}),
+    cutoffs: z
+      .strictObject({
+        source: z.string().min(1),
+        table: linkKey,
+        note: z.string().min(1),
+      })
+      .optional(),
   }),
   transform: (faculty, { documents }) => {
     const origin = faculty._meta.filePath;
@@ -279,6 +287,11 @@ const faculties = defineCollection({
       openExams: documents(exams).filter((e) => e.open).length,
     });
     if (problem) throw new Error(`${origin}: ${problem}`);
+    const unlinked = refsProblem(
+      faculty.cutoffs ? [{ link: faculty.cutoffs.table }] : [],
+      { links: Object.keys(faculty.links), years: [] },
+    );
+    if (unlinked) throw new Error(`${origin}: ${unlinked}`);
     return { ...faculty, id };
   },
 });
@@ -561,11 +574,13 @@ const admissions = defineCollection({
       school: pointRange,
       exam: pointRange.extend({ factor: score.optional() }),
       section: z.string().min(1).optional(),
+      sources: z.array(ref).default([]),
     }),
     thresholds: z.strictObject({
       budget: bound,
       self: bound,
       examMin: score.optional(),
+      inKonkurs: z.boolean().default(true),
     }),
     tieBreak: z.enum(["exam"]).optional(),
     wishes: z
@@ -596,6 +611,7 @@ const admissions = defineCollection({
             .min(1),
         ),
         finalRankLists: isoDate,
+        sources: z.array(ref).default([]),
       })
       .optional(),
     fees: z
@@ -612,7 +628,11 @@ const admissions = defineCollection({
         self: count.optional(),
         tuition: z.number().int().positive().nullable().optional(),
         cutoff: z
-          .strictObject({ budget: score.nullable(), self: score.nullable() })
+          .strictObject({
+            budget: score.nullable(),
+            self: score.nullable(),
+            missing: z.string().min(1).optional(),
+          })
           .optional(),
       }),
     ),
@@ -624,10 +644,13 @@ const admissions = defineCollection({
       throw new Error(`${origin}: the file is named after its year`);
     }
     checkFaculty(faculty, documents(faculties), origin);
+    const years = namesOf(documents(admissionYears), faculty).map(Number);
+    const own = documents(faculties).find((f) => f._meta.path === faculty);
     const problem = admissionProblem(admission, {
-      newest:
-        Number(year) ===
-        Math.max(...namesOf(documents(admissionYears), faculty).map(Number)),
+      newest: Number(year) === Math.max(...years),
+      years,
+      links: Object.keys(own?.links ?? {}),
+      ownCutoffs: own?.cutoffs !== undefined,
       programs: namesOf(documents(programs), faculty),
       exams: withIds(documents(exams)).filter((e) => e.faculty === faculty),
     });

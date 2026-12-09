@@ -1,66 +1,19 @@
 import { cn } from "cn";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import {
   currentAdmission,
   type ResultYear,
-  ruleGroups,
 } from "@/features/admission/admissions";
-import { Figure, getBound } from "@/features/admission/figure";
+import { Figure } from "@/features/admission/figure";
 import type { Program } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
-import { SourceYears, sourceNotes } from "./source-years";
+import { CutoffNotes } from "./cutoff-notes";
 
 const head =
   "border-b pb-2 text-right align-bottom font-medium text-muted-foreground text-xs";
 const cell = "border-b py-2.5 text-right font-medium text-base";
-
-async function Rules({
-  program,
-  years,
-}: {
-  program: Program;
-  years: number[];
-}) {
-  const [t, facts, format, bound] = await Promise.all([
-    getTranslations("Program"),
-    getFacts(),
-    getFormatter(),
-    getBound(),
-  ]);
-  const current = currentAdmission(program.faculty).year;
-  const groups = ruleGroups(program.faculty).filter((g) =>
-    g.years.some((y) => years.includes(y)),
-  );
-
-  return (
-    <div className="space-y-1.5">
-      {groups.map(({ value, years: span }) => {
-        const present = span.includes(current);
-        const unit = present ? "yes" : "no";
-        const from = Math.min(...span);
-        const to = Math.max(...span);
-        return (
-          <p key={from}>
-            {t("rules", {
-              tense: present ? "present" : "past",
-              single: from === to ? "yes" : "no",
-              from: facts.schoolYear(from),
-              to: facts.schoolYear(to),
-              budget: bound(value.budget, unit),
-              self: bound(value.self, unit),
-              exam:
-                value.examMin === undefined
-                  ? "none"
-                  : format.number(value.examMin),
-            })}
-          </p>
-        );
-      })}
-    </div>
-  );
-}
 
 export async function CutoffsTable({
   program,
@@ -75,9 +28,6 @@ export async function CutoffsTable({
   ]);
   const { short } = facultyOf(program.faculty);
   const current = currentAdmission(program.faculty);
-  const dashes = results.filter(
-    (y) => y.cutoff.budget === null || y.cutoff.self === null,
-  );
 
   return (
     <div>
@@ -126,39 +76,26 @@ export async function CutoffsTable({
                 {t("schoolYear", { year: facts.schoolYear(year) })}
               </th>
               <td className={cell}>
-                <Figure value={cutoff.budget} kind="score" short={short} />
+                <Figure
+                  value={cutoff.budget}
+                  kind="score"
+                  short={short}
+                  missing={cutoff.missing}
+                />
               </td>
               <td className={cell}>
-                <Figure value={cutoff.self} kind="score" short={short} />
+                <Figure
+                  value={cutoff.self}
+                  kind="score"
+                  short={short}
+                  missing={cutoff.missing}
+                />
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-      <div className={sourceNotes}>
-        {dashes.map(({ year }) => (
-          <p key={year}>{t("dashNote", { short, year: String(year) })}</p>
-        ))}
-        <Rules program={program} years={results.map((y) => y.year)} />
-        {!current.statistics && (
-          <p>
-            {t("statisticsMissing", {
-              year: String(current.year),
-              short,
-              date: facts.date(program.checked),
-            })}
-          </p>
-        )}
-        <SourceYears
-          years={results.toReversed().map(({ year, statistics }) => ({
-            key: year,
-            text: String(year),
-            label: t("statisticsLabel", { short, year: String(year) }),
-            url: statistics,
-          }))}
-          intro={(list) => t.rich("statisticsSources", { short, list })}
-        />
-      </div>
+      <CutoffNotes program={program} results={results} />
     </div>
   );
 }

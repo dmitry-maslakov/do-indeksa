@@ -6,6 +6,7 @@ import {
   takeWhile,
   uniq,
 } from "es-toolkit";
+import { type Ref, refsProblem } from "@/features/catalog/content-rules";
 import { slugOf } from "@/lib/text";
 
 export interface ProgramRecord {
@@ -159,18 +160,20 @@ interface AdmissionRow {
   budget?: Count;
   self?: Count;
   tuition?: Count;
-  cutoff?: { budget: number | null; self: number | null };
+  cutoff?: { budget: number | null; self: number | null; missing?: string };
 }
 
 export interface AdmissionRecord {
   statistics?: string;
+
   scoring: {
     school: { min: number; max: number };
     exam: { min: number; max: number; factor?: number };
+    sources?: Ref[];
   };
   thresholds: { budget: Bound; self: Bound; examMin?: number };
   wishes?: { also: Record<string, string[]> };
-  schedule?: { exams: Record<string, unknown[]> };
+  schedule?: { exams: Record<string, unknown[]>; sources?: Ref[] };
   fees?: object;
   programs: Record<string, AdmissionRow>;
 }
@@ -179,6 +182,9 @@ export interface AdmissionContext {
   newest: boolean;
   programs: string[];
   exams: { id: string; points: number; tests: string[] }[];
+  links: string[];
+  years: number[];
+  ownCutoffs: boolean;
 }
 
 const limitOf = (bound: Bound) =>
@@ -187,7 +193,19 @@ const limitOf = (bound: Bound) =>
 const meets = (score: number, bound: Bound) =>
   "over" in bound ? score > bound.over : score >= bound.atLeast;
 
-function rowProblem(row: AdmissionRow, admission: AdmissionRecord) {
+function missingProblem({ cutoff }: AdmissionRow, ownCutoffs: boolean) {
+  const gap = cutoff?.budget === null || cutoff?.self === null;
+  if (ownCutoffs && gap && !cutoff.missing)
+    return "a null cutoff needs its reason in missing";
+  if (cutoff?.missing && !gap) return "missing is the reason of a null cutoff";
+  if (cutoff?.missing?.endsWith(".")) return "missing ends without a dot";
+}
+
+function rowProblem(
+  row: AdmissionRow,
+  admission: AdmissionRecord,
+  ownCutoffs: boolean,
+) {
   if ((row.budget === undefined) !== (row.self === undefined))
     return "budget and self come together";
   if (row.budget === undefined && !row.cutoff)
@@ -197,12 +215,14 @@ function rowProblem(row: AdmissionRow, admission: AdmissionRecord) {
   const { school, exam } = admission.scoring;
   for (const column of columns) {
     const score = row.cutoff?.[column];
+
     if (score == null) continue;
     if (score > school.max + exam.max)
       return `the ${column} cutoff is above the total`;
     if (!meets(score, admission.thresholds[column]))
       return `the ${column} cutoff does not meet its threshold`;
   }
+  return missingProblem(row, ownCutoffs);
 }
 
 function scoringProblem({ scoring, thresholds }: AdmissionRecord) {
@@ -236,6 +256,15 @@ function examsProblem(
   if (itself) return `"${itself[0]}" lists itself`;
 }
 
+const sourcesProblem = (
+  { scoring, schedule }: AdmissionRecord,
+  context: AdmissionContext,
+) =>
+  refsProblem(
+    [...(scoring.sources ?? []), ...(schedule?.sources ?? [])],
+    context,
+  );
+
 function newestProblem(admission: AdmissionRecord, context: AdmissionContext) {
   const { wishes, schedule, fees } = admission;
   const missing = Object.entries({ wishes, schedule, fees }).find(
@@ -263,12 +292,13 @@ export function admissionProblem(
 ) {
   for (const [slug, row] of Object.entries(admission.programs)) {
     if (!context.programs.includes(slug)) return `unknown programme "${slug}"`;
-    const problem = rowProblem(row, admission);
+    const problem = rowProblem(row, admission, context.ownCutoffs);
     if (problem) return `${slug}: ${problem}`;
   }
   return (
     scoringProblem(admission) ??
     examsProblem(admission, context) ??
+    sourcesProblem(admission, context) ??
     (context.newest ? newestProblem(admission, context) : undefined)
   );
 }

@@ -6,6 +6,7 @@ import {
 } from "@/features/admission/admissions";
 import { getBound } from "@/features/admission/figure";
 import { SourceLine } from "@/features/admission/source-line";
+import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { InfoSection } from "./info-section";
 
@@ -19,6 +20,7 @@ export async function ScoringSection({ faculty }: { faculty: string }) {
   const current = currentAdmission(faculty);
   const { year, scoring, thresholds, tieBreak } = current;
   const results = latestResults(faculty);
+  const { cutoffs } = facultyOf(faculty);
 
   return (
     <InfoSection id="bodovi" title={t("scoringTitle")}>
@@ -44,9 +46,14 @@ export async function ScoringSection({ faculty }: { faculty: string }) {
       {results && (
         <p>{t("cutoffsMeaning", { year: facts.schoolYear(results.year) })}</p>
       )}
+      {results && cutoffs && <p>{cutoffs.note}</p>}
       <SourceLine
         faculty={faculty}
-        refs={[{ cycle: year, section: scoring.section }]}
+        refs={[
+          { cycle: year, section: scoring.section },
+          ...scoring.sources,
+          ...(results && cutoffs ? [{ link: cutoffs.table }] : []),
+        ]}
       />
     </InfoSection>
   );

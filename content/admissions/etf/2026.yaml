@@ -2,6 +2,7 @@ konkurs: https://example.com/konkurs.pdf
 scoring:
   school: { min: 20, max: 40 }
   exam: { min: 0, max: 60, factor: 3 }
+  sources: [{ link: examRules }]
 thresholds:
   budget: { atLeast: 51 }
   self: { atLeast: 40 }

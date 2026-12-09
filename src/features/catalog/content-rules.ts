@@ -53,12 +53,21 @@ export interface ExamContext {
   taskOf: (id: string) => ExamContent | undefined;
 }
 
-function refProblem(ref: Ref, { links, years }: ExamContext) {
+type RefContext = Pick<ExamContext, "links" | "years">;
+
+function refProblem(ref: Ref, { links, years }: RefContext) {
   if ("link" in ref) {
     if (!links.includes(ref.link))
       return `the faculty has no link "${ref.link}"`;
   } else if (!years.includes(ref.cycle)) {
     return `the faculty has no admissions for ${ref.cycle}`;
+  }
+}
+
+export function refsProblem(refs: Ref[], context: RefContext) {
+  for (const ref of refs) {
+    const problem = refProblem(ref, context);
+    if (problem) return problem;
   }
 }
 
@@ -105,14 +114,14 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   const listed = topicsProblem(exam, context);
   if (listed) return listed;
   if (exam.open && !exam.label) return "an open exam needs a label";
-  const refs = [
-    ...(exam.about?.rulesSources ?? []),
-    ...(exam.about?.exemption?.sources ?? []),
-  ];
-  for (const ref of refs) {
-    const problem = refProblem(ref, context);
-    if (problem) return problem;
-  }
+  const unsourced = refsProblem(
+    [
+      ...(exam.about?.rulesSources ?? []),
+      ...(exam.about?.exemption?.sources ?? []),
+    ],
+    context,
+  );
+  if (unsourced) return unsourced;
   const { sampleTask } = exam;
   if (!sampleTask) return;
   const task = context.taskOf(sampleTask);

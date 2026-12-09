@@ -85,7 +85,10 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
       )}
       <SourceLine
         faculty={id}
-        refs={[{ cycle: year, section: wishes?.section }]}
+        refs={[
+          { cycle: year, section: wishes?.section },
+          ...(schedule?.sources ?? []),
+        ]}
         className="mt-3"
       >
         {links.wishes &&
