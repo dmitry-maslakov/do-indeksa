@@ -1,0 +1,14 @@
+short: ETF
+name: Elektrotehnički fakultet
+nameLocative: Elektrotehničkom fakultetu
+university: Univerzitet u Beogradu
+universityGenitive: Univerziteta u Beogradu
+city: Beograd
+cityLocative: Beogradu
+cityLabel: { ru: Белград, en: Belgrade }
+site: https://example.com
+order: 2
+links:
+  examRules:
+    title: Pravila
+    url: https://example.com/

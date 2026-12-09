@@ -44,7 +44,7 @@ export async function TopicsSection({
   years,
 }: {
   examId: string;
-  years: Years;
+  years?: Years;
 }) {
   const t = await getTranslations("ExamAbout");
   const exam = examRecord(examId);
@@ -52,8 +52,6 @@ export async function TopicsSection({
   const papers = examPapers(examId);
   const { placeTopics, topics } = examOf(examId);
   const placed = placeTopics.length > 0;
-  const first = String(years.first);
-  const last = String(years.last);
   const syllabus = exam.about?.syllabus;
 
   return (
@@ -62,10 +60,11 @@ export async function TopicsSection({
       title={placed ? t("topicsTitle") : t("tocTopics")}
       caption={
         placed &&
+        years &&
         t.rich("topicsCaption", {
-          from: String(layoutSince(papers, placeTopics) ?? last),
-          to: last,
-          latest: last,
+          from: String(layoutSince(papers, placeTopics) ?? years.last),
+          to: String(years.last),
+          latest: String(years.last),
           short,
           nowrap,
         })
@@ -73,15 +72,17 @@ export async function TopicsSection({
     >
       {placed ? <PlaceList examId={examId} /> : <TopicList topics={topics} />}
       <p className={noteClass}>
-        {t.rich("areas", {
-          syllabus: syllabus ? "yes" : "no",
-          short,
-          areas: syllabus?.areas ?? 0,
-          from: first,
-          to: last,
-          topics: topicsSeen(papers),
-          nowrap,
-        })}
+        {years
+          ? t.rich("areas", {
+              syllabus: syllabus ? "yes" : "no",
+              short,
+              areas: syllabus?.areas ?? 0,
+              from: String(years.first),
+              to: String(years.last),
+              topics: topicsSeen(papers),
+              nowrap,
+            })
+          : syllabus && t("syllabus", { short, areas: syllabus.areas })}
         {syllabus && (
           <>
             {" "}

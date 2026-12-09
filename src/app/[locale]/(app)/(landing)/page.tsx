@@ -1,4 +1,3 @@
-import { mapValues } from "es-toolkit";
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
@@ -18,9 +17,10 @@ async function describe() {
   ]);
   const groups = examGroups(locale);
   const faculties = format.list(groups.map((g) => g.short));
-  const years = officialYears(
-    ...groups.flatMap((g) => g.exams.map((e) => e.id)),
-  );
+  const idsOf = (group: (typeof groups)[number]) =>
+    group.exams.map((e) => e.id);
+  const withPapers = groups.filter((g) => officialYears(...idsOf(g)));
+  const years = officialYears(...groups.flatMap(idsOf));
   return {
     title: t("metaTitle", {
       count: String(groups.length),
@@ -30,7 +30,14 @@ async function describe() {
       years &&
       t("metaDescription", {
         faculties,
-        years: t("years", mapValues(years, String)),
+        years: t("years", {
+          faculties:
+            withPapers.length < groups.length
+              ? format.list(withPapers.map((g) => g.short))
+              : "all",
+          first: String(years.first),
+          last: String(years.last),
+        }),
       }),
   };
 }

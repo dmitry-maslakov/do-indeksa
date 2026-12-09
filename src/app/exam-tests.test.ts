@@ -21,8 +21,8 @@ const stored = vi.hoisted(() => ({ rows: [] as object[] }));
 vi.mock("content-collections", async (importOriginal) => {
   const content = await importOriginal<typeof import("content-collections")>();
   const p1 = content.allExams.find((e) => e.id === "ftn-p1");
-  const [test] = content.allTests;
-  const [variant] = content.allVariants;
+  const test = content.allTests.find((t) => t.id === "ftn-math");
+  const variant = content.allVariants.find((v) => v.test === "ftn-math");
   const exam = (segment: string, order: number, testId = "") => ({
     ...p1,
     id: `ftn-${segment}`,

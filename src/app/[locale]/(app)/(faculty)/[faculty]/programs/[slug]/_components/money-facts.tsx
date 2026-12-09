@@ -117,7 +117,7 @@ export async function MoneyFacts({
             <span className="font-semibold">{t("tuitionLead")}</span>{" "}
             {compact([
               tuitionText,
-              fees &&
+              fees?.foreignTuition &&
                 t("foreignTuition", {
                   amount: facts.euro(fees.foreignTuition),
                 }),

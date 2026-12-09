@@ -161,9 +161,10 @@ test("describes the landing for search", async ({ page }) => {
     .split("\n")
     .find((line) => line.includes(" · "));
   const [faculty] = place?.split(" · ") ?? [];
+  const faculties = new Set(open.map((e) => e.faculty));
   const years = place?.match(/\d{4}–\d{4}/)?.[0];
   await expect(page).toHaveTitle(
-    `Do indeksa — prijemni iz matematike za ${faculty}`,
+    `Do indeksa — prijemni iz matematike${faculties.size === 1 ? ` za ${faculty}` : ""}`,
   );
   await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

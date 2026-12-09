@@ -1,0 +1,15 @@
+faculty: etf
+title: Matematika
+name: Matematika
+label: { ru: Математика, en: Mathematics }
+tone: pink
+tests: [etf-math]
+topics: [exponential-equations, quadratic-equations, logarithms, functions-integrals]
+points: 20
+open: true
+order: 10
+about:
+  grading: answer
+  rulesSources: [{ link: examRules }]
+  syllabus: { title: Oblasti, url: "https://example.com/", areas: 4 }
+  papers: { title: Stari prijemni, url: "https://example.com/" }

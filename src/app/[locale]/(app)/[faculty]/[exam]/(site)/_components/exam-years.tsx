@@ -9,6 +9,7 @@ const shown = 8;
 export function ExamYears({ examId }: { examId: string }) {
   const t = useTranslations("Home");
   const papers = variantsOf(examId).official.slice(0, shown);
+  if (papers.length === 0) return null;
   const exam = examRecord(examId);
 
   return (

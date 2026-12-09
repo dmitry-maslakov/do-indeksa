@@ -49,9 +49,9 @@ test(
         .or(list.getByRole("menuitem", { name: "Svi ispiti" })),
     ).toHaveAttribute("href", "/?pick=1");
 
-    const current = phone
-      ? list.getByRole("link", { name: exam.name })
-      : list.getByRole("menuitemradio", { name: exam.name });
+    const current = list
+      .getByRole(phone ? "link" : "menuitemradio", { name: exam.name })
+      .and(page.locator(`[href="${exam.path}"]`));
     await expect(current).toHaveAttribute(
       phone ? "aria-current" : "aria-checked",
       "true",
@@ -117,13 +117,9 @@ test(
   async ({ page }, { project }) => {
     await page.goto(at("/en"));
     const list = await openList(page, project.name === "mobile", "Exam");
-    await expect(
-      list.getByRole("link", { name: exam.label?.en ?? exam.name }).or(
-        list.getByRole("menuitemradio", {
-          name: exam.label?.en ?? exam.name,
-        }),
-      ),
-    ).toHaveAttribute("href", `/en${exam.path}`);
+    await expect(list.locator(`a[href="/en${exam.path}"]`)).toContainText(
+      exam.label?.en ?? exam.name,
+    );
     await expect(
       list
         .getByRole("link", { name: "All exams" })

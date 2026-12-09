@@ -1,0 +1,20 @@
+konkurs: https://example.com/konkurs.pdf
+scoring:
+  school: { min: 20, max: 40 }
+  exam: { min: 0, max: 60, factor: 3 }
+thresholds:
+  budget: { atLeast: 51 }
+  self: { atLeast: 40 }
+wishes:
+  max: 2
+  also: {}
+  ranking: Opis rangiranja.
+schedule:
+  application: { from: 2026-06-01, to: 2026-06-05 }
+  exams:
+    etf-math: [{ date: 2026-06-10, from: "09:00" }]
+  finalRankLists: 2026-06-20
+fees: {}
+programs:
+  er: { budget: 20, self: 10, tuition: 100000 }
+  softver: { budget: 10, self: 10, tuition: 100000 }

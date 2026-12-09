@@ -9,6 +9,7 @@ import {
   examRecord,
   firstOpenExam,
   maxPlaces,
+  siteNames,
 } from "./exams";
 
 type Exam = (typeof allExams)[number];
@@ -112,5 +113,25 @@ describe("examNames", () => {
       title: exam.name,
     });
     expect(exams.examHeading(exam, "sr-Latn")).toBe(exam.name);
+  });
+});
+
+describe("siteNames", () => {
+  afterEach(() => {
+    vi.doUnmock("content-collections");
+  });
+
+  it("names no faculty once exams of two are open", () => {
+    expect(siteNames("sr-Latn").faculty).toBe("none");
+  });
+
+  it("names the only faculty with an open exam", async () => {
+    const exams = await withExams((exam) => [
+      { ...exam, faculty: "ftn", open: true },
+      { ...exam, id: "closed", faculty: "etf", open: false },
+    ]);
+    expect(exams.siteNames("sr-Latn").faculty).toBe("FTN");
+    const { faculties } = await import("./faculties");
+    expect(faculties.map((f) => f.id)).toEqual(["ftn"]);
   });
 });

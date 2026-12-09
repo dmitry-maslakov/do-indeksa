@@ -12,7 +12,7 @@ import { variantsOf } from "@/features/variants/variants";
 import { currentWeekly } from "@/features/variants/weekly";
 import { alternates } from "@/i18n/alternates";
 import { getProfileId } from "@/server/profile";
-import { CatalogTab, tabs, VariantTable } from "./_components/catalog-tab";
+import { CatalogTab, kindsOf, VariantTable } from "./_components/catalog-tab";
 import { ComposeCard } from "./_components/compose-card";
 import { loadWeeklyTest } from "./_components/weekly-test";
 
@@ -50,8 +50,16 @@ export default async function VariantsPage({
     name: topicName(topic, locale),
     look: topicLook(topic),
   }));
-  const { official, curated } = variantsOf(examId);
-  const counts = { official: official.length, curated: curated.length };
+  const variants = variantsOf(examId);
+  const kinds = kindsOf(examId);
+  const [first] = kinds;
+  const tabs = [
+    ...kinds.map((kind) => ({
+      value: kind,
+      label: t(kind, { count: variants[kind].length }),
+    })),
+    { value: "history", label: t("history") },
+  ];
 
   return (
     <main className="flex flex-col gap-4 px-4 pt-4 pb-6 md:gap-5 md:px-10 md:pt-6 md:pb-8">
@@ -62,14 +70,16 @@ export default async function VariantsPage({
             label={t("title")}
             variant="pill"
             param="tab"
-            items={tabs.map((x) => ({
-              href: x === "official" ? "/variants" : `/variants?tab=${x}`,
-              label: x === "history" ? t(x) : t(x, { count: counts[x] }),
-              value: x === "official" ? undefined : x,
-            }))}
+            items={tabs.map(({ value, label }, i) =>
+              i === 0
+                ? { href: "/variants", label }
+                : { href: `/variants?tab=${value}`, label, value },
+            )}
           />
           <Suspense
-            fallback={<VariantTable examId={examId} tab="official" pending />}
+            fallback={
+              first && <VariantTable examId={examId} kind={first} pending />
+            }
           >
             <CatalogTab examId={examId} searchParams={searchParams} />
           </Suspense>

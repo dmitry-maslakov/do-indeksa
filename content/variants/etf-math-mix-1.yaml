@@ -1,0 +1,4 @@
+test: etf-math
+kind: curated
+taskIds: [eks-002, kv-003, fun-003, log-002]
+title: Mešoviti 1

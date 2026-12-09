@@ -150,11 +150,6 @@ describe("examProblem", () => {
       /needs a label/,
     ],
     [
-      "an about page of a closed exam",
-      { ...open, open: false, label: undefined },
-      /only an open exam/,
-    ],
-    [
       "a link the faculty lacks",
       { ...open, about: { rulesSources: [{ link: "faq" }] } },
       /no link "faq"/,

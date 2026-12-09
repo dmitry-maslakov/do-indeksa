@@ -1,0 +1,10 @@
+faculty: etf
+subject: math
+answers: choice
+minutes: 60
+penalty: { wrong: { share: 0.2 }, blank: 0.5 }
+positions:
+  - { difficulty: [1], points: 3, minutes: 15 }
+  - { difficulty: [2], points: 5, minutes: 15 }
+  - { difficulty: [2], points: 5, minutes: 15 }
+  - { difficulty: [3], points: 7, minutes: 15 }

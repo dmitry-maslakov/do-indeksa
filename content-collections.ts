@@ -554,7 +554,7 @@ const admissions = defineCollection({
     statistics: z.url().optional(),
     scoring: z.strictObject({
       school: pointRange,
-      exam: pointRange,
+      exam: pointRange.extend({ factor: score.optional() }),
       section: z.string().min(1).optional(),
     }),
     thresholds: z.strictObject({
@@ -595,7 +595,7 @@ const admissions = defineCollection({
       .optional(),
     fees: z
       .strictObject({
-        foreignTuition: z.number().int().positive(),
+        foreignTuition: z.number().int().positive().optional(),
         installments: md.optional(),
         affirmative: md.optional(),
       })

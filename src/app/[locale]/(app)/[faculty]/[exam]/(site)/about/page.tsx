@@ -20,7 +20,7 @@ import { AboutView } from "./_components/about-view";
 async function aboutOf(params: Promise<{ faculty: string; exam: string }>) {
   const exam = examRecord(examAt(await params));
   const years = officialYears(exam.id);
-  return exam.about && years ? { exam, years } : undefined;
+  return exam.about ? { exam, years } : undefined;
 }
 
 export async function generateMetadata({
@@ -41,6 +41,7 @@ export async function generateMetadata({
         short: faculty.short,
         exam: examCode(exam),
         subject: test?.subject ?? "",
+        papers: years ? "yes" : "no",
       }),
     },
     description: t("metaDescription", {
@@ -52,8 +53,9 @@ export async function generateMetadata({
       hours: examHours(exam),
       points: String(exam.points),
       grading: exam.about?.grading ?? "",
-      from: String(years.first),
-      to: String(years.last),
+      papers: years ? "yes" : "no",
+      from: String(years?.first ?? ""),
+      to: String(years?.last ?? ""),
       places: examOf(exam.id).placeTopics.length > 0 ? "yes" : "no",
     }),
     ...untranslated(`${exam.path}/about`, locale),

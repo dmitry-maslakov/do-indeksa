@@ -107,14 +107,16 @@ async function Degree({ program }: { program: Program }) {
         {degree.title}
         {degree.abbreviation && ` (${degree.abbreviation})`}
       </p>
-      <p className="mt-1.5 text-[15px]">
-        {jointDepartments
-          ? t("jointDepartments", {
-              count: facts.word(jointDepartments),
-              department,
-            })
-          : t("department", { department })}
-      </p>
+      {department && (
+        <p className="mt-1.5 text-[15px]">
+          {jointDepartments
+            ? t("jointDepartments", {
+                count: facts.word(jointDepartments),
+                department,
+              })
+            : t("department", { department })}
+        </p>
+      )}
     </div>
   );
 }

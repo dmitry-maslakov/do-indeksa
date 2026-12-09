@@ -20,6 +20,7 @@ import { ExamGroup, type Group } from "./exam-group";
 import { tracks } from "./program-row";
 
 const caption = "lg:col-span-full lg:mb-1 lg:block lg:border-b lg:pb-1";
+const glance = 2;
 const unit = "hidden font-normal text-subtle lg:block";
 const wide = (chunks: ReactNode) => (
   <span className="hidden lg:inline">{chunks}</span>
@@ -100,7 +101,9 @@ export async function Register({ faculty }: { faculty: string }) {
 
   return (
     <ProgramSearch keys={all}>
-      <SearchField controls="registar" className="mt-3 lg:mt-6 lg:w-90" />
+      {all.length > glance && (
+        <SearchField controls="registar" className="mt-3 lg:mt-6 lg:w-90" />
+      )}
       <div id="registar" className="lg:mt-2">
         {open.length === 0 && lead}
         {open.map((group, i) => (
