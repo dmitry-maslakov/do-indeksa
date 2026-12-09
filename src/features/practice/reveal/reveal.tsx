@@ -9,6 +9,7 @@ import { MathHtml } from "@/components/math-html";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { saveReveal } from "@/features/practice/actions";
+import { useExamPath } from "@/i18n/navigation";
 import { useErrorText } from "@/lib/use-error-text";
 import type { RevealPart } from "./reveals";
 import { useReveal } from "./use-reveal";
@@ -57,6 +58,7 @@ export function RevealSolution({
   label,
   className,
 }: RevealSolutionProps) {
+  const exam = useExamPath();
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
 
@@ -66,6 +68,7 @@ export function RevealSolution({
         taskId,
         part: "solution",
         owner: { testSessionId },
+        exam,
       }).catch(noop);
       setSeen(true);
     }

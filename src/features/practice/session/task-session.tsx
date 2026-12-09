@@ -18,6 +18,7 @@ import type { Verdict } from "@/features/practice/answer/verdicts";
 import { helpOf, openedOf } from "@/features/practice/reveal/help";
 import type { RevealPart } from "@/features/practice/reveal/reveals";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
+import { useExamPath } from "@/i18n/navigation";
 import {
   type BrowserEvents,
   type Intent,
@@ -84,6 +85,7 @@ export function TaskSessionProvider({
   taskId: string;
   children: ReactNode;
 }) {
+  const exam = useExamPath();
   const latest = useRef(Promise.resolve<string | undefined>(undefined));
   const sessionId = useRef<string>(undefined);
   const visit = useRef<Visit>({
@@ -114,6 +116,7 @@ export function TaskSessionProvider({
             taskId,
             sessionId: id,
             tz: localTimeZone(),
+            exam,
             intent,
           })
         )?.data;
@@ -158,7 +161,7 @@ export function TaskSessionProvider({
       leave("navigate");
       attention.stop();
     };
-  }, [taskId, track]);
+  }, [taskId, exam, track]);
 
   return (
     <TaskSessionContext

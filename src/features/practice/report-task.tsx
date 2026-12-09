@@ -10,12 +10,14 @@ import {
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { reportKinds } from "@/db/columns";
+import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import { useErrorText } from "@/lib/use-error-text";
 import { reportTask } from "./actions";
 
 export function ReportTask({ taskId }: { taskId: string }) {
   const t = useTranslations("Report");
+  const exam = useExamPath();
   const { execute, isPending, hasSucceeded, hasErrored } =
     useAction(reportTask);
   const errorText = useErrorText();
@@ -38,6 +40,7 @@ export function ReportTask({ taskId }: { taskId: string }) {
       ) : (
         <form action={execute} className="mt-3 flex flex-col gap-3">
           <input type="hidden" name="taskId" value={taskId} />
+          <input type="hidden" name="exam" value={exam} />
           <NativeSelect name="kind" aria-label={t("kind")} className="w-full">
             {reportKinds.map((kind) => (
               <NativeSelectOption key={kind} value={kind}>

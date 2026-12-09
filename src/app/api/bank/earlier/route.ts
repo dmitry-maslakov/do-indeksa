@@ -1,12 +1,12 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { loadEarlier } from "@/features/bank/queue/queue";
-import { examPathSchema, firstOpenExam } from "@/features/catalog/exams";
+import { requestExamSchema } from "@/features/catalog/exams";
 import { topicIdSchema } from "@/features/catalog/topics";
 import { getProfileId } from "@/server/profile";
 
 const earlierQuery = z.object({
-  exam: examPathSchema.default(firstOpenExam()),
+  exam: requestExamSchema,
   topic: topicIdSchema,
 });
 
