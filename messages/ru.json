@@ -315,9 +315,10 @@
       "review": "Повторить",
       "notStarted": "Не начато"
     },
-    "exams": "Вступительные экзамены",
-    "allExams": "Все экзамены →",
-    "aboutExam": "Об экзамене {exam, select, none {по математике} other {{exam}}}"
+    "exams": "{kind, select, official {Вступительные экзамены} other {Пробные варианты}}",
+    "allExams": "{kind, select, official {Все экзамены} other {Все варианты}} →",
+    "testNumber": "Вариант {number, number}",
+    "aboutExam": "Об экзамене{exam, select, none {} other { {exam}}}"
   },
   "Account": {
     "signIn": "Войти через Google"
