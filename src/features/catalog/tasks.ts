@@ -186,6 +186,16 @@ export async function renderStatement(task: Task) {
   return html;
 }
 
+const statementPixels = 18;
+
+const figureHtml = ({ figure }: Task) =>
+  figure
+    ? `<img src="${figure.src}" alt="" width="${figure.width}" height="${figure.height}" class="mt-4 block h-auto max-w-full" style="width:${figure.width / statementPixels}em">`
+    : "";
+
+export const renderProblem = async (task: Task) =>
+  (await renderStatement(task)) + figureHtml(task);
+
 const symbolsByTopic = new Map(topics.map((t) => [t.id, t.keys]));
 
 const labelsOf = (task: Task) =>
@@ -253,7 +263,7 @@ export async function renderTask(id: string, form?: AnswerForm) {
   const render = (source: string) => renderMarkdown(source, id);
   const unchecked = uncheckedLetters(task.text, labelsOf(task));
   const html = {
-    statement: await renderStatement(task),
+    statement: await renderProblem(task),
     answer: await render(
       task.answer ??
         (task.choice ? choiceResult(task.choice) : resultOf(task.check)),

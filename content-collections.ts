@@ -134,6 +134,26 @@ const topics = defineCollection({
   transform: (topic) => ({ ...topic, id: topic._meta.path }),
 });
 
+const pointsToPixels = 4 / 3;
+
+async function figureOf(id: string, origin: string) {
+  const svg = await readFile(
+    path.join(root, "tasks", `${id}.svg`),
+    "utf8",
+  ).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (svg === null) return null;
+  const size = /width='([\d.]+)pt' height='([\d.]+)pt'/.exec(svg);
+  if (!size) throw new Error(`${origin}: the figure has no size in pt`);
+  return {
+    src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+    width: Math.round(Number(size[1]) * pointsToPixels),
+    height: Math.round(Number(size[2]) * pointsToPixels),
+  };
+}
+
 const tasks = defineCollection({
   name: "tasks",
   directory: `${root}/tasks`,
@@ -227,6 +247,7 @@ const tasks = defineCollection({
       id: task._meta.path,
       ...task,
       text: content,
+      figure: await figureOf(task._meta.path, origin),
       excerpt: excerpt(content),
       preview: preview(content),
       headline: title,
