@@ -277,7 +277,7 @@
     "estimateLink": "This is an estimate — how do we score?",
     "tally": "{count, number} {segment, select, done {right} error {wrong} dontKnow {don't know} other {no answer}}",
     "rulesLink": "How do we score?",
-    "rules": "A right answer gives all the points of the task. A wrong one takes off {by, select, share {{share} of them} other {{points, plural, one {# point} other {# points}}}}, a task with no answer {blank, plural, one {# point} other {# points}}, and “I don't know” costs nothing. The total can be negative."
+    "rules": "A right answer gives all the points of the task. A wrong one takes off {by, select, share {{share, number, ::percent} of them} other {{points}}}, a task with no answer {blank}, and “I don't know” costs nothing. The total can be negative."
   },
   "Solutions": {
     "back": "‹ Practice tests",
@@ -459,16 +459,21 @@
     "linkTitle": "{mixed, select, yes {“<link>{title}</link>”} other {<link>{title}</link>}}",
     "clock": "{whole, select, yes {{hours}} other {{hours}:{minutes}}}"
   },
+  "Points": {
+    "amount": "{points, number} {unit, select, test {{noun, plural, one {point} other {points}}} other {{noun, plural, one {point} other {points}}}}"
+  },
   "ExamAbout": {
     "metaTitle": "{short} {exam, select, none {} other {{exam} }}entrance exam in {subject, select, math {mathematics} physics {physics} other {logic}}: topics, scoring and {papers, select, yes {past papers} other {rules}}",
-    "metaDescription": "{exam, select, none {Maths} other {{exam}}} entrance exam, {short} in {city}: {tasks, plural, one {# task} other {# tasks}}, {hours, plural, one {# hour} other {# hours}}, up to {points} points{grading, select, method {, the working is graded} other {}}. {places, select, yes {Topics by task} other {Topics}}{papers, select, yes { and past papers {from}–{to} with solutions} other {, rules and programmes}}.",
+    "metaDescription": "{exam, select, none {Maths} other {{exam}}} entrance exam, {short} in {city}: {tasks, plural, one {# task} other {# tasks}}, {hours, plural, one {# hour} other {# hours}}, up to {points} {unit}{grading, select, method {, the working is graded} other {}}. {places, select, yes {Topics by task} other {Topics}}{papers, select, yes { and past papers {from}–{to} with solutions} other {, rules and programmes}}.",
     "crumbs": "Breadcrumbs",
     "title": "{short} {exam, select, none {} other {{exam} }}entrance exam in {subject, select, math {mathematics} physics {physics} other {logic}}",
     "faculty": "{name} u {cityLocative}",
-    "format": "{tasks, plural, one {# task} other {# tasks}}<dot></dot>{hours, plural, one {# hour} other {# hours}}<dot></dot>up to {points} points",
-    "answers": "{answers, select, written {Tasks are solved with full working, without answer options.} other {The answer is picked from the options.}}",
-    "points": "{grading, select, method {{same, select, yes {Each is worth} other {Tasks are worth}} 0 to {max} points: the working is graded, so even an unfinished solution earns points.} other {{same, select, yes {Each right answer is worth {max}} other {A right answer is worth {min} to {max}}} points.}}",
-    "penalty": "{penalty, select, yes {Wrong answers cost points.} other {There are no negative points.}}",
+    "format": "{tasks, plural, one {# task} other {# tasks}}<dot></dot>{hours, plural, one {# hour} other {# hours}}<dot></dot>up to {points} {unit}",
+    "answers": "{answers, select, written {Tasks are solved with full working, without answer options.} other {{options, plural, =0 {The answer is picked from the options.} other {Each task has # options{penalty, select, yes { and “I don't know”} other {}}.}}}}",
+    "points": "{grading, select, method {{same, select, yes {Each is worth} other {Tasks are worth}} 0 to {max} points: the working is graded, so even an unfinished solution earns points.} other {{same, select, yes {Each right answer is worth {max}} other {A right answer is worth {min} to {max}}} {unit}.}}",
+    "unit": "{unit, select, test {points} other {points}}",
+    "penalty": "A wrong answer takes off {by, select, share {{share, number, ::percent} of the task's {unit}} other {{points}}}, a task with no answer {blank}, and “I don't know” costs nothing.",
+    "noPenalty": "There are no negative points.",
     "aids": "{aids, select, none {Calculators and formula sheets are not allowed.} calculator {Calculators are allowed, formula sheets are not.} formulas {Formula sheets are allowed, calculators are not.} both {Calculators and formula sheets are allowed.} other {}}",
     "practice": "Practise for {exam, select, none {the exam} other {{exam}}}",
     "onPage": "On this page",

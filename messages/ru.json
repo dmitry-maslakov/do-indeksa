@@ -277,7 +277,7 @@
     "estimateLink": "Это оценка — как мы считаем баллы?",
     "tally": "{count, number} {segment, select, done {верно} error {неверно} dontKnow {не знаю} other {без ответа}}",
     "rulesLink": "Как мы считаем баллы?",
-    "rules": "Верный ответ даёт все баллы задачи. Неверный отнимает {by, select, share {{share} баллов задачи} other {{points, plural, one {# балл} few {# балла} many {# баллов} other {# балла}}}}, задача без ответа — {blank, plural, one {# балл} few {# балла} many {# баллов} other {# балла}}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
+    "rules": "Верный ответ даёт все баллы задачи. Неверный отнимает {by, select, share {{share, number, ::percent} баллов задачи} other {{points}}}, задача без ответа — {blank}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
   },
   "Solutions": {
     "back": "‹ Варианты",
@@ -459,16 +459,21 @@
     "linkTitle": "{mixed, select, yes {«<link>{title}</link>»} other {<link>{title}</link>}}",
     "clock": "{whole, select, yes {{hours}} other {{hours}:{minutes}}}"
   },
+  "Points": {
+    "amount": "{points, number} {unit, select, test {{noun, plural, one {балл} few {балла} many {баллов} other {балла}}} other {{noun, plural, one {балл} few {балла} many {баллов} other {балла}}}}"
+  },
   "ExamAbout": {
     "metaTitle": "{short}{exam, select, none {} other { {exam}}}: вступительный по {subject, select, math {математике} physics {физике} other {логике}} — темы, баллы и {papers, select, yes {прошлые экзамены} other {правила}}",
-    "metaDescription": "Вступительный экзамен {exam, select, none {по математике} other {{exam}}}, {short}, {city}: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {hours, plural, one {# час} few {# часа} other {# часов}}, до {points} баллов{grading, select, method {, оценивается ход решения} other {}}. {places, select, yes {Темы по задачам} other {Темы}}{papers, select, yes { и экзамены {from}–{to} с решениями} other {, правила и направления}}.",
+    "metaDescription": "Вступительный экзамен {exam, select, none {по математике} other {{exam}}}, {short}, {city}: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {hours, plural, one {# час} few {# часа} other {# часов}}, до {points} {unit}{grading, select, method {, оценивается ход решения} other {}}. {places, select, yes {Темы по задачам} other {Темы}}{papers, select, yes { и экзамены {from}–{to} с решениями} other {, правила и направления}}.",
     "crumbs": "Навигационная цепочка",
     "title": "Вступительный экзамен {exam, select, none {} other {{exam} }}по {subject, select, math {математике} physics {физике} other {логике}} в {short}",
     "faculty": "{name} u {cityLocative}",
-    "format": "{tasks, plural, one {# задача} few {# задачи} other {# задач}}<dot></dot>{hours, plural, one {# час} few {# часа} other {# часов}}<dot></dot>до {points} баллов",
-    "answers": "{answers, select, written {Задачи решаются с записью решения, без вариантов ответа.} other {Ответ выбирается из предложенных.}}",
-    "points": "{grading, select, method {{same, select, yes {Каждая стоит} other {Задачи стоят}} от 0 до {max} баллов: оценивается ход решения, и даже незаконченное решение приносит баллы.} other {{same, select, yes {Каждый верный ответ приносит {max}} other {Верный ответ приносит от {min} до {max}}} баллов.}}",
-    "penalty": "{penalty, select, yes {За неверный ответ баллы снимаются.} other {Отрицательных баллов нет.}}",
+    "format": "{tasks, plural, one {# задача} few {# задачи} other {# задач}}<dot></dot>{hours, plural, one {# час} few {# часа} other {# часов}}<dot></dot>до {points} {unit}",
+    "answers": "{answers, select, written {Задачи решаются с записью решения, без вариантов ответа.} other {{options, plural, =0 {Ответ выбирается из предложенных.} few {К каждой задаче # варианта ответа{penalty, select, yes { и «Не знаю»} other {}}.} other {К каждой задаче # вариантов ответа{penalty, select, yes { и «Не знаю»} other {}}.}}}}",
+    "points": "{grading, select, method {{same, select, yes {Каждая стоит} other {Задачи стоят}} от 0 до {max} баллов: оценивается ход решения, и даже незаконченное решение приносит баллы.} other {{same, select, yes {Каждый верный ответ приносит {max}} other {Верный ответ приносит от {min} до {max}}} {unit}.}}",
+    "unit": "{unit, select, test {баллов} other {баллов}}",
+    "penalty": "Неверный ответ отнимает {by, select, share {{share, number, ::percent} {unit} задачи} other {{points}}}, задача без ответа — {blank}, а «Не знаю» ничего не отнимает.",
+    "noPenalty": "Отрицательных баллов нет.",
     "aids": "{aids, select, none {Калькулятор и формулы запрещены.} calculator {Калькулятор разрешён, формулы — нет.} formulas {Формулы разрешены, калькулятор — нет.} both {Калькулятор и формулы разрешены.} other {}}",
     "practice": "Готовиться к {exam, select, none {экзамену} other {{exam}}}",
     "onPage": "На этой странице",

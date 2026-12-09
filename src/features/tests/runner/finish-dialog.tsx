@@ -16,6 +16,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { isDontKnow } from "@/features/catalog/choice";
+import { nounCount } from "@/features/catalog/penalty";
 import { isAnswered } from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";
 import { controlOf, queueEvent } from "@/lib/analytics-browser";
@@ -103,7 +104,7 @@ export function FinishDialog({
             {costs && blanks.length > 0
               ? t.rich("finishBlank", {
                   count: blanks.length,
-                  cost: costs.blank,
+                  cost: nounCount(costs.blank),
                   minus: points(-costs.blank),
                   ...tags,
                 })

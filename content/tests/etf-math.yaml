@@ -1,6 +1,7 @@
 faculty: etf
 subject: math
 answers: choice
+options: 5
 minutes: 60
 penalty: { wrong: { share: 0.2 }, blank: 0.5 }
 positions:

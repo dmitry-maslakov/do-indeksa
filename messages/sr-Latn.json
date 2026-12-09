@@ -277,7 +277,7 @@
     "estimateLink": "Ovo je procena — kako bodujemo?",
     "tally": "{count, number} {segment, select, done {tačno} error {netačno} dontKnow {ne znam} other {bez odgovora}}",
     "rulesLink": "Kako bodujemo?",
-    "rules": "Tačan odgovor donosi sve bodove zadatka. Netačan oduzima {by, select, share {{share} bodova zadatka} other {{points, plural, one {# bod} few {# boda} other {# bodova}}}}, zadatak bez odgovora {blank, plural, one {# bod} few {# boda} other {# bodova}}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
+    "rules": "Tačan odgovor donosi sve bodove zadatka. Netačan oduzima {by, select, share {{share, number, ::percent} bodova zadatka} other {{points}}}, zadatak bez odgovora {blank}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
   },
   "Solutions": {
     "back": "‹ Probni testovi",
@@ -582,16 +582,21 @@
     "none": "Nijedan smer ne odgovara pretrazi „{query}“.",
     "clear": "Obriši pretragu"
   },
+  "Points": {
+    "amount": "{points, number} {unit, select, test {{noun, plural, one {poen} few {poena} other {poena}}} other {{noun, plural, one {bod} few {boda} other {bodova}}}}"
+  },
   "ExamAbout": {
     "metaTitle": "{short} {exam, select, none {} other {{exam} }}prijemni iz {subject, select, math {matematike} physics {fizike} other {logike}}: oblasti, bodovanje i {papers, select, yes {stari prijemni} other {pravila}}",
-    "metaDescription": "Prijemni {exam, select, none {iz matematike} other {{exam}}} na {short}-u u {city}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {hours, plural, one {# sat} few {# sata} other {# sati}}, do {points} bodova{grading, select, method {, boduje se postupak} other {}}. {places, select, yes {Oblasti po zadacima} other {Oblasti}}{papers, select, yes { i prijemni {from}–{to} sa rešenjima} other {, pravila i smerovi}}.",
+    "metaDescription": "Prijemni {exam, select, none {iz matematike} other {{exam}}} na {short}-u u {city}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {hours, plural, one {# sat} few {# sata} other {# sati}}, do {points} {unit}{grading, select, method {, boduje se postupak} other {}}. {places, select, yes {Oblasti po zadacima} other {Oblasti}}{papers, select, yes { i prijemni {from}–{to} sa rešenjima} other {, pravila i smerovi}}.",
     "crumbs": "Putanja",
     "title": "Prijemni {exam, select, none {} other {{exam} }}iz {subject, select, math {matematike} physics {fizike} other {logike}} na {short}-u",
     "faculty": "{name} u {cityLocative}",
-    "format": "{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}<dot></dot>{hours, plural, one {# sat} few {# sata} other {# sati}}<dot></dot>do {points} bodova",
-    "answers": "{answers, select, written {Zadaci se rešavaju sa postupkom, bez ponuđenih odgovora.} other {Odgovor se bira među ponuđenima.}}",
-    "points": "{grading, select, method {{same, select, yes {Svaki nosi} other {Zadaci nose}} od 0 do {max} bodova: boduje se postupak, pa i nedovršeno rešenje donosi bodove.} other {{same, select, yes {Svaki tačan odgovor nosi {max}} other {Tačan odgovor nosi od {min} do {max}}} bodova.}}",
-    "penalty": "{penalty, select, yes {Za netačan odgovor oduzimaju se bodovi.} other {Negativnih bodova nema.}}",
+    "format": "{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}<dot></dot>{hours, plural, one {# sat} few {# sata} other {# sati}}<dot></dot>do {points} {unit}",
+    "answers": "{answers, select, written {Zadaci se rešavaju sa postupkom, bez ponuđenih odgovora.} other {{options, plural, =0 {Odgovor se bira među ponuđenima.} few {Svaki zadatak ima # ponuđena odgovora{penalty, select, yes { i „Ne znam“} other {}}.} other {Svaki zadatak ima # ponuđenih odgovora{penalty, select, yes { i „Ne znam“} other {}}.}}}}",
+    "points": "{grading, select, method {{same, select, yes {Svaki nosi} other {Zadaci nose}} od 0 do {max} bodova: boduje se postupak, pa i nedovršeno rešenje donosi bodove.} other {{same, select, yes {Svaki tačan odgovor nosi {max}} other {Tačan odgovor nosi od {min} do {max}}} {unit}.}}",
+    "unit": "{unit, select, test {poena} other {bodova}}",
+    "penalty": "Netačan odgovor oduzima {by, select, share {{share, number, ::percent} {unit} zadatka} other {{points}}}, zadatak bez odgovora {blank}, a „Ne znam“ ne oduzima ništa.",
+    "noPenalty": "Negativnih bodova nema.",
     "aids": "{aids, select, none {Digitron i formule nisu dozvoljeni.} calculator {Digitron je dozvoljen, formule nisu.} formulas {Formule su dozvoljene, digitron nije.} both {Digitron i formule su dozvoljeni.} other {}}",
     "practice": "Vežbaj za {exam, select, none {prijemni} other {{exam}}}",
     "onPage": "Na ovoj stranici",
@@ -625,7 +630,7 @@
     "exemptionTitle": "Oslobađanje od prijemnog",
     "programsTitle": "Smerovi sa prijemnim {exam, select, none {iz matematike} other {{exam}}}",
     "programsCaption": "Prijemni {exam, select, none {iz matematike} other {{exam}}} polaže se za {count, plural, one {# smer} few {# smera} other {# smerova}} (konkurs {schoolYear}.).{pages, select, yes { Na stranici smera su mesta, školarina i najniži bodovi upisanih.} other {}}",
-    "scoring": "Za upis se sabiraju uspeh u srednjoj školi, od {schoolMin} do {schoolMax} bodova, i prijemni, od {examMin} do {examMax}; ukupno najviše {max}.{factor, select, none {} other { Rezultat testa množi se sa {factor}.}}",
+    "scoring": "Za upis se sabiraju uspeh u srednjoj školi, od {schoolMin} do {schoolMax} bodova, i prijemni, od {examMin} do {examMax}; ukupno najviše {max}.{factor, select, none {} other { Poeni sa testa množe se sa {factor}.}}",
     "scoringLink": "Kako se računaju bodovi za upis",
     "allPrograms": "Svi smerovi {short}-a"
   },

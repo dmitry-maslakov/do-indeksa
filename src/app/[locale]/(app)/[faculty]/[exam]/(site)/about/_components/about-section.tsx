@@ -1,5 +1,10 @@
 import type { ReactNode } from "react";
+import { currentAdmission } from "@/features/admission/admissions";
+import type { PointsUnit } from "@/features/catalog/penalty";
 import type { officialYears } from "@/features/variants/variants";
+
+export const pointsUnit = (faculty: string): PointsUnit =>
+  currentAdmission(faculty).scoring.exam.factor ? "test" : "admission";
 
 export type Years = NonNullable<ReturnType<typeof officialYears>>;
 
