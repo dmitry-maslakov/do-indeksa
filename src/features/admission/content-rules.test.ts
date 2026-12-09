@@ -285,6 +285,9 @@ const admissionContext: AdmissionContext = {
     { id: "uni-m1", points: 60, tests: ["uni-math"] },
     { id: "uni-m2", points: 60, tests: [] },
   ],
+  links: ["rules"],
+  years: [2025, 2026],
+  ownCutoffs: false,
 };
 
 const latest = { ...admissionContext, newest: true };
@@ -307,6 +310,28 @@ describe("admissionProblem", () => {
     expect(
       admissionProblem({ ...newest, scoring }, { ...latest, exams }),
     ).toBeUndefined();
+  });
+
+  it("accepts the reason of a missing cutoff and sources by the faculty's links", () => {
+    expect(
+      admissionProblem(
+        {
+          ...older,
+
+          scoring: { ...older.scoring, sources: [{ link: "rules" }] },
+          programs: {
+            ra: { cutoff: { budget: 70, self: null, missing: "opis" } },
+          },
+        },
+        { ...admissionContext, ownCutoffs: true },
+      ),
+    ).toBeUndefined();
+  });
+
+  it("rejects cutoffs of our own with no reason for a missing one", () => {
+    expect(
+      admissionProblem(older, { ...admissionContext, ownCutoffs: true }),
+    ).toMatch(/its reason/);
   });
 
   const row = (programs: AdmissionRecord["programs"]) => ({
@@ -350,6 +375,29 @@ describe("admissionProblem", () => {
       "a cutoff below an atLeast threshold",
       row({ ra: { cutoff: { budget: null, self: 29.99 } } }),
       /does not meet/,
+    ],
+    [
+      "a reason with no missing cutoff",
+      row({ ra: { cutoff: { budget: 70, self: 40, missing: "opis" } } }),
+      /reason of a null/,
+    ],
+    [
+      "a reason that ends with a dot",
+      row({ ra: { cutoff: { budget: 70, self: null, missing: "opis." } } }),
+      /without a dot/,
+    ],
+    [
+      "scoring with an unknown source",
+      {
+        ...older,
+        scoring: { ...older.scoring, sources: [{ link: "nema" }] },
+      },
+      /no link "nema"/,
+    ],
+    [
+      "dates with a source from an unknown year",
+      { ...older, schedule: { exams: {}, sources: [{ cycle: 2020 }] } },
+      /no admissions for 2020/,
     ],
     [
       "school points with min above max",

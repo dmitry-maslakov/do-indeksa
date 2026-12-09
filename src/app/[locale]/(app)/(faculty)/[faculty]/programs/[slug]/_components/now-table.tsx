@@ -56,6 +56,9 @@ export async function NowTable({
   const note = [
     foreign && t("foreignTuition", { amount: facts.euro(foreign) }),
     cutoff && t("cutoffsMeaning", { year: resultsYear }),
+    latest &&
+      cutoff?.missing &&
+      t("missingNote", { year: String(latest.year), missing: cutoff.missing }),
   ].filter(Boolean);
 
   return (
@@ -111,10 +114,20 @@ export async function NowTable({
                 note={t("cutoffsYear", { year: resultsYear })}
               />
               <td className={figure}>
-                <Figure value={cutoff.budget} kind="score" short={short} />
+                <Figure
+                  value={cutoff.budget}
+                  kind="score"
+                  short={short}
+                  missing={cutoff.missing}
+                />
               </td>
               <td className={figure}>
-                <Figure value={cutoff.self} kind="score" short={short} />
+                <Figure
+                  value={cutoff.self}
+                  kind="score"
+                  short={short}
+                  missing={cutoff.missing}
+                />
               </td>
             </tr>
           )}

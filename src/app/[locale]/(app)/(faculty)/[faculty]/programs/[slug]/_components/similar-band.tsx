@@ -55,7 +55,12 @@ async function Row({ faculty, slug, results, head }: RowProps) {
       <PairCell pair={places} kind="count" short={short} className={cell} />
       {results && (
         <td className={cell}>
-          <Figure value={cutoff?.budget} kind="score" short={short} />
+          <Figure
+            value={cutoff?.budget}
+            kind="score"
+            short={short}
+            missing={cutoff?.missing}
+          />
         </td>
       )}
       <td className={cell}>
