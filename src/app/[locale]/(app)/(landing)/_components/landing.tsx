@@ -2,7 +2,8 @@ import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExamBadge } from "@/features/catalog/exam-badge";
-import { examNames, examRecord } from "@/features/catalog/exams";
+import { examNames, examRecord, openExamIds } from "@/features/catalog/exams";
+import { officialYears } from "@/features/variants/variants";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { ExamChoice } from "./exam-choice";
 import { FormulaPoster } from "./formula-poster";
@@ -79,7 +80,9 @@ export function Landing({ sample, weekly }: LandingProps) {
           {t("title")}
         </h1>
         <p className="mt-4 font-medium text-[17px] leading-[25px] md:mt-6 md:max-w-170 md:text-xl md:leading-7.5">
-          {t("lead")}
+          {t("lead", {
+            papers: openExamIds.every((id) => officialYears(id)) ? "yes" : "no",
+          })}
         </p>
         <ExamChoice />
         <p className="mt-5 font-medium text-[15px] md:mt-7 md:text-base">
