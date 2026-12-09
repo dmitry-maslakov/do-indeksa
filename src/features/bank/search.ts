@@ -1,9 +1,13 @@
 import "server-only";
-import { memoize, orderBy, uniq } from "es-toolkit";
+import { memoize, orderBy } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
-import { examSource } from "@/features/catalog/source";
-import { bankOf, summarize, type TaskSummary } from "@/features/catalog/tasks";
+import {
+  bankOf,
+  isOwnPaper,
+  summarize,
+  type TaskSummary,
+} from "@/features/catalog/tasks";
 import type { TaskStatuses } from "@/features/progress/status";
 import { fold } from "@/lib/text";
 import type { bankParsers } from "./params";
@@ -13,7 +17,6 @@ export type BankQuery = Partial<inferParserType<typeof bankParsers>>;
 interface Entry {
   summary: TaskSummary;
   text: string;
-  exam: boolean;
   own: boolean;
 }
 
@@ -22,7 +25,6 @@ const ordersOf = memoize((examId: string) => {
   const entries: Entry[] = bankOf(examId).tasks.map((task) => ({
     summary: summarize(examId, task),
     text: fold(`${task.id} ${task.text} ${task.source}`),
-    exam: examSource(task.source) !== null,
     own: topics.includes(task.topic),
   }));
   const placeOf = ({ number, topic }: TaskSummary) =>
@@ -36,6 +38,9 @@ const ordersOf = memoize((examId: string) => {
   return { number: sortedBy(0), easy: sortedBy(1), hard: sortedBy(-1) };
 });
 
+const isFrom = (source: BankQuery["source"], { exam }: TaskSummary) =>
+  source === "exam" ? exam?.faculty === "own" : exam === null;
+
 export function searchBank(
   examId: string,
   { q, number, topic, source, level, sort }: BankQuery,
@@ -44,10 +49,10 @@ export function searchBank(
   const sorted = ordersOf(examId)[sort ?? "number"];
   return sorted
     .filter(
-      ({ summary, text, exam, own }) =>
+      ({ summary, text, own }) =>
         (!query || text.includes(query)) &&
         (topic ? summary.topic === topic : own) &&
-        (!source || exam === (source === "exam")) &&
+        (!source || isFrom(source, summary)) &&
         (!level || summary.level === level) &&
         (!number || summary.number === number),
     )
@@ -69,10 +74,6 @@ export const findTasks = (
   statuses?: TaskStatuses,
 ) => filterByStatus(searchBank(examId, filters), filters.status, statuses);
 
-export const paperFaculties = memoize((examId: string) => {
-  const { facultyShort } = examOf(examId);
-  const shorts = searchBank(examId, { source: "exam" }).map(({ exam }) =>
-    exam?.faculty === "own" ? facultyShort : exam?.faculty,
-  );
-  return uniq(shorts).join(", ");
-});
+export const hasPapers = memoize((examId: string) =>
+  bankOf(examId).tasks.some((task) => isOwnPaper(examId, task)),
+);

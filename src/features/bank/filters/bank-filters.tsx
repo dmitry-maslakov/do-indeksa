@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from "react";
 import type { NativeSelect } from "@/components/ui/native-select";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { sources, statusFilters } from "@/features/bank/params";
-import { paperFaculties } from "@/features/bank/search";
+import { hasPapers } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
 import { levels } from "@/features/catalog/level";
 import { topics } from "@/features/catalog/topics";
@@ -26,7 +26,6 @@ export function BankFilters({
   const t = useTranslations("Bank");
   const locale = useLocale();
   const exam = examOf(examId);
-  const faculty = paperFaculties(examId);
   const shown = topics.filter(
     ({ id }) => id === current || exam.topics.includes(id),
   );
@@ -52,12 +51,12 @@ export function BankFilters({
           ))}
         </FilterSelect>
       )}
-      {faculty && (
+      {hasPapers(examId) && (
         <FilterSelect name="source" label={t("source")} variant={variant}>
           <NativeSelectOption value="">{t("allSources")}</NativeSelectOption>
           {sources.map((source) => (
             <NativeSelectOption key={source} value={source}>
-              {t("sources", { source, faculty })}
+              {t("sources", { source, faculty: exam.facultyShort })}
             </NativeSelectOption>
           ))}
         </FilterSelect>
