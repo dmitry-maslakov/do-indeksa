@@ -3,7 +3,7 @@ import { examOf } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { WeeklyCard } from "@/features/tests/weekly/weekly-card";
 import type { WeeklyVariant } from "@/features/variants/weekly";
-import { ExamYears } from "./exam-years";
+import { ExamTests } from "./exam-tests";
 import type { HomeData } from "./personal";
 import { TodayHero } from "./today-hero";
 import { TopicMap } from "./topic-map";
@@ -31,7 +31,7 @@ export function Home({ examId, weekly, personal }: HomeProps) {
         }))}
         progress={personal.then((p) => p.rows)}
       />
-      <ExamYears examId={examId} />
+      <ExamTests examId={examId} />
     </main>
   );
 }

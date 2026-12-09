@@ -315,9 +315,10 @@
       "review": "Ponovi",
       "notStarted": "Nije početo"
     },
-    "exams": "Prijemni ispiti",
-    "allExams": "Svi ispiti →",
-    "aboutExam": "O ispitu {exam, select, none {iz matematike} other {{exam}}}"
+    "exams": "{kind, select, official {Prijemni ispiti} other {Probni testovi}}",
+    "allExams": "{kind, select, official {Svi ispiti} other {Svi testovi}} →",
+    "testNumber": "Test {number, number}",
+    "aboutExam": "O ispitu{exam, select, none {} other { {exam}}}"
   },
   "Account": {
     "signIn": "Prijavi se preko Google-a"

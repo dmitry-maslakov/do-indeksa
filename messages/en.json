@@ -315,9 +315,10 @@
       "review": "Review",
       "notStarted": "Not started"
     },
-    "exams": "Entrance exams",
-    "allExams": "All exams →",
-    "aboutExam": "About {exam, select, none {the maths exam} other {{exam}}}"
+    "exams": "{kind, select, official {Entrance exams} other {Practice tests}}",
+    "allExams": "{kind, select, official {All exams} other {All tests}} →",
+    "testNumber": "Test {number, number}",
+    "aboutExam": "About {exam, select, none {the exam} other {{exam}}}"
   },
   "Account": {
     "signIn": "Sign in with Google"
