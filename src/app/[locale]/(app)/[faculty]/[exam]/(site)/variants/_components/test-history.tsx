@@ -9,7 +9,12 @@ import { type Page, useFeed } from "@/lib/use-feed";
 import { ExamRow } from "./exam-row";
 import { TestsTable } from "./tests-table";
 
-export function TestHistory({ first }: { first: Page<TestSummary> }) {
+interface TestHistoryProps {
+  first: Page<TestSummary>;
+  penalized: boolean;
+}
+
+export function TestHistory({ first, penalized }: TestHistoryProps) {
   const t = useTranslations("Variants");
   const home = useTranslations("Home");
 
@@ -23,7 +28,7 @@ export function TestHistory({ first }: { first: Page<TestSummary> }) {
     );
   }
 
-  return <TestFeed first={first} />;
+  return <TestFeed first={first} penalized={penalized} />;
 }
 
 function HistoryRow({ test }: { test: TestSummary }) {
@@ -39,14 +44,14 @@ function HistoryRow({ test }: { test: TestSummary }) {
   );
 }
 
-function TestFeed({ first }: { first: Page<TestSummary> }) {
+function TestFeed({ first, penalized }: TestHistoryProps) {
   const t = useTranslations("Bank");
   const exam = useExamPath();
   const feed = useFeed("tests", first, { exam });
 
   return (
     <>
-      <TestsTable first="attempt">
+      <TestsTable first="attempt" penalized={penalized}>
         {feed.data.pages
           .flatMap((page) => page.items)
           .map((test) => (

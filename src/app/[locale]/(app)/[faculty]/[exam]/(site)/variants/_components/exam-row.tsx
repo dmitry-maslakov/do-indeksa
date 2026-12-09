@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useFormatter, useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/external-link";
-import { segmentTone } from "@/components/segment-tone";
+import { chipOf } from "@/components/segment-tone";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopicGlyph } from "@/features/catalog/topic-icon";
 import { reviewHref } from "@/features/tests/review";
@@ -106,7 +106,7 @@ export function ExamRow({
                 key={position}
                 className={cn(
                   "flex h-7 items-center justify-center rounded-md font-bold md:h-9 [&_svg]:size-3",
-                  segmentTone[segments[position - 1] ?? "none"].chip,
+                  chipOf(segments[position - 1] ?? "none", test.penalized),
                 )}
               >
                 <TopicGlyph icon={look.icon} size="sm" />

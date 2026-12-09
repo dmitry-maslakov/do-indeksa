@@ -3,10 +3,11 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { chipOf } from "@/components/segment-tone";
 import { controlOf } from "@/lib/analytics-browser";
 import { usePoints } from "@/lib/use-points";
 import type { ReviewEntry } from "./review-entry";
-import { chipOf, ReviewTask, TaskBadge } from "./review-task";
+import { ReviewTask, TaskBadge } from "./review-task";
 
 interface ReviewTasksProps {
   tasks: ReviewEntry[];
@@ -127,7 +128,7 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
               aria-label={`${t("task", { number: x.number })} · ${t("status", { segment: x.segment })}`}
               className={cn(
                 "flex h-10.5 w-full flex-col items-center justify-center rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:outline-2 aria-[current]:outline-foreground aria-[current]:outline-offset-2 aria-[current]:outline-solid",
-                chipOf(x),
+                chipOf(x.segment, x.penalized),
               )}
             >
               <span className="font-bold text-sm leading-4.5 tabular-nums">

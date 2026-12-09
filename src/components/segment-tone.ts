@@ -36,3 +36,8 @@ export const segmentTone: Record<Segment, SegmentTone> = {
   dontKnow: { ...untouched, chip: "bg-untouched text-muted-foreground" },
   none: untouched,
 };
+
+export const chipOf = (segment: Segment, penalized: boolean) =>
+  penalized && segment === "none"
+    ? "border border-input border-dashed text-subtle"
+    : segmentTone[segment].chip;

@@ -35,6 +35,7 @@ export interface TestSummary {
   segments: Segment[];
   looks: TopicLook[];
   misses: number[];
+  penalized: boolean;
   score: number;
   max: number;
   spentMs: number;
@@ -72,6 +73,7 @@ export async function summarizeTests(
         misses: result.rows
           .filter((r) => r.earned < r.points)
           .map((r) => r.number),
+        penalized: result.rows.some((r) => r.costs),
         score: result.score,
         max: result.max,
         spentMs: result.spentMs,

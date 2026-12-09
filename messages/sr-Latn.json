@@ -214,7 +214,9 @@
     "result": {
       "done": "tačno",
       "partial": "delimično",
-      "error": "netačno"
+      "error": "netačno",
+      "dontKnow": "ne znam",
+      "none": "bez odgovora"
     },
     "weeklyReview": "Pregled →",
     "weeklyNext": "Nova varijanta za {days, plural, one {# dan} few {# dana} other {# dana}}",
