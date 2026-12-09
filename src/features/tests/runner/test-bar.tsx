@@ -16,7 +16,18 @@ interface TestBarProps {
   tasks: VariantTask[];
   pending: boolean;
   onGo: (index: number) => void;
+  onSkip: (blanks: number[]) => void;
   onFinish: () => void;
+}
+
+const fitting = 10;
+
+function centered(button: HTMLButtonElement | null) {
+  if (!button) return;
+  const strip = button.parentElement;
+  strip?.scrollTo({
+    left: button.offsetLeft - (strip.clientWidth - button.offsetWidth) / 2,
+  });
 }
 
 export function TestBar({
@@ -24,11 +35,13 @@ export function TestBar({
   tasks,
   pending,
   onGo,
+  onSkip,
   onFinish,
 }: TestBarProps) {
   const t = useTranslations("Exam");
   const solve = useTranslations("Solve");
   const { over, text } = useClock(test);
+  const long = tasks.length > fitting;
 
   return (
     <div className="md:hidden">
@@ -56,6 +69,7 @@ export function TestBar({
           test={test}
           tasks={tasks}
           pending={pending}
+          onSkip={onSkip}
           onFinish={onFinish}
           trigger={
             <Button
@@ -68,12 +82,21 @@ export function TestBar({
           {t("finishShort")}
         </FinishDialog>
       </div>
-      <nav aria-label={t("tasks")} className="flex gap-1 pt-1">
+      <nav
+        aria-label={t("tasks")}
+        className={cn(
+          "flex pt-1",
+          long
+            ? "relative gap-1.5 overflow-x-auto pb-0.5 scrollbar-none"
+            : "gap-1",
+        )}
+      >
         {tasks.map((task, i) => {
           const answered = isAnswered(test.answers[i] ?? []);
           return (
             <button
               key={task.taskId}
+              ref={long && i === test.current ? centered : undefined}
               type="button"
               onClick={() => onGo(i)}
               aria-current={i === test.current ? "step" : undefined}
@@ -82,7 +105,8 @@ export function TestBar({
                 number: task.number,
               })}
               className={cn(
-                "flex h-10 w-8 flex-col items-center justify-center gap-0.75 rounded-[10px] bg-muted text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-card aria-[current]:font-bold aria-[current]:text-foreground aria-[current]:ring-[1.5px] aria-[current]:ring-foreground aria-[current]:ring-inset",
+                "flex h-10 flex-col items-center justify-center gap-0.75 rounded-[10px] bg-muted text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-card aria-[current]:font-bold aria-[current]:text-foreground aria-[current]:ring-[1.5px] aria-[current]:ring-foreground aria-[current]:ring-inset",
+                long ? "w-9 shrink-0" : "w-8",
                 answered ? "font-semibold" : "text-subtle",
               )}
             >

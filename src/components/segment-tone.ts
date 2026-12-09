@@ -7,6 +7,13 @@ interface SegmentTone {
   strip: string;
 }
 
+const untouched = {
+  chip: "bg-untouched text-subtle",
+  bar: "bg-untouched",
+  text: "text-subtle",
+  strip: "bg-untouched",
+};
+
 export const segmentTone: Record<Segment, SegmentTone> = {
   done: {
     chip: "bg-success-tint text-success-text",
@@ -26,10 +33,6 @@ export const segmentTone: Record<Segment, SegmentTone> = {
     text: "text-error-text",
     strip: "border-2 border-error bg-error-tint",
   },
-  none: {
-    chip: "bg-untouched text-subtle",
-    bar: "bg-untouched",
-    text: "text-subtle",
-    strip: "bg-untouched",
-  },
+  dontKnow: { ...untouched, chip: "bg-untouched text-muted-foreground" },
+  none: untouched,
 };

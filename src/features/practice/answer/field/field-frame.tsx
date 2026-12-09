@@ -15,7 +15,7 @@ import { focusBox } from "./box-keys";
 
 type Variant = "exam" | "solve";
 
-export type FieldState = PartOutcome | "shown";
+export type FieldState = Exclude<PartOutcome, "dontKnow"> | "shown";
 
 export interface FieldProps {
   id: string;

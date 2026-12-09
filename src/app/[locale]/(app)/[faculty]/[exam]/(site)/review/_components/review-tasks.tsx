@@ -1,12 +1,12 @@
 "use client";
 
 import { cn } from "cn";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { segmentTone } from "@/components/segment-tone";
 import { controlOf } from "@/lib/analytics-browser";
+import { usePoints } from "@/lib/use-points";
 import type { ReviewEntry } from "./review-entry";
-import { ReviewTask, TaskBadge } from "./review-task";
+import { chipOf, ReviewTask, TaskBadge } from "./review-task";
 
 interface ReviewTasksProps {
   tasks: ReviewEntry[];
@@ -36,7 +36,7 @@ const toneOf = (ms: number, longest: number) =>
 
 export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
   const t = useTranslations("Review");
-  const format = useFormatter();
+  const points = usePoints();
   const [index, setIndex] = useState(() => firstToReview(tasks));
   const task = tasks[index];
   const longest = Math.max(0, ...tasks.map((x) => x.ms));
@@ -51,8 +51,12 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
     onClick: () => setIndex(i),
   });
 
-  const score = (x: ReviewEntry) =>
-    x.segment === "none" ? "—" : `${format.number(x.earned)}/${x.points}`;
+  const penalized = tasks.some((x) => x.penalized);
+
+  const score = (x: ReviewEntry) => {
+    if (x.penalized && x.segment !== "done") return points(x.earned);
+    return x.segment === "none" ? "—" : `${points(x.earned)}/${x.points}`;
+  };
 
   return (
     <section
@@ -66,7 +70,8 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
               type="button"
               {...choose(i, x)}
               className={cn(
-                "grid min-h-10.5 w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm outline-none hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-card aria-[current]:shadow-raised",
+                "grid w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-sm outline-none hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-card aria-[current]:shadow-raised",
+                penalized ? "min-h-8.5 py-1" : "min-h-10.5 py-2",
                 timed
                   ? "grid-cols-[1.5rem_minmax(0,1fr)_auto_2.5rem]"
                   : "grid-cols-[1.5rem_minmax(0,1fr)_2.5rem]",
@@ -75,7 +80,13 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
               <TaskBadge entry={x} />
               <span className="line-clamp-2 font-medium leading-snug in-aria-[current]:font-semibold">
                 {x.topicName}
-                <span className="sr-only">
+                <span
+                  className={
+                    x.penalized && x.earned <= 0 && x.segment !== "error"
+                      ? "whitespace-nowrap font-normal text-subtle"
+                      : "sr-only"
+                  }
+                >
                   {" · "}
                   {t("status", { segment: x.segment })}
                 </span>
@@ -90,14 +101,24 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
                   {x.ms > 0 ? t("minutes", { minutes: x.minutesSpent }) : "—"}
                 </span>
               )}
-              <span className="text-right font-semibold tabular-nums">
+              <span
+                className={cn(
+                  "text-right font-semibold tabular-nums",
+                  x.earned < 0 && "text-error-text",
+                )}
+              >
                 {score(x)}
               </span>
             </button>
           </li>
         ))}
       </ol>
-      <ol className="grid auto-cols-fr grid-flow-col gap-1 lg:hidden">
+      <ol
+        className={cn(
+          "grid gap-1 lg:hidden",
+          penalized ? "grid-cols-5" : "auto-cols-fr grid-flow-col",
+        )}
+      >
         {tasks.map((x, i) => (
           <li key={x.taskId}>
             <button
@@ -105,15 +126,15 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
               {...choose(i, x)}
               aria-label={`${t("task", { number: x.number })} · ${t("status", { segment: x.segment })}`}
               className={cn(
-                "flex w-full flex-col items-center rounded-[10px] py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:outline-2 aria-[current]:outline-foreground aria-[current]:outline-offset-2 aria-[current]:outline-solid",
-                segmentTone[x.segment].chip,
+                "flex h-10.5 w-full flex-col items-center justify-center rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:outline-2 aria-[current]:outline-foreground aria-[current]:outline-offset-2 aria-[current]:outline-solid",
+                chipOf(x),
               )}
             >
               <span className="font-bold text-sm leading-4.5 tabular-nums">
                 {x.number}
               </span>
               <span className="text-[10px] leading-3 tabular-nums">
-                {score(x)}
+                {x.penalized ? points(x.earned) : score(x)}
               </span>
             </button>
           </li>

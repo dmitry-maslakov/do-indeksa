@@ -19,6 +19,7 @@ interface TestTaskProps {
   stats: RefObject<InputStats>;
   onSwap?: () => void;
   onAnswer: (part: number, value: string) => void;
+  onPick: (sent: string[]) => void;
   onPrev: () => void;
   onNext: () => void;
 }
@@ -31,6 +32,7 @@ export function TestTask({
   stats,
   onSwap,
   onAnswer,
+  onPick,
   onPrev,
   onNext,
 }: TestTaskProps) {
@@ -68,10 +70,9 @@ export function TestTask({
             choice={task.choice}
             variant="exam"
             value={answers}
+            stakes={task.costs && { points: task.points, ...task.costs }}
             stats={stats}
-            onChange={(sent) => {
-              for (const [i, value] of sent.entries()) onAnswer(i, value);
-            }}
+            onChange={onPick}
           />
         </div>
       ) : (

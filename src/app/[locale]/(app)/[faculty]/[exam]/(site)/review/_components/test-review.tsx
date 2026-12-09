@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
-import { testForm } from "@/features/catalog/exams";
+import { testForm, testPenalty } from "@/features/catalog/exams";
 import { taskHref } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
@@ -46,6 +46,7 @@ export async function TestReview({
       points: row.points,
       earned: row.earned,
       segment: row.segment,
+      penalized: row.costs !== undefined,
       ms,
       minutesSpent: toMinutes(ms),
       answers: answers[row.taskId] ?? [],
@@ -57,6 +58,7 @@ export async function TestReview({
     <div className="flex flex-col gap-6 pt-2 md:gap-8 md:pt-5">
       <ReviewSummary
         review={result}
+        penalty={testPenalty(examId)}
         variantId={found.test.variantId}
         href={code ? `/v/${code}` : `/variants/${found.test.variantId}`}
         title={

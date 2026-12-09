@@ -1,4 +1,7 @@
+import { range } from "es-toolkit";
 import { describe, expect, it } from "vitest";
+import type { PartOutcome } from "@/db/columns";
+import { costsOf } from "@/features/catalog/penalty";
 import { minuteMs } from "@/lib/dates";
 import { creditOf, review, reviewHref } from "./review";
 
@@ -76,6 +79,88 @@ describe("review", () => {
 
   it("sums the time spent", () => {
     expect(result.spentMs).toBe(41 * minuteMs);
+  });
+});
+
+describe("review of a test with a penalty", () => {
+  const etf = { wrong: { share: 0.16 }, blank: 0.5 };
+  const points = [
+    ...Array(2).fill(3),
+    ...Array(5).fill(4),
+    ...Array(6).fill(5),
+    ...Array(5).fill(6),
+    ...Array(2).fill(7),
+  ];
+  const places = points.map((worth, i) => ({
+    ...task(`t${i + 1}`, "logs"),
+    points: worth,
+    costs: costsOf(etf, worth),
+  }));
+  const answer = (number: number, outcome: PartOutcome) => ({
+    taskId: `t${number}`,
+    outcomes: [outcome],
+    correct: outcome === "right",
+  });
+  const wrong = [6, 12, 15, 17];
+  const right = range(1, 18).filter((n) => !wrong.includes(n));
+  const result = review(places, [
+    ...right.map((n) => answer(n, "right")),
+    ...wrong.map((n) => answer(n, "wrong")),
+    answer(18, "dontKnow"),
+    answer(19, "dontKnow"),
+  ]);
+
+  it("takes points off a wrong answer and a blank, not off a don't know", () => {
+    expect(result.score).toBe(55.14);
+    expect(result.max).toBe(100);
+    expect([5, 18, 20].map((n) => result.rows[n - 1]?.earned)).toEqual([
+      4, 0, -0.5,
+    ]);
+    expect(wrong.map((n) => result.rows[n - 1]?.earned)).toEqual([
+      -0.64, -0.8, -0.96, -0.96,
+    ]);
+  });
+
+  it("tallies the points by kind of answer and leaves empty kinds out", () => {
+    expect(result.tally).toEqual([
+      { segment: "done", count: 13, points: 59 },
+      { segment: "error", count: 4, points: -3.36 },
+      { segment: "dontKnow", count: 2, points: 0 },
+      { segment: "none", count: 1, points: -0.5 },
+    ]);
+    expect(
+      review(
+        places,
+        places.map((_, i) => answer(i + 1, "right")),
+      ).tally,
+    ).toHaveLength(1);
+  });
+
+  it("goes below zero", () => {
+    expect(review(places, []).score).toBe(-10);
+    const guessed = places.map((_, i) => answer(i + 1, "wrong"));
+    expect(review(places, guessed).score).toBe(-16);
+  });
+
+  it("takes fixed points off whatever the task is worth", () => {
+    const fon = { wrong: { points: 0.5 }, blank: 1 };
+    const tasks = places
+      .slice(0, 3)
+      .map((place) => ({ ...place, costs: costsOf(fon, place.points) }));
+    expect(
+      review(tasks, [answer(1, "wrong"), answer(2, "dontKnow")]).score,
+    ).toBe(-1.5);
+  });
+
+  it("gives nothing for a part of a task", () => {
+    const [half] = review(places.slice(0, 1), [
+      { taskId: "t1", outcomes: ["right", "wrong"], correct: false },
+    ]).rows;
+    expect(half).toMatchObject({ segment: "error", earned: -0.48 });
+  });
+
+  it("leaves a test without a penalty without a tally", () => {
+    expect(review(tasks, [answer(1, "right")]).tally).toEqual([]);
   });
 });
 

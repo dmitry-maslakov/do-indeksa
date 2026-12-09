@@ -131,6 +131,8 @@ export const examTests = (id: string) =>
 export const testForm = (examId: string): AnswerForm =>
   examTests(examId)[0]?.answers ?? "written";
 
+export const testPenalty = (examId: string) => examTests(examId)[0]?.penalty;
+
 export function testFaculty(id: string) {
   const test = tests.get(id);
   if (!test) throw new Error(`test ${id} is missing`);

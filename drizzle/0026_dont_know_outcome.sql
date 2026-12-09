@@ -1,0 +1,1 @@
+ALTER TYPE "public"."part_outcome" ADD VALUE 'dontKnow';

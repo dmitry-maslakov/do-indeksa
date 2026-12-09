@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
 import { segmentTone } from "@/components/segment-tone";
@@ -10,6 +10,7 @@ import type { WeeklyVariant } from "@/features/variants/weekly";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import type { Segment } from "@/lib/strip";
+import { usePoints } from "@/lib/use-points";
 import { reviewHref } from "../review";
 import type { TestSummary } from "../summaries";
 import { WeeklyWave } from "./weekly-wave";
@@ -53,7 +54,7 @@ function Card({
 }: CardProps) {
   const home = useTranslations("Home");
   const t = useTranslations("Variants");
-  const format = useFormatter();
+  const score = usePoints();
 
   return (
     <div className="@container">
@@ -69,7 +70,7 @@ function Card({
             <>
               <p className="tabular-nums">
                 <b className="font-bold text-4xl tracking-tight">
-                  {format.number(test.score)}
+                  {score(test.score)}
                 </b>
                 <span className="font-semibold text-lime-text">
                   {" "}

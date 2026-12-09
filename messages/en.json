@@ -155,7 +155,10 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> marks and unmarks. You can change your answers until the test ends.} other {<kbd>A</kbd>–<kbd>{last}</kbd> picks an answer. You can change it until the test ends.}}",
     "retry": "{pick, select, many {Correct ones marked: {right, number} of {total, number}{wrong, plural, =0 {} other {, wrong ones: #}}.} other {Pick another answer and check again.}}",
     "tag": "{tag, select, yours {your answer} key {correct answer} marked {marked, correct} markedWrong {marked, wrong} missed {correct, not marked} other {}}",
-    "scoring": "{scoring, select, whole {Several correct · points only when every correct option and no wrong one is marked} other {Several correct · points in proportion to options marked or left unmarked correctly}}"
+    "scoring": "{scoring, select, whole {Several correct · points only when every correct option and no wrong one is marked} other {Several correct · points in proportion to options marked or left unmarked correctly}}",
+    "dontKnow": "I don't know",
+    "noPoints": "0 points",
+    "stakes": "Right {right} · wrong {wrong} · no answer {blank}"
   },
   "Field": {
     "value": "Value {number, number}",
@@ -243,7 +246,9 @@
     "leftTitle": "You started this test {days, plural, one {# day} other {# days}} ago",
     "leftText": "Answered <b>{done, number} of {total, number}</b>. If you continue, the time you were away doesn't count.",
     "restart": "Start over",
-    "resume": "Continue"
+    "resume": "Continue",
+    "finishBlank": "{count, plural, one {<b># task</b> has no answer and costs} other {<b># tasks</b> have no answer, each costs}} {minus} {cost, plural, one {point} other {points}}. “I don't know” costs nothing.",
+    "markDontKnow": "Mark {count, plural, =1 {it} other {those #}} as “I don't know”"
   },
   "Review": {
     "title": "Review",
@@ -257,8 +262,8 @@
     "skipped": "no answer",
     "minutes": "{minutes, plural, =0 {under a minute} other {# min}}",
     "task": "Task {number, number}",
-    "earned": "{earned, number} of {points, number}",
-    "status": "{segment, select, done {right} partial {partly right} error {wrong} other {no answer}}",
+    "earned": "{earned} of {points, number}",
+    "status": "{segment, select, done {right} partial {partly right} error {wrong} dontKnow {don't know} other {no answer}}",
     "prev": "Previous task",
     "next": "Next task",
     "showAll": "Show all",
@@ -269,7 +274,10 @@
     "unread": "couldn't be read",
     "toBank": "Open in the bank",
     "similar": "Try a similar one",
-    "estimateLink": "This is an estimate — how do we score?"
+    "estimateLink": "This is an estimate — how do we score?",
+    "tally": "{count, number} {segment, select, done {right} error {wrong} dontKnow {don't know} other {no answer}}",
+    "rulesLink": "How do we score?",
+    "rules": "A right answer gives all the points of the task. A wrong one takes off {by, select, share {{share} of them} other {{points, plural, one {# point} other {# points}}}}, a task with no answer {blank, plural, one {# point} other {# points}}, and “I don't know” costs nothing. The total can be negative."
   },
   "Solutions": {
     "back": "‹ Practice tests",

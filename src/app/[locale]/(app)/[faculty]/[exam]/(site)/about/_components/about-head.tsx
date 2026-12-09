@@ -35,7 +35,7 @@ export async function AboutHead({ examId }: { examId: string }) {
       grading: exam.about?.grading ?? "",
     }),
     t("penalty", {
-      penalty: tests.some((x) => x.penalty > 0) ? "yes" : "no",
+      penalty: test?.penalty ? "yes" : "no",
     }),
     t("aids", { aids: aids.length === 2 ? "both" : (aids[0] ?? "none") }),
   ].filter(Boolean);

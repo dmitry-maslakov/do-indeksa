@@ -46,7 +46,7 @@ export function ChoiceAnswers({
     <div className="flex flex-col gap-2.5">
       {choice.many && (
         <p className="text-[13px] text-subtle">
-          {t("scoring", { scoring: entry.scoring })}
+          {t("scoring", { scoring: entry.penalized ? "whole" : entry.scoring })}
         </p>
       )}
       <ul aria-label={t("label")} className={optionList(choice.short)}>

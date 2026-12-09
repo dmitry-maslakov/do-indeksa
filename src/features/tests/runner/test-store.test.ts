@@ -51,6 +51,19 @@ describe("exam store", () => {
     expect(test()?.answers).toEqual([["", "x"], [""]]);
   });
 
+  it("fills whole tasks with one answer", () => {
+    store().start("v", meta);
+    store().answer("v", 1, "B");
+    store().fill("v", [0], ["N"]);
+    expect(test()?.answers).toEqual([["N"], [""]]);
+    store().fill("v", [0, 1], ["A", ""]);
+    expect(test()?.answers).toEqual([
+      ["A", ""],
+      ["A", ""],
+    ]);
+    expect(test()?.answers[0]).not.toBe(test()?.answers[1]);
+  });
+
   it("records each visit to a task", () => {
     vi.useFakeTimers({ now: 0 });
     store().start("v", meta);

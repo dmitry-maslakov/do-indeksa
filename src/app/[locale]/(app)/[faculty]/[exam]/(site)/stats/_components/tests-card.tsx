@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { clamp } from "es-toolkit";
 import { ChevronRightIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
@@ -8,10 +9,12 @@ import type { TestSummary } from "@/features/tests/summaries";
 import { Link } from "@/i18n/navigation";
 import { minuteMs } from "@/lib/dates";
 import { useDuration } from "@/lib/use-duration";
+import { usePoints } from "@/lib/use-points";
 
 function TestRow({ test, latest }: { test: TestSummary; latest: boolean }) {
   const variants = useTranslations("Variants");
   const format = useFormatter();
+  const points = usePoints();
   const duration = useDuration();
 
   return (
@@ -37,11 +40,11 @@ function TestRow({ test, latest }: { test: TestSummary; latest: boolean }) {
             "block h-full rounded-full",
             latest ? "bg-lime-strong" : "bg-(--tone-blue)",
           )}
-          style={{ width: `${(test.score / test.max) * 100}%` }}
+          style={{ width: `${clamp(test.score / test.max, 0, 1) * 100}%` }}
         />
       </span>
       <span className="text-right font-bold text-[15px] tabular-nums">
-        {format.number(test.score)}
+        {points(test.score)}
         <span className="font-normal text-subtle">/{test.max}</span>
       </span>
       <ChevronRightIcon aria-hidden className="size-4 text-subtle" />

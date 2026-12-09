@@ -101,7 +101,7 @@ describe("test events", () => {
     );
   });
 
-  it("accepts a finished test and rejects a negative score", () => {
+  it("accepts a finished test, also with a negative score", () => {
     const finished = {
       ...facts,
       weekly: false,
@@ -117,8 +117,8 @@ describe("test events", () => {
     };
     expect(testFinished.props.safeParse(finished).success).toBe(true);
     expect(
-      testFinished.props.safeParse({ ...finished, score: -1 }).success,
-    ).toBe(false);
+      testFinished.props.safeParse({ ...finished, score: -1.12 }).success,
+    ).toBe(true);
   });
 
   it("never uses OpenPanel's reserved keys", () => {

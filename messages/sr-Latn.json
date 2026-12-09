@@ -155,7 +155,10 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> označava i briše. Odgovore možeš da promeniš do kraja testa.} other {<kbd>A</kbd>–<kbd>{last}</kbd> bira odgovor. Odgovor možeš da promeniš do kraja testa.}}",
     "retry": "{pick, select, many {Označeno tačnih: {right, number} od {total, number}{wrong, plural, =0 {} other {, netačnih: #}}.} other {Izaberi drugi odgovor i proveri ponovo.}}",
     "tag": "{tag, select, yours {tvoj odgovor} key {tačan odgovor} marked {označeno, tačno} markedWrong {označeno, netačno} missed {tačno, nije označeno} other {}}",
-    "scoring": "{scoring, select, whole {Više tačnih · bodovi samo kad su označena sva tačna i nijedan netačan} other {Više tačnih · bodovi srazmerno tačno označenim i neoznačenim opcijama}}"
+    "scoring": "{scoring, select, whole {Više tačnih · bodovi samo kad su označena sva tačna i nijedan netačan} other {Više tačnih · bodovi srazmerno tačno označenim i neoznačenim opcijama}}",
+    "dontKnow": "Ne znam",
+    "noPoints": "0 bodova",
+    "stakes": "Tačno {right} · netačno {wrong} · bez odgovora {blank}"
   },
   "Field": {
     "value": "Vrednost {number, number}",
@@ -243,7 +246,9 @@
     "leftTitle": "Test je započet pre {days, plural, one {# dan} few {# dana} other {# dana}}",
     "leftText": "Odgovoreno <b>{done, number} od {total, number}</b>. Ako nastaviš, vreme dok te nije bilo se ne računa.",
     "restart": "Počni iznova",
-    "resume": "Nastavi"
+    "resume": "Nastavi",
+    "finishBlank": "{count, plural, =1 {Bez odgovora je <b># zadatak</b> i nosi} one {Bez odgovora je <b># zadatak</b>, svaki nosi} few {Bez odgovora su <b># zadatka</b>, svaki nosi} other {Bez odgovora je <b># zadataka</b>, svaki nosi}} {minus} {cost, plural, one {bod} few {boda} other {bodova}}. Za „Ne znam“ nema minusa.",
+    "markDontKnow": "{count, plural, =1 {Označi ga} few {Označi ta #} other {Označi tih #}} kao „Ne znam“"
   },
   "Review": {
     "title": "Analiza",
@@ -257,8 +262,8 @@
     "skipped": "bez odgovora",
     "minutes": "{minutes, plural, =0 {manje od minuta} other {# min}}",
     "task": "Zadatak {number, number}",
-    "earned": "{earned, number} od {points, number}",
-    "status": "{segment, select, done {tačno} partial {delimično} error {netačno} other {bez odgovora}}",
+    "earned": "{earned} od {points, number}",
+    "status": "{segment, select, done {tačno} partial {delimično} error {netačno} dontKnow {ne znam} other {bez odgovora}}",
     "prev": "Prethodni zadatak",
     "next": "Sledeći zadatak",
     "showAll": "Prikaži celo",
@@ -269,7 +274,10 @@
     "unread": "nije pročitano",
     "toBank": "Otvori u banci",
     "similar": "Reši sličan",
-    "estimateLink": "Ovo je procena — kako bodujemo?"
+    "estimateLink": "Ovo je procena — kako bodujemo?",
+    "tally": "{count, number} {segment, select, done {tačno} error {netačno} dontKnow {ne znam} other {bez odgovora}}",
+    "rulesLink": "Kako bodujemo?",
+    "rules": "Tačan odgovor donosi sve bodove zadatka. Netačan oduzima {by, select, share {{share} bodova zadatka} other {{points, plural, one {# bod} few {# boda} other {# bodova}}}}, zadatak bez odgovora {blank, plural, one {# bod} few {# boda} other {# bodova}}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
   },
   "Solutions": {
     "back": "‹ Probni testovi",

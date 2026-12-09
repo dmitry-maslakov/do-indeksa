@@ -6,7 +6,7 @@ import { useAction } from "next-safe-action/hooks";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
-import { fieldCount } from "@/features/catalog/choice";
+import { dontKnow, fieldCount } from "@/features/catalog/choice";
 import { discardTest, saveTest, submitTest } from "@/features/tests/actions";
 import {
   answeredCount,
@@ -40,7 +40,7 @@ import {
 import { TestTask } from "./test-task";
 import { recordSwap, useTestViews } from "./use-test-views";
 
-const { start, answer, restore, hold, resume, seen, swap, clear } =
+const { start, answer, fill, restore, hold, resume, seen, swap, clear } =
   useTestStore.getState();
 
 interface TestRunnerProps {
@@ -250,6 +250,7 @@ export function TestRunner({
     test,
     tasks,
     pending,
+    onSkip: (blanks: number[]) => fill(variantId, blanks, [dontKnow]),
     onFinish: () => {
       recordInput();
       navigationStarted("push");
@@ -284,6 +285,7 @@ export function TestRunner({
             stats={stats}
             onSwap={onSwap}
             onAnswer={onAnswer}
+            onPick={(sent) => fill(variantId, [test.current], sent)}
             onPrev={() => goTo(test.current - 1, "prev")}
             onNext={() => goTo(test.current + 1, "next")}
           />

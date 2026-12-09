@@ -1,4 +1,4 @@
-export type Segment = "none" | "done" | "error" | "partial";
+export type Segment = "none" | "dontKnow" | "done" | "error" | "partial";
 
 export function segmentOf(parts: boolean[] | undefined): Segment {
   if (!parts || parts.length === 0) return "none";

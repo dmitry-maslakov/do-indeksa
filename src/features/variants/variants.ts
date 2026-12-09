@@ -9,9 +9,11 @@ import {
   examRecord,
   maxPlaces,
   testForm,
+  testPenalty,
 } from "@/features/catalog/exams";
 import type { AnswerForm } from "@/features/catalog/forms";
 import type { PartLabel } from "@/features/catalog/parts";
+import { type Costs, costsOf } from "@/features/catalog/penalty";
 import {
   bankOf,
   getTask,
@@ -98,6 +100,7 @@ export interface Slot {
   points: number;
   minutes: number;
   scoring: Task["scoring"];
+  costs?: Costs;
 }
 
 function placesFor(examId: string, tasks: Task[]) {
@@ -113,6 +116,7 @@ function placesFor(examId: string, tasks: Task[]) {
 export function slotsOf(examId: string, taskIds: string[]): Slot[] {
   const tasks = taskIds.flatMap((id) => getTask(id) ?? []);
   const places = placesFor(examId, tasks);
+  const penalty = testPenalty(examId);
   return tasks.flatMap((task, index) => {
     const place = places[index];
     if (!place) return [];
@@ -123,6 +127,7 @@ export function slotsOf(examId: string, taskIds: string[]): Slot[] {
       points: place.points,
       minutes: place.minutes,
       scoring: task.scoring,
+      costs: penalty && costsOf(penalty, place.points),
     };
   });
 }

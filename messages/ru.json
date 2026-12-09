@@ -155,7 +155,10 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> отмечает и снимает. Ответы можно менять до конца теста.} other {<kbd>A</kbd>–<kbd>{last}</kbd> выбирает ответ. Ответ можно менять до конца теста.}}",
     "retry": "{pick, select, many {Отмечено верных: {right, number} из {total, number}{wrong, plural, =0 {} other {, неверных: #}}.} other {Выбери другой ответ и проверь снова.}}",
     "tag": "{tag, select, yours {твой ответ} key {верный ответ} marked {отмечено, верно} markedWrong {отмечено, неверно} missed {верно, не отмечено} other {}}",
-    "scoring": "{scoring, select, whole {Несколько верных · баллы, только если отмечены все верные и ни одного неверного} other {Несколько верных · баллы пропорционально верно отмеченным и неотмеченным вариантам}}"
+    "scoring": "{scoring, select, whole {Несколько верных · баллы, только если отмечены все верные и ни одного неверного} other {Несколько верных · баллы пропорционально верно отмеченным и неотмеченным вариантам}}",
+    "dontKnow": "Не знаю",
+    "noPoints": "0 баллов",
+    "stakes": "Верно {right} · неверно {wrong} · без ответа {blank}"
   },
   "Field": {
     "value": "Значение {number, number}",
@@ -243,7 +246,9 @@
     "leftTitle": "Вариант начат {days, plural, one {# день} few {# дня} many {# дней} other {# дня}} назад",
     "leftText": "Отвечено <b>{done, number} из {total, number}</b>. Если продолжишь, время, пока тебя не было, не считается.",
     "restart": "Начать заново",
-    "resume": "Продолжить"
+    "resume": "Продолжить",
+    "finishBlank": "{count, plural, =1 {Без ответа <b># задача</b>, за неё} one {Без ответа <b># задача</b>, за каждую} few {Без ответа <b># задачи</b>, за каждую} many {Без ответа <b># задач</b>, за каждую} other {Без ответа <b># задачи</b>, за каждую}} {minus} {cost, plural, one {балл} few {балла} many {баллов} other {балла}}. За «Не знаю» минуса нет.",
+    "markDontKnow": "{count, plural, =1 {Отметить её} other {Отметить эти #}} как «Не знаю»"
   },
   "Review": {
     "title": "Разбор",
@@ -257,8 +262,8 @@
     "skipped": "без ответа",
     "minutes": "{minutes, plural, =0 {меньше минуты} other {# мин}}",
     "task": "Задача {number, number}",
-    "earned": "{earned, number} из {points, number}",
-    "status": "{segment, select, done {верно} partial {частично} error {неверно} other {без ответа}}",
+    "earned": "{earned} из {points, number}",
+    "status": "{segment, select, done {верно} partial {частично} error {неверно} dontKnow {не знаю} other {без ответа}}",
     "prev": "Предыдущая задача",
     "next": "Следующая задача",
     "showAll": "Показать целиком",
@@ -269,7 +274,10 @@
     "unread": "не прочитан",
     "toBank": "Открыть в банке",
     "similar": "Решить похожую",
-    "estimateLink": "Это оценка — как мы считаем баллы?"
+    "estimateLink": "Это оценка — как мы считаем баллы?",
+    "tally": "{count, number} {segment, select, done {верно} error {неверно} dontKnow {не знаю} other {без ответа}}",
+    "rulesLink": "Как мы считаем баллы?",
+    "rules": "Верный ответ даёт все баллы задачи. Неверный отнимает {by, select, share {{share} баллов задачи} other {{points, plural, one {# балл} few {# балла} many {# баллов} other {# балла}}}}, задача без ответа — {blank, plural, one {# балл} few {# балла} many {# баллов} other {# балла}}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
   },
   "Solutions": {
     "back": "‹ Варианты",

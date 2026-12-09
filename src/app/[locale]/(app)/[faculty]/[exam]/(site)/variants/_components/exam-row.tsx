@@ -9,6 +9,7 @@ import type { TestSummary } from "@/features/tests/summaries";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { belgradeDate } from "@/lib/dates";
+import { usePoints } from "@/lib/use-points";
 
 export const tableGrid =
   "md:grid-cols-[--spacing(40)_minmax(0,1fr)_--spacing(18)_--spacing(24)] md:gap-5 md:px-6";
@@ -37,6 +38,7 @@ export function ExamRow({
 }: ExamRowProps) {
   const t = useTranslations("Variants");
   const format = useFormatter();
+  const points = usePoints();
   const date =
     test &&
     format.dateTime(test.finishedAt, {
@@ -113,8 +115,8 @@ export function ExamRow({
         <span className="max-md:hidden" />
       )}
       {test ? (
-        <span className="text-right font-bold text-base tabular-nums">
-          {format.number(test.score)}
+        <span className="whitespace-nowrap text-right font-bold text-base tabular-nums md:-ml-4">
+          {points(test.score)}
           <small className="font-medium text-subtle text-xs">
             {" "}
             / {test.max}

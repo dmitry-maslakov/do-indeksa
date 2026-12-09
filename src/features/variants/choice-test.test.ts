@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { composeTaskIds, swapIds } from "./custom/compose-set";
-import { tasksFor } from "./variants";
+import { slotsOf, tasksFor } from "./variants";
 
 const choice = "uni-m1";
 const written = "ftn-p1";
@@ -13,7 +13,12 @@ vi.mock("content-collections", async (importOriginal) => {
     ...content,
     allTests: [
       ...content.allTests,
-      { ...test, id: "uni-math", answers: "choice" },
+      {
+        ...test,
+        id: "uni-math",
+        answers: "choice",
+        penalty: { wrong: { share: 0.16 }, blank: 0.5 },
+      },
     ],
     allExams: [
       ...content.allExams,
@@ -57,6 +62,13 @@ describe("a choice test", () => {
     expect(swapIds(choice, ["eks-001"])).toEqual([["eks-002"]]);
     expect(swapIds(choice, ["eks-002"])).toEqual([undefined]);
     expect(swapIds(written, ["eks-002"])).toEqual([["eks-003"]]);
+  });
+
+  it("gives each place what its penalty costs", () => {
+    const costsIn = (examId: string) =>
+      slotsOf(examId, ["eks-002"]).map((slot) => slot.costs);
+    expect(costsIn(choice)).toEqual([{ wrong: 0.96, blank: 0.5 }]);
+    expect(costsIn(written)).toEqual([undefined]);
   });
 
   it("asks a task with both by its options", async () => {

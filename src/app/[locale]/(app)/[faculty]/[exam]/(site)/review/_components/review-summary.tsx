@@ -3,14 +3,19 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/external-link";
 import { Button } from "@/components/ui/button";
+import type { Penalty } from "@/features/catalog/penalty";
 import type { Review } from "@/features/tests/review";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { useDuration } from "@/lib/use-duration";
+import { usePoints } from "@/lib/use-points";
+import { ReviewTally } from "./review-tally";
+import { ScoringRules } from "./scoring-rules";
 import { ShareButton } from "./share-button";
 
 interface ReviewSummaryProps {
   review: Review;
+  penalty?: Penalty;
   variantId: string;
   href: string;
   title: string;
@@ -23,6 +28,7 @@ const action = "h-10 rounded-full px-4 text-sm max-md:flex-1";
 
 export function ReviewSummary({
   review,
+  penalty,
   variantId,
   href,
   title,
@@ -33,6 +39,7 @@ export function ReviewSummary({
   const t = useTranslations("Review");
   const variants = useTranslations("Variants");
   const format = useFormatter();
+  const points = usePoints();
   const duration = useDuration();
 
   return (
@@ -62,7 +69,7 @@ export function ReviewSummary({
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-3">
         <p className="flex items-baseline gap-2">
           <span className="font-bold text-4xl leading-none tracking-tight tabular-nums">
-            {format.number(review.score)}
+            {points(review.score)}
           </span>
           <span className="text-lg text-muted-foreground">
             {t("outOf", { max: review.max })}
@@ -100,13 +107,14 @@ export function ReviewSummary({
           />
         </div>
       </div>
+      {review.tally.length > 0 && <ReviewTally tally={review.tally} />}
       <details className="group/estimate -mt-1 md:-mt-2">
         <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-sm text-[13px] text-subtle outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           <InfoIcon aria-hidden className="size-3.5" />
-          {t("estimateLink")}
+          {penalty ? t("rulesLink") : t("estimateLink")}
         </summary>
         <p className="mt-2 max-w-xl text-[13px] text-muted-foreground leading-normal">
-          {t("estimate")}
+          {penalty ? <ScoringRules penalty={penalty} /> : t("estimate")}
         </p>
       </details>
       {children}

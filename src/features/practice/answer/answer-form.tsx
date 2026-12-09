@@ -86,7 +86,8 @@ export function AnswerForm({
   const stateOf = (i: number): FieldState => {
     if (solved[i] !== undefined) return "right";
     if (fillOf(i) !== undefined) return "shown";
-    return checked?.outcomes[i] ?? "empty";
+    const outcome = checked?.outcomes[i] ?? "empty";
+    return outcome === "dontKnow" ? "empty" : outcome;
   };
   const view = choiceView(
     help,
