@@ -11,14 +11,16 @@ import {
   examTests,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
+import { amountOf, penaltyFacts } from "@/features/catalog/penalty";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { intentOf } from "@/lib/analytics-browser";
-import { actionClass, quietLink } from "./about-section";
+import { actionClass, pointsUnit, quietLink } from "./about-section";
 
 export async function AboutHead({ examId }: { examId: string }) {
-  const [t, meta, locale] = await Promise.all([
+  const [t, count, meta, locale] = await Promise.all([
     getTranslations("ExamAbout"),
+    getTranslations("Points"),
     getTranslations("Metadata"),
     getLocale(),
   ]);
@@ -28,17 +30,25 @@ export async function AboutHead({ examId }: { examId: string }) {
   const [test] = tests;
   const points = uniq(exam.positions.map((p) => p.points));
   const aids = exam.about?.aids ?? [];
+  const measure = pointsUnit(exam.faculty);
+  const unit = t("unit", { unit: measure });
+  const amount = (x: number) => count("amount", amountOf(x, measure));
   const rules = [
-    t("answers", { answers: test?.answers ?? "" }),
+    t("answers", {
+      answers: test?.answers ?? "",
+      options: test?.options ?? 0,
+      penalty: test?.penalty ? "yes" : "no",
+    }),
     t("points", {
       same: points.length === 1 ? "yes" : "no",
       min: String(Math.min(...points)),
       max: String(Math.max(...points)),
+      unit,
       grading: exam.about?.grading ?? "",
     }),
-    t("penalty", {
-      penalty: test?.penalty ? "yes" : "no",
-    }),
+    test?.penalty
+      ? t("penalty", { ...penaltyFacts(test.penalty, amount), unit })
+      : t("noPenalty"),
     t("aids", { aids: aids.length === 2 ? "both" : (aids[0] ?? "none") }),
   ].filter(Boolean);
   const toc = [
@@ -92,6 +102,7 @@ export async function AboutHead({ examId }: { examId: string }) {
           tasks: exam.positions.length,
           hours: examHours(exam),
           points: String(exam.points),
+          unit,
           dot: () => (
             <span aria-hidden className="px-1 text-subtle">
               ·

@@ -323,6 +323,7 @@ const tests = defineCollection({
     faculty: z.string(),
     subject: z.enum(["math", "physics", "logic"]),
     answers: z.enum(answerForms),
+    options: z.number().int().min(2).max(optionLetters.length).optional(),
     minutes: z.number().int().positive(),
     penalty: penalty.optional(),
     positions: z
@@ -341,8 +342,8 @@ const tests = defineCollection({
     const origin = test._meta.filePath;
     const { positions } = test;
     checkFaculty(test.faculty, documents(faculties), origin);
-    if (test.penalty && test.answers !== "choice") {
-      throw new Error(`${origin}: only a choice test has a penalty`);
+    if ((test.options || test.penalty) && test.answers !== "choice") {
+      throw new Error(`${origin}: only a choice test has options or a penalty`);
     }
     const topicIds = new Set(documents(topics).map((t) => t._meta.path));
     const covered = new Set(
@@ -719,6 +720,9 @@ const variants = defineCollection({
       if (!task) throw new Error(`${origin}: unknown task "${taskId}"`);
       if (!servesTest(test.answers, task)) {
         throw new Error(`${origin}: "${taskId}" has no options`);
+      }
+      if (test.options && task.choice?.options.length !== test.options) {
+        throw new Error(`${origin}: "${taskId}" needs ${test.options} options`);
       }
       const foreign = testTaskProblem(variant.test, task, examRecords);
       if (foreign) throw new Error(`${origin}: ${foreign}`);
