@@ -28,6 +28,7 @@ export interface ProgramRecord {
   plan: { years: number[]; subjects?: string[]; text?: string }[];
   choice?: string;
   modulesFrom?: number;
+  beforeModules?: string;
   modules: { name: string }[];
   similar: { program: string }[];
 }
@@ -95,9 +96,15 @@ function planProblem({ plan, years }: ProgramRecord) {
     return `the plan covers years 1 to ${years} once, in order`;
 }
 
-function modulesProblem({ modules, modulesFrom, years }: ProgramRecord) {
+function modulesProblem({
+  modules,
+  modulesFrom,
+  beforeModules,
+  years,
+}: ProgramRecord) {
   if (modules.length > 0 !== (modulesFrom !== undefined))
     return "modules and modulesFrom come together";
+  if (beforeModules && !modulesFrom) return "beforeModules needs modules";
   if (modulesFrom !== undefined && (modulesFrom < 2 || modulesFrom > years))
     return `modulesFrom is between 2 and ${years}`;
   const ids = moduleIdsOf(modules);
@@ -166,7 +173,6 @@ interface AdmissionRow {
 
 export interface AdmissionRecord {
   statistics?: string;
-
   scoring: {
     school: { min: number; max: number };
     exam: { min: number; max: number; factor?: number };
@@ -218,7 +224,6 @@ function rowProblem(
   const { school, exam } = admission.scoring;
   for (const column of columns) {
     const score = row.cutoff?.[column];
-
     if (score == null) continue;
     if (score > school.max + exam.max)
       return `the ${column} cutoff is above the total`;

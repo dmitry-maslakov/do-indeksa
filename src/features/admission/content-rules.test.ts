@@ -247,6 +247,11 @@ describe("programProblem", () => {
       /listed twice/,
     ],
     [
+      "a name of the years before modules it does not have",
+      { ...siit, beforeModules: "Zajednička godina" },
+      /needs modules/,
+    ],
+    [
       "joint departments without a home",
       { ...plain, jointDepartments: 2 },
       /home department/,
@@ -317,7 +322,6 @@ describe("admissionProblem", () => {
       admissionProblem(
         {
           ...older,
-
           scoring: { ...older.scoring, sources: [{ link: "rules" }] },
           programs: {
             ra: { cutoff: { budget: 70, self: null, missing: "opis" } },
