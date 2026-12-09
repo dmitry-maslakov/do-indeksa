@@ -11,13 +11,12 @@ import { routing } from "@/i18n/routing";
 import {
   AboutSection,
   actionClass,
+  linkClass,
   listClass,
   noteClass,
   quietLink,
+  rowClass,
 } from "./about-section";
-
-const rowClass = "flex min-h-13 items-center py-3.5 font-medium";
-const linkClass = "text-data underline-offset-3 hover:underline";
 
 export async function ProgramsSection({ examId }: { examId: string }) {
   const [t, facts, format] = await Promise.all([

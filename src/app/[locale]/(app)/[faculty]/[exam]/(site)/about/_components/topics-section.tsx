@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { bankHref } from "@/features/bank/params";
@@ -10,11 +11,12 @@ import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import {
   AboutSection,
+  linkClass,
   listClass,
-  nameClass,
   noteClass,
   nowrap,
   quietLink,
+  rowClass,
   type Years,
 } from "./about-section";
 import { PlaceList } from "./place-list";
@@ -29,9 +31,9 @@ async function TopicList({ topics }: { topics: string[] }) {
           <Link
             href={bankHref({ topic })}
             data-intent={intentOf({ via: "about_topics", rank: i + 1 })}
-            className="group flex min-h-11 items-start py-3.5"
+            className={cn(rowClass, linkClass)}
           >
-            <span className={nameClass}>{topicName(topic, locale)}</span>
+            {topicName(topic, locale)}
           </Link>
         </li>
       ))}
