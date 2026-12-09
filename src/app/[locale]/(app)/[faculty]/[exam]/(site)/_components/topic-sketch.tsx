@@ -3,8 +3,11 @@ import combinatorics from "./sketches/combinatorics.svg";
 import complexNumbers from "./sketches/complex-numbers.svg";
 import exponentialEquations from "./sketches/exponential-equations.svg";
 import functionsIntegrals from "./sketches/functions-integrals.svg";
+import linearEquations from "./sketches/linear-equations.svg";
 import logarithms from "./sketches/logarithms.svg";
+import planeAnalyticGeometry from "./sketches/plane-analytic-geometry.svg";
 import planeGeometry from "./sketches/plane-geometry.svg";
+import polynomials from "./sketches/polynomials.svg";
 import quadraticEquations from "./sketches/quadratic-equations.svg";
 import sequences from "./sketches/sequences.svg";
 import solidGeometry from "./sketches/solid-geometry.svg";
@@ -16,8 +19,11 @@ const sketches: Partial<Record<string, StaticImageData>> = {
   "complex-numbers": complexNumbers,
   "exponential-equations": exponentialEquations,
   "functions-integrals": functionsIntegrals,
+  "linear-equations": linearEquations,
   logarithms,
+  "plane-analytic-geometry": planeAnalyticGeometry,
   "plane-geometry": planeGeometry,
+  polynomials,
   "quadratic-equations": quadraticEquations,
   sequences,
   "solid-geometry": solidGeometry,
