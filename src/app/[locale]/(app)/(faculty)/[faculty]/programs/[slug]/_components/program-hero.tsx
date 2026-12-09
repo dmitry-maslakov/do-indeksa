@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { MathHtml } from "@/components/math-html";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
+import { OtherExams } from "@/features/admission/other-exams";
 import { type Program, programExam } from "@/features/admission/programs";
 import { examCode, examHeading } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -39,6 +40,7 @@ async function ExamRow({ program }: { program: Program }) {
         ) : (
           <span className="font-semibold text-lg">{label}</span>
         )}
+        <OtherExams program={program} />
       </div>
       <Button
         variant="lime"

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   checkedPrograms,
+  facultyPrograms,
   getProgram,
   moduleKindOf,
   neighbours,
+  otherExams,
   programExam,
   similarPrograms,
 } from "./programs";
@@ -29,6 +31,15 @@ describe("programs", () => {
       { slug: "siit", linked: true },
     ]);
     expect(ra && programExam(ra).id).toBe("ftn-p1");
+  });
+
+  it("names the exams that may be taken instead", () => {
+    expect(facultyPrograms("ftn").map(otherExams)).toEqual([
+      ["P1"],
+      [],
+      [],
+      [],
+    ]);
   });
 
   it("compares a programme with similar ones of its faculty", () => {

@@ -1,7 +1,8 @@
 import "server-only";
 import { allPrograms } from "content-collections";
+import { lowerFirst } from "es-toolkit";
 import { sharedSubjects } from "@/features/admission/content-rules";
-import { examRecord } from "@/features/catalog/exams";
+import { examCode, examRecord } from "@/features/catalog/exams";
 
 const collator = new Intl.Collator("sr-Latn");
 
@@ -53,5 +54,12 @@ export const similarPrograms = (program: Program) =>
 
 export const moduleKindOf = (program: Program) =>
   program.modules.length > 0 ? program.moduleKind : "none";
+
+export const otherExams = (program: ProgramRecord) =>
+  program.otherExams
+    .map(examRecord)
+    .map((exam) =>
+      examCode(exam) === "none" ? lowerFirst(exam.name) : exam.title,
+    );
 
 export const programExam = (program: Program) => examRecord(program.exam);

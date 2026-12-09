@@ -460,6 +460,7 @@ const programs = defineCollection({
     years: z.number().int().positive(),
     espb: z.number().int().positive().optional(),
     exam: z.string(),
+    otherExams: z.array(z.string()).default([]),
     links: z.strictObject({
       page: z.url(),
       plan: accredited.optional(),
@@ -511,16 +512,18 @@ const programs = defineCollection({
     const origin = program._meta.filePath;
     const { faculty, name: slug } = pairOf(program._meta.path);
     checkFaculty(faculty, documents(faculties), origin);
-    const exam = documents(exams).find((e) => e._meta.path === program.exam);
-    if (exam?.faculty !== faculty) {
-      throw new Error(
-        `${origin}: "${program.exam}" is not an exam of ${faculty}`,
-      );
+    const own = withIds(documents(exams)).filter((e) => e.faculty === faculty);
+    const foreign = [program.exam, ...program.otherExams].find(
+      (id) => !own.some((e) => e.id === id),
+    );
+    if (foreign) {
+      throw new Error(`${origin}: "${foreign}" is not an exam of ${faculty}`);
     }
     const siblings = (await collection.documents())
       .filter((p) => pairOf(p._meta.path).faculty === faculty)
       .map((p) => ({ ...p, slug: pairOf(p._meta.path).name }));
-    const problem = programProblem({ ...program, slug }, siblings, exam.open);
+    const open = own.some((e) => e.open && e.id === program.exam);
+    const problem = programProblem({ ...program, slug }, siblings, open);
     if (problem) throw new Error(`${origin}: ${problem}`);
     await renders(
       cache,
