@@ -17,8 +17,8 @@ import {
   aboutPaths,
   examByPath,
   examOf,
+  examRecord,
   firstOpenExam,
-  maxPlaces,
   openExamPath,
 } from "@/features/catalog/exams";
 import { customTaskIds } from "@/features/variants/variant-id";
@@ -28,7 +28,9 @@ import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
 const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
-const variantIds = idsOf(allVariants);
+const testOf = new Map(allVariants.map((v) => [v.id, v.test]));
+const hasVariant = (examId: string, id: string) =>
+  examRecord(examId).tests.includes(testOf.get(id) ?? "");
 const bankTopicIds = idsOf(allTopics);
 const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
 const theories = new Map(allTheoryIds.map((t) => [t.id, t]));
@@ -58,6 +60,12 @@ const examPages: Partial<
       examId,
       allMethodSlugs.find((m) => m.topic === topic && m.slug === slug),
     ),
+  "/variants/[id]": (examId, id) =>
+    hasVariant(examId, id) ||
+    customTaskIds(id, examOf(examId).positions.length, (taskId) =>
+      tasks.has(taskId),
+    ) !== undefined,
+  "/variants/[id]/solutions": hasVariant,
 };
 
 const contentPages: Partial<
@@ -66,10 +74,6 @@ const contentPages: Partial<
   "/bank/topic/[topic]": (topic) => bankTopicIds.has(topic),
   "/bank/topic/[topic]/[page]": (topic, page) =>
     bankTopicIds.has(topic) && pageOf(page) !== undefined,
-  "/variants/[id]": (id) =>
-    variantIds.has(id) ||
-    customTaskIds(id, maxPlaces, (taskId) => tasks.has(taskId)) !== undefined,
-  "/variants/[id]/solutions": (id) => variantIds.has(id),
   "/[faculty]": (faculty) => facultyIds.has(faculty),
   "/[faculty]/programs/[slug]": (faculty, slug) =>
     checkedPrograms.has(`${faculty}/${slug}`),

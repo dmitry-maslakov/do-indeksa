@@ -8,10 +8,7 @@ import { topicLook, topicName } from "@/features/catalog/topics";
 import { weakTopics } from "@/features/progress/progress";
 import { getTaskStats } from "@/features/progress/task-stats";
 import { WeeklyCard } from "@/features/tests/weekly/weekly-card";
-import {
-  curatedVariants,
-  officialVariants,
-} from "@/features/variants/variants";
+import { variantsOf } from "@/features/variants/variants";
 import { currentWeekly } from "@/features/variants/weekly";
 import { alternates } from "@/i18n/alternates";
 import { getProfileId } from "@/server/profile";
@@ -53,10 +50,8 @@ export default async function VariantsPage({
     name: topicName(topic, locale),
     look: topicLook(topic),
   }));
-  const counts = {
-    official: officialVariants.length,
-    curated: curatedVariants.length,
-  };
+  const { official, curated } = variantsOf(examId);
+  const counts = { official: official.length, curated: curated.length };
 
   return (
     <main className="flex flex-col gap-4 px-4 pt-4 pb-6 md:gap-5 md:px-10 md:pt-6 md:pb-8">
@@ -73,7 +68,9 @@ export default async function VariantsPage({
               value: x === "official" ? undefined : x,
             }))}
           />
-          <Suspense fallback={<VariantTable tab="official" pending />}>
+          <Suspense
+            fallback={<VariantTable examId={examId} tab="official" pending />}
+          >
             <CatalogTab examId={examId} searchParams={searchParams} />
           </Suspense>
         </section>

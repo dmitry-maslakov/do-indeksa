@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { curatedVariants } from "./variants";
+import { variantsOf } from "./variants";
 import { weeklyVariant } from "./weekly";
 
 vi.mock("content-collections", async (importOriginal) => {
@@ -47,7 +47,7 @@ describe("weeklyVariant", () => {
   });
 
   it("lists a week among our tests once it is released", () => {
-    const ids = curatedVariants.map((v) => v.id);
+    const ids = variantsOf("ftn-p1").curated.map((v) => v.id);
     expect(ids).toContain("nedelja-2026-10-26");
     expect(ids).not.toContain("nedelja-2026-11-02");
   });

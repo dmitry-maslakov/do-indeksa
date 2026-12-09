@@ -2,23 +2,16 @@ import "server-only";
 import { cacheLife } from "next/cache";
 import { getTask } from "@/features/catalog/tasks";
 import { belgradeDate, dayMs } from "@/lib/dates";
-import {
-  contentVariants,
-  curatedVariants,
-  minutesOf,
-  pointsOf,
-  weeklyVariants,
-} from "./variants";
-
-const pool = curatedVariants.length > 0 ? curatedVariants : contentVariants;
+import { minutesOf, pointsOf, variantsOf } from "./variants";
 
 export function weeklyVariant(examId: string, now = new Date()) {
   const day = Date.parse(belgradeDate(now)) / dayMs;
   const weekday = (day + 3) % 7;
   const week = Math.floor((day + 3) / 7);
   const monday = new Date((day - weekday) * dayMs).toISOString().slice(0, 10);
+  const { weekly, curated } = variantsOf(examId);
   const variant =
-    weeklyVariants.find((v) => v.week === monday) ?? pool[week % pool.length];
+    weekly.find((v) => v.week === monday) ?? curated[week % curated.length];
   if (!variant) return undefined;
   return {
     id: variant.id,

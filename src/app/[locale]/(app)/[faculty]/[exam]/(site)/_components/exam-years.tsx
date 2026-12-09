@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { examCode, examRecord } from "@/features/catalog/exams";
-import { officialVariants } from "@/features/variants/variants";
+import { variantsOf } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 
@@ -8,7 +8,7 @@ const shown = 8;
 
 export function ExamYears({ examId }: { examId: string }) {
   const t = useTranslations("Home");
-  const papers = officialVariants.slice(0, shown);
+  const papers = variantsOf(examId).official.slice(0, shown);
   const exam = examRecord(examId);
 
   return (

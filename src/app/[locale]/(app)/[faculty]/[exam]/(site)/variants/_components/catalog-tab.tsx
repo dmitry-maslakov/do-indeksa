@@ -6,10 +6,7 @@ import {
   type TestSummary,
   testPage,
 } from "@/features/tests/summaries";
-import {
-  curatedVariants,
-  officialVariants,
-} from "@/features/variants/variants";
+import { variantsOf } from "@/features/variants/variants";
 import { getProfileId } from "@/server/profile";
 import { ExamRow } from "./exam-row";
 import { TestHistory } from "./test-history";
@@ -51,34 +48,33 @@ export async function CatalogTab({
   }
 
   return (
-    <Suspense fallback={<VariantTable tab={tab} pending />}>
+    <Suspense fallback={<VariantTable examId={examId} tab={tab} pending />}>
       <Await
         promise={loadLatest(
           examId,
-          variantsOf(tab).map((v) => v.id),
+          variantsOf(examId)[tab].map((v) => v.id),
         )}
       >
-        {(tests) => <VariantTable tab={tab} tests={tests} />}
+        {(tests) => <VariantTable examId={examId} tab={tab} tests={tests} />}
       </Await>
     </Suspense>
   );
 }
 
-const variantsOf = (tab: Exclude<Tab, "history">) =>
-  tab === "official" ? officialVariants : curatedVariants;
-
 export function VariantTable({
+  examId,
   tab,
   tests = [],
   pending,
 }: {
+  examId: string;
   tab: Exclude<Tab, "history">;
   tests?: TestSummary[];
   pending?: boolean;
 }) {
   return (
     <TestsTable first={tab === "official" ? "year" : "test"}>
-      {variantsOf(tab).map((v) => (
+      {variantsOf(examId)[tab].map((v) => (
         <ExamRow
           key={v.id}
           title={v.title}
