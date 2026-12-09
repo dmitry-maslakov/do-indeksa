@@ -30,13 +30,13 @@ async function loadStats(examId: string) {
   const [profileId, locale] = await Promise.all([getProfileId(), getLocale()]);
   const now = Date.now();
   const [recent, spans, days, zone, outcomes] = await Promise.all([
-    getTests(profileId, listedTests),
+    getTests(profileId, examId, listedTests),
     getPracticeSpans(profileId, new Date(now - (gridWeeks + 1) * 7 * dayMs)),
     getPracticeDays(profileId),
     getZone(profileId),
     getTaskOutcomes(profileId, new Date(now - mistakeDays * dayMs)),
   ]);
-  const tests = await summarizeTests(profileId, examId, recent, locale);
+  const tests = await summarizeTests(profileId, recent, locale);
   const since = now - practiceWeeks * 7 * dayMs;
   const today = dateIn(now, zone);
   return {

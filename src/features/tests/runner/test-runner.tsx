@@ -33,6 +33,7 @@ import { TestGhost } from "./test-ghost";
 import { TestRail } from "./test-rail";
 import {
   type LocalTest,
+  testKey,
   useTestHydrated,
   useTestStore,
   visitsAt,
@@ -85,10 +86,11 @@ export function TestRunner({
   fallback,
 }: TestRunnerProps) {
   const hydrated = useTestHydrated();
-  const test = useTestStore((s) => s.tests[variantId]);
+  const exam = useExamPath();
+  const key = testKey(exam, variantId);
+  const test = useTestStore((s) => s.tests[key]);
   const t = useTranslations("Exam");
   const locale = useLocale();
-  const exam = useExamPath();
   const errorText = useErrorText();
   const finishing = useRef(false);
   const { executeAsync: submit, isPending: pending } = useAction(submitTest, {
@@ -132,30 +134,30 @@ export function TestRunner({
   const settle = useEffectEvent((latest: LocalTest | undefined) => {
     if (!latest || !isLeft(latest, Date.now())) return false;
     if (answeredCount(latest) > 0) {
-      hold(variantId, latest);
+      hold(key, latest);
       setLeft(true);
       return true;
     }
-    clear(variantId);
-    start(variantId, meta);
+    clear(key);
+    start(key, meta);
     return true;
   });
   const open = useEffectEvent((server: LocalTest | undefined) => {
-    const local = useTestStore.getState().tests[variantId];
+    const local = useTestStore.getState().tests[key];
     const newer = server && (!local || server.updatedAt > local.updatedAt);
     if (settle(newer ? server : local)) return;
-    if (server) restore(variantId, server);
-    start(variantId, meta);
+    if (server) restore(key, server);
+    start(key, meta);
   });
   useEffect(() => {
     if (hydrated) open(resumed);
   }, [hydrated, resumed]);
   useEffect(() => {
     if (left) return;
-    const stored = () => useTestStore.getState().tests[variantId];
+    const stored = () => useTestStore.getState().tests[key];
     const leave = () => {
       const test = stored();
-      if (test && !isLeft(test, Date.now())) seen(variantId);
+      if (test && !isLeft(test, Date.now())) seen(key);
     };
     const back = () => {
       if (document.visibilityState === "visible") settle(stored());
@@ -172,7 +174,7 @@ export function TestRunner({
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("pagehide", leave);
     };
-  }, [variantId, left]);
+  }, [key, left]);
   useEffect(() => {
     if (
       !test ||
@@ -193,11 +195,10 @@ export function TestRunner({
     return () => clearTimeout(id);
   }, [test, left, synced, variantId, exam]);
   const { goTo, recordInput, stats } = useTestViews(
-    { variantId, kind, tasks, saved, fallback },
+    { testKey: key, variantId, kind, tasks, saved, fallback },
     hydrated ? test?.testId : undefined,
   );
-  const onAnswer = (part: number, value: string) =>
-    answer(variantId, part, value);
+  const onAnswer = (part: number, value: string) => answer(key, part, value);
 
   if (left && test) {
     return (
@@ -207,13 +208,13 @@ export function TestRunner({
           test={test}
           tasks={tasks.length}
           onContinue={() => {
-            resume(variantId);
+            resume(key);
             setLeft(false);
           }}
           onRestart={() => {
             discard({ id: test.testId });
-            clear(variantId);
-            start(variantId, meta);
+            clear(key);
+            start(key, meta);
             setLeft(false);
           }}
         />
@@ -230,12 +231,12 @@ export function TestRunner({
   const swapTo = isAnswered(answers) ? undefined : swaps?.[test.current];
   const onSwap = swapTo
     ? () => {
-        const to = setId(swapTo);
+        const to = testKey(exam, setId(swapTo));
         navigationStarted("replace");
         swapTasks({ taskIds: swapTo, locale, exam }).catch((error) => {
           const { tests } = useTestStore.getState();
-          if (!isNavigationError(error) || !tests[variantId]) return;
-          swap(variantId, to);
+          if (!isNavigationError(error) || !tests[key]) return;
+          swap(key, to);
           recordSwap({
             test_session_id: test.testId,
             to_test_session_id: useTestStore.getState().tests[to]?.testId,
@@ -250,7 +251,7 @@ export function TestRunner({
     test,
     tasks,
     pending,
-    onSkip: (blanks: number[]) => fill(variantId, blanks, [dontKnow]),
+    onSkip: (blanks: number[]) => fill(key, blanks, [dontKnow]),
     onFinish: () => {
       recordInput();
       navigationStarted("push");
@@ -261,7 +262,7 @@ export function TestRunner({
         locale,
         exam,
       }).catch((error) => {
-        if (isNavigationError(error)) clear(variantId);
+        if (isNavigationError(error)) clear(key);
       });
     },
   };
@@ -285,7 +286,7 @@ export function TestRunner({
             stats={stats}
             onSwap={onSwap}
             onAnswer={onAnswer}
-            onPick={(sent) => fill(variantId, [test.current], sent)}
+            onPick={(sent) => fill(key, [test.current], sent)}
             onPrev={() => goTo(test.current - 1, "prev")}
             onNext={() => goTo(test.current + 1, "next")}
           />

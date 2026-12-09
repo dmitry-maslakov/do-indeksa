@@ -33,6 +33,7 @@ const testAttempts = <T extends SelectedFields>(columns: T) =>
 
 const testColumns = {
   id: testSessions.id,
+  examId: testSessions.examId,
   variantId: testSessions.variantId,
   taskIds: testSessions.taskIds,
   finishedAt: sql<Date>`${testSessions.finishedAt}`.mapWith(
@@ -40,38 +41,41 @@ const testColumns = {
   ),
 };
 
-export const getTest = cache(async (profileId: string, key?: string) => {
-  const id = z.uuid().safeParse(key);
-  const code = z
-    .string()
-    .regex(/^[0-9a-f]{8}$/)
-    .safeParse(key);
-  if (key !== undefined && !id.success && !code.success) return undefined;
-  const [test] = await db
-    .select(testColumns)
-    .from(testSessions)
-    .where(
-      and(
-        eq(testSessions.profileId, profileId),
-        finished,
-        id.success ? eq(testSessions.id, id.data) : undefined,
-        code.success ? testIdStartingWith(code.data) : undefined,
-      ),
-    )
-    .orderBy(desc(testSessions.finishedAt))
-    .limit(1);
-  if (!test) return undefined;
-  const rows = await testAttempts({
-    taskId: attempts.taskId,
-    answers: attempts.answers,
-    keyRev: attempts.keyRev,
-    outcomes: attempts.outcomes,
-    correct: attempts.correct,
-  }).where(
-    and(eq(attempts.profileId, profileId), eq(testSessions.id, test.id)),
-  );
-  return { test, attempts: rows };
-});
+export const getTest = cache(
+  async (profileId: string, examId: string, key?: string) => {
+    const id = z.uuid().safeParse(key);
+    const code = z
+      .string()
+      .regex(/^[0-9a-f]{8}$/)
+      .safeParse(key);
+    if (key !== undefined && !id.success && !code.success) return undefined;
+    const [test] = await db
+      .select(testColumns)
+      .from(testSessions)
+      .where(
+        and(
+          eq(testSessions.profileId, profileId),
+          finished,
+          key === undefined ? eq(testSessions.examId, examId) : undefined,
+          id.success ? eq(testSessions.id, id.data) : undefined,
+          code.success ? testIdStartingWith(code.data) : undefined,
+        ),
+      )
+      .orderBy(desc(testSessions.finishedAt))
+      .limit(1);
+    if (!test) return undefined;
+    const rows = await testAttempts({
+      taskId: attempts.taskId,
+      answers: attempts.answers,
+      keyRev: attempts.keyRev,
+      outcomes: attempts.outcomes,
+      correct: attempts.correct,
+    }).where(
+      and(eq(attempts.profileId, profileId), eq(testSessions.id, test.id)),
+    );
+    return { test, attempts: rows };
+  },
+);
 
 export const getTestAttempts = (profileId: string, testIds: string[]) =>
   testAttempts({
@@ -83,23 +87,38 @@ export const getTestAttempts = (profileId: string, testIds: string[]) =>
     and(eq(attempts.profileId, profileId), inArray(testSessions.id, testIds)),
   );
 
-export const getTests = (profileId: string, limit: number, offset = 0) =>
+const finishedIn = (profileId: string, examId: string) =>
+  and(
+    eq(testSessions.profileId, profileId),
+    eq(testSessions.examId, examId),
+    finished,
+  );
+
+export const getTests = (
+  profileId: string,
+  examId: string,
+  limit: number,
+  offset = 0,
+) =>
   db
     .select(testColumns)
     .from(testSessions)
-    .where(and(eq(testSessions.profileId, profileId), finished))
+    .where(finishedIn(profileId, examId))
     .orderBy(desc(testSessions.finishedAt), desc(testSessions.id))
     .limit(limit)
     .offset(offset);
 
-export const getLatestTests = (profileId: string, variantIds: string[]) =>
+export const getLatestTests = (
+  profileId: string,
+  examId: string,
+  variantIds: string[],
+) =>
   db
     .selectDistinctOn([testSessions.variantId], testColumns)
     .from(testSessions)
     .where(
       and(
-        eq(testSessions.profileId, profileId),
-        finished,
+        finishedIn(profileId, examId),
         inArray(testSessions.variantId, variantIds),
       ),
     )

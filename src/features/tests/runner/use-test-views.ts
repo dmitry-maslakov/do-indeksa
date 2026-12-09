@@ -23,6 +23,7 @@ type Nav = BrowserEvents["test_task_viewed"]["nav"];
 type Exit = BrowserEvents["test_left"]["exit"];
 
 interface ViewedTest {
+  testKey: string;
   variantId: string;
   kind: Started["variant_kind"];
   tasks: VariantTask[];
@@ -33,7 +34,7 @@ interface ViewedTest {
 const swapKey = "swapped-test";
 const leftAt = new Map<string, number>();
 
-const testOf = (variantId: string) => useTestStore.getState().tests[variantId];
+const testOf = (testKey: string) => useTestStore.getState().tests[testKey];
 
 export function recordSwap(swapped: BrowserEvents["test_task_swapped"]) {
   queueEvent("test_task_swapped", swapped);
@@ -43,13 +44,13 @@ export function recordSwap(swapped: BrowserEvents["test_task_swapped"]) {
 }
 
 export function useTestViews(
-  { variantId, kind, tasks, saved, fallback }: ViewedTest,
+  { testKey, variantId, kind, tasks, saved, fallback }: ViewedTest,
   testId: string | undefined,
 ) {
   const stats = useRef(freshInput());
 
   const recordInput = () => {
-    const test = testOf(variantId);
+    const test = testOf(testKey);
     const task = test && tasks[test.current];
     const { focus_to_submit_ms, ...taken } = takeInput(stats);
     if (!test || !task || !taken.inputs) return;
@@ -67,7 +68,7 @@ export function useTestViews(
   const recordInputOnLeave = useEffectEvent(recordInput);
 
   const view = (nav: Nav) => {
-    const test = testOf(variantId);
+    const test = testOf(testKey);
     const task = test && tasks[test.current];
     if (!test || !task) return;
     const moved = nav !== "start" && nav !== "resume";
@@ -87,7 +88,7 @@ export function useTestViews(
   };
 
   const show = useEffectEvent((id: string) => {
-    const test = testOf(variantId);
+    const test = testOf(testKey);
     if (test?.testId !== id) return;
     const facts = {
       test_session_id: id,
@@ -121,7 +122,7 @@ export function useTestViews(
     const path = location.pathname;
     let away = false;
     const leave = (exit: Exit) => {
-      const test = testOf(variantId);
+      const test = testOf(testKey);
       if (away || test?.testId !== testId) return;
       away = true;
       recordInputOnLeave();
@@ -156,13 +157,13 @@ export function useTestViews(
       removeEventListener("pagehide", onPageHide);
       leave("navigate");
     };
-  }, [testId, variantId]);
+  }, [testId, testKey]);
 
   return {
     goTo: (index: number, nav: Nav) => {
-      if (index === testOf(variantId)?.current) return;
+      if (index === testOf(testKey)?.current) return;
       recordInput();
-      useTestStore.getState().go(variantId, index);
+      useTestStore.getState().go(testKey, index);
       view(nav);
     },
     recordInput,

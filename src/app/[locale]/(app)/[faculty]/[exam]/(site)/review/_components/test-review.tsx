@@ -19,14 +19,13 @@ import { ReviewSummary } from "./review-summary";
 import { ReviewTasks } from "./review-tasks";
 
 export async function TestReview({
-  examId,
   found,
   guest,
 }: {
-  examId: string;
   found: NonNullable<Awaited<ReturnType<typeof getTest>>>;
   guest: boolean;
 }) {
+  const { examId } = found.test;
   const locale = await getLocale();
   const strip = await getTranslations("SignInStrip");
   const variant = getVariant(examId, found.test.variantId);

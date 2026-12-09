@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return legacyPages.flatMap(({ source, destination, ...match }) => [
+    return legacyPages().flatMap(({ source, destination, ...match }) => [
       { ...match, source, destination, statusCode: 301 },
       { ...match, source: `/sr-Latn${source}`, destination, statusCode: 301 },
       {

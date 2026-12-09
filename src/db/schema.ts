@@ -58,6 +58,7 @@ export const testSessions = pgTable(
   {
     id: uuid().primaryKey(),
     profileId: owner(),
+    examId: text().notNull(),
     kind: testKind().notNull(),
     variantId: text().notNull(),
     taskIds: text().array().notNull(),

@@ -2,9 +2,9 @@ import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { examAt } from "@/features/catalog/exams";
+import { examAt, examOf } from "@/features/catalog/exams";
 import { getTest } from "@/features/tests/finished-tests";
-import { Link } from "@/i18n/navigation";
+import { ExamBase, Link } from "@/i18n/navigation";
 import { getSession } from "@/server/auth";
 import { getProfileId } from "@/server/profile";
 import { TestReview } from "./test-review";
@@ -16,8 +16,7 @@ export async function ReviewView({
 }) {
   const t = await getTranslations("Review");
   const { code, ...exam } = await params;
-  const examId = examAt(exam);
-  const found = await getTest(await getProfileId(), code);
+  const found = await getTest(await getProfileId(), examAt(exam), code);
   const session = await getSession();
 
   return (
@@ -33,7 +32,9 @@ export async function ReviewView({
           </Button>
         </Card>
       ) : (
-        <TestReview examId={examId} found={found} guest={!session} />
+        <ExamBase path={examOf(found.test.examId).path}>
+          <TestReview found={found} guest={!session} />
+        </ExamBase>
       )}
     </>
   );

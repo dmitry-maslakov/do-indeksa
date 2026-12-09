@@ -11,7 +11,7 @@ const legacyTopics = {
   kombinatorika: "combinatorics",
 };
 
-const p1 = "/ftn/p1";
+export const legacyExam = "/ftn/p1";
 
 interface LegacyPage {
   source: string;
@@ -19,38 +19,44 @@ interface LegacyPage {
   destination: string;
 }
 
-export const legacyPages: LegacyPage[] = [
+export const legacyPages = (): LegacyPage[] => [
   {
     source: "/bank",
     has: [{ type: "query", key: "topic", value: "(?<topic>[^&]+)" }],
-    destination: `${p1}/bank/topic/:topic`,
+    destination: `${legacyExam}/bank/topic/:topic`,
   },
   ...["/bank", "/variants", "/theory", "/review"].map(
     (section): LegacyPage => ({
       source: `${section}/:path*`,
-      destination: `${p1}${section}/:path*`,
+      destination: `${legacyExam}${section}/:path*`,
     }),
   ),
-  { source: "/stats", destination: `${p1}/stats` },
-  { source: "/v/:code", destination: `${p1}/v/:code` },
-  { source: "/tasks/:topic/:id", destination: `${p1}/bank/:id` },
+  { source: "/stats", destination: `${legacyExam}/stats` },
+  { source: "/v/:code", destination: `${legacyExam}/v/:code` },
+  { source: "/tasks/:topic/:id", destination: `${legacyExam}/bank/:id` },
   ...Object.entries(legacyTopics).map(
     ([slug, topic]): LegacyPage => ({
       source: "/tasks",
       has: [{ type: "query", key: "topic", value: slug }],
-      destination: `${p1}/bank/topic/${topic}`,
+      destination: `${legacyExam}/bank/topic/${topic}`,
     }),
   ),
-  { source: "/(tasks|training)/:path*", destination: `${p1}/bank` },
+  { source: "/(tasks|training)/:path*", destination: `${legacyExam}/bank` },
   {
     source: "/exams/:exam(ftn-p1)",
-    destination: `${p1}/about`,
+    destination: `${legacyExam}/about`,
   },
   { source: "/(exams|calculator)", destination: "/ftn" },
   { source: "/faculties/ftn", destination: "/ftn" },
-  { source: "/(diagnostic|simulation)/:path*", destination: `${p1}/variants` },
-  { source: "/history/:path*", destination: `${p1}/variants?tab=history` },
-  { source: "/cabinet", destination: `${p1}/stats` },
-  { source: "/prep", destination: p1 },
+  {
+    source: "/(diagnostic|simulation)/:path*",
+    destination: `${legacyExam}/variants`,
+  },
+  {
+    source: "/history/:path*",
+    destination: `${legacyExam}/variants?tab=history`,
+  },
+  { source: "/cabinet", destination: `${legacyExam}/stats` },
+  { source: "/prep", destination: legacyExam },
   { source: "/launch", destination: "/" },
 ];

@@ -1,8 +1,10 @@
+import { mapKeys } from "es-toolkit";
 import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Visit } from "@/db/columns";
 import { lastActiveAt } from "@/features/tests/state";
+import { legacyExam } from "@/lib/legacy-addresses";
 
 interface TestMeta {
   title: string;
@@ -36,39 +38,43 @@ export const visitsAt = (test: LocalTest, now: number) =>
     i === test.visits.length - 1 ? { ...v, endedAt: now } : v,
   );
 
+export const testKey = (exam: string, variantId: string) =>
+  `${exam}/${variantId}`;
+
+function migrate(state: unknown, version: number) {
+  if (version !== 4) return { tests: {} };
+  const { tests } = state as Pick<TestState, "tests">;
+  return { tests: mapKeys(tests, (_, id) => testKey(legacyExam, id)) };
+}
+
 interface TestState {
   tests: Record<string, LocalTest>;
-  start: (variantId: string, meta: TestMeta) => void;
-  answer: (variantId: string, part: number, value: string) => void;
-  fill: (variantId: string, tasks: number[], answers: string[]) => void;
-  go: (variantId: string, index: number) => void;
-  restore: (variantId: string, test: LocalTest) => void;
-  hold: (variantId: string, test: LocalTest) => void;
-  resume: (variantId: string) => void;
-  seen: (variantId: string) => void;
+  start: (key: string, meta: TestMeta) => void;
+  answer: (key: string, part: number, value: string) => void;
+  fill: (key: string, tasks: number[], answers: string[]) => void;
+  go: (key: string, index: number) => void;
+  restore: (key: string, test: LocalTest) => void;
+  hold: (key: string, test: LocalTest) => void;
+  resume: (key: string) => void;
+  seen: (key: string) => void;
   swap: (from: string, to: string) => void;
-  clear: (variantId: string) => void;
+  clear: (key: string) => void;
 }
 
 export const useTestStore = create<TestState>()(
   persist(
     (set) => {
-      const update = (
-        variantId: string,
-        change: (test: LocalTest) => LocalTest,
-      ) =>
+      const update = (key: string, change: (test: LocalTest) => LocalTest) =>
         set((s) => {
-          const test = s.tests[variantId];
-          return test
-            ? { tests: { ...s.tests, [variantId]: change(test) } }
-            : s;
+          const test = s.tests[key];
+          return test ? { tests: { ...s.tests, [key]: change(test) } } : s;
         });
 
       return {
         tests: {},
-        start: (variantId, { title, minutes, parts }) =>
+        start: (key, { title, minutes, parts }) =>
           set((s) => {
-            if (s.tests[variantId]) return s;
+            if (s.tests[key]) return s;
             const now = Date.now();
             const test: LocalTest = {
               testId: crypto.randomUUID(),
@@ -82,26 +88,26 @@ export const useTestStore = create<TestState>()(
               ),
               visits: [visit(0, now)],
             };
-            return { tests: { ...s.tests, [variantId]: test } };
+            return { tests: { ...s.tests, [key]: test } };
           }),
-        answer: (variantId, part, value) =>
-          update(variantId, (test) => ({
+        answer: (key, part, value) =>
+          update(key, (test) => ({
             ...test,
             updatedAt: Date.now(),
             answers: test.answers.map((a, i) =>
               i === test.current ? withPart(a, part, value) : a,
             ),
           })),
-        fill: (variantId, tasks, answers) =>
-          update(variantId, (test) => ({
+        fill: (key, tasks, answers) =>
+          update(key, (test) => ({
             ...test,
             updatedAt: Date.now(),
             answers: test.answers.map((a, i) =>
               tasks.includes(i) ? [...answers] : a,
             ),
           })),
-        go: (variantId, index) =>
-          update(variantId, (test) => {
+        go: (key, index) =>
+          update(key, (test) => {
             const now = Date.now();
             return {
               ...test,
@@ -110,21 +116,21 @@ export const useTestStore = create<TestState>()(
               visits: [...visitsAt(test, now), visit(index, now)],
             };
           }),
-        restore: (variantId, test) =>
+        restore: (key, test) =>
           set((s) => {
-            const local = s.tests[variantId];
+            const local = s.tests[key];
             if (local && local.updatedAt >= test.updatedAt) return s;
             const now = Date.now();
             const resumed = {
               ...test,
               visits: [...test.visits, visit(test.current, now)],
             };
-            return { tests: { ...s.tests, [variantId]: resumed } };
+            return { tests: { ...s.tests, [key]: resumed } };
           }),
-        hold: (variantId, test) =>
-          set((s) => ({ tests: { ...s.tests, [variantId]: test } })),
-        resume: (variantId) =>
-          update(variantId, (test) => {
+        hold: (key, test) =>
+          set((s) => ({ tests: { ...s.tests, [key]: test } })),
+        resume: (key) =>
+          update(key, (test) => {
             const now = Date.now();
             const last = test.visits.at(-1);
             const visits = last
@@ -136,8 +142,8 @@ export const useTestStore = create<TestState>()(
               visits: [...visits, visit(test.current, now)],
             };
           }),
-        seen: (variantId) =>
-          update(variantId, (test) => ({
+        seen: (key) =>
+          update(key, (test) => ({
             ...test,
             visits: visitsAt(test, Date.now()),
           })),
@@ -158,17 +164,17 @@ export const useTestStore = create<TestState>()(
             };
             return { tests: { ...tests, [to]: swapped } };
           }),
-        clear: (variantId) =>
+        clear: (key) =>
           set((s) => {
-            const { [variantId]: _, ...tests } = s.tests;
+            const { [key]: _, ...tests } = s.tests;
             return { tests };
           }),
       };
     },
     {
       name: "do-indeksa-exam",
-      version: 4,
-      migrate: () => ({ tests: {} }),
+      version: 5,
+      migrate,
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
     },
