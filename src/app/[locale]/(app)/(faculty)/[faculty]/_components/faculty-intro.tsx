@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
 import { facultyPrograms } from "@/features/admission/programs";
-import { facultyExams } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 
 const jumpLink =
@@ -11,6 +10,8 @@ export async function FacultyIntro({ faculty: id }: { faculty: string }) {
   const t = await getTranslations("Faculty");
   const faculty = facultyOf(id);
   const { short } = faculty;
+  const programs = facultyPrograms(id);
+  const exams = new Set(programs.flatMap((p) => [p.exam, ...p.otherExams]));
 
   return (
     <div>
@@ -19,8 +20,8 @@ export async function FacultyIntro({ faculty: id }: { faculty: string }) {
         {t.rich("lead", {
           name: faculty.name,
           city: faculty.city,
-          programs: facultyPrograms(id).length,
-          exams: facultyExams(id).length,
+          programs: programs.length,
+          exams: exams.size,
           item: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
         })}
       </p>

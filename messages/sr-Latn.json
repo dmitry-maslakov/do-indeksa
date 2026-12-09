@@ -468,6 +468,7 @@
     "composition": "{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} · {hours, plural, one {# sat} few {# sata} other {# sati}} · do {points} bodova",
     "summaryTimed": "{summary} · {hours, plural, one {# sat} few {# sata} other {# sati}} · do {points} bodova",
     "practice": "Vežbaj za {exam, select, none {prijemni} other {{exam}}}",
+    "otherExams": "Umesto {exam, select, none {matematike} other {{exam}}} može da se polaže {exams}",
     "others": "Ostali prijemni ispiti",
     "othersNote": "Priprema za ove ispite još nije na sajtu.",
     "colProgram": "Smer",

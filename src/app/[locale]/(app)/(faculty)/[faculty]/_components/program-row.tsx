@@ -2,6 +2,7 @@ import { cn } from "cn";
 import type { Admission, Program } from "content-collections";
 import { getTranslations } from "next-intl/server";
 import { Figure, figureNote, PairCell } from "@/features/admission/figure";
+import { OtherExams } from "@/features/admission/other-exams";
 import { FilterRow } from "@/features/admission/program-search";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
@@ -74,6 +75,7 @@ export async function ProgramRow({
             </span>
           </>
         )}
+        <OtherExams program={program} />
       </th>
       <PairCell pair={places} kind="count" short={short} className={cell} />
       <td className={cell}>

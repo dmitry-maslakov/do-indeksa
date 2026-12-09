@@ -1,4 +1,11 @@
-import { compact, intersection, isEqual, range, takeWhile } from "es-toolkit";
+import {
+  compact,
+  intersection,
+  isEqual,
+  range,
+  takeWhile,
+  uniq,
+} from "es-toolkit";
 import { slugOf } from "@/lib/text";
 
 export interface ProgramRecord {
@@ -10,6 +17,8 @@ export interface ProgramRecord {
   level: "academic" | "applied";
   years: number;
   espb?: number;
+  exam: string;
+  otherExams: string[];
   links: { plan?: object };
   checked?: string;
   degree?: object;
@@ -124,6 +133,8 @@ export function programProblem(
     const problem = checkedProblem(program, examOpen);
     if (problem) return problem;
   }
+  const exams = [program.exam, ...program.otherExams];
+  if (uniq(exams).length < exams.length) return "an exam is listed twice";
   const plan = planProblem(program) ?? modulesProblem(program);
   if (plan) return plan;
   const others = siblings.filter((p) => p.slug !== program.slug);
