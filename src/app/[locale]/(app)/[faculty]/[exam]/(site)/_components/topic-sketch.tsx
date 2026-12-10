@@ -8,7 +8,9 @@ import logarithms from "./sketches/logarithms.svg";
 import planeAnalyticGeometry from "./sketches/plane-analytic-geometry.svg";
 import planeGeometry from "./sketches/plane-geometry.svg";
 import polynomials from "./sketches/polynomials.svg";
+import proportionsPercent from "./sketches/proportions-percent.svg";
 import quadraticEquations from "./sketches/quadratic-equations.svg";
+import rationalExpressions from "./sketches/rational-expressions.svg";
 import sequences from "./sketches/sequences.svg";
 import solidGeometry from "./sketches/solid-geometry.svg";
 import trigonometry from "./sketches/trigonometry.svg";
@@ -24,7 +26,9 @@ const sketches: Partial<Record<string, StaticImageData>> = {
   "plane-analytic-geometry": planeAnalyticGeometry,
   "plane-geometry": planeGeometry,
   polynomials,
+  "proportions-percent": proportionsPercent,
   "quadratic-equations": quadraticEquations,
+  "rational-expressions": rationalExpressions,
   sequences,
   "solid-geometry": solidGeometry,
   trigonometry,
