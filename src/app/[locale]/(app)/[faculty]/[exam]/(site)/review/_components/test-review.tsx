@@ -6,7 +6,7 @@ import {
   testForm,
   testPenalty,
 } from "@/features/catalog/exams";
-import { taskHref } from "@/features/catalog/tasks";
+import { figureOf, taskHref } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
 import { review } from "@/features/tests/review";
@@ -44,7 +44,7 @@ export async function TestReview({
       href: taskHref(examId, row.taskId),
       number: row.number,
       topicName: row.topicName,
-      statement: row.statement,
+      statement: row.statement + figureOf(row.taskId),
       parts: row.parts,
       choice: row.choice,
       scoring: row.scoring,

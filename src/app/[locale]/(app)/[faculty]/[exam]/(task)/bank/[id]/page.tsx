@@ -23,6 +23,7 @@ import { ReportTask } from "@/features/practice/report-task";
 import { HelpPanel } from "@/features/practice/reveal/help-panel";
 import { SittingFeed } from "@/features/practice/session/sitting-feed";
 import { TaskSessionProvider } from "@/features/practice/session/task-session";
+import { TaskFigure } from "@/features/practice/task-figure";
 import { untranslated } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { LiveNextTask, QueueFeed } from "../_components/queue-store";
@@ -115,6 +116,7 @@ export default async function SolvePage({
           html={html.statement}
           className="mt-3 text-task md:mt-6 md:text-task-lg [&_strong]:font-semibold"
         />
+        {html.figure && <TaskFigure key={id} taskId={id} html={html.figure} />}
         <LiveNextTask id={id}>
           <AnswerForm
             taskId={id}

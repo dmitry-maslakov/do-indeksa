@@ -75,6 +75,7 @@ const controlUsed = defineEvent("control_used", {
     "theory_tab",
     "theory_section_link",
     "solutions_task_link",
+    "task_figure",
   ]),
   value: text.regex(/^[\w-]+$/).optional(),
 });

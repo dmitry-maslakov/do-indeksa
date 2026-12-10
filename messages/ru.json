@@ -112,6 +112,8 @@
     "labelQuery": "«{query}»"
   },
   "Solve": {
+    "showFigure": "Показать рисунок",
+    "hideFigure": "Скрыть рисунок",
     "hint": "Подсказка",
     "answer": "Ответ",
     "solution": "Решение",
