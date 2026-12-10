@@ -112,6 +112,8 @@
     "labelQuery": "“{query}”"
   },
   "Solve": {
+    "showFigure": "Show the figure",
+    "hideFigure": "Hide the figure",
     "hint": "Hint",
     "answer": "Answer",
     "solution": "Solution",

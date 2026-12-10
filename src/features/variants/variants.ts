@@ -19,7 +19,7 @@ import {
   getTask,
   renderChoice,
   renderParts,
-  renderProblem,
+  renderStatement,
 } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { customTaskIds } from "./variant-id";
@@ -169,7 +169,7 @@ export async function tasksFor(
       return {
         ...slot,
         topicName: topicName(slot.topic, locale),
-        statement: await renderProblem(task),
+        statement: await renderStatement(task),
         parts: await renderParts(task),
         choice: await renderChoice(task),
       };

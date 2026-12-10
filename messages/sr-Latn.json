@@ -112,6 +112,8 @@
     "labelQuery": "„{query}”"
   },
   "Solve": {
+    "showFigure": "Prikaži skicu",
+    "hideFigure": "Sakrij skicu",
     "hint": "Nagoveštaj",
     "answer": "Rezultat",
     "solution": "Rešenje",

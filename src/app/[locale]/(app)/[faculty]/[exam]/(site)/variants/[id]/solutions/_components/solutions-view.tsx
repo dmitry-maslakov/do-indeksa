@@ -26,9 +26,17 @@ async function loadSolutions(
     slotsOf(examId, taskIds).map(async (slot): Promise<Solution[]> => {
       const html = await renderTask(slot.taskId, form);
       if (!html) return [];
-      const { statement, answer, solution } = html;
+      const { statement, figure, answer, solution } = html;
       const topic = topicName(slot.topic, locale);
-      return [{ ...slot, topicName: topic, statement, answer, solution }];
+      return [
+        {
+          ...slot,
+          topicName: topic,
+          statement: statement + figure,
+          answer,
+          solution,
+        },
+      ];
     }),
   );
   return solutions.flat();
