@@ -2,7 +2,7 @@ import { maxBy } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 import type { PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
-import { topicOfDay } from "../../topic-progress";
+import { topicScores } from "../../topic-progress";
 import { topicStatus } from "../status/topic-status";
 import { chanceOf, examChance, readinessOf } from "./estimates";
 import type { LearningEvent } from "./events";
@@ -98,7 +98,12 @@ describe.each(scenarios)(
       const top = maxBy(values, (o) => o.value);
       expect(top?.taskId ?? null).toBe(check.top);
       close(top?.value ?? 0, check.value);
-      expect(topicOfDay(knowledge, offers, () => 0, now)).toBe(check.topic);
+      expect(
+        maxBy(
+          [...topicScores(knowledge, offers, () => 0, now)],
+          ([, s]) => s,
+        )?.[0],
+      ).toBe(check.topic);
     });
   },
 );

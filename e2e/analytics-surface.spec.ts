@@ -33,7 +33,7 @@ test("home records the suggestion and the picks a visitor sees", async ({
     .toContainEqual({
       surface: "home_hero",
       task_id: taskId,
-      topic: "functions-integrals",
+      topic: "complex-numbers",
       algo_version: algoVersion,
       repeat: false,
       reason: "examGain",
@@ -48,7 +48,7 @@ test("home records the suggestion and the picks a visitor sees", async ({
     .toEqual([
       expect.objectContaining({
         profile_id: noId,
-        props: { topic: "functions-integrals", reason: "first" },
+        props: { topic: "complex-numbers", reason: "first" },
       }),
     ]);
 
@@ -89,7 +89,7 @@ test("home records the suggestion and the picks a visitor sees", async ({
     })
     .toEqual([
       {
-        topic: "functions-integrals",
+        topic: "complex-numbers",
         reason: "first",
         since_shown_ms: expect.any(Number),
       },

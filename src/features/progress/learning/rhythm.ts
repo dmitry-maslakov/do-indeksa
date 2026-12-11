@@ -1,5 +1,7 @@
-import { dateIn } from "@/lib/dates";
+import { dateIn, hourMs } from "@/lib/dates";
 import type { TaskActivity } from "./types";
+
+export const visitGapMs = 4 * hourMs;
 
 export const tasksToday = (activity: TaskActivity[], now: number) =>
   new Set(
