@@ -36,6 +36,7 @@ export interface TaskLog<S extends LoggedSubmit = LoggedSubmit> {
   type: string;
   difficulty: Difficulty;
   keyRev: string;
+  guess: number;
   tz: string | null;
   lastTz: string | null;
   submits: S[];
@@ -71,6 +72,7 @@ export interface Observation {
   at: number;
   day: string;
   difficulty: Difficulty;
+  guess: number;
   result: ObservationResult;
   credit: number;
 }

@@ -4,6 +4,7 @@ import {
   choiceProblem,
   choiceResult,
   gradeChoice,
+  guessChance,
   isShort,
   keyOf,
   pickedOf,
@@ -21,6 +22,19 @@ const many: Choice = {
   options: ["p", "q", "r", "s", "t"],
   correct: ["A", "B", "D"],
 };
+
+describe("guessChance", () => {
+  it("is one in the number of options for a single answer", () => {
+    expect(
+      guessChance({ many: false, options: ["a", "b", "c", "d", "e"] }),
+    ).toBe(0.2);
+  });
+
+  it("is zero for a written task and for many answers", () => {
+    expect(guessChance(null)).toBe(0);
+    expect(guessChance({ many: true, options: ["a", "b", "c", "d"] })).toBe(0);
+  });
+});
 
 describe("gradeChoice", () => {
   it("grades a single choice as one answer", () => {

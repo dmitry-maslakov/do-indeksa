@@ -47,6 +47,7 @@ export const taskLog = <S extends LoggedSubmit = LoggedSubmit>(
   type: "substitution",
   difficulty: 3,
   keyRev: "k1",
+  guess: 0,
   tz: "Europe/Belgrade",
   lastTz: "Europe/Belgrade",
   submits: [],

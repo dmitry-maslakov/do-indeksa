@@ -32,6 +32,9 @@ export const picks = ["one", "many"] as const;
 export const pickOf = ({ many }: { many: boolean }): (typeof picks)[number] =>
   many ? "many" : "one";
 
+export const guessChance = (choice: Omit<Choice, "correct"> | null) =>
+  choice && !choice.many ? 1 / choice.options.length : 0;
+
 export const answerCount = ({ many, options }: Omit<Choice, "correct">) =>
   many ? options.length : 1;
 

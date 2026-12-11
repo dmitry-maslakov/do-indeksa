@@ -44,9 +44,30 @@ describe("abilityOf", () => {
   });
 
   it("moves up after a clean result and down after a fail", () => {
-    expect(abilityOf([obs("clean", {})], 0)).toBeCloseTo(0.4);
-    expect(abilityOf([obs("fail", {})], 0)).toBeCloseTo(-0.4);
-    expect(abilityOf([obs("helped", {})], 0)).toBeCloseTo(-0.08);
+    expect(abilityOf([obs("clean", {})], 0)).toBeCloseTo(0.6);
+    expect(abilityOf([obs("fail", {})], 0)).toBeCloseTo(-0.6);
+    expect(abilityOf([obs("helped", {})], 0)).toBeCloseTo(-0.12);
+  });
+
+  it("trusts a right answer less when it could be a guess", () => {
+    const written = abilityOf([obs("clean", {})], 0);
+    const choice = abilityOf([{ ...obs("clean", {}), guess: 0.2 }], 0);
+    expect(choice).toBeGreaterThan(0);
+    expect(choice).toBeLessThan(written);
+  });
+
+  it("starts a new student at medium and reaches exam level after three clean answers", () => {
+    const start = defaultPolicy.startAbility;
+    expect(levelAt(start)).toBe(2);
+    const clean = [0, 1, 2].map((hours) =>
+      obs("clean", { difficulty: 2, hours }),
+    );
+    expect(levelAt(abilityOf(clean, start))).toBe(3);
+  });
+
+  it("drops a struggling new student to easy after two fails", () => {
+    const fails = [0, 1].map((hours) => obs("fail", { difficulty: 2, hours }));
+    expect(levelAt(abilityOf(fails, defaultPolicy.startAbility))).toBe(1);
   });
 
   it("replays observations in time order", () => {

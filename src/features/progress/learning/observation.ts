@@ -125,6 +125,7 @@ export function observe(
     at: judged.at,
     day: dateIn(judged.at, attempt.tz),
     difficulty: difficultyOf(first.difficulty),
+    guess: attempt.guess,
     result: judged.result,
     credit: creditOf(judged, policy),
   };

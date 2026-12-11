@@ -12,6 +12,7 @@ import { cache } from "react";
 import { isPractice, type SessionKind } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
+import { guessChance } from "@/features/catalog/choice";
 import { getTask } from "@/features/catalog/tasks";
 import { db } from "@/server/db";
 import { noId } from "@/server/profile";
@@ -51,6 +52,7 @@ function toTaskLogs<S extends LoggedSubmit & Row & { tz: string | null }>(
       type: task.type,
       difficulty: difficultyOf(task.difficulty),
       keyRev: task.keyRev,
+      guess: guessChance(task.choice),
       tz: mine.find((s) => s.tz)?.tz ?? null,
       lastTz: mine.findLast((s) => s.tz)?.tz ?? null,
       submits: mine,

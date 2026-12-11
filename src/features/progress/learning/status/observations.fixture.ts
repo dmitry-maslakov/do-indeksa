@@ -26,6 +26,7 @@ export function obs(
     at,
     day: new Date(at).toISOString().slice(0, 10),
     difficulty,
+    guess: 0,
     result,
     credit: credits[result],
   };

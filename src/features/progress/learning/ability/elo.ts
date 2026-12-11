@@ -16,6 +16,12 @@ export const levelAt = (
     Math.abs(chance(ability, d, policy) - policy.targetChance),
   );
 
+const expected = (
+  ability: number,
+  { difficulty, guess }: Observation,
+  policy: LearningPolicy,
+) => guess + (1 - guess) * chance(ability, difficulty, policy);
+
 const stepOf = (
   evidence: number,
   { stepBase, stepDecay, stepFloor }: LearningPolicy,
@@ -41,7 +47,7 @@ export function abilityOf(
         return {
           ability:
             state.ability +
-            step * (o.credit - chance(state.ability, o.difficulty, policy)),
+            step * (o.credit - expected(state.ability, o, policy)),
           evidence: evidence + 1,
           lastAt: o.at,
         };
