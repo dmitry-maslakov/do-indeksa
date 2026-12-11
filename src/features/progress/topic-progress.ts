@@ -3,6 +3,7 @@ import type { SuggestionReason } from "@/db/columns";
 import type { Knowledge } from "./learning/knowledge/knowledge";
 import { freshTasks, taskValue } from "./learning/knowledge/task-value";
 import { isDue } from "./learning/repeats/history";
+import { visitGapMs } from "./learning/rhythm";
 import type { Learning } from "./learning/state";
 import { type TopicStatus, topicStatus } from "./learning/status/topic-status";
 
@@ -22,7 +23,11 @@ const busyShare = 0.5;
 
 const reviewBonus = 1.3;
 
-export function topicOfDay(
+const stuckAfter = 3;
+
+const spentShare = 0.25;
+
+export function topicScores(
   knowledge: Knowledge,
   offers: Offer[],
   tasksToday: (topic: string) => number,
@@ -35,12 +40,41 @@ export function topicOfDay(
     const value = taskValue(knowledge, taskId, repeat, now);
     best.set(topic, Math.max(best.get(topic) ?? 0, value));
   }
-  return maxBy([...knowledge.profile.topics.keys()], (topic) => {
-    const busy = tasksToday(topic) >= busyDay ? busyShare : 1;
-    const review =
-      topicStatus(knowledge, topic, now).state === "review" ? reviewBonus : 1;
-    return (best.get(topic) ?? 0) * busy * review;
-  });
+  return new Map(
+    [...knowledge.profile.topics.keys()].map((topic) => {
+      const busy = tasksToday(topic) >= busyDay ? busyShare : 1;
+      const review =
+        topicStatus(knowledge, topic, now).state === "review" ? reviewBonus : 1;
+      return [topic, (best.get(topic) ?? 0) * busy * review];
+    }),
+  );
+}
+
+const bestOf = (scores: Map<string, number>, skip?: string) =>
+  maxBy(
+    [...scores].filter(([topic]) => topic !== skip),
+    ([, score]) => score,
+  )?.[0];
+
+function ongoing({ topics }: Knowledge, now: number) {
+  const last = maxBy([...topics], ([, topic]) => topic.practicedAt);
+  return last && now - last[1].practicedAt < visitGapMs ? last[0] : undefined;
+}
+
+function keptTopic(
+  knowledge: Knowledge,
+  scores: Map<string, number>,
+  now: number,
+) {
+  const current = ongoing(knowledge, now);
+  const best = bestOf(scores);
+  if (current === undefined || best === undefined) return best;
+  if (knowledge.failStreak >= stuckAfter)
+    return bestOf(scores, current) ?? best;
+  const kept = scores.get(current) ?? 0;
+  return kept >= spentShare * (scores.get(best) ?? 0) && kept > 0
+    ? current
+    : best;
 }
 
 function reasonOf({ state, almost }: TopicStatus, fresh: boolean) {
@@ -59,16 +93,23 @@ export function suggest(
       .filter(([, task]) => isDue(task, now))
       .map(([taskId]) => ({ taskId, repeat: true })),
   ];
-  const topic = topicOfDay(
-    knowledge,
-    offers,
-    (name) => topics.get(name)?.tasksToday ?? 0,
-    now,
-  );
-  const status = topic === undefined ? undefined : topics.get(topic)?.status;
-  if (topic === undefined || !status) return;
   const fresh = [...topics.values()].every(
     (t) => t.status.state === "notStarted",
   );
+  const [first] = knowledge.profile.topics.keys();
+  const topic = fresh
+    ? first
+    : keptTopic(
+        knowledge,
+        topicScores(
+          knowledge,
+          offers,
+          (name) => topics.get(name)?.tasksToday ?? 0,
+          now,
+        ),
+        now,
+      );
+  const status = topic === undefined ? undefined : topics.get(topic)?.status;
+  if (topic === undefined || !status) return;
   return { topic, reason: reasonOf(status, fresh) };
 }

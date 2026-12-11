@@ -13,10 +13,7 @@ async function expectFirstVisit(page: Page) {
 
   await expect(page.getByText("Predlog za danas")).toBeVisible();
   await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Analiza funkcije i integral",
-    }),
+    page.getByRole("heading", { level: 2, name: "Kompleksni brojevi" }),
   ).toBeVisible();
   await expect(page.getByText("Kreni odavde.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Počni →" })).toHaveAttribute(
