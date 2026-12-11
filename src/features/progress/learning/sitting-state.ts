@@ -1,5 +1,5 @@
 import { isRight, type StoredReveal } from "@/db/columns";
-import { firstShown, isHint, sittings } from "./observation";
+import { firstShown, isHint, sittings } from "./sittings";
 import type {
   LoggedReveal,
   LoggedSubmit,

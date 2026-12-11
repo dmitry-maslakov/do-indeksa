@@ -1,0 +1,419 @@
+{
+  "banks": {
+    "written": [
+      ["log-01", "logarithms", "equations", 1, 0, false, 1],
+      ["log-02", "logarithms", "equations", 2, 0, false, 1],
+      ["log-03", "logarithms", "equations", 2, 0, false, 1],
+      ["log-04", "logarithms", "equations", 3, 0, false, 2],
+      ["log-05", "logarithms", "inequalities", 3, 0, false, 1],
+      ["log-06", "logarithms", "inequalities", 3, 0, false, 1],
+      ["log-07", "logarithms", "inequalities", 4, 0, false, 3],
+      ["log-08", "logarithms", "basics", 1, 5, false, 0],
+      ["log-09", "logarithms", "basics", 2, 5, false, 0],
+      ["trig-01", "trigonometry", "identities", 2, 0, false, 1],
+      ["trig-02", "trigonometry", "identities", 3, 0, false, 2],
+      ["trig-03", "trigonometry", "identities", 3, 0, false, 2],
+      ["trig-04", "trigonometry", "equations", 4, 0, false, 1],
+      ["trig-05", "trigonometry", "equations", 1, 4, false, 0],
+      ["trig-06", "trigonometry", "equations", 3, 4, true, 0],
+      ["seq-01", "sequences", "arithmetic", 1, 0, false, 1],
+      ["seq-02", "sequences", "arithmetic", 3, 0, false, 1],
+      ["seq-03", "sequences", "geometric", 2, 5, false, 0],
+      ["seq-04", "sequences", "geometric", 4, 0, false, 4]
+    ],
+    "choice": [
+      ["exp-01", "exponents", "equations", 1, 5, false, 0],
+      ["exp-02", "exponents", "equations", 2, 5, false, 0],
+      ["exp-03", "exponents", "equations", 3, 5, false, 0],
+      ["exp-04", "exponents", "inequalities", 3, 5, false, 0],
+      ["exp-05", "exponents", "inequalities", 4, 5, false, 0],
+      ["exp-06", "exponents", "inequalities", 2, 3, true, 0],
+      ["quad-01", "quadratics", "roots", 1, 5, false, 0],
+      ["quad-02", "quadratics", "roots", 2, 5, false, 0],
+      ["quad-03", "quadratics", "roots", 3, 5, false, 0],
+      ["quad-04", "quadratics", "vieta", 3, 5, false, 0],
+      ["quad-05", "quadratics", "vieta", 4, 0, false, 1]
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "written-mix",
+      "bank": "written",
+      "topics": ["logarithms", "trigonometry", "sequences"],
+      "papers": [
+        ["log-04", "log-05", "trig-02", "trig-04", "seq-02"],
+        ["log-06", "log-07", "trig-03", "seq-04", "log-04"]
+      ],
+      "dates": [1814173200000],
+      "watch": ["log-07", "trig-05", "trig-06"],
+      "events": [
+        [1799661600000, "open", "log-01", false],
+        [1799661720000, "submit", "log-01", ["wrong"]],
+        [1799661840000, "submit", "log-01", ["right"]],
+        [1799661960000, "open", "log-04", false],
+        [1799662020000, "hint", "log-04", 1],
+        [1799662140000, "submit", "log-04", ["right", "right"]],
+        [1799662260000, "open", "log-05", false],
+        [1799662380000, "reveal", "log-05"],
+        [1799662440000, "submit", "log-05", ["right"]],
+        [1799662560000, "open", "trig-01", false],
+        [1799662620000, "skip", "trig-01"],
+        [1799662740000, "open", "trig-02", false],
+        [1799662980000, "submit", "trig-02", ["right", "wrong"]],
+        [1799748000000, "open", "log-01", false],
+        [1799748060000, "submit", "log-01", ["right"]],
+        [1799748180000, "open", "log-02", false],
+        [1799748300000, "submit", "log-02", ["right"]],
+        [1799748420000, "open", "log-06", false],
+        [1799748480000, "hint", "log-06", 1],
+        [1799748540000, "hint", "log-06", 2],
+        [1799748720000, "submit", "log-06", ["wrong"]],
+        [1799748840000, "open", "seq-03", false],
+        [1799748900000, "submit", "seq-03", ["wrong"]],
+        [1799749020000, "open", "seq-01", false],
+        [1799749080000, "reveal", "seq-01"],
+        [1799834400000, "open", "trig-04", false],
+        [1799834760000, "submit", "trig-04", ["right"]],
+        [1799834880000, "open", "trig-05", false],
+        [1799834940000, "submit", "trig-05", ["dontKnow"]],
+        [1799835060000, "open", "trig-06", false],
+        [
+          1799835180000,
+          "submit",
+          "trig-06",
+          ["right", "wrong", "right", "right"]
+        ],
+        [1800007200000, "open", "trig-01", false],
+        [1800007380000, "submit", "trig-01", ["right"]],
+        [1800007500000, "open", "log-07", false],
+        [1800007740000, "submit", "log-07", ["right", "right", "wrong"]],
+        [1800007920000, "submit", "log-07", ["right", "right", "right"]]
+      ],
+      "checks": [
+        {
+          "now": 1799662440000,
+          "chances": [0.11351231952, 0.800472186138, 0.415692401285],
+          "pExam": [0.244574791678, 0.292584105316, 0.276784382735],
+          "status": ["warming", "notStarted", "notStarted"],
+          "readiness": 0.34010188366,
+          "top": "trig-05",
+          "value": 0.00305167025368,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1799748720000,
+          "chances": [0.13824435631, 0.834980504675, 0.43506770565],
+          "pExam": [0.313420358127, 0.336426322482, 0.298217037974],
+          "status": ["inProgress", "warming", "notStarted"],
+          "readiness": 0.385291592104,
+          "top": "trig-05",
+          "value": 0.00189482891015,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1799835180000,
+          "chances": [0.160244949177, 0.851602563981, 0.498632477632],
+          "pExam": [0.29643946763, 0.404648865037, 0.185444364492],
+          "status": ["inProgress", "inProgress", "warming"],
+          "readiness": 0.373708371036,
+          "top": "log-08",
+          "value": 0.00132574060019,
+          "topic": "logarithms"
+        },
+        {
+          "now": 1800007920000,
+          "chances": [0.236990676546, 0.874543003769, 0.555442027972],
+          "pExam": [0.393930738718, 0.48016734351, 0.205839921818],
+          "status": ["inProgress", "inProgress", "warming"],
+          "readiness": 0.439353554971,
+          "top": "log-09",
+          "value": 0.00104616289604,
+          "topic": "logarithms"
+        },
+        {
+          "now": 1800266400000,
+          "chances": [0.235415275053, 0.873533241079, 0.552705018426],
+          "pExam": [0.391692579398, 0.477297095478, 0.207110365762],
+          "status": ["inProgress", "inProgress", "warming"],
+          "readiness": 0.437892881541,
+          "repeats": ["log-05", "trig-02", "log-06", "seq-03", "seq-01"],
+          "top": "seq-01",
+          "value": 0.00155494075422,
+          "topic": "sequences"
+        },
+        {
+          "now": 1801735200000,
+          "chances": [0.227344521664, 0.867941459747, 0.537929774728],
+          "pExam": [0.37998596241, 0.461938645214, 0.21360066508],
+          "status": ["inProgress", "inProgress", "warming"],
+          "readiness": 0.430125008885,
+          "repeats": [
+            "log-05",
+            "trig-02",
+            "log-06",
+            "seq-03",
+            "seq-01",
+            "trig-05",
+            "trig-06"
+          ],
+          "top": "seq-01",
+          "value": 0.00154877599028,
+          "topic": "sequences"
+        }
+      ]
+    },
+    {
+      "name": "choice-guesser",
+      "bank": "choice",
+      "topics": ["exponents", "quadratics"],
+      "papers": [
+        ["exp-03", "exp-04", "quad-03", "quad-04"],
+        ["exp-02", "exp-05", "quad-02", "quad-05"]
+      ],
+      "dates": [],
+      "watch": ["exp-03", "exp-06", "quad-05"],
+      "events": [
+        [1801476000000, "open", "exp-01", false],
+        [1801476060000, "submit", "exp-01", ["wrong"]],
+        [1801476120000, "submit", "exp-01", ["right"]],
+        [1801476240000, "open", "exp-02", false],
+        [1801476300000, "submit", "exp-02", ["dontKnow"]],
+        [1801476420000, "open", "exp-03", false],
+        [1801476480000, "submit", "exp-03", ["right"]],
+        [1801476600000, "open", "exp-06", false],
+        [1801476660000, "submit", "exp-06", ["right", "wrong", "right"]],
+        [1801476780000, "open", "quad-01", false],
+        [1801476840000, "hint", "quad-01", 1],
+        [1801476900000, "submit", "quad-01", ["right"]],
+        [1801562400000, "open", "quad-03", true],
+        [1801562520000, "submit", "quad-03", ["wrong"]],
+        [1801562640000, "open", "quad-04", true],
+        [1801562760000, "submit", "quad-04", ["right"]],
+        [1801562880000, "open", "exp-05", true],
+        [1801563000000, "submit", "exp-05", ["dontKnow"]],
+        [1801735200000, "open", "quad-05", false],
+        [1801735260000, "skip", "quad-05"],
+        [1801735380000, "open", "quad-02", false],
+        [1801735440000, "reveal", "quad-02"],
+        [1801735560000, "open", "exp-04", false],
+        [1801735620000, "submit", "exp-04", ["wrong"]],
+        [1801735740000, "open", "exp-02", false],
+        [1801735800000, "submit", "exp-02", ["right"]]
+      ],
+      "checks": [
+        {
+          "now": 1801476660000,
+          "chances": [0.478581121553, 0.577972273522, 0.199366353348],
+          "pExam": [0.367936817698, 0.405662565173],
+          "status": ["inProgress", "notStarted"],
+          "readiness": 0.435478362085,
+          "top": "quad-02",
+          "value": 0.00433332809289,
+          "topic": "quadratics"
+        },
+        {
+          "now": 1801735260000,
+          "chances": [0.446879657933, 0.526416463565, 0.214084499693],
+          "pExam": [0.327739402533, 0.391225363035],
+          "status": ["inProgress", "inProgress"],
+          "readiness": 0.408234923706,
+          "top": "quad-02",
+          "value": 0.0013682732901,
+          "topic": "quadratics"
+        },
+        {
+          "now": 1801735800000,
+          "chances": [0.448535888625, 0.55277890433, 0.195966061942],
+          "pExam": [0.336421384762, 0.359710580338],
+          "status": ["inProgress", "inProgress"],
+          "readiness": 0.401263798374,
+          "top": null,
+          "value": 0.0,
+          "topic": "exponents"
+        },
+        {
+          "now": 1801908000000,
+          "chances": [0.447568492899, 0.552348903099, 0.195157631192],
+          "pExam": [0.335646016908, 0.359115369819],
+          "status": ["inProgress", "inProgress"],
+          "readiness": 0.400634428785,
+          "top": null,
+          "value": 0.0,
+          "topic": "exponents"
+        }
+      ]
+    },
+    {
+      "name": "mastery-review",
+      "bank": "written",
+      "topics": ["logarithms", "trigonometry", "sequences"],
+      "papers": [
+        ["log-04", "log-05", "trig-02", "trig-04", "seq-02"],
+        ["log-06", "log-07", "trig-03", "seq-04", "log-04"]
+      ],
+      "dates": [1814173200000],
+      "watch": ["log-07", "trig-05", "trig-06"],
+      "events": [
+        [1803895200000, "open", "log-04", false],
+        [1803895500000, "submit", "log-04", ["right", "right"]],
+        [1803895800000, "open", "log-05", false],
+        [1803896100000, "submit", "log-05", ["right"]],
+        [1803896400000, "open", "log-06", false],
+        [1803896700000, "submit", "log-06", ["right"]],
+        [1803981600000, "open", "log-07", false],
+        [1803981900000, "submit", "log-07", ["right", "right", "right"]],
+        [1803982200000, "open", "log-02", false],
+        [1803982500000, "submit", "log-02", ["right"]],
+        [1803982800000, "open", "log-09", false],
+        [1803983100000, "submit", "log-09", ["right"]],
+        [1804068000000, "open", "log-04", false],
+        [1804068300000, "submit", "log-04", ["right", "right"]],
+        [1804068600000, "open", "log-05", false],
+        [1804068900000, "submit", "log-05", ["right"]],
+        [1804069200000, "open", "log-06", false],
+        [1804069500000, "submit", "log-06", ["right"]],
+        [1804154400000, "open", "log-07", false],
+        [1804154700000, "submit", "log-07", ["right", "right", "right"]],
+        [1804155000000, "open", "log-02", false],
+        [1804155300000, "submit", "log-02", ["right"]],
+        [1804155600000, "open", "log-09", false],
+        [1804155900000, "submit", "log-09", ["right"]],
+        [1804240800000, "open", "log-04", false],
+        [1804241100000, "submit", "log-04", ["right", "right"]],
+        [1804241400000, "open", "log-05", false],
+        [1804241700000, "submit", "log-05", ["right"]],
+        [1804242000000, "open", "log-06", false],
+        [1804242300000, "submit", "log-06", ["right"]]
+      ],
+      "checks": [
+        {
+          "now": 1803982500000,
+          "chances": [0.612283192329, 0.892195227163, 0.651100260821],
+          "pExam": [0.746612551181, 0.43702997135, 0.417110447625],
+          "status": ["inProgress", "notStarted", "notStarted"],
+          "readiness": 0.617785683217,
+          "top": "trig-06",
+          "value": 0.00151460917709,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1804154700000,
+          "chances": [0.739823244104, 0.90051000666, 0.699301666689],
+          "pExam": [0.821064995417, 0.466823610399, 0.446442224233],
+          "status": ["mastered", "notStarted", "notStarted"],
+          "readiness": 0.663054613701,
+          "top": "trig-06",
+          "value": 0.00214700194455,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1804242300000,
+          "chances": [0.770789440756, 0.903142829722, 0.721077578641],
+          "pExam": [0.845494591249, 0.476974534148, 0.456469032081],
+          "status": ["mastered", "notStarted", "notStarted"],
+          "readiness": 0.678095807869,
+          "top": "trig-06",
+          "value": 0.00222251738564,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1804672800000,
+          "chances": [0.763236772309, 0.903142829722, 0.721077578641],
+          "pExam": [0.840457962263, 0.476974534148, 0.456469032081],
+          "status": ["mastered", "notStarted", "notStarted"],
+          "readiness": 0.676003669675,
+          "top": "trig-06",
+          "value": 0.00222207437314,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1805277600000,
+          "chances": [0.752426401482, 0.903142829722, 0.721077578641],
+          "pExam": [0.833212878153, 0.476974534148, 0.456469032081],
+          "status": ["mastered", "notStarted", "notStarted"],
+          "readiness": 0.672994173198,
+          "top": "trig-06",
+          "value": 0.0022214519946,
+          "topic": "trigonometry"
+        },
+        {
+          "now": 1807696800000,
+          "chances": [0.707784178222, 0.903142829722, 0.721077578641],
+          "pExam": [0.802843832512, 0.476974534148, 0.456469032081],
+          "status": ["review", "notStarted", "notStarted"],
+          "readiness": 0.660379338855,
+          "top": "trig-06",
+          "value": 0.00221896248044,
+          "topic": "trigonometry"
+        }
+      ]
+    },
+    {
+      "name": "exam-crunch",
+      "bank": "written",
+      "topics": ["logarithms", "trigonometry", "sequences"],
+      "papers": [
+        ["log-04", "log-05", "trig-02", "trig-04", "seq-02"],
+        ["log-06", "log-07", "trig-03", "seq-04", "log-04"]
+      ],
+      "dates": [1814173200000],
+      "watch": ["log-07", "trig-05", "trig-06"],
+      "events": [
+        [1812621600000, "open", "seq-02", false],
+        [1812621840000, "submit", "seq-02", ["wrong"]],
+        [1812621960000, "open", "seq-04", false],
+        [
+          1812622200000,
+          "submit",
+          "seq-04",
+          ["wrong", "wrong", "right", "wrong"]
+        ],
+        [1812622320000, "open", "trig-03", false],
+        [1812622500000, "submit", "trig-03", ["wrong", "wrong"]],
+        [1812622620000, "open", "log-07", false],
+        [1812622680000, "reveal", "log-07"],
+        [1812708000000, "open", "log-03", false],
+        [1812708060000, "hint", "log-03", 1],
+        [1812708120000, "skip", "log-03"],
+        [1812708240000, "open", "log-08", false],
+        [1812708300000, "submit", "log-08", ["right"]],
+        [1812708420000, "open", "seq-01", false],
+        [1812708540000, "submit", "seq-01", ["right"]]
+      ],
+      "checks": [
+        {
+          "now": 1812708120000,
+          "chances": [0.122009493546, 0.807726427771, 0.319088779943],
+          "pExam": [0.268626685371, 0.236775876103, 0.231641291334],
+          "status": ["warming", "warming", "warming"],
+          "readiness": 0.32526221089,
+          "top": "log-08",
+          "value": 0.00189684081078,
+          "topic": "logarithms"
+        },
+        {
+          "now": 1812708540000,
+          "chances": [0.149107782857, 0.833021699059, 0.334753432808],
+          "pExam": [0.317414846257, 0.250717317417, 0.283922677438],
+          "status": ["warming", "warming", "inProgress"],
+          "readiness": 0.36024721089,
+          "repeats": ["seq-02"],
+          "top": "log-09",
+          "value": 0.00204343987023,
+          "topic": "logarithms"
+        },
+        {
+          "now": 1813572000000,
+          "chances": [0.14929307718, 0.834486972268, 0.337356300078],
+          "pExam": [0.31703701081, 0.25461856043, 0.282474913127],
+          "status": ["warming", "warming", "inProgress"],
+          "readiness": 0.360869918566,
+          "repeats": ["seq-02", "seq-04", "trig-03", "log-07", "log-03"],
+          "top": "log-09",
+          "value": 0.00213667369493,
+          "topic": "logarithms"
+        }
+      ]
+    }
+  ]
+}

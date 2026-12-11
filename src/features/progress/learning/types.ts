@@ -1,5 +1,5 @@
 import { clamp } from "es-toolkit";
-import type { PartOutcome, StoredReveal } from "@/db/columns";
+import type { PartOutcome, SessionKind, StoredReveal } from "@/db/columns";
 
 export const difficulties = [1, 2, 3, 4] as const;
 
@@ -14,6 +14,7 @@ export const difficultyOf = (label: number) =>
 
 export interface LoggedSubmit {
   at: number;
+  kind: SessionKind;
   outcomes: PartOutcome[];
   correct: boolean;
   difficulty: number;
@@ -27,6 +28,7 @@ export interface StoredSubmit extends LoggedSubmit {
 
 export interface LoggedReveal {
   at: number;
+  kind: SessionKind;
   part: StoredReveal;
 }
 
@@ -43,11 +45,6 @@ export interface TaskLog<S extends LoggedSubmit = LoggedSubmit> {
   skips: number[];
 }
 
-export interface TaskLogs {
-  firstAttempts: TaskLog[];
-  taskLogs: TaskLog[];
-}
-
 export interface TaskActivity {
   taskId: string;
   topic: string;
@@ -55,22 +52,9 @@ export interface TaskActivity {
   at: number;
 }
 
-export type ObservationResult = "clean" | "helped" | "fail";
-
 export type TryResult = "wrong" | "partlyRight" | "helped" | "clean";
 
 export interface Try {
   at: number;
   result: TryResult;
-}
-
-export interface Observation {
-  taskId: string;
-  topic: string;
-  type: string;
-  at: number;
-  day: string;
-  difficulty: Difficulty;
-  result: ObservationResult;
-  credit: number;
 }

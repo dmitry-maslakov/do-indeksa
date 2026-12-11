@@ -27,14 +27,17 @@ vi.mock("@/server/profile", () => ({ noId: "0" }));
 const tz = "Europe/Belgrade";
 
 rows.submits = [
-  { taskId: "eks-001", kind: "first", tz, ...submit(0, ["wrong"]) },
-  { taskId: "eks-001", kind: "retry", tz, ...submit(days(2), ["right"]) },
-  { taskId: "eks-002", kind: "mock", tz, ...submit(0, ["right"]) },
+  { taskId: "eks-001", tz, ...submit(0, ["wrong"]) },
+  { taskId: "eks-001", tz, ...submit(days(2), ["right"]), kind: "retry" },
+  { taskId: "eks-002", tz, ...submit(0, ["right"]), kind: "mock" },
 ];
-rows.reveals = [{ taskId: "fun-002", kind: "first", ...reveal(0, "solution") }];
-rows.skips = [{ taskId: "eks-001", kind: "retry", at: at(days(3)) }];
+rows.reveals = [{ taskId: "fun-002", ...reveal(0, "solution") }];
+rows.skips = [
+  { taskId: "eks-001", kind: "retry", at: at(days(3)) },
+  { taskId: "eks-003", kind: "first", at: at(0) },
+];
 
-const summary = (logs: Awaited<ReturnType<typeof getTaskLogs>>["taskLogs"]) =>
+const summary = (logs: Awaited<ReturnType<typeof getTaskLogs>>) =>
   logs.map((log) => ({
     taskId: log.taskId,
     submits: log.submits.length,
@@ -43,20 +46,13 @@ const summary = (logs: Awaited<ReturnType<typeof getTaskLogs>>["taskLogs"]) =>
   }));
 
 describe("getTaskLogs", () => {
-  it("keeps retries and tests out of the first attempts", async () => {
-    const { firstAttempts } = await getTaskLogs("p1");
-    expect(summary(firstAttempts)).toEqual([
-      { taskId: "eks-001", submits: 1, reveals: 0, skips: 0 },
-      { taskId: "fun-002", submits: 0, reveals: 1, skips: 0 },
-    ]);
-  });
-
-  it("logs every session of a task, a task only studied too", async () => {
-    const { taskLogs } = await getTaskLogs("p1");
+  it("logs every session of a task, a task only studied or skipped too", async () => {
+    const taskLogs = await getTaskLogs("p1");
     expect(summary(taskLogs)).toEqual([
       { taskId: "eks-001", submits: 2, reveals: 0, skips: 1 },
       { taskId: "eks-002", submits: 1, reveals: 0, skips: 0 },
       { taskId: "fun-002", submits: 0, reveals: 1, skips: 0 },
+      { taskId: "eks-003", submits: 0, reveals: 0, skips: 1 },
     ]);
     expect(taskLogs[0]).toMatchObject({
       topic: "exponential-equations",

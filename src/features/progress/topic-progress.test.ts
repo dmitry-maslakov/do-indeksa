@@ -1,188 +1,125 @@
 import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
-import { learningOf } from "./learning/planner/learning.fixture";
-import { reasonOf, suggest } from "./topic-progress";
+import {
+  initialKnowledge,
+  type Knowledge,
+  type TopicKnowledge,
+} from "./learning/knowledge/knowledge";
+import { examProfile } from "./learning/knowledge/profile";
+import { history, start as now } from "./learning/planner/learning.fixture";
+import type { Learning, TaskHistory } from "./learning/state";
+import { topicStatus } from "./learning/status/topic-status";
+import { suggest } from "./topic-progress";
 
-const fresh = learningOf({ a: {}, b: {} });
+const topics = ["a", "b", "c"];
 
-const now = 3;
-
-describe("reasonOf", () => {
-  it("maps each topic signal to a reason", () => {
-    const started = learningOf({ a: { state: "warming" } });
-    expect(
-      (
-        [
-          "stuck",
-          "review",
-          "finishTopic",
-          "keepGoing",
-          "switchTopic",
-          "startNext",
-          "keepInShape",
-        ] as const
-      ).map((signal) => reasonOf(signal, "a", started)),
-    ).toEqual([
-      "stuck",
-      "review",
-      "almost",
-      "started",
-      "started",
-      "next",
-      "review",
-    ]);
+const profile = (papers: string[][] = []) =>
+  examProfile({
+    topics,
+    tasks: topics.flatMap((topic) =>
+      [1, 2, 3].map((difficulty) => ({
+        id: `${topic}${difficulty}`,
+        topic,
+        type: "t",
+        difficulty,
+        options: 0,
+        many: false,
+        parts: 1,
+      })),
+    ),
+    papers,
+    dates: [],
   });
 
-  it("starts a student without activity at the first topic", () => {
-    expect(reasonOf("startNext", "a", fresh)).toBe("first");
+const practised = (knowledge: Knowledge, topic: string, over = {}) => {
+  const state = knowledge.topics.get(topic) as TopicKnowledge;
+  Object.assign(state, {
+    touched: true,
+    answers: 3,
+    practicedAt: now,
+    ...over,
   });
+};
 
-  it("shows the reason of the topic it switches to, not the switch", () => {
-    const topics = learningOf({
-      a: { state: "warming", almost: true },
-      b: {},
-      c: { state: "inProgress" },
-    });
-    expect(reasonOf("switchTopic", "a", topics)).toBe("almost");
-    expect(reasonOf("switchTopic", "b", topics)).toBe("next");
-    expect(reasonOf("switchTopic", "c", topics)).toBe("started");
-  });
+const learningOf = (
+  knowledge: Knowledge,
+  today: Record<string, number> = {},
+  tasks: Record<string, TaskHistory> = {},
+): Learning => ({
+  knowledge,
+  readiness: 0,
+  tasks: new Map(Object.entries(tasks)),
+  topics: new Map(
+    topics.map((topic) => [
+      topic,
+      {
+        status: topicStatus(knowledge, topic, now),
+        tasksToday: today[topic] ?? 0,
+        level: 1,
+      },
+    ]),
+  ),
 });
 
 describe("suggest", () => {
-  it("starts with the first topic on a first visit", () => {
-    expect(suggest(fresh, now)).toEqual({ topic: "a", reason: "first" });
+  it("starts a first visit at the topic with the most exam points", () => {
+    const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "b",
+      reason: "first",
+    });
   });
 
-  it("returns to a topic after four fails in a row, not three", () => {
-    const withStreak = (failStreak: number) =>
-      suggest(
-        learningOf({
-          a: { state: "inProgress", lastAt: 1 },
-          b: { state: "warming", lastAt: 2, failStreak },
-        }),
-        now,
-      );
-    expect(withStreak(3)).toEqual({ topic: "b", reason: "started" });
-    expect(withStreak(4)).toEqual({ topic: "b", reason: "stuck" });
-  });
-
-  it("keeps going in the last topic until six tasks today", () => {
-    const withToday = (tasksToday: number) =>
-      suggest(
-        learningOf({
-          a: { state: "inProgress", lastAt: 1 },
-          b: { state: "warming", lastAt: 2, tasksToday },
-          c: { state: "mastered", lastAt: 0 },
-        }),
-        now,
-      );
-    expect(withToday(5)).toEqual({ topic: "b", reason: "started" });
-    expect(withToday(6)).toEqual({ topic: "a", reason: "started" });
-  });
-
-  it("brings back a topic in review", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: { state: "warming", lastAt: 2 },
-          b: { state: "review", lastAt: 1 },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "b", reason: "review" });
-  });
-
-  it("starts the next topic only while fewer than three are open", () => {
-    const open = {
-      a: { state: "mastered" as const, lastAt: 2 },
-      b: { state: "warming" as const, lastAt: 1 },
-      c: { state: "inProgress" as const, lastAt: 1 },
-      d: {},
-    };
-    expect(suggest(learningOf(open), now)).toEqual({
-      topic: "d",
+  it("names a topic not started yet as next once the student has practised", () => {
+    const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
+    practised(knowledge, "a");
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "b",
       reason: "next",
     });
-    expect(
-      suggest(
-        learningOf({
-          ...open,
-          a: { state: "warming", lastAt: 2, tasksToday: 6 },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "b", reason: "started" });
   });
 
-  it("keeps a mastered topic in shape after a week", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: { state: "mastered", lastAt: 2 },
-          b: { state: "mastered", lastAt: now - 7 * dayMs },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "b", reason: "review" });
+  it("halves a topic that had ten tasks today", () => {
+    const knowledge = initialKnowledge(profile());
+    expect(suggest(learningOf(knowledge, { a: 9 }), now)?.topic).toBe("a");
+    expect(suggest(learningOf(knowledge, { a: 10 }), now)?.topic).toBe("b");
   });
 
-  it("falls back to an open topic when no signal fires", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: { state: "mastered", lastAt: 3 },
-          b: { state: "warming", lastAt: 1 },
-          c: { state: "inProgress", lastAt: 1 },
-          d: { state: "warming", lastAt: 1 },
-          e: {},
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "b", reason: "started" });
+  it("brings back a mastered topic left too long", () => {
+    const knowledge = initialKnowledge(profile());
+    practised(knowledge, "c", {
+      mastered: true,
+      practicedAt: now - 30 * dayMs,
+    });
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "c",
+      reason: "review",
+    });
   });
 
-  it("falls back to the first topic once every topic is mastered", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: { state: "mastered", lastAt: 1 },
-          b: { state: "mastered", lastAt: 2 },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "a", reason: "done" });
+  it("offers the repeats that are due", () => {
+    const knowledge = initialKnowledge(profile());
+    for (const topic of topics) practised(knowledge, topic);
+    for (const id of ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2"])
+      knowledge.opened.add(id);
+    const due = { c3: history({ topic: "c", difficulty: 3 }) };
+    const later = { c3: history({ topic: "c", dueAt: now + dayMs }) };
+    knowledge.opened.add("c3");
+    expect(suggest(learningOf(knowledge, {}, due), now)?.topic).toBe("c");
+    expect(suggest(learningOf(knowledge, {}, later), now)?.topic).toBe("a");
   });
 
-  it("suggests nothing without topics", () => {
-    expect(
-      suggest({ topics: new Map(), tasks: new Map() }, now),
-    ).toBeUndefined();
-  });
-
-  it("switches only to an open topic, not a fourth new one", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: {},
-          b: { state: "inProgress", lastAt: 1 },
-          c: { state: "inProgress", lastAt: 3, tasksToday: 6 },
-          d: { state: "inProgress", lastAt: 2 },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "b", reason: "started" });
-  });
-
-  it("moves off an almost topic after six tasks today", () => {
-    expect(
-      suggest(
-        learningOf({
-          a: { state: "inProgress", lastAt: 1 },
-          b: { state: "inProgress", lastAt: 3, tasksToday: 6, almost: true },
-        }),
-        now,
-      ),
-    ).toEqual({ topic: "a", reason: "started" });
+  it("calls a topic almost done when its exam chance reaches 0.8", () => {
+    const knowledge = initialKnowledge(profile());
+    practised(knowledge, "a");
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "a",
+      reason: "started",
+    });
+    knowledge.alpha.value = 3;
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "a",
+      reason: "almost",
+    });
   });
 });

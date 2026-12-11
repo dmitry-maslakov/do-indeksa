@@ -1,13 +1,5 @@
 import { isRight } from "@/db/columns";
-import { dateIn } from "@/lib/dates";
-import { defaultPolicy, type LearningPolicy } from "./policy";
-import {
-  difficultyOf,
-  type LoggedReveal,
-  type LoggedSubmit,
-  type Observation,
-  type TaskLog,
-} from "./types";
+import type { LoggedReveal, LoggedSubmit, TaskLog } from "./types";
 
 interface Sitting<S extends LoggedSubmit = LoggedSubmit> {
   submits: S[];
@@ -98,34 +90,5 @@ export function resultOf({
     at: shown ? shownAt : last.at,
     result: "fail",
     shareRight: shareRight(last),
-  };
-}
-
-const creditOf = (judged: Outcome, policy: LearningPolicy) => {
-  if (judged.result === "clean") return 1;
-  if (judged.result === "fail") return policy.helpedCredit * judged.shareRight;
-  return policy.helpedCredit;
-};
-
-export function observe(
-  attempt: TaskLog,
-  now: number,
-  policy: LearningPolicy = defaultPolicy,
-): Observation | undefined {
-  const [sitting] = sittings(attempt, now, policy.attemptGapMs);
-  const first = sitting?.submits[0];
-  if (!sitting || !first) return;
-  if (sitting.submits.some((s) => s.keyRev !== attempt.keyRev)) return;
-  const judged = resultOf(sitting);
-  if (!judged || judged.result === "studied") return;
-  return {
-    taskId: attempt.taskId,
-    topic: attempt.topic,
-    type: attempt.type,
-    at: judged.at,
-    day: dateIn(judged.at, attempt.tz),
-    difficulty: difficultyOf(first.difficulty),
-    result: judged.result,
-    credit: creditOf(judged, policy),
   };
 }

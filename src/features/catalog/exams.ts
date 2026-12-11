@@ -1,5 +1,11 @@
 import "server-only";
-import { allExams, allTests, allTopics } from "content-collections";
+import {
+  allAdmissions,
+  allExams,
+  allTests,
+  allTopics,
+  allVariants,
+} from "content-collections";
 import { pick, sortBy, union, uniq } from "es-toolkit";
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
@@ -164,6 +170,18 @@ export const testForm = (examId: string): AnswerForm =>
   examTests(examId)[0]?.answers ?? "written";
 
 export const testPenalty = (examId: string) => examTests(examId)[0]?.penalty;
+
+export const officialPapers = (id: string) =>
+  allVariants
+    .filter(
+      (v) => v.kind === "official" && examRecord(id).tests.includes(v.test),
+    )
+    .map((v) => v.taskIds);
+
+export const examDates = (id: string) =>
+  allAdmissions
+    .flatMap((a) => a.schedule?.exams[id] ?? [])
+    .map((sitting) => Date.parse(sitting.date));
 
 export function testFaculty(id: string) {
   const test = tests.get(id);

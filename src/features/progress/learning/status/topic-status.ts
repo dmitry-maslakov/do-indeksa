@@ -1,15 +1,7 @@
-import { meanBy } from "es-toolkit";
-import { atLeast } from "@/lib/numbers";
-import { defaultPolicy, type LearningPolicy } from "../policy";
-import { hardest, type Observation } from "../types";
-import {
-  type ConditionName,
-  cleanTypesOf,
-  qualityConditions,
-  scoreOf,
-  targetOf,
-  unmetConditions,
-} from "./conditions";
+import { clamp } from "es-toolkit";
+import { dayMs } from "@/lib/dates";
+import { daysLeft, examChance } from "../knowledge/estimates";
+import type { Knowledge } from "../knowledge/knowledge";
 
 export const topicStates = [
   "notStarted",
@@ -25,80 +17,72 @@ export interface TopicStatus {
   state: TopicState;
   fill: number;
   almost: boolean;
-  missing: ConditionName[];
-  cleanTypes: string[];
-  lastAt: number | null;
 }
+
+const warmingAnswers = 3;
+
+const masteredChance = 0.8;
+
+const keptChance = 0.65;
+
+const hitsNeeded = 3;
+
+const typesNeeded = 2;
+
+const daysNeeded = 2;
+
+const emaNeeded = 0.7;
+
+const emaKept = 0.5;
+
+const reviewGap = { share: 0.12, minDays: 7, maxDays: 21 };
 
 export const isMastered = (state: TopicState) =>
   state === "mastered" || state === "review";
 
-export const isOpen = (state: TopicState) =>
-  state !== "notStarted" && !isMastered(state);
-
-const windows = (observations: Observation[], size: number) =>
-  observations.map((_, i) =>
-    observations.slice(Math.max(0, i + 1 - size), i + 1),
-  );
-
-function masteredAtEnd(
-  observations: Observation[],
-  typeCount: number,
-  policy: LearningPolicy,
-) {
-  return windows(observations, policy.windowSize).reduce(
-    (mastered, window) =>
-      mastered
-        ? atLeast(
-            scoreOf(window, policy),
-            targetOf(window, policy) - policy.lostBelowTarget,
-          )
-        : unmetConditions(window, typeCount, policy).length === 0,
-    false,
-  );
+export function masteredNow(knowledge: Knowledge, topic: string, now: number) {
+  const state = knowledge.topics.get(topic);
+  const types = knowledge.profile.topics.get(topic)?.types ?? [];
+  if (!state) return false;
+  const p = examChance(knowledge, topic, now);
+  const reached =
+    p >= masteredChance &&
+    state.hits >= hitsNeeded &&
+    state.hitTypes.size >=
+      Math.min(typesNeeded, types.filter((t) => t.weight > 0).length || 1) &&
+    state.hitDays.size >= daysNeeded &&
+    state.ema >= emaNeeded;
+  return reached || (state.mastered && p >= keptChance && state.ema >= emaKept);
 }
 
-function fillOf(window: Observation[], policy: LearningPolicy) {
-  if (window.length === 0) return 0;
-  const solved = Math.min(
-    1,
-    scoreOf(window, policy) / targetOf(window, policy),
-  );
-  return (solved * meanBy(window, (o) => o.difficulty)) / hardest;
-}
+const reviewGapMs = (knowledge: Knowledge, now: number) =>
+  clamp(
+    reviewGap.share * daysLeft(knowledge.profile, now),
+    reviewGap.minDays,
+    reviewGap.maxDays,
+  ) * dayMs;
 
-function stateOf(
-  sorted: Observation[],
-  window: Observation[],
-  typeCount: number,
-  lastActivityAt: number | null,
-  now: number,
-  policy: LearningPolicy,
-): TopicState {
-  if (lastActivityAt === null) return "notStarted";
-  if (masteredAtEnd(sorted, typeCount, policy))
-    return now - lastActivityAt >= policy.reviewAfterMs ? "review" : "mastered";
-  return window.length < policy.warmingBelow ? "warming" : "inProgress";
+function stateOf(knowledge: Knowledge, topic: string, p: number, now: number) {
+  const state = knowledge.topics.get(topic);
+  if (!state || (!state.touched && state.answers === 0)) return "notStarted";
+  if (state.answers < warmingAnswers) return "warming";
+  if (!state.mastered) return "inProgress";
+  const idle = now - state.practicedAt;
+  const gap = reviewGapMs(knowledge, now);
+  if (idle > gap || (idle > gap / 2 && p < masteredChance)) return "review";
+  return p >= keptChance ? "mastered" : "inProgress";
 }
 
 export function topicStatus(
-  observations: Observation[],
-  typeCount: number,
-  lastActivityAt: number | null,
+  knowledge: Knowledge,
+  topic: string,
   now: number,
-  policy: LearningPolicy = defaultPolicy,
 ): TopicStatus {
-  const sorted = observations.toSorted((a, b) => a.at - b.at);
-  const window = sorted.slice(-policy.windowSize);
-  const state = stateOf(sorted, window, typeCount, lastActivityAt, now, policy);
-  const missing = unmetConditions(window, typeCount, policy);
-  const solvesWell = !missing.some((name) => qualityConditions.includes(name));
+  const fill = examChance(knowledge, topic, now);
+  const state = stateOf(knowledge, topic, fill, now);
   return {
     state,
-    fill: fillOf(window, policy),
-    almost: !isMastered(state) && solvesWell && missing.length > 0,
-    missing,
-    cleanTypes: cleanTypesOf(window),
-    lastAt: lastActivityAt,
+    fill,
+    almost: !isMastered(state) && fill >= masteredChance,
   };
 }

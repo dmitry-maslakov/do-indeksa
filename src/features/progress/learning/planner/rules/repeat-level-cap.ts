@@ -1,5 +1,4 @@
 import { dateIn } from "@/lib/dates";
-import { levelAt } from "../../ability/elo";
 import type { LearningPolicy } from "../../policy";
 import { isDue, isRepeat } from "../../repeats/history";
 import type { TaskHistory } from "../../state";
@@ -38,7 +37,7 @@ export const repeatLevelCap: Rule = {
     const { learning, policy, now } = context;
     const state = learning.topics.get(topic);
     if (!state || !isRepeat(taskId, learning, now)) return true;
-    const level = levelAt(state.ability, policy);
+    const { level } = state;
     return (
       isNear(difficulty, level, policy) ||
       (difficulty - level <= policy.stretchLevelsAbove &&

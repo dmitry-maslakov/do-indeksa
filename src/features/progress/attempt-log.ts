@@ -9,7 +9,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { cache } from "react";
-import { isPractice, type SessionKind } from "@/db/columns";
+import { isPractice } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
@@ -22,15 +22,12 @@ import {
   type StoredSubmit,
   type TaskActivity,
   type TaskLog,
-  type TaskLogs,
 } from "./learning/types";
 
 interface Row {
   taskId: string;
   at: number;
 }
-
-const isFirst = ({ kind }: { kind: SessionKind }) => kind === "first";
 
 function toTaskLogs<S extends LoggedSubmit & Row & { tz: string | null }>(
   submits: S[],
@@ -40,7 +37,11 @@ function toTaskLogs<S extends LoggedSubmit & Row & { tz: string | null }>(
   const submitsOf = Map.groupBy(submits, (s) => s.taskId);
   const revealsOf = Map.groupBy(reveals, (r) => r.taskId);
   const skipsOf = Map.groupBy(skips, (s) => s.taskId);
-  const taskIds = new Set([...submitsOf.keys(), ...revealsOf.keys()]);
+  const taskIds = new Set([
+    ...submitsOf.keys(),
+    ...revealsOf.keys(),
+    ...skipsOf.keys(),
+  ]);
   return [...taskIds].flatMap((taskId) => {
     const task = getTask(taskId);
     if (!task) return [];
@@ -119,17 +120,10 @@ async function readEvents<S>(
   return { submits, opened, skipped };
 }
 
-export async function getTaskLogs(profileId: string): Promise<TaskLogs> {
-  if (profileId === noId) return { firstAttempts: [], taskLogs: [] };
+export async function getTaskLogs(profileId: string): Promise<TaskLog[]> {
+  if (profileId === noId) return [];
   const { submits, opened, skipped } = await readEvents(submitsWith, profileId);
-  return {
-    firstAttempts: toTaskLogs(
-      submits.filter(isFirst),
-      opened.filter(isFirst),
-      skipped.filter(isFirst),
-    ),
-    taskLogs: toTaskLogs(submits, opened, skipped),
-  };
+  return toTaskLogs(submits, opened, skipped);
 }
 
 export async function getPracticeLogsOf(

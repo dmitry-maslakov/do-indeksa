@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 import {
-  abilityAt,
+  alphaAt,
   candidate,
   history,
   learningAt as learningFor,
+  start as now,
 } from "@/features/progress/learning/planner/learning.fixture";
 import type { Learning, TaskHistory } from "@/features/progress/learning/state";
-import { start as now } from "@/features/progress/learning/status/observations.fixture";
 import type { Answered, Touch } from "@/features/progress/status";
 import { dayMs, minuteMs } from "@/lib/dates";
 import { planQueue } from "./picks";
 
 const pool = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) =>
-  candidate(id, 2, id === "e"),
+  candidate(id, 2),
 );
 
-const learning = learningFor(-1);
+const learning = learningFor(-1, pool);
 
 const days = (n: number) => (n * dayMs) / minuteMs;
 
@@ -33,7 +33,7 @@ const statuses = (found: Record<string, Answered>) =>
 const constant = (state: Learning) => () => state;
 
 const repeats = (tasks: Record<string, TaskHistory>) =>
-  constant(learningFor(-1, [], tasks));
+  constant(learningFor(-1, pool, tasks));
 
 const ids = (picks: { id: string }[]) => picks.map((p) => p.id);
 
@@ -62,10 +62,10 @@ describe("planQueue", () => {
     expect(queue.upcoming).toEqual([
       { id: "a", repeat: true, reason: "repeatDue" },
       { id: "d", repeat: true, reason: "repeatDue" },
-      { id: "e", repeat: false, reason: "levelFit" },
-      { id: "f", repeat: false, reason: "levelFit" },
-      { id: "g", repeat: false, reason: "levelFit" },
-      { id: "h", repeat: false, reason: "levelFit" },
+      { id: "e", repeat: false, reason: "examGain" },
+      { id: "f", repeat: false, reason: "examGain" },
+      { id: "g", repeat: false, reason: "examGain" },
+      { id: "h", repeat: false, reason: "examGain" },
       { id: "b", repeat: true, reason: "repeatDue" },
     ]);
   });
@@ -129,29 +129,29 @@ describe("planQueue", () => {
 
   it("picks new tasks at the student's level", () => {
     const levels = [
-      candidate("d1", 1, true),
+      candidate("d1", 1),
       candidate("d2", 2),
       candidate("d3", 3),
       candidate("d4", 4),
     ];
-    const ids = (ability: number) =>
+    const ids = (alpha: number) =>
       planQueue({
         pool: levels,
-        learningAt: constant(learningFor(ability)),
+        learningAt: constant(learningFor(alpha, levels)),
         touches: [],
         statuses: new Map(),
         now,
         size: 2,
       }).upcoming.map((p) => p.id);
     expect(ids(-1.5)).toEqual(["d1", "d2"]);
-    expect(ids(0.8)).toEqual(["d3", "d4"]);
+    expect(ids(2)).toEqual(["d3", "d4"]);
   });
 
   it("doesn't hold a stretch back for a due task outside the pool", () => {
     const queue = planQueue({
       pool: [candidate("hard", 3)],
       learningAt: constant(
-        learningFor(abilityAt(1), [], {
+        learningFor(alphaAt(1), [candidate("hard", 3)], {
           hard: history({ difficulty: 3 }),
           unreleased: history({ difficulty: 1 }),
         }),
@@ -377,7 +377,7 @@ describe("planQueue", () => {
     ];
     const answered = now - 5 * minuteMs;
     const timeline = (moment: number) =>
-      moment <= answered ? learningFor(-1.5) : learningFor(0.9);
+      learningFor(moment <= answered ? -1.5 : 2.5, wide);
     const base = {
       pool: wide,
       learningAt: timeline,
@@ -397,7 +397,7 @@ describe("planQueue", () => {
       const fresh = planQueue({
         ...base,
         touches: [],
-        learningAt: constant(learningFor(0.9)),
+        learningAt: constant(learningFor(2.5, wide)),
         current: "now",
       });
       expect(after.upcoming).toEqual(shown.upcoming);

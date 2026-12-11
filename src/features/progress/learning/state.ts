@@ -1,11 +1,11 @@
+import type { Knowledge } from "./knowledge/knowledge";
 import type { TopicStatus } from "./status/topic-status";
 import type { Difficulty, TryResult } from "./types";
 
 export interface TopicLearning {
   status: TopicStatus;
-  ability: number;
   tasksToday: number;
-  failStreak: number;
+  level: Difficulty;
 }
 
 export interface TaskHistory {
@@ -21,4 +21,6 @@ export interface TaskHistory {
 export interface Learning {
   topics: Map<string, TopicLearning>;
   tasks: Map<string, TaskHistory>;
+  knowledge: Knowledge;
+  readiness: number;
 }

@@ -2,111 +2,50 @@ import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
 import { defaultPolicy } from "../../policy";
 import type { TaskHistory } from "../../state";
-import { obs, start } from "../../status/observations.fixture";
-import { candidate, history, learningAt, logit } from "../learning.fixture";
-import { examTask } from "./exam-task";
-import { hardNeeded } from "./hard-needed";
-import { levelFit } from "./level-fit";
-import { newType } from "./new-type";
+import { candidate, history, learningAt, start } from "../learning.fixture";
+import { examGain } from "./exam-gain";
 import { repeatDue } from "./repeat-due";
 
-const context = (
-  ability: number,
-  observations = [obs("clean", {})],
-  policy = defaultPolicy,
-) => ({
-  learning: learningAt(ability, observations),
+const easy = candidate("easy", 1);
+
+const hard = candidate("hard", 3, "graph");
+
+const pool = [easy, hard];
+
+const context = (alpha: number, tasks: Record<string, TaskHistory> = {}) => ({
+  learning: learningAt(alpha, pool, tasks),
   candidates: [],
   picked: [],
-  policy,
+  policy: defaultPolicy,
   now: start,
 });
 
-describe("levelFit", () => {
-  it("fits best where the chance is the target", () => {
-    expect(levelFit.score(candidate("t", 3), context(logit(0.7)))).toBeCloseTo(
-      1,
+describe("examGain", () => {
+  it("prefers the task a student is likely to solve, but not surely", () => {
+    const weak = context(-1.5);
+    expect(examGain.score(easy, weak)).toBeGreaterThan(
+      examGain.score(hard, weak),
     );
-    expect(levelFit.score(candidate("t", 3), context(0))).toBeCloseTo(
-      1 - 0.2 / 0.7,
-    );
-  });
-
-  it("prefers easier tasks for a weaker student", () => {
-    const weak = context(-1);
-    expect(levelFit.score(candidate("t", 1), weak)).toBeGreaterThan(
-      levelFit.score(candidate("t", 3), weak),
+    const strong = context(1.5);
+    expect(examGain.score(hard, strong)).toBeGreaterThan(
+      examGain.score(easy, strong),
     );
   });
 
-  it("aims at the target chance of the policy it is given", () => {
-    const policy = { ...defaultPolicy, targetChance: 0.5 };
+  it("gives a due repeat a bonus", () => {
     expect(
-      levelFit.score(candidate("t", 3), context(0, undefined, policy)),
-    ).toBeCloseTo(1);
+      examGain.score(easy, context(0, { easy: history({ difficulty: 1 }) })),
+    ).toBeCloseTo(1.15 * examGain.score(easy, context(0)));
   });
 
-  it("scores nothing for a topic it has no state for", () => {
-    expect(
-      levelFit.score({ ...candidate("t", 3), topic: "astrology" }, context(0)),
-    ).toBe(0);
-  });
-});
-
-describe("hardNeeded", () => {
-  it("boosts hard tasks while clean hard results are missing", () => {
-    expect(hardNeeded.score(candidate("t", 3), context(0))).toBe(1);
-    expect(hardNeeded.score(candidate("t", 4), context(0))).toBe(1);
-    expect(hardNeeded.score(candidate("t", 2), context(0))).toBe(0);
-  });
-
-  it("waits until the chance on d3 reaches the threshold", () => {
-    expect(hardNeeded.score(candidate("t", 3), context(logit(0.4)))).toBe(1);
-    expect(hardNeeded.score(candidate("t", 3), context(logit(0.39)))).toBe(0);
-  });
-
-  it("stops once the window has enough clean hard results", () => {
-    const hard = [0, 1, 2].map((hours) => obs("clean", { hours }));
-    expect(hardNeeded.score(candidate("t", 3), context(0, hard))).toBe(0);
-  });
-});
-
-describe("examTask", () => {
-  it("scores real exam tasks", () => {
-    expect(examTask.score(candidate("t", 2, true), context(0))).toBe(1);
-    expect(examTask.score(candidate("t", 2), context(0))).toBe(0);
-  });
-});
-
-describe("newType", () => {
-  const ofType = (type: string) => ({ ...candidate("t", 3), type });
-  const window = [
-    obs("clean", { type: "substitution" }),
-    obs("helped", { hours: 1, type: "graph" }),
-  ];
-
-  it("scores a type without a clean result in the topic's window", () => {
-    expect(newType.score(ofType("graph"), context(0, window))).toBe(1);
-    expect(newType.score(ofType("bases"), context(0, window))).toBe(1);
-    expect(newType.score(ofType("substitution"), context(0, window))).toBe(0);
-  });
-
-  it("scores nothing for a topic it has no state for", () => {
-    expect(
-      newType.score({ ...ofType("graph"), topic: "astrology" }, context(0)),
-    ).toBe(0);
+  it("scores nothing for a task outside the exam", () => {
+    expect(examGain.score(candidate("other", 2), context(0))).toBe(0);
   });
 });
 
 describe("repeatDue", () => {
   const scoreOf = (over: Partial<TaskHistory>, taskId = "t") =>
-    repeatDue.score(candidate(taskId, 2), {
-      learning: learningAt(0, [], { t: history(over) }),
-      candidates: [],
-      picked: [],
-      policy: defaultPolicy,
-      now: start,
-    });
+    repeatDue.score(candidate(taskId, 2), context(0, { t: history(over) }));
 
   it("scores a due task by the result of its last try", () => {
     expect(
