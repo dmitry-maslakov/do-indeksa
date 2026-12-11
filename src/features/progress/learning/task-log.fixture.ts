@@ -18,6 +18,7 @@ export const submit = (
   keyRev = "k1",
 ): LoggedSubmit => ({
   at: at(minutes),
+  kind: "first",
   outcomes,
   correct: outcomes.every((o) => o === "right"),
   difficulty: 3,
@@ -37,7 +38,7 @@ export const stored = (
 export const reveal = (
   minutes: number,
   part: LoggedReveal["part"],
-): LoggedReveal => ({ at: at(minutes), part });
+): LoggedReveal => ({ at: at(minutes), kind: "first", part });
 
 export const taskLog = <S extends LoggedSubmit = LoggedSubmit>(
   over: Partial<TaskLog<S>>,

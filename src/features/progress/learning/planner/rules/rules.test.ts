@@ -2,13 +2,18 @@ import { describe, expect, it } from "vitest";
 import { dayMs, hourMs } from "@/lib/dates";
 import { defaultPolicy } from "../../policy";
 import type { TaskHistory } from "../../state";
-import { start as now } from "../../status/observations.fixture";
 import type { Candidate } from "../contracts";
-import { abilityAt, candidate, history, learningAt } from "../learning.fixture";
+import {
+  alphaAt,
+  candidate,
+  history,
+  learningAt,
+  start as now,
+} from "../learning.fixture";
 import { maxRepeats } from "./max-repeats";
 import { repeatLevelCap } from "./repeat-level-cap";
 
-const levelOne = abilityAt(1);
+const levelOne = alphaAt(1);
 
 const unpicked = (tasks: Record<string, TaskHistory>, picked: Candidate[]) =>
   Object.entries(tasks)

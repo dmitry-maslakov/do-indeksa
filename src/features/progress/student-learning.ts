@@ -1,6 +1,5 @@
 import "server-only";
 import { cache } from "react";
-import { examOf } from "@/features/catalog/exams";
 import { getActivity, getTaskLogs } from "./attempt-log";
 import { learningAsOf } from "./learning/build-learning";
 import type { Learning } from "./learning/state";
@@ -19,12 +18,5 @@ export async function getLearning(
   examId: string,
 ): Promise<Learning> {
   const { now, learningAt } = await getTimeline(profileId, examId);
-  const learning = learningAt(now);
-  const { topics } = examOf(examId);
-  return {
-    ...learning,
-    topics: new Map(
-      [...learning.topics].filter(([topic]) => topics.includes(topic)),
-    ),
-  };
+  return learningAt(now);
 }

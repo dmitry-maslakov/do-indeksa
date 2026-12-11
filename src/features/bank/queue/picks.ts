@@ -1,5 +1,6 @@
-import { uniq } from "es-toolkit";
+import { uniq, uniqBy } from "es-toolkit";
 import { isPractice } from "@/db/columns";
+import { groupOf } from "@/features/progress/learning/knowledge/task-value";
 import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { plan } from "@/features/progress/learning/planner/plan";
 import { rules } from "@/features/progress/learning/planner/rules/rules";
@@ -45,7 +46,13 @@ function pickNext(
 ): Pick | null {
   const open = pool.filter((t) => !taken.has(t.taskId));
   const due = (t: Candidate) => isDue(learning.tasks.get(t.taskId), now);
-  const candidates = open.filter((t) => !seen.has(t.taskId) || due(t));
+  const fresh = new Set(
+    uniqBy(
+      open.filter((t) => !seen.has(t.taskId)),
+      (t) => groupOf(learning.knowledge, t.taskId),
+    ),
+  );
+  const candidates = open.filter((t) => fresh.has(t) || due(t));
   const [planned] = plan(candidates, learning, signals, 1, {
     now,
     picked,

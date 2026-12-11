@@ -3,9 +3,9 @@ import {
   candidate,
   history,
   learningAt as learningFixture,
+  start as now,
 } from "@/features/progress/learning/planner/learning.fixture";
 import type { Learning, TaskHistory } from "@/features/progress/learning/state";
-import { start as now } from "@/features/progress/learning/status/observations.fixture";
 import type { Answered, Touch } from "@/features/progress/status";
 import { dayMs, minuteMs, secondMs } from "@/lib/dates";
 import { planQueue } from "./picks";
@@ -35,7 +35,7 @@ function student(seed: number, poolSize: number) {
   const random = generator(seed);
   const names = Array.from({ length: poolSize }, (_, i) => `t${i}`);
   const tasks = names.map((id, i) =>
-    candidate(id, ((i % 4) + 1) as 1 | 2 | 3 | 4, i % 5 === 0),
+    candidate(id, ((i % 4) + 1) as 1 | 2 | 3 | 4, `type${i % 3}`),
   );
   const answers: Answer[] = [];
   const touches: Touch[] = [];
@@ -50,7 +50,7 @@ function student(seed: number, poolSize: number) {
         lastTryAt: a.at,
       });
     const right = known.filter((a) => a.correct).length;
-    return learningFixture(-1.5 + 0.25 * right, [], tries);
+    return learningFixture(-1.5 + 0.25 * right, tasks, tries);
   };
   const answer = (taskId: string, when: number) => {
     const correct = random.next() < 0.55;

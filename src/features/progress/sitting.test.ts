@@ -29,7 +29,9 @@ beforeEach(() => {
 
 describe("getSittingState", () => {
   const opened = (agoMs: number) => [
-    log("a", { reveals: [{ at: Date.now() - agoMs, part: "answer" }] }),
+    log("a", {
+      reveals: [{ at: Date.now() - agoMs, kind: "first", part: "answer" }],
+    }),
   ];
 
   it("is closed by a result opened within the hour", async () => {

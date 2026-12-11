@@ -1,5 +1,5 @@
-import { resultOf, type SittingResult, sittings } from "../observation";
 import { defaultPolicy, type LearningPolicy } from "../policy";
+import { resultOf, type SittingResult, sittings } from "../sittings";
 import type { TaskLog, Try, TryResult } from "../types";
 import { isSolved } from "./schedule";
 

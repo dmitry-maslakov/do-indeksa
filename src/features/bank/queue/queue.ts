@@ -2,12 +2,7 @@ import "server-only";
 import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
 import type { ExamSource } from "@/features/catalog/source";
-import {
-  bankOf,
-  getTask,
-  isOwnPaper,
-  sourceIn,
-} from "@/features/catalog/tasks";
+import { bankOf, getTask, sourceIn } from "@/features/catalog/tasks";
 import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { difficultyOf } from "@/features/progress/learning/types";
 import {
@@ -69,7 +64,7 @@ interface PoolInput {
 const topicIds = (examId: string, topic: string) =>
   bankOf(examId).idsByTopic.get(topic) ?? [];
 
-const poolOf = (examId: string, ids: string[]) =>
+const poolOf = (ids: string[]) =>
   ids.flatMap((id): Candidate[] => {
     const task = getTask(id);
     if (!task) return [];
@@ -79,7 +74,6 @@ const poolOf = (examId: string, ids: string[]) =>
         topic: task.topic,
         type: task.type,
         difficulty: difficultyOf(task.difficulty),
-        exam: isOwnPaper(examId, task),
       },
     ];
   });
@@ -92,7 +86,7 @@ async function plan({ topic, profileId, examId, current }: PoolInput) {
     getTimeline(profileId, examId),
   ]);
   const queue = planQueue({
-    pool: poolOf(examId, ids),
+    pool: poolOf(ids),
     learningAt,
     ...touched,
     now,
@@ -135,7 +129,7 @@ export async function nextTasks(
       const own = new Set(ids);
       const mine = touches.filter((t) => own.has(t.taskId));
       const { upcoming } = planQueue({
-        pool: poolOf(examId, ids),
+        pool: poolOf(ids),
         learningAt,
         touches: mine,
         statuses,
@@ -154,14 +148,14 @@ export async function similarTask(
   id: string,
 ) {
   const task = getTask(id);
-  const shown = task && poolOf(examId, [id])[0];
+  const shown = task && poolOf([id])[0];
   if (!task || !shown) return undefined;
   const ids = topicIds(examId, task.topic);
   const [touched, { now, learningAt }] = await Promise.all([
     getTouched(profileId, ids),
     getTimeline(profileId, examId),
   ]);
-  const pool = similarPool(shown, poolOf(examId, ids), touched.statuses);
+  const pool = similarPool(shown, poolOf(ids), touched.statuses);
   const { upcoming } = planQueue({
     pool,
     learningAt,

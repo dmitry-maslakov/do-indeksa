@@ -1,17 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { defaultPolicy } from "../policy";
-import { start as now } from "../status/observations.fixture";
 import type { Rule, Signal } from "./contracts";
-import { candidate, learningAt, learningOf } from "./learning.fixture";
-import { plan, signalled } from "./plan";
+import { candidate, learningAt, start as now } from "./learning.fixture";
+import { plan } from "./plan";
 import { signals } from "./signals/signals";
-import { topicSignals } from "./topic-signals/topic-signals";
-
-const learning = learningAt(0);
 
 const easy = candidate("easy", 1);
 const medium = candidate("medium", 2);
 const hard = candidate("hard", 3);
+
+const learning = learningAt(0, [easy, medium, hard]);
 
 const prefers = (name: Signal["name"], taskIds: string[]): Signal => ({
   name,
@@ -19,7 +17,7 @@ const prefers = (name: Signal["name"], taskIds: string[]): Signal => ({
 });
 
 const varied: Signal = {
-  name: "levelFit",
+  name: "examGain",
   score: ({ difficulty }, { picked }) =>
     picked.at(-1)?.difficulty === difficulty ? 0 : 1,
 };
@@ -30,34 +28,28 @@ describe("plan", () => {
       [easy, medium, hard],
       learning,
       [
-        prefers("levelFit", ["easy", "medium"]),
-        prefers("hardNeeded", ["medium"]),
-        prefers("examTask", ["hard"]),
+        prefers("examGain", ["easy", "medium"]),
+        prefers("repeatDue", ["medium"]),
       ],
       2,
       {
         now,
         policy: {
           ...defaultPolicy,
-          signalWeights: {
-            ...defaultPolicy.signalWeights,
-            levelFit: 0.4,
-            hardNeeded: 0.5,
-            examTask: 0.1,
-          },
+          signalWeights: { examGain: 0.4, repeatDue: 0.5 },
         },
       },
     );
     expect(picks).toEqual([
-      { candidate: medium, reason: "hardNeeded" },
-      { candidate: easy, reason: "levelFit" },
+      { candidate: medium, reason: "repeatDue" },
+      { candidate: easy, reason: "examGain" },
     ]);
   });
 
   it("keeps the candidate order on a tie", () => {
     expect(
-      plan([easy, medium], learning, [prefers("levelFit", [])], 1, { now }),
-    ).toEqual([{ candidate: easy, reason: "levelFit" }]);
+      plan([easy, medium], learning, [prefers("examGain", [])], 1, { now }),
+    ).toEqual([{ candidate: easy, reason: "examGain" }]);
   });
 
   it("picks nothing without signals", () => {
@@ -76,7 +68,7 @@ describe("plan", () => {
         now,
         picked: [candidate("before", 1)],
       }),
-    ).toEqual([{ candidate: medium, reason: "levelFit" }]);
+    ).toEqual([{ candidate: medium, reason: "examGain" }]);
   });
 
   it("leaves out what a rule vetoes, given the picks so far", () => {
@@ -89,7 +81,7 @@ describe("plan", () => {
       plan(
         [easy, again, medium],
         learning,
-        [prefers("levelFit", ["easy", "again"])],
+        [prefers("examGain", ["easy", "again"])],
         3,
         { now, rules: [oncePerLevel] },
       ).map((p) => p.candidate.taskId),
@@ -106,38 +98,13 @@ describe("plan", () => {
     expect(plan([easy], learning, signals, 0, { now })).toEqual([]);
   });
 
-  it("nudges toward d3 for a student who can take it", () => {
-    expect(plan([medium, hard], learning, signals, 1, { now })).toEqual([
-      { candidate: hard, reason: "levelFit" },
+  it("nudges toward harder tasks for a student who can take them", () => {
+    const pool = [medium, hard];
+    expect(plan(pool, learningAt(1.5, pool), signals, 1, { now })).toEqual([
+      { candidate: hard, reason: "examGain" },
     ]);
-    expect(plan([medium, hard], learningAt(-0.5), signals, 1, { now })).toEqual(
-      [{ candidate: medium, reason: "levelFit" }],
-    );
-  });
-
-  it("plans over topic candidates as well", () => {
-    const topics = learningOf({ a: {}, b: { state: "review" } });
-    expect(
-      plan([{ topic: "a" }, { topic: "b" }], topics, topicSignals, 2, { now }),
-    ).toEqual([
-      { candidate: { topic: "b" }, reason: "review" },
-      { candidate: { topic: "a" }, reason: "startNext" },
+    expect(plan(pool, learningAt(-1, pool), signals, 1, { now })).toEqual([
+      { candidate: medium, reason: "examGain" },
     ]);
-  });
-});
-
-describe("signalled", () => {
-  it("keeps the candidates some signal scores", () => {
-    expect(
-      signalled(
-        [easy, medium, hard],
-        learning,
-        [prefers("levelFit", ["medium"]), prefers("examTask", ["hard"])],
-        { now },
-      ),
-    ).toEqual([medium, hard]);
-    expect(
-      signalled([easy], learning, [prefers("levelFit", [])], { now }),
-    ).toEqual([]);
   });
 });

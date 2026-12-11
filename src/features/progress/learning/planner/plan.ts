@@ -1,32 +1,38 @@
 import { maxBy, sumBy } from "es-toolkit";
-import { defaultPolicy, type LearningPolicy, type SignalName } from "../policy";
+import { defaultPolicy, type LearningPolicy } from "../policy";
 import type { Learning } from "../state";
-import type { Decision, PlanContext, Rule, Signal } from "./contracts";
+import type {
+  Candidate,
+  Decision,
+  PlanContext,
+  Rule,
+  Signal,
+} from "./contracts";
 
-interface PlanOptions<C> {
+interface PlanOptions {
   now: number;
-  picked?: C[];
-  rules?: Rule<C>[];
+  picked?: Candidate[];
+  rules?: Rule[];
   policy?: LearningPolicy;
 }
 
-const contributions = <C, N extends SignalName>(
-  candidate: C,
-  context: PlanContext<C>,
-  signals: Signal<C, N>[],
+const contributions = (
+  candidate: Candidate,
+  context: PlanContext,
+  signals: Signal[],
 ) =>
   signals.map(({ name, score }) => ({
     name,
     value: context.policy.signalWeights[name] * score(candidate, context),
   }));
 
-export function plan<C, N extends SignalName>(
-  candidates: C[],
+export function plan(
+  candidates: Candidate[],
   learning: Learning,
-  signals: Signal<C, N>[],
+  signals: Signal[],
   size: number,
-  { now, picked = [], rules = [], policy = defaultPolicy }: PlanOptions<C>,
-): Decision<C, N>[] {
+  { now, picked = [], rules = [], policy = defaultPolicy }: PlanOptions,
+): Decision[] {
   if (size <= 0) return [];
   const context = { learning, candidates, picked, policy, now };
   const best = maxBy(
@@ -51,17 +57,3 @@ export function plan<C, N extends SignalName>(
     ),
   ];
 }
-
-export const signalled = <C, N extends SignalName>(
-  candidates: C[],
-  learning: Learning,
-  signals: Signal<C, N>[],
-  { now, policy = defaultPolicy }: Pick<PlanOptions<C>, "now" | "policy">,
-) =>
-  candidates.filter((candidate) =>
-    contributions(
-      candidate,
-      { learning, candidates, picked: [], policy, now },
-      signals,
-    ).some((p) => p.value > 0),
-  );

@@ -9,7 +9,7 @@ const log = taskLog({
 });
 
 const evidence = {
-  logs: { firstAttempts: [log], taskLogs: [log] },
+  logs: [log],
   activity: [0, days(2)].map((minutes) => ({
     taskId: "log-001",
     topic: "logarithms",
@@ -22,6 +22,8 @@ const now = logStart + 3 * dayMs;
 
 describe("learningAsOf", () => {
   const learningAt = learningAsOf("ftn-p1", evidence, now);
+  const chance = (moment: number) =>
+    learningAt(moment).topics.get("logarithms")?.status.fill;
 
   it("folds the log up to the moment", () => {
     const earlier = learningAt(logStart + dayMs);
@@ -30,7 +32,8 @@ describe("learningAsOf", () => {
       tries: 1,
       lastTryAt: at(0),
     });
-    expect(earlier.topics.get("logarithms")?.status.lastAt).toBe(at(0));
+    expect(earlier.topics.get("logarithms")?.status.state).toBe("warming");
+    expect(chance(logStart + dayMs)).toBeLessThan(chance(at(0)) ?? 0);
   });
 
   it("uses everything logged by the present", () => {
@@ -39,10 +42,13 @@ describe("learningAsOf", () => {
       lastResult: "clean",
       tries: 2,
     });
-    expect(present.topics.get("logarithms")?.status.lastAt).toBe(at(days(2)));
+    expect(chance(now)).toBeGreaterThan(chance(logStart + dayMs) ?? 1);
+    expect(present.readiness).toBeGreaterThan(0);
   });
 
   it("leaves out what is logged at the moment itself", () => {
-    expect(learningAt(at(0)).tasks.size).toBe(0);
+    const untouched = learningAt(at(0));
+    expect(untouched.tasks.size).toBe(0);
+    expect(untouched.topics.get("logarithms")?.status.state).toBe("notStarted");
   });
 });

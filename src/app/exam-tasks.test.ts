@@ -89,7 +89,7 @@ vi.mock("content-collections", async (importOriginal) => {
 });
 
 vi.mock("@/features/progress/attempt-log", () => ({
-  getTaskLogs: async () => ({ firstAttempts: [], taskLogs: [] }),
+  getTaskLogs: async () => [],
   getActivity: async () => [],
 }));
 

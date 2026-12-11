@@ -32,10 +32,7 @@ const studied = taskLog({
 });
 
 const learningWith = (profileId: string, taskLogs: TaskLog[]) => {
-  vi.mocked(getTaskLogs).mockResolvedValue({
-    firstAttempts: [first],
-    taskLogs,
-  });
+  vi.mocked(getTaskLogs).mockResolvedValue(taskLogs);
   return getLearning(profileId, "ftn-p1");
 };
 
@@ -49,10 +46,12 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("getLearning", () => {
-  it("schedules a repeat without changing the ability or the status", async () => {
+  it("schedules a repeat and learns from it", async () => {
     const once = await learningWith("once", [first]);
     const twice = await learningWith("twice", [repeated, tested]);
-    expect(twice.topics).toEqual(once.topics);
+    const fill = (learning: typeof once) =>
+      learning.topics.get("logarithms")?.status.fill ?? 0;
+    expect(fill(twice)).toBeGreaterThan(fill(once));
     expect(twice.tasks.get("log-002")).toMatchObject({ lastResult: "clean" });
     expect(once.tasks.get("log-001")).toMatchObject({
       lastResult: "wrong",

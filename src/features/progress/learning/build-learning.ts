@@ -1,20 +1,44 @@
+import type { Task } from "content-collections";
 import { memoize } from "es-toolkit";
-import { bankTopicsOf } from "@/features/catalog/exams";
+import { examDates, examOf, officialPapers } from "@/features/catalog/exams";
 import { bankOf } from "@/features/catalog/tasks";
-import { topicAbilities } from "./ability/starting";
-import { observe } from "./observation";
+import { readinessOf } from "./knowledge/estimates";
+import { eventsOf } from "./knowledge/events";
+import { knowledgeOf } from "./knowledge/observe";
+import { examProfile } from "./knowledge/profile";
+import { levelOf } from "./knowledge/task-value";
+import { defaultPolicy } from "./policy";
 import { taskHistory } from "./repeats/history";
-import { failStreak, lastActivityAt, tasksToday } from "./rhythm";
+import { tasksToday } from "./rhythm";
 import type { Learning } from "./state";
 import { topicStatus } from "./status/topic-status";
-import type { TaskActivity, TaskLog, TaskLogs } from "./types";
+import type { TaskActivity, TaskLog } from "./types";
 
 interface Evidence {
-  logs: TaskLogs;
+  logs: TaskLog[];
   activity: TaskActivity[];
 }
 
-const logsBefore = (logs: TaskLog[], at: number) =>
+const bankTask = (task: Task) => ({
+  id: task.id,
+  topic: task.topic,
+  type: task.type,
+  difficulty: task.difficulty,
+  options: task.choice?.options.length ?? 0,
+  many: task.choice?.many ?? false,
+  parts: task.check.length,
+});
+
+const profileOf = memoize((examId: string) =>
+  examProfile({
+    topics: examOf(examId).topics,
+    tasks: bankOf(examId).tasks.map(bankTask),
+    papers: officialPapers(examId),
+    dates: examDates(examId),
+  }),
+);
+
+const before = (logs: TaskLog[], at: number) =>
   logs.map((log) => ({
     ...log,
     submits: log.submits.filter((s) => s.at < at),
@@ -22,53 +46,49 @@ const logsBefore = (logs: TaskLog[], at: number) =>
     skips: log.skips.filter((skipped) => skipped < at),
   }));
 
-const evidenceBefore = (
-  { logs, activity }: Evidence,
-  at: number,
-): Evidence => ({
-  logs: {
-    firstAttempts: logsBefore(logs.firstAttempts, at),
-    taskLogs: logsBefore(logs.taskLogs, at),
-  },
-  activity: activity.filter((a) => a.at < at),
-});
-
 function buildLearning(
   examId: string,
   { logs, activity }: Evidence,
   now: number,
 ): Learning {
-  const activityOf = Map.groupBy(activity, (a) => a.topic);
-  const observations = Map.groupBy(
-    logs.firstAttempts.flatMap((attempt) => observe(attempt, now) ?? []),
-    (o) => o.topic,
+  const knowledge = knowledgeOf(
+    profileOf(examId),
+    eventsOf(logs, defaultPolicy.attemptGapMs),
   );
-  const { typesByTopic } = bankOf(examId);
-  const abilities = topicAbilities(bankTopicsOf(examId), observations);
-  const topics = [...abilities].map(([topic, ability]) => {
-    const mine = observations.get(topic) ?? [];
-    const done = activityOf.get(topic) ?? [];
-    const typeCount = typesByTopic.get(topic)?.length ?? 0;
-    return [
-      topic,
-      {
-        status: topicStatus(mine, typeCount, lastActivityAt(done), now),
-        ability,
-        tasksToday: tasksToday(done, now),
-        failStreak: failStreak(mine),
-      },
-    ] as const;
-  });
-  const tasks = logs.taskLogs.flatMap((log) => {
+  const activityOf = Map.groupBy(activity, (a) => a.topic);
+  const topics = [...knowledge.topics.keys()].map(
+    (topic) =>
+      [
+        topic,
+        {
+          status: topicStatus(knowledge, topic, now),
+          tasksToday: tasksToday(activityOf.get(topic) ?? [], now),
+          level: levelOf(knowledge, topic, now),
+        },
+      ] as const,
+  );
+  const tasks = logs.flatMap((log) => {
     const history = taskHistory(log, now);
     return history ? [[log.taskId, history] as const] : [];
   });
-  return { topics: new Map(topics), tasks: new Map(tasks) };
+  return {
+    topics: new Map(topics),
+    tasks: new Map(tasks),
+    knowledge,
+    readiness: readinessOf(knowledge, now),
+  };
 }
 
 export const learningAsOf = (examId: string, evidence: Evidence, now: number) =>
   memoize((moment: number) =>
     moment < now
-      ? buildLearning(examId, evidenceBefore(evidence, moment), moment)
+      ? buildLearning(
+          examId,
+          {
+            logs: before(evidence.logs, moment),
+            activity: evidence.activity.filter((a) => a.at < moment),
+          },
+          moment,
+        )
       : buildLearning(examId, evidence, now),
   );

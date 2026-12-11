@@ -1,27 +1,19 @@
 import { dayMs } from "@/lib/dates";
-import { defaultPolicy } from "../policy";
-import type { Learning, TaskHistory, TopicLearning } from "../state";
-import { start } from "../status/observations.fixture";
-import { type TopicState, topicStatus } from "../status/topic-status";
-import type { Difficulty, Observation } from "../types";
+import { slip } from "../knowledge/estimates";
+import { initialKnowledge } from "../knowledge/knowledge";
+import { examProfile, labelDeltas } from "../knowledge/profile";
+import { levelOf, targetOf } from "../knowledge/task-value";
+import type { Learning, TaskHistory } from "../state";
+import type { Difficulty } from "../types";
 import type { Candidate } from "./contracts";
 
-export const logit = (p: number) => Math.log(p / (1 - p));
-
-export const abilityAt = (level: Difficulty, policy = defaultPolicy) =>
-  policy.anchors[level] + logit(policy.targetChance);
+export const start = Date.parse("2026-10-01T09:00:00Z");
 
 export const candidate = (
   taskId: string,
   difficulty: Difficulty,
-  exam = false,
-): Candidate => ({
-  taskId,
-  topic: "logarithms",
-  type: "substitution",
-  difficulty,
-  exam,
-});
+  type = "substitution",
+): Candidate => ({ taskId, topic: "logarithms", type, difficulty });
 
 export const history = (over: Partial<TaskHistory> = {}): TaskHistory => ({
   topic: "logarithms",
@@ -34,52 +26,51 @@ export const history = (over: Partial<TaskHistory> = {}): TaskHistory => ({
   ...over,
 });
 
-export const learningAt = (
-  ability: number,
-  observations: Observation[] = [],
+export const knowledgeFor = (pool: Candidate[], alpha = 0) => {
+  const knowledge = initialKnowledge(
+    examProfile({
+      topics: ["logarithms"],
+      tasks: pool.map((c) => ({
+        id: c.taskId,
+        topic: c.topic,
+        type: c.type,
+        difficulty: c.difficulty,
+        options: 0,
+        many: false,
+        parts: 1,
+      })),
+      papers: [],
+      dates: [],
+    }),
+  );
+  knowledge.alpha.value = alpha;
+  return knowledge;
+};
+
+export const alphaAt = (level: Difficulty) => {
+  const target = targetOf(knowledgeFor([])) / (1 - slip);
+  return labelDeltas[level] + Math.log(target / (1 - target));
+};
+
+export function learningAt(
+  alpha: number,
+  pool: Candidate[] = [],
   tasks: Record<string, TaskHistory> = {},
-): Learning => ({
-  topics: new Map([
-    [
-      "logarithms",
-      {
-        status: topicStatus(
-          observations,
-          1,
-          observations.at(-1)?.at ?? null,
-          start,
-        ),
-        ability,
-        tasksToday: 0,
-        failStreak: 0,
-      },
-    ],
-  ]),
-  tasks: new Map(Object.entries(tasks)),
-});
-
-interface TopicSetup extends Partial<Omit<TopicLearning, "status">> {
-  state?: TopicState;
-  almost?: boolean;
-  lastAt?: number | null;
+): Learning {
+  const knowledge = knowledgeFor(pool, alpha);
+  return {
+    topics: new Map([
+      [
+        "logarithms",
+        {
+          status: { state: "inProgress", fill: 0, almost: false },
+          tasksToday: 0,
+          level: levelOf(knowledge, "logarithms", start),
+        },
+      ],
+    ]),
+    tasks: new Map(Object.entries(tasks)),
+    knowledge,
+    readiness: 0,
+  };
 }
-
-const topicAt = ({
-  state = "notStarted",
-  almost = false,
-  lastAt = state === "notStarted" ? null : start,
-  ...rest
-}: TopicSetup = {}): TopicLearning => ({
-  status: { state, fill: 0, almost, missing: [], cleanTypes: [], lastAt },
-  ability: 0,
-  tasksToday: 0,
-  failStreak: 0,
-  ...rest,
-});
-
-export const learningOf = (topics: Record<string, TopicSetup>): Learning => ({
-  topics: new Map(
-    Object.entries(topics).map(([topic, setup]) => [topic, topicAt(setup)]),
-  ),
-  tasks: new Map(),
-});
