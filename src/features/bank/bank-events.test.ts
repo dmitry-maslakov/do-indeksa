@@ -8,7 +8,7 @@ const schemaOf = (name: string) =>
 const picked = recommendationOf(
   "rail_upcoming",
   "complex-numbers",
-  { id: "kb-003", repeat: true, reason: "repeatDue" },
+  { id: "kb-003", repeat: true, reason: "repeatDue", chance: 0.71234 },
   2,
 );
 
@@ -21,6 +21,7 @@ describe("bank events", () => {
       algo_version: 5,
       repeat: true,
       reason: "repeatDue",
+      chance: 0.712,
       slot: 2,
     });
   });
@@ -45,6 +46,7 @@ describe("bank events", () => {
     ["another algorithm", { ...picked, algo_version: 2 }],
     ["an unknown reason", { ...picked, reason: "random" }],
     ["no reason", { ...picked, reason: undefined }],
+    ["a chance above one", { ...picked, chance: 1.2 }],
   ])("rejects a recommendation with %s", (_, props) => {
     expect(schemaOf("recommendation_made")?.safeParse(props).success).toBe(
       false,

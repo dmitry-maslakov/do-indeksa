@@ -37,6 +37,7 @@ test("home records the suggestion and the picks a visitor sees", async ({
       algo_version: algoVersion,
       repeat: false,
       reason: "examGain",
+      chance: expect.any(Number),
       slot: 1,
       shown_id: expect.any(String),
     });
@@ -146,6 +147,7 @@ test("the task page records the picks next to a task", async ({ page }) => {
     algo_version: algoVersion,
     repeat: false,
     reason: "examGain",
+    chance: expect.any(Number),
     slot: 1,
     shown_id: expect.any(String),
   };

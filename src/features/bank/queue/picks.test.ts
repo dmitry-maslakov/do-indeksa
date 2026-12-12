@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chanceOf } from "@/features/progress/learning/knowledge/estimates";
 import {
   alphaAt,
   candidate,
@@ -37,6 +38,13 @@ const repeats = (tasks: Record<string, TaskHistory>) =>
 
 const ids = (picks: { id: string }[]) => picks.map((p) => p.id);
 
+const picked = (id: string, repeat: boolean, reason: string) => ({
+  id,
+  repeat,
+  reason,
+  chance: expect.any(Number),
+});
+
 const input = { pool, learningAt: constant(learning), now };
 
 describe("planQueue", () => {
@@ -60,13 +68,13 @@ describe("planQueue", () => {
     });
     expect(queue.visit).toEqual([]);
     expect(queue.upcoming).toEqual([
-      { id: "a", repeat: true, reason: "repeatDue" },
-      { id: "d", repeat: true, reason: "repeatDue" },
-      { id: "e", repeat: false, reason: "examGain" },
-      { id: "f", repeat: false, reason: "examGain" },
-      { id: "g", repeat: false, reason: "examGain" },
-      { id: "h", repeat: false, reason: "examGain" },
-      { id: "b", repeat: true, reason: "repeatDue" },
+      picked("a", true, "repeatDue"),
+      picked("d", true, "repeatDue"),
+      picked("e", false, "examGain"),
+      picked("f", false, "examGain"),
+      picked("g", false, "examGain"),
+      picked("h", false, "examGain"),
+      picked("b", true, "repeatDue"),
     ]);
   });
 
@@ -122,8 +130,8 @@ describe("planQueue", () => {
       size: 2,
     });
     expect(queue.upcoming).toEqual([
-      { id: "a", repeat: true, reason: "repeatDue" },
-      { id: "c", repeat: false, reason: "seen" },
+      picked("a", true, "repeatDue"),
+      picked("c", false, "seen"),
     ]);
   });
 
@@ -145,6 +153,19 @@ describe("planQueue", () => {
       }).upcoming.map((p) => p.id);
     expect(ids(-1.5)).toEqual(["d1", "d2"]);
     expect(ids(2)).toEqual(["d3", "d4"]);
+  });
+
+  it("records the chance of solving each pick the engine expects", () => {
+    const { upcoming } = planQueue({
+      ...input,
+      touches: [],
+      statuses: new Map(),
+      size: 2,
+    });
+    expect(upcoming.map((p) => p.chance)).toEqual(
+      upcoming.map((p) => chanceOf(learning.knowledge, p.id, now)),
+    );
+    expect(upcoming[0]?.chance).toBeGreaterThan(0);
   });
 
   it("doesn't hold a stretch back for a due task outside the pool", () => {
@@ -183,11 +204,7 @@ describe("planQueue", () => {
       current: "h",
       size: 1,
     });
-    expect(queue.upcoming[0]).toEqual({
-      id: "a",
-      repeat: false,
-      reason: "seen",
-    });
+    expect(queue.upcoming[0]).toEqual(picked("a", false, "seen"));
   });
 
   it("picks the same first row whatever the size without a visit", () => {

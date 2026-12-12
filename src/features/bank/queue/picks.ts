@@ -1,5 +1,6 @@
 import { uniq, uniqBy } from "es-toolkit";
 import { isPractice } from "@/db/columns";
+import { chanceOf } from "@/features/progress/learning/knowledge/estimates";
 import { groupOf } from "@/features/progress/learning/knowledge/task-value";
 import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { plan } from "@/features/progress/learning/planner/plan";
@@ -19,6 +20,7 @@ export interface Pick {
   id: string;
   repeat: boolean;
   reason: PickReason;
+  chance: number;
 }
 
 interface Context {
@@ -53,6 +55,12 @@ function pickNext(
     ),
   );
   const candidates = open.filter((t) => fresh.has(t) || due(t));
+  const pickOf = (id: string, repeat: boolean, reason: PickReason) => ({
+    id,
+    repeat,
+    reason,
+    chance: chanceOf(learning.knowledge, id, now),
+  });
   const [planned] = plan(candidates, learning, signals, 1, {
     now,
     picked,
@@ -61,7 +69,7 @@ function pickNext(
   if (planned) {
     const id = planned.candidate.taskId;
     const repeat = isRepeat(id, learning, now);
-    return { id, repeat, reason: repeat ? "repeatDue" : planned.reason };
+    return pickOf(id, repeat, repeat ? "repeatDue" : planned.reason);
   }
   const [oldest] = open
     .filter(
@@ -71,7 +79,7 @@ function pickNext(
         !learning.tasks.has(t.taskId),
     )
     .sort((a, b) => (seen.get(a.taskId) ?? 0) - (seen.get(b.taskId) ?? 0));
-  return oldest ? { id: oldest.taskId, repeat: false, reason: "seen" } : null;
+  return oldest ? pickOf(oldest.taskId, false, "seen") : null;
 }
 
 const seenBefore = (touches: Touch[], moment: number) =>

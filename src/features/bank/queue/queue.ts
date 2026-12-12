@@ -31,6 +31,7 @@ export interface QueueRow {
   before?: Answered;
   repeat?: boolean;
   reason?: PickReason;
+  chance?: number;
 }
 
 export type Before = Answered | "repeat";
@@ -188,6 +189,7 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
       ...r,
       repeat: pick?.repeat ?? queue.repeated.includes(id),
       reason: pick?.reason,
+      chance: pick?.chance,
     }));
   return {
     next: queue.upcoming[0]?.id,

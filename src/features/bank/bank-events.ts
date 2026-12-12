@@ -18,6 +18,7 @@ const recommendationMade = defineEvent("recommendation_made", {
   algo_version: z.literal(algoVersion),
   repeat: z.boolean(),
   reason: z.enum(pickReasons),
+  chance: z.number().min(0).max(1).optional(),
   slot: z.int().min(1).max(20),
   shown_id: z.uuid().optional(),
 });
