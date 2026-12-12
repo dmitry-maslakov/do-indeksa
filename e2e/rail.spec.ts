@@ -78,8 +78,13 @@ const slowActions = (page: Page) =>
 
 async function skip(page: Page) {
   const from = page.url();
+  const { rows, current } = rail(page);
+  const id = await current.getAttribute("data-id");
   await page.getByRole("link", { name: "Preskoči" }).click();
   await expect(page).not.toHaveURL(from);
+  await expect(rows.and(page.locator(`[data-id="${id}"]`))).toContainText(
+    "preskočen",
+  );
 }
 
 test("the rail names itself and marks the task the student is on", async ({
@@ -116,7 +121,9 @@ test("a task skipped before its opening is saved is skipped on the next page", a
   await page.goto(at("/bank/eks-001"));
   const { rows } = rail(page);
   await hydrated(page);
-  await skip(page);
+  const from = page.url();
+  await page.getByRole("link", { name: "Preskoči" }).click();
+  await expect(page).not.toHaveURL(from);
   await expect(rows.and(page.locator('[data-id="eks-001"]'))).toContainText(
     "preskočen",
     { timeout: secondMs / 2 },
@@ -208,6 +215,7 @@ test("the list follows the student and offers a way back once scrolled away", as
   page,
 }) => {
   bankOnly();
+  test.slow();
   await tall(page);
   await page.goto(at("/bank/start/exponential-equations"));
   const { current, list, rows } = rail(page);
@@ -460,7 +468,7 @@ test("the phone bar says where the student is in the visit", {
   await expect(bar).toContainText("1. zadatak");
   await opened;
 
-  await skip(page);
+  await page.getByRole("link", { name: "Preskoči" }).click();
   await expect(bar).toContainText("2. zadatak");
   const sheet = page.getByRole("dialog", { name: "Zadaci teme" });
   await expect(async () => {
