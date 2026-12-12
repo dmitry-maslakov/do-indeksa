@@ -168,6 +168,51 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBeNull();
   });
 
+  const googlebot =
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
+
+  it.each([
+    ["ru-RU,ru;q=0.9", "", "/ftn/p1/bank?topic=", "/ru/ftn/p1/bank?topic="],
+    ["ru", "", "/", "/ru"],
+    ["en-US,en;q=0.9", "", "/ftn/p1", "/en/ftn/p1"],
+    ["ru", "__Host-exam=ftn-p1", "/", "/ru/ftn/p1"],
+    ["sr-RS", "__Host-locale=en", "/ftn/p1/theory", "/en/ftn/p1/theory"],
+  ])(
+    "sends a browser asking for %s with %j from %s to %s",
+    async (language, cookie, path, location) => {
+      const response = await visit(path, {
+        "accept-language": language,
+        cookie,
+      });
+      expect([response.status, response.headers.get("location")]).toEqual([
+        307,
+        `https://doindeksa.rs${location}`,
+      ]);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    },
+  );
+
+  it.each([
+    ["ru", {}, "/ru/ftn/p1"],
+    ["ru", {}, "/en/ftn/p1"],
+    ["ru", { cookie: "__Host-locale=sr-Latn" }, "/ftn/p1"],
+    ["ru", { cookie: "__Host-locale=de" }, "/ru/ftn/p1"],
+    ["hr-HR,hr;q=0.9,en;q=0.8", {}, "/ftn/p1"],
+    ["ru", { "user-agent": googlebot }, "/ftn/p1"],
+    ["ru", {}, "/ftn"],
+    ["ru", {}, "/ftn/programs/ra"],
+    ["ru", { cookie: "__Host-locale=ru" }, "/ftn"],
+  ])(
+    "keeps a browser asking for %s with %j at %s",
+    async (language, headers, path) => {
+      const response = await visit(path, {
+        "accept-language": language,
+        ...headers,
+      });
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
+
   it.each([
     ["/sr-Latn/opengraph-image", false],
     ["/ru/opengraph-image", false],
