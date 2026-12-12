@@ -51,6 +51,7 @@ export interface Knowledge {
   wrongChoices: number;
   failStreak: number;
   successStreak: number;
+  run: { topic: string; fails: number };
   opened: Set<string>;
 }
 
@@ -118,6 +119,7 @@ export function initialKnowledge(profile: ExamProfile): Knowledge {
     wrongChoices: 0,
     failStreak: 0,
     successStreak: 0,
+    run: { topic: "", fails: 0 },
     opened: new Set(),
   };
 }
@@ -183,12 +185,16 @@ export function recordFirst(
   hard: boolean,
   unaided = false,
 ) {
+  if (knowledge.run.topic !== task.topic)
+    knowledge.run = { topic: task.topic, fails: 0 };
   if (!hard || x <= streakBounds.fail) {
     knowledge.failStreak += 1;
     knowledge.successStreak = 0;
+    knowledge.run.fails += 1;
   } else if (x >= streakBounds.success) {
     knowledge.successStreak += 1;
     knowledge.failStreak = 0;
+    knowledge.run.fails = 0;
   }
   const level = knowledge.profile.topics.get(task.topic)?.level ?? 0;
   if (task.difficulty >= level) {
