@@ -31,6 +31,7 @@ export const isPractice = ({ kind }: { kind: SessionKind }) => kind !== "mock";
 export const suggestionReasons = [
   "first",
   "stuck",
+  "change",
   "next",
   "almost",
   "started",

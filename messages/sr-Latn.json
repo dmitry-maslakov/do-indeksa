@@ -298,6 +298,7 @@
     "reason": {
       "first": "Kreni odavde.",
       "stuck": "Ovde je zapelo — bolje sad, dok je sveže.",
+      "change": "U prethodnoj temi je zapelo — promeni temu na kratko, pa se vrati.",
       "next": "Prethodna tema je gotova — ovo je sledeća.",
       "almost": "Još malo i tema je gotova.",
       "started": "Tema je započeta — vredi je završiti pre sledeće.",
