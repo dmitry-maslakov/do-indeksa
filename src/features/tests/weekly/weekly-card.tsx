@@ -35,7 +35,7 @@ function ResultChips({ test }: { test: TestSummary }) {
 }
 
 const actionSlot =
-  "relative mt-1 h-13 w-full rounded-lg @4xl:col-start-3 @4xl:row-span-2 @4xl:row-start-1 @4xl:mt-0 @4xl:h-9";
+  "mt-1 h-13 w-full rounded-lg @4xl:col-start-3 @4xl:row-span-2 @4xl:row-start-1 @4xl:mt-0 @4xl:h-9";
 
 interface CardProps extends WeeklyVariant {
   test?: TestSummary;
@@ -58,8 +58,8 @@ function Card({
 
   return (
     <div className="@container">
-      <section className="relative flex flex-col items-start overflow-hidden rounded-xl bg-lime px-5 py-6 @4xl:grid @4xl:min-h-35 @4xl:content-center @4xl:grid-cols-[auto_1fr_auto] @4xl:items-center @4xl:gap-x-8 @4xl:gap-y-2 @4xl:px-8">
-        <WeeklyWave className="@4xl:w-1/3" />
+      <section className="group relative isolate flex flex-col items-start overflow-hidden rounded-xl bg-lime px-5 py-6 @4xl:grid @4xl:min-h-35 @4xl:content-center @4xl:grid-cols-[auto_1fr_auto] @4xl:items-center @4xl:gap-x-8 @4xl:gap-y-2 @4xl:px-8">
+        <WeeklyWave className="-z-1 @4xl:w-1/3" />
         <h2 className="relative font-semibold text-xl tracking-tight @4xl:col-start-1 @4xl:self-end @4xl:row-start-1">
           {home("weekly")}
         </h2>
@@ -118,7 +118,7 @@ function Card({
             data-intent={test ? undefined : intentOf({ via: "weekly" })}
             className={cn(
               actionSlot,
-              "inline-flex items-center justify-center bg-card px-4 font-semibold text-sm focus-visible:outline-2 focus-visible:outline-ring @4xl:w-auto",
+              "inline-flex items-center justify-center bg-card px-4 font-semibold text-sm transition-colors after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring group-hover:bg-lime-tint @4xl:w-auto",
             )}
           >
             {test ? t("weeklyReview") : home("startWeekly")}
