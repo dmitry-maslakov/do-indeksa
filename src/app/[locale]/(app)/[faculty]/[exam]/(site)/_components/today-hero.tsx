@@ -55,7 +55,8 @@ function Start({ topic, reason, href, recommendation }: Hero) {
       recommendation={recommendation}
       className={buttonVariants({
         variant: "lime",
-        className: "h-12 rounded-xl px-6 font-semibold text-base",
+        className:
+          "h-12 rounded-xl px-6 font-semibold text-base after:absolute after:inset-0 hover:filter-none! group-hover:bg-lime-strong",
       })}
     >
       {reason === "first" || reason === "next"
@@ -80,7 +81,7 @@ export function TodayHero({
           {(hero) => hero && <TopicSketch topic={hero.topic} />}
         </Await>
       </Suspense>
-      <div className="relative xl:max-w-3xl">
+      <div className="group relative xl:max-w-3xl">
         <div className="flex min-h-35 flex-col justify-end md:min-h-49">
           <Suspense fallback={<HeadlineSkeleton />}>
             <Await promise={suggestion}>
@@ -94,7 +95,7 @@ export function TodayHero({
               {(hero) => hero && <Start {...hero} />}
             </Await>
           </Suspense>
-          <TopicMapLink className="text-base text-muted-foreground hover:text-foreground">
+          <TopicMapLink className="relative text-base text-muted-foreground hover:text-foreground">
             {t("otherTopic")}
           </TopicMapLink>
         </div>
