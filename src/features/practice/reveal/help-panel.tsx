@@ -8,6 +8,7 @@ import { MathHtml } from "@/components/math-html";
 import { saveReveal } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { useExamPath } from "@/i18n/navigation";
+import { useExposure } from "@/lib/use-exposure";
 import { blocksOf, cardsOf, type HelpHtml, isHint, offered } from "./help";
 import type { RevealPart } from "./reveals";
 
@@ -63,11 +64,13 @@ function Chip({
   part,
   label,
   count,
+  nudge,
   onClick,
 }: {
   part: RevealPart;
   label: string;
   count?: string;
+  nudge: boolean;
   onClick: () => void;
 }) {
   const Icon = icons[kindOf(part)];
@@ -75,9 +78,18 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-10 items-center gap-2 rounded-full bg-muted px-4 font-medium text-sm outline-none transition-colors hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring"
+      className={cn(
+        "flex h-10 items-center gap-2 rounded-full px-4 font-medium text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+        nudge ? "bg-lime-tint hover:bg-lime" : "bg-muted hover:bg-untouched",
+      )}
     >
-      <Icon aria-hidden className="size-4 text-muted-foreground" />
+      <Icon
+        aria-hidden
+        className={cn(
+          "size-4",
+          nudge ? "text-lime-text" : "text-muted-foreground",
+        )}
+      />
       {label}
       {count && <span className="font-normal text-subtle">{count}</span>}
     </button>
@@ -87,7 +99,7 @@ function Chip({
 export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const t = useTranslations("Solve");
   const exam = useExamPath();
-  const { track, note, opened, correct, open } = useTaskSession();
+  const { track, note, opened, correct, open, stuck } = useTaskSession();
   const choose = (part: RevealPart) => () => {
     if (!isHint(part)) note({ revealed: true });
     track(
@@ -100,6 +112,11 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const hintCount = help.hints.length;
   const cards = cardsOf(opened, answerText);
   const chips = offered({ opened, hintCount, correct });
+  const nudge = stuck && chips[0] === 0;
+  const seen = useExposure(
+    "hint_nudge_shown",
+    nudge ? { task_id: taskId } : undefined,
+  );
 
   return (
     <div className="mt-7 flex flex-col gap-4 border-t pt-4 md:mt-9">
@@ -124,6 +141,11 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
           />
         </Block>
       ))}
+      {nudge && (
+        <p ref={seen} className="text-muted-foreground text-sm">
+          {t("hintNudge")}
+        </p>
+      )}
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {chips.map((part) => (
@@ -136,6 +158,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
                   ? t("hintStep", { next: part + 1, total: hintCount })
                   : undefined
               }
+              nudge={nudge && part === 0}
               onClick={choose(part)}
             />
           ))}

@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { secondMs } from "@/lib/dates";
-import { answer, at, expect, hydrated, test } from "./fixtures";
+import { answer, at, expect, hydrated, seedAttempt, test } from "./fixtures";
 
 const chip = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
@@ -49,6 +49,36 @@ test("the help chips go from the weakest to the strongest", async ({
     "Rezultat",
     "Rešenje",
   ]);
+});
+
+const nudge = (page: Page) =>
+  page.getByText("Zapelo je? Prvi nagoveštaj često pomogne.");
+
+test("three misses in a row point to the first hint until it is opened", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  for (const [i, id] of ["log-001", "kv-002", "trig-001"].entries())
+    await seedAttempt(auth.db, profileId, id, false, 3 - i);
+  await page.goto(at("/bank/eks-001"));
+  await expect(nudge(page)).toBeVisible();
+  await chip(page, "Nagoveštaj 1/2").click();
+  await expect(nudge(page)).toBeHidden();
+  await expect(chip(page, "Nagoveštaj 2/2")).toBeVisible();
+});
+
+test("a right answer ends the pointing to the first hint", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  for (const [i, id] of ["log-001", "kv-002", "trig-001"].entries())
+    await seedAttempt(auth.db, profileId, id, false, 4 - i);
+  await seedAttempt(auth.db, profileId, "log-002", true, 1);
+  await page.goto(at("/bank/eks-001"));
+  await expect(chip(page, "Nagoveštaj 1/2")).toBeVisible();
+  await expect(nudge(page)).toBeHidden();
 });
 
 test("hints are numbered and the cards keep the order they were opened in", async ({

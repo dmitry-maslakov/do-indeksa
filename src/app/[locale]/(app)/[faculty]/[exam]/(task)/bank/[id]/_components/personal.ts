@@ -2,7 +2,7 @@ import "server-only";
 import { loadQueue, nextTasks, topicStart } from "@/features/bank/queue/queue";
 import { recommendationOf } from "@/features/bank/queue/recommendation";
 import { examOf } from "@/features/catalog/exams";
-import { getSolved } from "@/features/progress/progress";
+import { getSolved, getStuck } from "@/features/progress/progress";
 import { getSittingState } from "@/features/progress/sitting";
 import { getSession } from "@/server/auth";
 import { getProfileId } from "@/server/profile";
@@ -39,6 +39,11 @@ export async function loadPersonal({ examId, id, topic }: PersonalInput) {
   };
 }
 
-export async function loadSitting(id: string) {
-  return getSittingState(await getProfileId(), id);
+export async function loadSitting(examId: string, id: string) {
+  const profileId = await getProfileId();
+  const [state, stuck] = await Promise.all([
+    getSittingState(profileId, id),
+    getStuck(profileId, examId),
+  ]);
+  return { state, stuck };
 }

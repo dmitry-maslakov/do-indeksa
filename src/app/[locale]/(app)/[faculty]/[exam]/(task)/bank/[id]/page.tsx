@@ -98,7 +98,7 @@ export default async function SolvePage({
     <TaskSessionProvider key={id} taskId={id}>
       <QueueFeed {...feed} />
       <Suspense>
-        <SittingFeed sitting={loadSitting(id)} />
+        <SittingFeed sitting={loadSitting(examId, id)} />
       </Suspense>
       <PhoneBar
         title={topic}
