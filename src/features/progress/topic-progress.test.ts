@@ -133,14 +133,27 @@ describe("suggest", () => {
     });
   });
 
-  it("leaves the topic of the visit after three wrong answers in a row", () => {
+  it("leaves the topic of the visit after five misses in a row in it", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
     practised(knowledge, "b", { practicedAt: now - hourMs });
-    knowledge.failStreak = 3;
+    knowledge.run = { topic: "b", fails: 4 };
+    expect(suggest(learningOf(knowledge), now)?.topic).toBe("b");
+    knowledge.run = { topic: "b", fails: 5 };
     expect(suggest(learningOf(knowledge), now)).toMatchObject({
       reason: "change",
     });
     expect(suggest(learningOf(knowledge), now)?.topic).not.toBe("b");
+  });
+
+  it("doesn't count misses in the topic the student left", () => {
+    const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
+    practised(knowledge, "b", { practicedAt: now - hourMs });
+    knowledge.failStreak = 8;
+    knowledge.run = { topic: "b", fails: 1 };
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "b",
+      reason: "started",
+    });
   });
 
   it("leaves the topic of the visit once its tasks are worth little", () => {
