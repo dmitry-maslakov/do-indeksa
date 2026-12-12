@@ -1,3 +1,4 @@
+import { round } from "es-toolkit";
 import type { placements } from "@/features/practice/practice-events";
 import { taskSignalNames } from "@/features/progress/learning/policy";
 
@@ -10,7 +11,12 @@ export type PickReason = (typeof pickReasons)[number];
 export const recommendationOf = (
   surface: (typeof placements)[number],
   topic: string,
-  pick?: { id: string; repeat?: boolean; reason?: PickReason },
+  pick?: {
+    id: string;
+    repeat?: boolean;
+    reason?: PickReason;
+    chance?: number;
+  },
   slot = 1,
 ) =>
   pick?.reason
@@ -21,6 +27,7 @@ export const recommendationOf = (
         algo_version: algoVersion,
         repeat: Boolean(pick.repeat),
         reason: pick.reason,
+        chance: pick.chance === undefined ? undefined : round(pick.chance, 3),
         slot,
       }
     : undefined;
