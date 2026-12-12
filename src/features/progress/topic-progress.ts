@@ -25,6 +25,8 @@ const reviewBonus = 1.3;
 
 const stuckAfter = 3;
 
+const leaveAfter = 5;
+
 export const isStuck = ({ failStreak }: Knowledge) => failStreak >= stuckAfter;
 
 const spentShare = 0.25;
@@ -71,7 +73,7 @@ function nextTopic(
   const current = ongoing(knowledge, now);
   const best = bestOf(scores);
   if (current === undefined || best === undefined) return { topic: best };
-  if (isStuck(knowledge))
+  if (knowledge.run.topic === current && knowledge.run.fails >= leaveAfter)
     return { topic: bestOf(scores, current) ?? best, left: true };
   const kept = scores.get(current) ?? 0;
   const keep = kept > 0 && kept >= spentShare * (scores.get(best) ?? 0);
