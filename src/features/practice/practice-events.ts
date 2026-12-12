@@ -170,7 +170,12 @@ export const taskReported = defineEvent("task_reported", {
   message_len: count,
 });
 
-export const clientEvents = [answerInput, taskLeft] as const;
+const hintNudgeShown = defineEvent("hint_nudge_shown", {
+  task_id: text,
+  shown_id: z.uuid().optional(),
+});
+
+export const clientEvents = [answerInput, taskLeft, hintNudgeShown] as const;
 
 declare module "@/lib/analytics-browser" {
   interface BrowserEvents extends EventMap<typeof clientEvents> {}

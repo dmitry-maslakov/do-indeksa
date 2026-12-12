@@ -144,6 +144,7 @@
     "further": "Дальше",
     "hintTitle": "Подсказка {number, number} из {total, number}",
     "hintStep": "{next, number}/{total, number}",
+    "hintNudge": "Не идёт? Первая подсказка часто помогает.",
     "answerShown": "Показан ответ",
     "solutionOpened": "Решение открыто",
     "ownParts": "Самостоятельно: {own, number} из {total, number}",

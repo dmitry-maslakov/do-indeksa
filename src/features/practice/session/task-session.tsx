@@ -60,6 +60,8 @@ interface TaskSession {
   open: (part: RevealPart) => void;
   solve: (outcomes: PartOutcome[], sent: string[]) => void;
   restore: (sitting: SittingState) => void;
+  stuck: boolean;
+  setStuck: (stuck: boolean) => void;
 }
 
 const TaskSessionContext = createContext<TaskSession | null>(null);
@@ -103,6 +105,7 @@ export function TaskSessionProvider({
   const [opened, setOpened] = useState<RevealPart[]>([]);
   const [solved, setSolved] = useState<(string | undefined)[]>([]);
   const [answered, setAnswered] = useState(false);
+  const [stuck, setStuck] = useState(false);
 
   useEffect(() => {
     const current = visit.current;
@@ -184,6 +187,8 @@ export function TaskSessionProvider({
           setOpened((all) => union(openedOf(sitting), all));
           setSolved(sitting.solved);
         },
+        stuck,
+        setStuck,
       }}
     >
       {children}

@@ -17,7 +17,7 @@ import type {
 } from "./status";
 import { getLearning } from "./student-learning";
 import { decisiveAttempts } from "./task-stats";
-import { suggest } from "./topic-progress";
+import { isStuck, suggest } from "./topic-progress";
 
 const latestAttemptsOf = async (
   profileId: string,
@@ -178,6 +178,10 @@ export async function getZone(profileId: string) {
 export async function getSolved(profileId: string) {
   const rows = await getLatestAttempts(profileId);
   return rows.filter((row) => row.correct);
+}
+
+export async function getStuck(profileId: string, examId: string) {
+  return isStuck((await getLearning(profileId, examId)).knowledge);
 }
 
 export async function getTopicPlan(profileId: string, examId: string) {

@@ -144,6 +144,7 @@
     "further": "Move on",
     "hintTitle": "Hint {number, number} of {total, number}",
     "hintStep": "{next, number}/{total, number}",
+    "hintNudge": "Stuck? The first hint often helps.",
     "answerShown": "Answer shown",
     "solutionOpened": "Solution opened",
     "ownParts": "{own, number} of {total, number} on your own",

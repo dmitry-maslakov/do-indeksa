@@ -10,6 +10,7 @@ import {
   propsOf,
   type Row,
   recorded,
+  seedAttempt,
   test,
 } from "./fixtures";
 
@@ -423,4 +424,20 @@ test("opening the report form is recorded, closing it is not", async ({
   await expect
     .poll(() => propsOf(page, "control_used"))
     .toEqual([{ control: "report_form" }]);
+});
+
+test("pointing to the first hint records that it was shown", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  for (const [i, id] of ["log-001", "kv-002", "trig-001"].entries())
+    await seedAttempt(auth.db, profileId, id, false, 3 - i);
+  await page.goto(at("/bank/eks-001"));
+  await expect
+    .poll(async () => {
+      await flush(page);
+      return propsOf(page, "hint_nudge_shown");
+    })
+    .toEqual([{ task_id: "eks-001", shown_id: expect.any(String) }]);
 });

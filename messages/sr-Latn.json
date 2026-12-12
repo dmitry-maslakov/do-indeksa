@@ -144,6 +144,7 @@
     "further": "Dalje",
     "hintTitle": "Nagoveštaj {number, number} od {total, number}",
     "hintStep": "{next, number}/{total, number}",
+    "hintNudge": "Zapelo je? Prvi nagoveštaj često pomogne.",
     "answerShown": "Prikazan rezultat",
     "solutionOpened": "Rešenje otvoreno",
     "ownParts": "{own, number} od {total, number} tvoje",
