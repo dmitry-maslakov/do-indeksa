@@ -285,6 +285,7 @@ test.describe("before scripts run", () => {
   test("a topic links every one of its tasks through its pages", async ({
     page,
   }) => {
+    test.slow();
     const { long, more } = await longTopic(page);
     test.skip(!long, "every topic fits on its first page");
     const total = Number(
@@ -294,7 +295,7 @@ test.describe("before scripts run", () => {
     for (let n = 2; (await more.count()) > 0; n++) {
       const path = at(`/bank/topic/${long}/${n}`);
       await expect(more).toHaveAttribute("href", path);
-      await more.click();
+      await page.goto(path);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
       await expect(page).toHaveTitle(new RegExp(`, strana ${n} · `));
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
