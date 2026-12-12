@@ -61,20 +61,19 @@ function ongoing({ topics }: Knowledge, now: number) {
   return last && now - last[1].practicedAt < visitGapMs ? last[0] : undefined;
 }
 
-function keptTopic(
+function nextTopic(
   knowledge: Knowledge,
   scores: Map<string, number>,
   now: number,
-) {
+): { topic?: string; left?: boolean } {
   const current = ongoing(knowledge, now);
   const best = bestOf(scores);
-  if (current === undefined || best === undefined) return best;
+  if (current === undefined || best === undefined) return { topic: best };
   if (knowledge.failStreak >= stuckAfter)
-    return bestOf(scores, current) ?? best;
+    return { topic: bestOf(scores, current) ?? best, left: true };
   const kept = scores.get(current) ?? 0;
-  return kept >= spentShare * (scores.get(best) ?? 0) && kept > 0
-    ? current
-    : best;
+  const keep = kept > 0 && kept >= spentShare * (scores.get(best) ?? 0);
+  return { topic: keep ? current : best };
 }
 
 function reasonOf({ state, almost }: TopicStatus, fresh: boolean) {
@@ -97,9 +96,9 @@ export function suggest(
     (t) => t.status.state === "notStarted",
   );
   const [first] = knowledge.profile.topics.keys();
-  const topic = fresh
-    ? first
-    : keptTopic(
+  const { topic, left } = fresh
+    ? { topic: first }
+    : nextTopic(
         knowledge,
         topicScores(
           knowledge,
@@ -111,5 +110,5 @@ export function suggest(
       );
   const status = topic === undefined ? undefined : topics.get(topic)?.status;
   if (topic === undefined || !status) return;
-  return { topic, reason: reasonOf(status, fresh) };
+  return { topic, reason: left ? "change" : reasonOf(status, fresh) };
 }

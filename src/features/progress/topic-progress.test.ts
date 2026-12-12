@@ -137,6 +137,9 @@ describe("suggest", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
     practised(knowledge, "b", { practicedAt: now - hourMs });
     knowledge.failStreak = 3;
+    expect(suggest(learningOf(knowledge), now)).toMatchObject({
+      reason: "change",
+    });
     expect(suggest(learningOf(knowledge), now)?.topic).not.toBe("b");
   });
 

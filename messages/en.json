@@ -298,6 +298,7 @@
     "reason": {
       "first": "Start here.",
       "stuck": "This is where it got stuck — better now, while it's fresh.",
+      "change": "The last topic got stuck — switch for a while and come back.",
       "next": "The previous topic is done — this is the next one.",
       "almost": "A little more and the topic is done.",
       "started": "The topic is started — worth finishing before the next one.",
