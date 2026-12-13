@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { rememberLocale } from "@/lib/cookies";
 
 export function LocaleSwitcher() {
   const t = useTranslations("LocaleSwitcher");
@@ -55,10 +56,11 @@ function LocaleOptions({
 
   function select(next: string) {
     const target = routing.locales.find((l) => l === next);
-    if (target)
-      startTransition(() =>
-        router.replace(`${pathname}${location.search}`, { locale: target }),
-      );
+    if (!target) return;
+    rememberLocale(target);
+    startTransition(() =>
+      router.replace(`${pathname}${location.search}`, { locale: target }),
+    );
   }
 
   return (

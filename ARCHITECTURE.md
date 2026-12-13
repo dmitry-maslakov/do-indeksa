@@ -12,6 +12,8 @@ A task page needs only its address to render the statement and the answer field,
 
 Pages with nothing personal, theory, privacy and terms, are prerendered whole and served from the cache with `s-maxage`. The shared layouts read no cookie or header, because one such read anywhere in them makes every page render on each request.
 
+An address without a locale prefix is Serbian. The proxy sends a visitor from it to the Russian or English copy when the language switcher picked that language, kept for a year in `__Host-locale`, or else when the browser's `Accept-Language` names Russian or English before Serbian, Croatian, Bosnian or Montenegrin; any other language stays Serbian. Crawlers and the Serbian-only faculty and program pages are never sent on, and the redirect is `no-store`. Cloudflare passes pages through uncached, so a Serbian page with `s-maxage` never reaches a Russian browser from a shared cache.
+
 Cloudflare serves `/_next/static` on doindeksa.rs from the R2 bucket `do-indeksa-static` through a Cloud Connector rule, not from the pods. CI uploads the static files of every trusted build before the image is tagged, and the bucket keeps the files of all builds. During a rollout two builds run side by side, so a page always finds the scripts and styles of the build that rendered it, and so does a tab opened before the rollout.
 
 ## Code map

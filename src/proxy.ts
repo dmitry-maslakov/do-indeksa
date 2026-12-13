@@ -8,6 +8,7 @@ import {
   allVariants,
 } from "content-collections";
 import { memoize } from "es-toolkit";
+import { isbot } from "isbot";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { bankHref, pageOf } from "@/features/bank/params";
@@ -22,8 +23,9 @@ import {
 } from "@/features/catalog/exams";
 import { faculties } from "@/features/catalog/faculties";
 import { customTaskIds } from "@/features/variants/variant-id";
-import { examCookie, profileCookie } from "@/lib/cookies";
+import { examCookie, localeCookie, profileCookie } from "@/lib/cookies";
 import { pickParam, type RouteTemplate, routeOf } from "@/lib/routes";
+import { acceptedLocale } from "./i18n/accepted-locale";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -111,23 +113,50 @@ function toSerbian(request: NextRequest, locale: string) {
   return NextResponse.redirect(url, 308);
 }
 
-function toExam(request: NextRequest, locale: string, path: string) {
-  const url = request.nextUrl.clone();
-  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
-  url.pathname = `${prefix}${path}`;
+function visitorLocale(request: NextRequest) {
+  const chosen = request.cookies.get(localeCookie)?.value;
+  const remembered = routing.locales.find((l) => l === chosen);
+  if (remembered) return remembered;
+  if (isbot(request.headers.get("user-agent"))) return routing.defaultLocale;
+  return acceptedLocale(request.headers.get("accept-language"));
+}
+
+function personal(url: URL) {
   const response = NextResponse.redirect(url, 307);
   response.headers.set("Cache-Control", "no-store");
   return response;
 }
 
+function toExam(request: NextRequest, locale: string, path: string) {
+  const url = request.nextUrl.clone();
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  url.pathname = `${prefix}${path}`;
+  return personal(url);
+}
+
+function toLocale(request: NextRequest, locale: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = `/${locale}${url.pathname === "/" ? "" : url.pathname}`;
+  return personal(url);
+}
+
 async function respond(request: NextRequest) {
-  const { locale, exam, route, params } = routeOf(request.nextUrl.pathname);
+  const {
+    locale: written,
+    prefixed,
+    exam,
+    route,
+    params,
+  } = routeOf(request.nextUrl.pathname);
+  const locale =
+    prefixed || serbianOnly.has(route) ? written : visitorLocale(request);
   const target =
     route === "/" &&
     !exam &&
     !request.nextUrl.searchParams.has(pickParam) &&
     returningTo(request);
   if (target) return toExam(request, locale, target);
+  if (locale !== written) return toLocale(request, locale);
   const examId = exam ? examByPath(exam) : undefined;
   if (exam && !examId) return notFound(request, locale);
   if (route === "/about" && !(exam && aboutExams.has(exam)))

@@ -17,6 +17,7 @@ export default defineConfig({
     : undefined,
   use: {
     baseURL: process.env.BASE_URL ?? "http://localhost:3000",
+    locale: "sr-RS",
     trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
   },
   projects: [
