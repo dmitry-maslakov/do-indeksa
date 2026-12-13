@@ -361,8 +361,8 @@ test("the nearest earlier session shows above the visit and the rest load on scr
 }) => {
   const { profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "eks-001", false, 240);
-  await seedAttempt(auth.db, profileId, "eks-002", true, 144);
-  await seedAttempt(auth.db, profileId, "eks-001", true, 120);
+  await seedAttempt(auth.db, profileId, "eks-002", true, 146);
+  await seedAttempt(auth.db, profileId, "eks-001", true, 121);
   await seedReveal(auth.db, profileId, "eks-002", "answer", 96);
   await seedSkip(auth.db, profileId, "eks-003", 96);
   await seedAttempt(auth.db, profileId, "eks-001", false, 72);
