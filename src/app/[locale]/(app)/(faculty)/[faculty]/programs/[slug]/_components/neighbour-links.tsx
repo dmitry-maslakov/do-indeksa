@@ -12,7 +12,7 @@ import { officialYears } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
 
-const action = "text-data underline-offset-3 hover:underline";
+const action = "-my-1 py-1 text-data underline-offset-3 hover:underline";
 
 export async function NeighbourLinks({
   program,

@@ -4,7 +4,7 @@ import { facultyPrograms } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 
 const jumpLink =
-  "whitespace-nowrap text-data underline-offset-3 hover:underline";
+  "-my-1 whitespace-nowrap py-1 text-data underline-offset-3 hover:underline";
 
 export async function FacultyIntro({ faculty: id }: { faculty: string }) {
   const t = await getTranslations("Faculty");
