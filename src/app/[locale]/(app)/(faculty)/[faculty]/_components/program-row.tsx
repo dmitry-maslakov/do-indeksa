@@ -53,7 +53,7 @@ export async function ProgramRow({
           <Link
             href={`/${faculty}/programs/${program.slug}`}
             data-intent={intentOf({ via: "faculty_row", rank })}
-            className="text-data underline-offset-3 hover:underline"
+            className="py-1 text-data underline-offset-3 hover:underline"
           >
             {program.name}
           </Link>

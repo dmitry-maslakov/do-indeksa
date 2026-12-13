@@ -66,7 +66,7 @@ export async function AboutHead({ examId }: { examId: string }) {
             <Link
               exam={null}
               href="/"
-              className="hover:text-muted-foreground hover:underline"
+              className="py-1 hover:text-muted-foreground hover:underline"
             >
               {meta("title")}
             </Link>
@@ -76,7 +76,7 @@ export async function AboutHead({ examId }: { examId: string }) {
               exam={null}
               locale={routing.defaultLocale}
               href={`/${faculty.id}`}
-              className="hover:text-muted-foreground hover:underline"
+              className="py-1 hover:text-muted-foreground hover:underline"
             >
               {faculty.short}
             </Link>
