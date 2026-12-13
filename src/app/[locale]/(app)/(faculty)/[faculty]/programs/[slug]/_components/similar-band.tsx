@@ -196,7 +196,7 @@ export async function SimilarBand({ program }: { program: Program }) {
         </tbody>
       </table>
       <p className="mt-2.5 text-[13px] text-muted-foreground">
-        {tf("keyLine", { results: results ? "yes" : "no", year })}
+        {tf("keyLine")}
       </p>
     </Band>
   );
