@@ -15,7 +15,7 @@ import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { Band } from "./band";
 
-const link = "text-data underline-offset-3 hover:underline";
+const link = "-my-1 py-1 text-data underline-offset-3 hover:underline";
 const caption =
   "lg:col-span-full lg:mb-1 lg:block lg:border-b lg:pb-1 lg:text-foreground";
 const unit = "block font-normal text-subtle";

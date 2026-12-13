@@ -98,7 +98,7 @@ async function ExamHead({
               exam={exam.path}
               href="/about"
               data-intent={intentOf({ via: "faculty_about" })}
-              className="font-medium text-[15px] text-data underline-offset-3 hover:underline"
+              className="-my-1 py-1 font-medium text-[15px] text-data underline-offset-3 hover:underline"
             >
               {t("aboutExam", { exam: examCode(exam) })}
             </Link>
