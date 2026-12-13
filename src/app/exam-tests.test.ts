@@ -125,7 +125,7 @@ describe("the variants of an exam", () => {
     expect(await found("/ftn/p2/variants/set-log-001.eks-001")).toBe(true);
   });
 
-  it("are in the sitemap under that exam only", async () => {
+  it("are in the sitemap by their solutions under that exam only", async () => {
     const parts = await Promise.all(
       (await generateSitemaps()).map(({ id }) =>
         sitemap({ id: Promise.resolve(String(id)) }),
@@ -133,10 +133,6 @@ describe("the variants of an exam", () => {
     );
     const paths = parts.flat().map((entry) => new URL(entry.url).pathname);
     expect(paths.filter((p) => /^\/ftn\/p\d\/variants\//.test(p))).toEqual([
-      "/ftn/p1/variants/ftn-p1-2026",
-      "/ftn/p1/variants/ftn-p1-2025",
-      "/ftn/p1/variants/ftn-p1-mix-1",
-      "/ftn/p2/variants/short-2020",
       "/ftn/p1/variants/ftn-p1-2026/solutions",
       "/ftn/p1/variants/ftn-p1-2025/solutions",
       "/ftn/p1/variants/ftn-p1-mix-1/solutions",
