@@ -41,7 +41,7 @@ export async function CutoffsTable({
             link: (chunks) => (
               <Link
                 href={`/${program.faculty}#bodovi`}
-                className="whitespace-nowrap text-data hover:underline"
+                className="whitespace-nowrap text-data underline underline-offset-3"
               >
                 {chunks}
               </Link>
