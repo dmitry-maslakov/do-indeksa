@@ -4,12 +4,7 @@ import { examAt, inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
 import { findSetCode, saveSet } from "@/features/variants/custom/sets";
 import { variantMetadata } from "@/features/variants/variant-title";
-import {
-  getVariant,
-  listedVariants,
-  variantsOf,
-} from "@/features/variants/variants";
-import { alternates } from "@/i18n/alternates";
+import { getVariant, listedVariants } from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
 
 export const instant = false;
@@ -25,16 +20,10 @@ export async function generateMetadata({
   const examId = examAt(exam);
   const variant = getVariant(examId, id);
   if (!variant) return {};
-  const metadata = await variantMetadata(examId, variant);
-  return variantsOf(examId).listed.some((v) => v.id === id)
-    ? {
-        ...metadata,
-        alternates: alternates(
-          inExam(examId, `/variants/${id}`),
-          await getLocale(),
-        ),
-      }
-    : metadata;
+  return {
+    ...(await variantMetadata(examId, variant)),
+    robots: { index: false },
+  };
 }
 
 export default async function VariantPage({

@@ -58,6 +58,9 @@ test("serves robots and sitemap", async ({ request }) => {
   expect(pages).toContain(
     "<loc>https://doindeksa.rs/ftn/p1/variants/ftn-p1-2025/solutions</loc>",
   );
+  expect(pages).not.toContain(
+    "<loc>https://doindeksa.rs/ftn/p1/variants/ftn-p1-2025</loc>",
+  );
   expect(pages).not.toContain("/ru/variants/ftn-p1-2025/solutions");
   expect(pages).not.toContain("/bank/eks-001");
   const urls = tasks.join();
@@ -68,7 +71,11 @@ test("serves robots and sitemap", async ({ request }) => {
 });
 
 const screens = [
-  ["/", "Predlog za danas", "FTN P1: priprema za prijemni iz matematike"],
+  [
+    "/",
+    "Predlog za danas",
+    "Priprema za prijemni iz matematike na FTN-u u Novom Sadu (P1)",
+  ],
   [
     "/bank",
     "Banka zadataka",
@@ -82,7 +89,7 @@ const screens = [
   [
     "/variants",
     "Probni testovi",
-    "Probni prijemni iz matematike za FTN · Do indeksa",
+    "FTN prijemni iz matematike: zadaci sa rešenjima i probni testovi · Do indeksa",
   ],
   [
     "/variants/ftn-p1-2025/solutions",
@@ -136,6 +143,10 @@ test.describe("names pages in the words people search for", () => {
       "content",
       /^Prijemni iz matematike na FTN-u 2025\. godine kao probni test: 10 zadataka, \d+ min, sa merenjem vremena\. Rešenja su na posebnoj strani\.$/,
     );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      "noindex",
+    );
   });
 
   test("a task as an entrance exam task", async ({ page }) => {
@@ -164,7 +175,8 @@ test.describe("names pages in the words people search for", () => {
 
   test("the exam home in its only main heading", async ({ page }) => {
     await page.goto(at("/"));
-    const title = "FTN P1: priprema za prijemni iz matematike";
+    const title =
+      "Priprema za prijemni iz matematike na FTN-u u Novom Sadu (P1)";
     await expect(page).toHaveTitle(title);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText([title]);
   });

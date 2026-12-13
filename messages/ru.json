@@ -1,7 +1,7 @@
 {
   "Metadata": {
     "title": "Do indeksa",
-    "examHomeTitle": "{faculty} {exam, select, none {{city}} other {{exam}}}: подготовка к вступительному по математике",
+    "examHomeTitle": "Подготовка к вступительному по математике в {faculty}, {inCity}{exam, select, none {} other { ({exam})}}",
     "previewTitle": "Вступительный по математике{faculty, select, none {} other { в {faculty}}}",
     "previewText": "Задачи с решениями, пробные вступительные и теория",
     "description": "Бесплатная подготовка к вступительному экзамену по математике{faculty, select, none {} other { в {faculty} {inCity}}}: задачи с решениями и пробные варианты в формате экзамена, без аккаунта.",
@@ -10,7 +10,7 @@
     "bankTopic": "{topic}: задачи с решениями к вступительному",
     "bankTopicDescription": "{topic} для вступительного по математике в {faculty}: задачи с подсказками и решениями.",
     "bankTopicPage": "{topic}: задачи с решениями, страница {page, number}",
-    "variantsTitle": "Пробный вступительный по математике в {faculty}",
+    "variantsTitle": "Вступительные по математике в {faculty}: задачи с решениями и пробные тесты",
     "variantsDescription": "Пробные вступительные по математике в {faculty} {inCity}: варианты в формате экзамена и наши подборки, с таймером, как на экзамене.",
     "examTestTitle": "Вступительный {faculty} {year}: пробный вариант",
     "examTestDescription": "Вступительный по математике в {faculty} {year} года как пробный вариант: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {minutes, number} мин, с таймером. Решения на отдельной странице.",

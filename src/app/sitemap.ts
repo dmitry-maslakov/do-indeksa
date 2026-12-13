@@ -32,7 +32,6 @@ const examPages = (examId: string) => [
     .filter((t) => examOf(examId).topics.includes(t.id))
     .map((t) => bankHref({ topic: t.id })),
   "/variants",
-  ...variantsOf(examId).listed.map((v) => `/variants/${v.id}`),
   "/theory",
 ];
 
