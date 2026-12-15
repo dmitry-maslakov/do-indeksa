@@ -43,7 +43,7 @@ export function TopicSketch({ topic }: { topic: string }) {
       src={sketch}
       unoptimized
       alt=""
-      className="pointer-events-none absolute -top-10 right-0 w-108 max-xl:hidden min-[90rem]:-top-11 min-[90rem]:right-9 min-[90rem]:w-118"
+      className="pointer-events-none absolute -top-10 right-0 w-108 max-xl:hidden min-[90rem]:-top-11 min-[90rem]:right-9"
     />
   );
 }
