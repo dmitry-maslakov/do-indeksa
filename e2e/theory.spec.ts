@@ -19,7 +19,7 @@ test("reads a topic and walks through its methods", async ({
   await expect(page).toHaveTitle(`${topic}: teorija · Do indeksa`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(topic);
   await expect(
-    page.locator('main img[src^="data:image/svg+xml"]').first(),
+    page.locator('main img[src^="/figures/"]').first(),
   ).toBeVisible();
 
   const panel = page.getByRole("complementary", { name: "Teorija" });

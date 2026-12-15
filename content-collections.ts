@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type Context,
@@ -134,6 +134,15 @@ const topics = defineCollection({
   transform: (topic) => ({ ...topic, id: topic._meta.path }),
 });
 
+const figuresDirectory = "public/figures";
+
+async function publish(svg: string | Buffer) {
+  const name = `${createHash("sha256").update(svg).digest("hex").slice(0, 16)}.svg`;
+  await mkdir(figuresDirectory, { recursive: true });
+  await writeFile(path.join(figuresDirectory, name), svg);
+  return `/figures/${name}`;
+}
+
 const pointsToPixels = 4 / 3;
 
 async function figureOf(id: string, origin: string) {
@@ -148,7 +157,7 @@ async function figureOf(id: string, origin: string) {
   const size = /width='([\d.]+)pt' height='([\d.]+)pt'/.exec(svg);
   if (!size) throw new Error(`${origin}: the figure has no size in pt`);
   return {
-    src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`,
+    src: await publish(svg),
     width: Math.round(Number(size[1]) * pointsToPixels),
     height: Math.round(Number(size[2]) * pointsToPixels),
   };
@@ -776,11 +785,11 @@ const variants = defineCollection({
 
 const theoryRoot = `${root}/theory`;
 
-async function inline(url: string, directory: string, origin: string) {
+async function theoryImage(url: string, directory: string, origin: string) {
   if (!url.endsWith(".svg"))
     throw new Error(`${origin}: "${url}" is not an svg`);
   const svg = await readFile(path.join(theoryRoot, directory, url));
-  return [url, `data:image/svg+xml;base64,${svg.toString("base64")}`] as const;
+  return [url, await publish(svg)] as const;
 }
 
 const theories = defineCollection({
@@ -817,7 +826,7 @@ const theories = defineCollection({
       throw new Error(`${origin}: section titles must differ`);
     }
     const files = await Promise.all(
-      images(content).map((url) => inline(url, topic, origin)),
+      images(content).map((url) => theoryImage(url, topic, origin)),
     );
     return {
       ...theory,

@@ -32,6 +32,15 @@ const nextConfig: NextConfig = {
         has: [{ type: "header", key: "next-router-segment-prefetch" }],
         headers: [{ key: "Cache-Control", value: "no-cache" }],
       },
+      {
+        source: "/figures/:file",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
     ];
   },
   async redirects() {
