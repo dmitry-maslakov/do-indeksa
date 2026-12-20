@@ -63,16 +63,17 @@ function match(
 const rest = { route: "/[...rest]" as const, params: [] };
 
 export function routeOf(pathname: string) {
-  const [, prefix = routing.defaultLocale, path = "/"] =
-    localePath.exec(pathname) ?? [];
+  const [, prefix, path = "/"] = localePath.exec(pathname) ?? [];
+  const prefixed = prefix !== undefined;
   const locale =
-    routing.locales.find((l) => l.toLowerCase() === prefix.toLowerCase()) ??
+    routing.locales.find((l) => l.toLowerCase() === prefix?.toLowerCase()) ??
     routing.defaultLocale;
   const site = match(sitePatterns, path);
-  if (site) return { locale, exam: null, ...site };
+  if (site) return { locale, prefixed, exam: null, ...site };
   const [, exam = null, within = "/"] = examPath.exec(path) ?? [];
   return {
     locale,
+    prefixed,
     exam,
     ...((exam && match(examPatterns, within)) || rest),
   };
