@@ -105,7 +105,7 @@ export function TestBar({
                 number: task.number,
               })}
               className={cn(
-                "flex h-10 flex-col items-center justify-center gap-0.75 rounded-[10px] bg-muted text-sm tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:bg-card aria-[current]:font-bold aria-[current]:text-foreground aria-[current]:ring-[1.5px] aria-[current]:ring-foreground aria-[current]:ring-inset",
+                "flex h-10 flex-col items-center justify-center gap-0.75 rounded-[10px] bg-muted text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-foreground focus-visible:-outline-offset-4 aria-[current]:bg-card aria-[current]:font-bold aria-[current]:text-foreground aria-[current]:ring-[1.5px] aria-[current]:ring-foreground aria-[current]:ring-inset",
                 long ? "w-9 shrink-0" : "w-8",
                 answered ? "font-semibold" : "text-subtle",
               )}

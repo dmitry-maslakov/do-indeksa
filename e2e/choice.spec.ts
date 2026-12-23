@@ -85,6 +85,17 @@ test("Enter checks the next option while the page still refreshes", async ({
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 });
 
+test("the focused option has an outline", async ({ page }) => {
+  await page.goto(at("/bank/log-002"));
+  await option(page, "radio", "B").click();
+  await expect(option(page, "radio", "B")).toHaveCSS("outline-style", "none");
+  await page.keyboard.press("ArrowUp");
+  const first = option(page, "radio", "A");
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS("outline-style", "solid");
+  await expect(first).toHaveCSS("outline-width", "2px");
+});
+
 test("a long option scrolls inside its row", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(at("/bank/log-002"));
