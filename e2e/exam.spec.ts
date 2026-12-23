@@ -519,3 +519,33 @@ for (const [width, height] of [
       await expect(part).toBeInViewport({ ratio: 1 });
     }
   });
+
+test("the test rail scrolls as a whole on a phone in landscape", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(at("/variants/ftn-p1-2025"));
+  const rail = page.getByRole("complementary", { name: "Zadaci" });
+  const rows = rail.getByRole("navigation").getByRole("button");
+  await expect(rows).toHaveCount(10);
+  await rail.hover();
+  await page.mouse.wheel(0, 150);
+  await expect
+    .poll(() =>
+      rows.evaluateAll(
+        (all) =>
+          new Promise<number>((resolve) => {
+            const seen = new IntersectionObserver((entries) => {
+              seen.disconnect();
+              resolve(
+                entries.filter((row) => row.intersectionRatio > 0.99).length,
+              );
+            });
+            for (const row of all) seen.observe(row);
+          }),
+      ),
+    )
+    .toBeGreaterThanOrEqual(4);
+  await rows.last().click();
+  await expect(page.getByText("Zadatak 10 · 6 bodova")).toBeVisible();
+});

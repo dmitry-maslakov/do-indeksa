@@ -37,7 +37,7 @@ export function TestRail({
   const done = answeredCount(test);
 
   return (
-    <RailContent>
+    <RailContent className="short:overflow-y-auto">
       <div className="flex flex-col gap-4.5 px-5 pb-3">
         <span className="flex flex-col gap-0.5">
           <span className="font-semibold">{test.title}</span>
@@ -51,7 +51,7 @@ export function TestRail({
       </div>
       <nav
         aria-label={t("tasks")}
-        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2.5 short:flex-none short:overflow-visible"
       >
         <RailHeading>{t("tasks")}</RailHeading>
         {tasks.map((task, i) => {
