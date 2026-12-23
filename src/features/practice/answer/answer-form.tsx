@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
-import { type ReactNode, Suspense, useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { PartOutcome } from "@/db/columns";
 import { fieldCount, type RenderedChoice } from "@/features/catalog/choice";
 import type { PartLabel } from "@/features/catalog/parts";
@@ -16,7 +16,7 @@ import {
   isOutdated,
   useErrorText,
 } from "@/lib/use-error-text";
-import { ActionBar, type NextTask } from "./action-bar";
+import { ActionBar } from "./action-bar";
 import { AnswerField } from "./answer-field";
 import { AnswerStatus } from "./answer-status";
 import { ChoiceRetry } from "./choice-retry";
@@ -45,8 +45,6 @@ interface AnswerFormProps {
   choice: RenderedChoice | null;
   unchecked: string[];
   answerValues: string[];
-  next: Promise<NextTask>;
-  fallback: string;
   afterCorrect?: ReactNode;
 }
 
@@ -56,8 +54,6 @@ export function AnswerForm({
   choice,
   unchecked,
   answerValues,
-  next,
-  fallback,
   afterCorrect,
 }: AnswerFormProps) {
   const t = useTranslations("Solve");
@@ -115,7 +111,6 @@ export function AnswerForm({
   );
   const bar = {
     go: help.correct || filled,
-    fallback,
     onSkip: () => {
       const recorded = help.recorded();
       const skip = help.track(
@@ -238,9 +233,7 @@ export function AnswerForm({
         }
       />
       <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <Suspense fallback={<ActionBar {...bar} />}>
-          <ActionBar {...bar} next={next} />
-        </Suspense>
+        <ActionBar {...bar} />
         {error && (
           <span role="alert" className="text-error-text">
             {errorText(error)}

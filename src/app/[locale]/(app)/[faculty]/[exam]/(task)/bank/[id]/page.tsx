@@ -118,8 +118,6 @@ export default async function SolvePage({
             choice={html.choice}
             unchecked={html.unchecked}
             answerValues={html.answerValues}
-            next={personal.then((p) => p.next)}
-            fallback="/bank"
             afterCorrect={
               <Suspense>
                 <TaskSignInStrip solved={personal.then((p) => p.solved)} />

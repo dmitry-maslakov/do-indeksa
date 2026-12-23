@@ -18,8 +18,6 @@ export const NextTaskContext = createContext<NextTask | undefined>(undefined);
 
 interface ActionBarProps {
   go: boolean;
-  next?: Promise<NextTask>;
-  fallback: string;
   onSkip: () => Promise<unknown> | undefined;
   checked: boolean;
   disabled: boolean;
@@ -103,17 +101,9 @@ function Skip({
   );
 }
 
-export function ActionBar({
-  go,
-  next,
-  fallback,
-  onSkip,
-  checked,
-  disabled,
-}: ActionBarProps) {
+export function ActionBar({ go, onSkip, checked, disabled }: ActionBarProps) {
   const t = useTranslations("Solve");
-  const live = use(NextTaskContext);
-  const step = live ?? (next && use(next));
+  const step = use(NextTaskContext);
   const seen = useExposure("recommendation_made", step?.recommendation);
   return (
     <PhoneBar>
@@ -121,7 +111,7 @@ export function ActionBar({
         <Link
           key={step?.href}
           ref={seen}
-          href={step?.href ?? fallback}
+          href={step?.href ?? "/bank"}
           data-intent={intentOf({ via: "picker", placement: "next" })}
           className={primary}
         >
