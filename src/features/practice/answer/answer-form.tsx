@@ -11,7 +11,11 @@ import { checkAnswer, saveSkip } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
-import { useErrorText } from "@/lib/use-error-text";
+import {
+  type ActionError,
+  isOutdated,
+  useErrorText,
+} from "@/lib/use-error-text";
 import { ActionBar, type NextTask } from "./action-bar";
 import { AnswerField } from "./answer-field";
 import { AnswerStatus } from "./answer-status";
@@ -19,6 +23,7 @@ import { ChoiceRetry } from "./choice-retry";
 import { ChoiceField, type ChoiceResult } from "./field/choice-field";
 import type { FieldState } from "./field/field-frame";
 import { freshInput, takeInput, valueStats } from "./input-stats";
+import { useKeptAnswer } from "./use-kept-answer";
 import { verdictOf } from "./verdicts";
 
 function choiceView(
@@ -57,7 +62,11 @@ export function AnswerForm({
 }: AnswerFormProps) {
   const t = useTranslations("Solve");
   const exam = useExamPath();
-  const { executeAsync, result, hasErrored } = useAction(checkAnswer);
+  const [error, setError] = useState<ActionError>();
+  const { executeAsync, result } = useAction(checkAnswer, {
+    onExecute: () => setError(undefined),
+    onError: ({ error }) => setError(error),
+  });
   const errorText = useErrorText();
   const help = useTaskSession();
   const [sending, setSending] = useState(false);
@@ -72,6 +81,11 @@ export function AnswerForm({
     help.note({ typed: next.join("").length });
     setValues(next);
   };
+  const [kept, setKept] = useState<string[]>();
+  useKeptAnswer(taskId, values, isOutdated(error), (values) => {
+    setKept(values);
+    edit(values);
+  });
 
   const checked =
     checkedValues === values && result.data && !result.data.sitting
@@ -172,7 +186,7 @@ export function AnswerForm({
         >
           {fields.map(({ part, id }, i) => (
             <AnswerField
-              key={id}
+              key={kept ? `${id}-kept` : id}
               id={id}
               index={i}
               name="answer"
@@ -192,6 +206,7 @@ export function AnswerForm({
               problem={checked?.problems[i]}
               locked={solved[i] !== undefined || filled}
               fill={fillOf(i)}
+              defaultValue={kept?.[i]}
               stats={stats}
               onChange={(index, value) => edit(values.with(index, value))}
             />
@@ -226,9 +241,9 @@ export function AnswerForm({
         <Suspense fallback={<ActionBar {...bar} />}>
           <ActionBar {...bar} next={next} />
         </Suspense>
-        {hasErrored && (
+        {error && (
           <span role="alert" className="text-error-text">
-            {errorText()}
+            {errorText(error)}
           </span>
         )}
       </div>

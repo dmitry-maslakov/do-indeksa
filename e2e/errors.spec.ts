@@ -2,6 +2,7 @@ import type { Page, Response } from "@playwright/test";
 import { answer, at, expect, finish, hydrated, test } from "./fixtures";
 
 const offline = "Nema internet veze.";
+const updated = "Sajt je ažuriran. Osveži stranicu.";
 
 test("checking an answer offline says why it failed", async ({
   page,
@@ -27,6 +28,17 @@ const fromOldRelease = (page: Page) =>
       : route.fallback(),
   );
 
+const withoutActions = (page: Page) =>
+  page.route("**", (route, request) =>
+    request.headers()["next-action"]
+      ? route.fulfill({
+          status: 409,
+          contentType: "text/plain",
+          headers: { "x-nextjs-action-not-found": "1" },
+        })
+      : route.fallback(),
+  );
+
 const isAction = (response: Response) =>
   response.request().headers()["next-action"] !== undefined;
 
@@ -43,6 +55,38 @@ test("a page of an old release keeps the answer it checks", async ({
   expect((await checked).headers()).not.toHaveProperty("x-action-revalidated");
   await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
   await expect(page.locator("input[name=answer]")).toHaveValue("3");
+});
+
+test("an answer that needs a reload is still typed after it", async ({
+  page,
+}) => {
+  const field = page.locator("input[name=answer]");
+  const mathField = page.locator("math-field").first();
+  const check = page.getByRole("button", { name: "Proveri" });
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "3");
+  await page.route("**", (route, request) =>
+    request.headers()["next-action"]
+      ? route.continue({
+          headers: { ...request.headers(), "x-deployment-id": "old" },
+          postData: request.postData()?.replace(/"clientId":"/, "$&old"),
+        })
+      : route.fallback(),
+  );
+  await check.click();
+  await expect(page.getByText(updated)).toBeVisible();
+  await mathField.press("End");
+  await mathField.pressSequentially("4");
+  await expect(field).toHaveValue("34");
+  await page.unrouteAll();
+  await page.reload();
+  await expect(field).toHaveValue("34");
+  await expect(mathField).toHaveJSProperty("value", "34");
+  await check.click();
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(check).toBeVisible();
+  await expect(field).toHaveValue("");
 });
 
 test("a report that was not sent keeps its text", async ({ page, context }) => {
@@ -129,5 +173,20 @@ test("finishing a test offline keeps it open", async ({ page, context }) => {
   await expect(page.getByText("Test nije predat.")).toBeVisible();
   await context.setOffline(false);
   await submit.click();
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+});
+
+test("a test that needs a reload keeps its answers", async ({ page }) => {
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await withoutActions(page);
+  await finish(page);
+  await expect(page.getByText(updated)).toBeVisible();
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Osveži", exact: true }).click();
+  await expect(page.getByText(updated)).toBeHidden();
+  await expect(page.locator("input[name=answer]").first()).toHaveValue("2");
+  await finish(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
 });

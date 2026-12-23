@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { actionFailed } from "@/lib/site-events";
 import { actionClient } from "./action-client";
@@ -14,7 +14,8 @@ vi.mock("./profile", () => ({
 const browser = "Mozilla/5.0 (X11; Linux x86_64) Chrome/141.0 Safari/537.36";
 let userAgent = browser;
 vi.mock("next/headers", () => ({
-  headers: async () => new Headers({ "user-agent": userAgent }),
+  headers: async () =>
+    new Headers({ "user-agent": userAgent, "x-deployment-id": "old" }),
 }));
 
 const input = z.object({ n: z.number() });
@@ -30,6 +31,8 @@ beforeEach(() => {
   vi.mocked(track).mockClear();
   vi.mocked(ensureProfile).mockResolvedValue({ id: "p1" });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("action clients", () => {
   it("passes the profile id to the action", async () => {
@@ -73,8 +76,17 @@ describe("action clients", () => {
   });
 
   it("returns validation errors for invalid input", async () => {
+    vi.stubEnv("NEXT_DEPLOYMENT_ID", "old");
     const result = await action({ n: "x" } as never);
     expect(result.validationErrors).toBeDefined();
+    expect(handler).not.toHaveBeenCalled();
+  });
+
+  it("calls a page of another release with invalid input outdated", async () => {
+    vi.stubEnv("NEXT_DEPLOYMENT_ID", "new");
+    expect(await action({ n: "x" } as never)).toEqual({
+      serverError: "outdated",
+    });
     expect(handler).not.toHaveBeenCalled();
   });
 });

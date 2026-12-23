@@ -38,7 +38,9 @@
     "text": "This page didn't load. Please try again or go back to the home page.",
     "retry": "Try again",
     "unexpected": "Something didn't work. Please try again.",
-    "offline": "No internet connection. Check it and try again."
+    "offline": "No internet connection. Check it and try again.",
+    "updated": "The site was updated. Reload the page.",
+    "reload": "Reload"
   },
   "Nav": {
     "home": "Home",
@@ -356,7 +358,7 @@
     "retentionTitle": "How long",
     "retention": "Account and progress until the account is deleted. Sessions at most 30 days after last use. Profiles without an account 400 days after the last activity, empty profiles 30 days. Analytics at most 400 days. Backups of the database and analytics at most 16 days. Site errors at most 90 days. Reports of errors in tasks remain after the account is deleted, unlinked from the user.",
     "cookiesTitle": "Cookies",
-    "cookies": "To run the site: the profile without an account, sign-in, moving progress to the account after sign-in, the last opened exam and the chosen language. The Google sign-in window keeps its state in the g_state cookie, for example that it was closed. For analytics: aid, a random browser ID, analytics, which remembers that analytics is turned off, and automated, a mark of an automated browser. An unfinished test is also kept in the browser. Until the tab is closed, the browser also remembers the last task list, the sign-in prompts shown, a task swap in a test, the start of the visit and the site version. No advertising cookies are used.",
+    "cookies": "To run the site: the profile without an account, sign-in, moving progress to the account after sign-in, the last opened exam and the chosen language. The Google sign-in window keeps its state in the g_state cookie, for example that it was closed. For analytics: aid, a random browser ID, analytics, which remembers that analytics is turned off, and automated, a mark of an automated browser. An unfinished test is also kept in the browser. Until the tab is closed, the browser also remembers the last task list, the sign-in prompts shown, a task swap in a test, a typed answer that waits for a page reload, the start of the visit and the site version. No advertising cookies are used.",
     "analyticsTitle": "Analytics",
     "analytics": "To see what on the site helps and what gets in the way, we record which pages open, how fast they load, errors, and work on tasks and tests. With that go the country, region and city with approximate coordinates, derived from the IP address, which is not stored, the device type, system and browser, language and time zone, the domain the visit came from and campaign tags from the link. Each record carries a random ID from the aid cookie and the profile ID, never a name, email, report text or search text. The data is on our server in Germany, and the backups are with Cloudflare. It is not shared with anyone else and is deleted after 400 days. Deleting the account also deletes the analytics tied to it.",
     "analyticsTurnOff": "Turn off analytics",
