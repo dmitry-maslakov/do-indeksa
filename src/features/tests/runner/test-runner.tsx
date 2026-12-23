@@ -92,10 +92,10 @@ export function TestRunner({
   const t = useTranslations("Exam");
   const locale = useLocale();
   const errorText = useErrorText();
-  const finishing = useRef(false);
+  const finishing = useRef<string>(undefined);
   const { executeAsync: submit, isPending: pending } = useAction(submitTest, {
     onError: ({ error }) => {
-      finishing.current = false;
+      finishing.current = undefined;
       failed("test_finish", error.thrownError);
       toast.error(t("finishFailed"), {
         description: errorText(),
@@ -193,7 +193,7 @@ export function TestRunner({
     )
       return;
     const id = setTimeout(() => {
-      if (finishing.current || settle(test)) return;
+      if (finishing.current === test.testId || settle(test)) return;
       savedId.current = test.testId;
       saveTest({ ...payload(variantId, test), exam }).then(
         (result) =>
@@ -265,7 +265,7 @@ export function TestRunner({
     onFinish: () => {
       recordInput();
       navigationStarted("push");
-      finishing.current = true;
+      finishing.current = test.testId;
       submit({
         ...payload(variantId, test),
         tz: localTimeZone(),
