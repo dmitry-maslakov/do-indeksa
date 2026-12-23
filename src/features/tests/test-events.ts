@@ -90,13 +90,6 @@ export const testFinished = defineEvent("test_finished", {
   positions_visited: count,
 });
 
-const variantComposeStarted = defineEvent("variant_compose_started", {
-  mode: z.enum(composeModes),
-  preset: z.enum(["all", "weak", "custom"]),
-  topics: z.array(text).max(30).optional(),
-  size: ordinal,
-});
-
 const resultShared = defineEvent("result_shared", {
   variant_id: text,
   method: z.enum(["native", "clipboard"]),
@@ -109,7 +102,6 @@ export const clientEvents = [
   testTaskViewed,
   testTaskSwapped,
   testLeft,
-  variantComposeStarted,
   resultShared,
 ] as const;
 

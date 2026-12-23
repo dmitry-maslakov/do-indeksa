@@ -1,5 +1,5 @@
-import { type Candidate, fill } from "@/features/variants/fill";
-import { pick } from "@/features/variants/pick";
+import { range, sample, shuffle } from "es-toolkit";
+import { type Candidate, fill } from "./fill";
 
 export const composeModes = ["exam", "topics"] as const;
 export type ComposeMode = (typeof composeModes)[number];
@@ -20,12 +20,13 @@ interface TopicPool {
 
 export const drawByTopic =
   ({ byPosition, byTopic }: TopicPool, size: number): Draw =>
-  (topics) =>
-    pick(
-      topics?.flatMap((t) => byTopic.get(t) ?? []).map((id) => [id]) ??
-        byPosition,
-      size,
-    );
+  (topics) => {
+    const chosen = topics?.flatMap((t) => byTopic.get(t) ?? []);
+    const groups = chosen?.map((id) => [id]) ?? byPosition;
+    const filled = groups.filter((group) => group.length > 0);
+    const drawn = new Set(shuffle(range(filled.length)).slice(0, size));
+    return filled.flatMap((group, i) => (drawn.has(i) ? sample(group) : []));
+  };
 
 interface RankedPool {
   places: number[][];

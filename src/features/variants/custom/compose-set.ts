@@ -2,12 +2,8 @@ import "server-only";
 import type { Task } from "content-collections";
 import { memoize } from "es-toolkit";
 import { examOf } from "@/features/catalog/exams";
-import { getTask } from "@/features/catalog/tasks";
-import {
-  inExamOrder,
-  positionPools,
-  testPool,
-} from "@/features/variants/variants";
+import { bankOf, getTask } from "@/features/catalog/tasks";
+import { inExamOrder } from "@/features/variants/variants";
 import {
   type ComposeMode,
   compose,
@@ -25,19 +21,20 @@ interface ComposeInput {
 const isRanked = (examId: string) => examOf(examId).rankedPlaces.length > 0;
 
 const ownTasks = memoize((examId: string) => {
-  const pool = testPool(examId);
+  const pool = bankOf(examId).testIdsByTopic;
   return examOf(examId)
     .topics.flatMap((topic) => pool.get(topic) ?? [])
     .flatMap((id) => getTask(id) ?? []);
 });
 
 function drawFor(examId: string, size: number) {
-  if (!isRanked(examId))
-    return drawByTopic(
-      { byPosition: positionPools(examId), byTopic: testPool(examId) },
-      size,
-    );
-  const places = examOf(examId).rankedPlaces.map((p) => p.difficulty);
+  const { placeTopics, rankedPlaces } = examOf(examId);
+  if (!isRanked(examId)) {
+    const byTopic = bankOf(examId).testIdsByTopic;
+    const byPosition = placeTopics.map((topic) => byTopic.get(topic) ?? []);
+    return drawByTopic({ byPosition, byTopic }, size);
+  }
+  const places = rankedPlaces.map((p) => p.difficulty);
   return drawByDifficulty({ places, tasks: ownTasks(examId) }, size);
 }
 
@@ -51,7 +48,7 @@ export const composeTaskIds = (
 
 function swapPools(examId: string): (task: Task) => string[][] {
   if (!isRanked(examId)) {
-    const pool = testPool(examId);
+    const pool = bankOf(examId).testIdsByTopic;
     return ({ topic }) => [pool.get(topic) ?? []];
   }
   const own = ownTasks(examId);

@@ -19,7 +19,6 @@ import {
   type PointsUnit,
 } from "@/features/catalog/penalty";
 import {
-  bankOf,
   getTask,
   renderChoice,
   renderParts,
@@ -69,13 +68,6 @@ export function officialYears(...examIds: string[]) {
 export type ExamVariant =
   | Variant
   | { id: string; kind: "custom"; taskIds: string[] };
-
-export const testPool = (examId: string) => bankOf(examId).testIdsByTopic;
-
-export const positionPools = (examId: string) => {
-  const pool = testPool(examId);
-  return examOf(examId).placeTopics.map((topic) => pool.get(topic) ?? []);
-};
 
 export const isVariant = (id: string) =>
   allVariants.some((v) => v.id === id) ||
