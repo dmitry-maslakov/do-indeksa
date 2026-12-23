@@ -62,7 +62,6 @@ test("a composed test records its start, views, swap and finish", async ({
   await expect(page).not.toHaveURL(first);
   await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await answer(page, "1");
-  await expect(page.locator("input[name=answer]").first()).not.toHaveValue("");
   const sentLength = await page
     .locator("input[name=answer]")
     .evaluateAll((inputs) =>

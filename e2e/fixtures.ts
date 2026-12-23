@@ -259,6 +259,7 @@ export async function answer(page: Page, value: string, index = 0) {
   const field = page.locator("math-field").nth(index);
   await field.click();
   await field.pressSequentially(value);
+  await page.evaluate(() => new Promise((sent) => setTimeout(sent)));
 }
 
 export async function solveTask(page: Page) {
