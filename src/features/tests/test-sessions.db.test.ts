@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { attemptsOf, seedProfile, seedTest } from "@/db/seed.fixture";
 import { db } from "@/server/db";
-import { finishTest, saveDraft } from "./test-sessions";
+import { dropDraft, finishTest, saveDraft } from "./test-sessions";
 
 const examId = "ftn-p1";
 
@@ -82,4 +82,47 @@ it("asks for a new id and leaves a test of another profile as it was", async () 
   expect(await finishTest(own, examId, taken(id), undefined)).toEqual(refusal);
   expect(await storedTest(id)).toEqual(before);
   expect(await attemptsOf(own)).toBe(0);
+});
+
+const answering = (id: string, answers: string[][], revision?: number) => {
+  const test = taken(id);
+  return { ...test, draft: { ...test.draft, answers }, revision };
+};
+
+it("refuses a draft based on an older revision and returns the stored one", async () => {
+  const profileId = await seedProfile();
+  const id = randomUUID();
+  const save = (answers: string[][], revision?: number) =>
+    saveDraft(profileId, examId, answering(id, answers, revision));
+  expect(await save([["7"], [""]], 0)).toMatchObject({ revision: 1 });
+  expect(await save([["7"], ["2"]], 1)).toMatchObject({ revision: 2 });
+  const before = await storedTest(id);
+  const stale = {
+    state: "stale",
+    test: { id, revision: 2, draft: { answers: [["7"], ["2"]] } },
+  };
+  const old = answering(id, [["8"], [""]], 1);
+  expect(await saveDraft(profileId, examId, old)).toMatchObject(stale);
+  expect(await finishTest(profileId, examId, old, undefined)).toMatchObject(
+    stale,
+  );
+  expect(await storedTest(id)).toEqual(before);
+  expect(await save([["8"], ["2"]])).toMatchObject({
+    state: "saved",
+    revision: 3,
+  });
+  const latest = answering(id, [["8"], ["2"]], 3);
+  expect(await finishTest(profileId, examId, latest, undefined)).toMatchObject({
+    state: "finished",
+  });
+});
+
+it("asks for a new id when the draft was dropped on another device", async () => {
+  const profileId = await seedProfile();
+  const test = answering(randomUUID(), [["7"], [""]], 0);
+  await saveDraft(profileId, examId, test);
+  await dropDraft(profileId, test.id);
+  const old = { ...test, revision: 1 };
+  expect(await saveDraft(profileId, examId, old)).toEqual({ state: "renew" });
+  expect(await storedTest(test.id)).toMatchObject([{ draft: null }]);
 });

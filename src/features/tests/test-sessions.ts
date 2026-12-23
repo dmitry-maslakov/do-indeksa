@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { clamp, isEqual, sumBy } from "es-toolkit";
 import { cache } from "react";
 import { z } from "zod";
@@ -35,11 +35,14 @@ export const testInput = z.object({
   variantId: z.string().refine(isVariant),
   startedAt: z.number().int(),
   draft: testDraft({ tasks: maxPlaces, parts: maxParts }),
+  revision: z.int32().optional(),
 });
 
 export type TestInput = z.infer<typeof testInput>;
 
-export type UnfinishedTest = TestInput & { updatedAt: number };
+export type UnfinishedTest = Required<TestInput> & { updatedAt: number };
+
+const nextRevision = sql`${testSessions.revision} + 1`;
 
 function variantOf(examId: string, variantId: string) {
   const variant = getVariant(examId, variantId);
@@ -51,7 +54,7 @@ const upsert = (
   executor: Pick<typeof db, "insert">,
   profileId: string,
   examId: string,
-  { id, variantId, startedAt, draft }: TestInput,
+  { id, variantId, startedAt, draft, revision }: TestInput,
   set: Partial<typeof testSessions.$inferInsert>,
 ) => {
   const variant = variantOf(examId, variantId);
@@ -67,14 +70,18 @@ const upsert = (
       taskIds: variant.taskIds,
       startedAt: new Date(Math.min(startedAt, now.getTime())),
       draft,
+      revision: 1,
       ...set,
     })
     .onConflictDoUpdate({
       target: testSessions.id,
-      set: { draft, updatedAt: now, ...set },
+      set: { draft, updatedAt: now, revision: nextRevision, ...set },
       setWhere: and(
         eq(testSessions.profileId, profileId),
         isNull(testSessions.finishedAt),
+        revision === undefined
+          ? undefined
+          : eq(testSessions.revision, revision),
       ),
     })
     .returning({
@@ -83,8 +90,26 @@ const upsert = (
       variantId: testSessions.variantId,
       startedAt: testSessions.startedAt,
       taskIds: testSessions.taskIds,
+      revision: testSessions.revision,
     });
 };
+
+const unfinished = ({
+  draft,
+  startedAt,
+  updatedAt,
+  ...row
+}: typeof testSessions.$inferSelect): UnfinishedTest | undefined =>
+  draft
+    ? {
+        id: row.id,
+        variantId: row.variantId,
+        startedAt: startedAt.getTime(),
+        updatedAt: updatedAt.getTime(),
+        revision: row.revision,
+        draft,
+      }
+    : undefined;
 
 async function refusalOf(
   executor: Pick<typeof db, "select">,
@@ -93,22 +118,20 @@ async function refusalOf(
 ) {
   const rows = await executor
     .select({
-      taskIds: testSessions.taskIds,
+      test: testSessions,
       taskId: attempts.taskId,
       answers: attempts.answers,
     })
     .from(testSessions)
     .leftJoin(taskSessions, eq(taskSessions.testSessionId, testSessions.id))
     .leftJoin(attempts, eq(attempts.sessionId, taskSessions.id))
-    .where(
-      and(
-        eq(testSessions.id, id),
-        eq(testSessions.profileId, profileId),
-        isNotNull(testSessions.finishedAt),
-      ),
-    );
+    .where(and(eq(testSessions.id, id), eq(testSessions.profileId, profileId)));
+  const own = rows[0]?.test;
+  const test = own && unfinished(own);
+  if (test) return { state: "stale", test } as const;
   const answersOf = new Map(rows.map((row) => [row.taskId, row.answers]));
-  const finished = rows[0]?.taskIds.map((taskId) => answersOf.get(taskId));
+  const finished =
+    own?.finishedAt && own.taskIds.map((taskId) => answersOf.get(taskId));
   const renew = !finished || hasNewAnswers(draft.answers, finished);
   return { state: renew ? "renew" : "reviewed" } as const;
 }
@@ -137,11 +160,10 @@ export async function saveDraft(
     state: "saved",
     examId: stored.examId,
     kind: stored.kind,
+    revision: stored.revision,
     answered,
   } as const;
 }
-
-export type SaveState = Awaited<ReturnType<typeof saveDraft>>["state"];
 
 function sessionsOf(
   visits: Visit[],
@@ -341,14 +363,8 @@ export const getUnfinishedTest = cache(
       )
       .orderBy(desc(testSessions.updatedAt))
       .limit(1);
-    if (!row?.draft) return undefined;
-    const test = {
-      id: row.id,
-      variantId: row.variantId,
-      startedAt: row.startedAt.getTime(),
-      updatedAt: row.updatedAt.getTime(),
-      draft: row.draft,
-    };
+    const test = row && unfinished(row);
+    if (!test) return undefined;
     const activity = { updatedAt: test.updatedAt, visits: test.draft.visits };
     const empty = answeredCount(test.draft) === 0;
     return empty && isLeft(activity, Date.now()) ? undefined : test;
@@ -358,7 +374,7 @@ export const getUnfinishedTest = cache(
 export async function dropDraft(profileId: string, id: string) {
   await db
     .update(testSessions)
-    .set({ draft: null, updatedAt: new Date() })
+    .set({ draft: null, updatedAt: new Date(), revision: nextRevision })
     .where(
       and(
         eq(testSessions.id, id),

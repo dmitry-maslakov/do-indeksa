@@ -68,6 +68,7 @@ export const testSessions = pgTable(
     finishedAt: stamp(),
     overtime: boolean(),
     draft: jsonb().$type<TestDraft>(),
+    revision: integer().notNull().default(0),
   },
   (t) => [
     unique().on(t.id, t.profileId),

@@ -1,9 +1,24 @@
-import { attempt, mapKeys } from "es-toolkit";
+import {
+  attempt,
+  isEqual,
+  mapKeys,
+  mapValues,
+  omit,
+  orderBy,
+  union,
+  uniqBy,
+} from "es-toolkit";
 import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Visit } from "@/db/columns";
-import { lastActiveAt } from "@/features/tests/state";
+import {
+  isAnswered,
+  isLeft,
+  lastActiveAt,
+  nextIndex,
+} from "@/features/tests/state";
+import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import { legacyExam } from "@/lib/legacy-addresses";
 
 interface TestMeta {
@@ -19,7 +34,12 @@ export interface LocalTest extends Omit<TestMeta, "parts"> {
   current: number;
   answers: string[][];
   visits: Visit[];
+  revision: number;
+  unsaved: boolean;
+  edited: number[];
 }
+
+const unknownRevision = -1;
 
 const visit = (task: number, now: number): Visit => ({
   task,
@@ -32,6 +52,94 @@ const withPart = (parts: string[], index: number, value: string) =>
     i === index ? value : (parts[i] ?? ""),
   );
 
+const answeredTasks = (answers: string[][]) =>
+  answers.flatMap((parts, i) => (isAnswered(parts) ? [i] : []));
+
+const changed = (test: LocalTest): LocalTest => ({
+  ...test,
+  updatedAt: Math.max(Date.now(), test.updatedAt + 1),
+  unsaved: true,
+});
+
+const answered = (
+  test: LocalTest,
+  tasks: number[],
+  parts: string[],
+): LocalTest => ({
+  ...changed(test),
+  answers: test.answers.map((own, i) => (tasks.includes(i) ? [...parts] : own)),
+  edited: union(test.edited, tasks),
+});
+
+const underNewId = (test: LocalTest): LocalTest => ({
+  ...changed(test),
+  testId: crypto.randomUUID(),
+  revision: 0,
+  edited: answeredTasks(test.answers),
+});
+
+const isBasedOn = (test: LocalTest, base: LocalTest) =>
+  test.testId === base.testId && test.revision === base.revision;
+
+const isTouched = (test: Pick<LocalTest, "startedAt" | "updatedAt">) =>
+  test.updatedAt !== test.startedAt;
+
+const reopened = (test: LocalTest, now: number): LocalTest =>
+  isLeft(test, now)
+    ? test
+    : { ...test, visits: [...test.visits, visit(test.current, now)] };
+
+const fromServer = (
+  { title, minutes }: TestMeta,
+  { id, startedAt, updatedAt, revision, draft }: UnfinishedTest,
+): LocalTest => ({
+  title,
+  minutes,
+  testId: id,
+  startedAt,
+  updatedAt,
+  current: nextIndex({ current: 0, answers: draft.answers }) ?? 0,
+  ...draft,
+  revision,
+  unsaved: false,
+  edited: [],
+});
+
+function merged(test: LocalTest, server: UnfinishedTest): LocalTest {
+  const { answers: stored, visits: storedVisits } = server.draft;
+  const isOlder =
+    test.revision === unknownRevision && test.updatedAt < server.updatedAt;
+  const kept = test.edited.filter(
+    (i) => !isOlder || !isAnswered(stored[i] ?? []),
+  );
+  const answers = test.answers.map((own, i) =>
+    kept.includes(i) ? own : (stored[i] ?? own),
+  );
+  const edited = kept.filter((i) => !isEqual(answers[i], stored[i]));
+  const longestFirst = orderBy(
+    [...test.visits, ...storedVisits],
+    ["endedAt"],
+    ["desc"],
+  );
+  const visits = orderBy(
+    uniqBy(longestFirst, (v) => `${v.task} ${v.startedAt}`),
+    ["startedAt"],
+    ["asc"],
+  );
+  const next = {
+    ...test,
+    answers,
+    visits,
+    edited,
+    updatedAt: Math.max(test.updatedAt, server.updatedAt),
+    revision: server.revision,
+    unsaved: edited.length > 0 || visits.length > storedVisits.length,
+  };
+  return visits.at(-1)?.task === test.current
+    ? next
+    : reopened(next, Date.now());
+}
+
 export const visitsAt = (test: LocalTest, now: number) =>
   test.visits.map((v, i) =>
     i === test.visits.length - 1 ? { ...v, endedAt: now } : v,
@@ -40,43 +148,73 @@ export const visitsAt = (test: LocalTest, now: number) =>
 export const testKey = (exam: string, variantId: string) =>
   `${exam}/${variantId}`;
 
+type Tests = Record<string, LocalTest>;
+
 function migrate(state: unknown, version: number) {
-  if (version !== 4) return { tests: {} };
-  const { tests } = state as Pick<TestState, "tests">;
-  return { tests: mapKeys(tests, (_, id) => testKey(legacyExam, id)) };
+  if (version !== 4 && version !== 5) return { tests: {} };
+  const { tests } = state as { tests: Tests };
+  const upgraded = mapValues(tests, (test) => ({
+    ...test,
+    revision: unknownRevision,
+    unsaved: isTouched(test),
+    edited: answeredTasks(test.answers),
+  }));
+  return {
+    tests:
+      version === 4
+        ? mapKeys(upgraded, (_, id) => testKey(legacyExam, id))
+        : upgraded,
+  };
 }
 
 const unsaved = { getItem: () => null, setItem() {}, removeItem() {} };
 
+const isSameEdit = (a: LocalTest | undefined, b: LocalTest) =>
+  a?.testId === b.testId && a.updatedAt === b.updatedAt;
+
+const newest = (stored: Tests, own: Tests) =>
+  mapValues(stored, (test, key) => {
+    const mine = own[key];
+    return mine?.testId === test.testId && mine.updatedAt > test.updatedAt
+      ? mine
+      : test;
+  });
+
 interface TestState {
-  tests: Record<string, LocalTest>;
+  tests: Tests;
   start: (key: string, meta: TestMeta) => void;
   answer: (key: string, part: number, value: string) => void;
   fill: (key: string, tasks: number[], answers: string[]) => void;
   go: (key: string, index: number) => void;
-  restore: (key: string, test: LocalTest) => void;
-  hold: (key: string, test: LocalTest) => void;
+  restore: (key: string, meta: TestMeta, server: UnfinishedTest) => void;
+  recheck: (key: string, savedId: string | undefined) => void;
   resume: (key: string) => void;
   seen: (key: string) => void;
+  accept: (key: string, sent: LocalTest, revision: number) => void;
+  merge: (key: string, base: LocalTest, server: UnfinishedTest) => void;
   swap: (from: string, to: string) => void;
   renew: (key: string, testId: string) => void;
-  clear: (key: string) => void;
+  clear: (key: string, test: LocalTest) => void;
 }
 
 export const useTestStore = create<TestState>()(
   persist(
-    (set) => {
-      const update = (key: string, change: (test: LocalTest) => LocalTest) =>
-        set((s) => {
-          const test = s.tests[key];
-          return test ? { tests: { ...s.tests, [key]: change(test) } } : s;
+    (set, _, api) => {
+      const change = (edit: (tests: Tests) => Tests) => {
+        api.persist.rehydrate();
+        set(({ tests }) => ({ tests: edit(tests) }));
+      };
+      const update = (key: string, edit: (test: LocalTest) => LocalTest) =>
+        change((tests) => {
+          const test = tests[key];
+          return test ? { ...tests, [key]: edit(test) } : tests;
         });
 
       return {
         tests: {},
         start: (key, { title, minutes, parts }) =>
-          set((s) => {
-            if (s.tests[key]) return s;
+          change((tests) => {
+            if (tests[key]) return tests;
             const now = Date.now();
             const test: LocalTest = {
               testId: crypto.randomUUID(),
@@ -89,59 +227,53 @@ export const useTestStore = create<TestState>()(
                 Array.from({ length: count }, () => ""),
               ),
               visits: [visit(0, now)],
+              revision: 0,
+              unsaved: false,
+              edited: [],
             };
-            return { tests: { ...s.tests, [key]: test } };
+            return { ...tests, [key]: test };
           }),
         answer: (key, part, value) =>
-          update(key, (test) => ({
-            ...test,
-            updatedAt: Date.now(),
-            answers: test.answers.map((a, i) =>
-              i === test.current ? withPart(a, part, value) : a,
-            ),
-          })),
+          update(key, (test) => {
+            const { current, answers } = test;
+            const parts = withPart(answers[current] ?? [], part, value);
+            return answered(test, [current], parts);
+          }),
         fill: (key, tasks, answers) =>
-          update(key, (test) => ({
-            ...test,
-            updatedAt: Date.now(),
-            answers: test.answers.map((a, i) =>
-              tasks.includes(i) ? [...answers] : a,
-            ),
-          })),
+          update(key, (test) => answered(test, tasks, answers)),
         go: (key, index) =>
           update(key, (test) => {
             const now = Date.now();
             return {
-              ...test,
+              ...changed(test),
               current: index,
-              updatedAt: now,
               visits: [...visitsAt(test, now), visit(index, now)],
             };
           }),
-        restore: (key, test) =>
-          set((s) => {
-            const local = s.tests[key];
-            if (local && local.updatedAt >= test.updatedAt) return s;
-            const now = Date.now();
-            const resumed = {
-              ...test,
-              visits: [...test.visits, visit(test.current, now)],
-            };
-            return { tests: { ...s.tests, [key]: resumed } };
+        restore: (key, meta, server) =>
+          change((tests) => {
+            const test = tests[key];
+            if (test?.testId === server.id)
+              return server.revision > test.revision
+                ? { ...tests, [key]: merged(test, server) }
+                : tests;
+            if (test?.edited.length) return tests;
+            if (test && test.updatedAt >= server.updatedAt) return tests;
+            const restored = reopened(fromServer(meta, server), Date.now());
+            return { ...tests, [key]: restored };
           }),
-        hold: (key, test) =>
-          set((s) => ({ tests: { ...s.tests, [key]: test } })),
+        recheck: (key, savedId) =>
+          update(key, (test) =>
+            isTouched(test) && test.testId !== savedId
+              ? { ...test, unsaved: true }
+              : test,
+          ),
         resume: (key) =>
           update(key, (test) => {
-            const now = Date.now();
-            const last = test.visits.at(-1);
-            const visits = last
-              ? test.visits.with(-1, { ...last, endedAt: lastActiveAt(test) })
-              : test.visits;
+            const visits = visitsAt(test, lastActiveAt(test));
             return {
-              ...test,
-              updatedAt: now,
-              visits: [...visits, visit(test.current, now)],
+              ...changed(test),
+              visits: [...visits, visit(test.current, Date.now())],
             };
           }),
         seen: (key) =>
@@ -149,44 +281,62 @@ export const useTestStore = create<TestState>()(
             ...test,
             visits: visitsAt(test, Date.now()),
           })),
-        swap: (from, to) =>
-          set((s) => {
-            const { [from]: test, ...tests } = s.tests;
-            if (!test) return s;
-            const now = Date.now();
-            const swapped = {
-              ...test,
-              testId: crypto.randomUUID(),
-              updatedAt: now,
-              answers: test.answers.with(test.current, []),
-              visits: [
-                ...test.visits.filter((v) => v.task !== test.current),
-                visit(test.current, now),
-              ],
-            };
-            return { tests: { ...tests, [to]: swapped } };
-          }),
-        renew: (key, testId) =>
+        accept: (key, sent, revision) =>
           update(key, (test) =>
-            test.testId === testId
+            isBasedOn(test, sent)
               ? {
                   ...test,
-                  testId: crypto.randomUUID(),
-                  updatedAt: Date.now(),
+                  revision,
+                  unsaved: !isSameEdit(test, sent),
+                  edited: test.edited.filter(
+                    (i) => !isEqual(test.answers[i], sent.answers[i]),
+                  ),
                 }
               : test,
           ),
-        clear: (key) =>
-          set((s) => {
-            const { [key]: _, ...tests } = s.tests;
-            return { tests };
+        merge: (key, base, server) =>
+          update(key, (test) =>
+            isBasedOn(test, base)
+              ? merged({ ...test, visits: visitsAt(test, Date.now()) }, server)
+              : test,
+          ),
+        swap: (from, to) =>
+          change(({ [from]: test, ...tests }) => {
+            if (!test) return tests;
+            const { current } = test;
+            const answers = test.answers.with(current, []);
+            return {
+              ...tests,
+              [to]: {
+                ...underNewId({ ...test, answers }),
+                visits: [
+                  ...test.visits.filter((v) => v.task !== current),
+                  visit(current, Date.now()),
+                ],
+              },
+            };
           }),
+        renew: (key, testId) =>
+          update(key, (test) =>
+            test.testId === testId ? underNewId(test) : test,
+          ),
+        clear: (key, test) =>
+          change((tests) =>
+            isSameEdit(tests[key], test) ? omit(tests, [key]) : tests,
+          ),
       };
     },
     {
       name: "do-indeksa-exam",
-      version: 5,
+      version: 6,
       migrate,
+      merge: (stored, state) =>
+        stored
+          ? {
+              ...state,
+              tests: newest((stored as TestState).tests, state.tests),
+            }
+          : state,
       storage: createJSONStorage(
         () => attempt(() => localStorage)[1] ?? unsaved,
       ),
@@ -197,7 +347,13 @@ export const useTestStore = create<TestState>()(
 
 export function useTestHydrated() {
   useEffect(() => {
-    if (!useTestStore.persist.hasHydrated()) useTestStore.persist.rehydrate();
+    const { rehydrate, getOptions } = useTestStore.persist;
+    const onStorage = ({ key }: StorageEvent) => {
+      if (key === getOptions().name) rehydrate();
+    };
+    rehydrate();
+    addEventListener("storage", onStorage);
+    return () => removeEventListener("storage", onStorage);
   }, []);
   return useSyncExternalStore(
     (onChange) => useTestStore.persist.onFinishHydration(onChange),
