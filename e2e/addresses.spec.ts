@@ -99,7 +99,6 @@ for (const [cookie, from, to] of [
   ["__Host-exam=ftn-p1", "/", "/ftn/p1"],
   ["__Host-exam=ftn-p1", "/sr-Latn", "/ftn/p1"],
   ["__Host-exam=ftn-p1", "/ru", "/ru/ftn/p1"],
-  ["__Host-profile=x", "/", "/ftn/p1"],
 ] as const) {
   test(`sends ${from} with "${cookie}" to ${to}`, async ({ request }) => {
     const res = await request.get(from, {
@@ -117,7 +116,8 @@ for (const [cookie, path] of [
   ["", "/ru"],
   ["__Host-exam=nope", "/"],
   ["__Host-exam=ftn-p1", "/?pick=1"],
-  ["__Host-profile=x", "/en?pick=1"],
+  ["__Host-profile=x", "/"],
+  ["better-auth.session_token=x", "/en"],
 ] as const) {
   test(`shows the landing at ${path} with "${cookie}"`, async ({ request }) => {
     const res = await request.get(path, {

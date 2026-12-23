@@ -145,8 +145,6 @@ describe("proxy", () => {
     ["__Host-exam=ftn-p1", "/RU", "/ru/ftn/p1"],
     ["__Host-exam=ftn-p3", "/", "/ftn/p3"],
     ["__Host-exam=ftn-p3", "/ru", "/ru/ftn/p3"],
-    ["__Host-profile=token", "/", "/ftn/p1"],
-    ["better-auth.session_token=token", "/en", "/en/ftn/p1"],
   ])(
     "sends a visitor with %s from %s to %s",
     async (cookie, path, location) => {
@@ -161,10 +159,13 @@ describe("proxy", () => {
 
   it.each([
     ["__Host-exam=ftn-p1", "/?pick=1"],
-    ["__Host-profile=token", "/ru?pick=1"],
+    ["__Host-profile=token", "/"],
+    ["__Host-profile=token", "/ru"],
+    ["better-auth.session_token=token", "/en"],
     ["__Host-exam=ftn-p9", "/"],
   ])("shows the landing to a visitor with %s at %s", async (cookie, path) => {
     const response = await visit(path, { cookie });
+    expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
   });
 

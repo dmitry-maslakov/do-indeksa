@@ -1,5 +1,4 @@
 import * as Sentry from "@sentry/nextjs";
-import { getSessionCookie } from "better-auth/cookies";
 import {
   allMethodSlugs,
   allPrograms,
@@ -17,12 +16,11 @@ import {
   examByPath,
   examOf,
   examRecord,
-  firstOpenExam,
   openExamPath,
 } from "@/features/catalog/exams";
 import { faculties } from "@/features/catalog/faculties";
 import { customTaskIds } from "@/features/variants/variant-id";
-import { examCookie, profileCookie } from "@/lib/cookies";
+import { examCookie } from "@/lib/cookies";
 import { pickParam, type RouteTemplate, routeOf } from "@/lib/routes";
 import { routing } from "./i18n/routing";
 
@@ -96,15 +94,6 @@ function withTraceTiming(response: NextResponse) {
 const notFound = (request: NextRequest, locale: string) =>
   NextResponse.rewrite(new URL(`/${locale}/404`, request.url));
 
-const firstExamPath = () => examOf(firstOpenExam()).path;
-
-function returningTo(request: NextRequest) {
-  const chosen = openExamPath(request.cookies.get(examCookie)?.value ?? "");
-  if (chosen) return chosen;
-  if (request.cookies.has(profileCookie) || getSessionCookie(request))
-    return firstExamPath();
-}
-
 function toSerbian(request: NextRequest, locale: string) {
   const url = request.nextUrl.clone();
   url.pathname = url.pathname.slice(locale.length + 1);
@@ -126,7 +115,7 @@ async function respond(request: NextRequest) {
     route === "/" &&
     !exam &&
     !request.nextUrl.searchParams.has(pickParam) &&
-    returningTo(request);
+    openExamPath(request.cookies.get(examCookie)?.value ?? "");
   if (target) return toExam(request, locale, target);
   const examId = exam ? examByPath(exam) : undefined;
   if (exam && !examId) return notFound(request, locale);
