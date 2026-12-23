@@ -102,15 +102,25 @@ export const test = base.extend<{ auth: Auth; errors: string[] }>({
   },
 });
 
+export const guestToken = async (context: BrowserContext) =>
+  (await context.cookies()).find((c) => c.name === "__Host-profile")?.value;
+
 export async function guestProfileId(context: BrowserContext, db: Client) {
-  const token = (await context.cookies()).find(
-    (c) => c.name === "__Host-profile",
-  )?.value;
+  const token = await guestToken(context);
   const { rows } = await db.query(
     "select id from profiles where token_hash = $1",
     [createHash("sha256").update(String(token)).digest("base64url")],
   );
   return rows[0]?.id;
+}
+
+export async function holdActions(page: Page) {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page.route("**", async (route) => {
+    if ("next-action" in route.request().headers()) await promise;
+    return route.fallback();
+  });
+  return resolve;
 }
 
 const taskOf = new Map(allTasks.map((t) => [t.id, t]));

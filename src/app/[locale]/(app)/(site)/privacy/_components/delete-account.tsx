@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,14 +19,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/features/account/auth-client";
 import { GoogleSignInButton } from "@/features/account/sign-in-button";
-import { useSignedOut } from "@/features/account/use-signed-out";
+import { useTestStore } from "@/features/tests/runner/test-store";
+import { useRouter } from "@/i18n/navigation";
 
 type Status = "idle" | "pending" | "stale" | "error" | "deleted";
 
 export function DeleteAccount() {
   const t = useTranslations("Privacy");
   const account = useTranslations("Account");
-  const signedOut = useSignedOut();
+  const router = useRouter();
+  const queryClient = useQueryClient();
   const { data, isPending } = authClient.useSession();
   const [status, setStatus] = useState<Status>("idle");
 
@@ -54,7 +57,9 @@ export function DeleteAccount() {
       fetchOptions: {
         onSuccess: () => {
           setStatus("deleted");
-          signedOut();
+          useTestStore.setState({ tests: {} });
+          queryClient.resetQueries();
+          router.refresh();
         },
         onError: ({ error }) =>
           setStatus(error.code === "SESSION_EXPIRED" ? "stale" : "error"),

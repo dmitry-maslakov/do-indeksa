@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
-import { at, expect, test } from "./fixtures";
+import {
+  at,
+  expect,
+  guestProfileId,
+  guestToken,
+  holdActions,
+  test,
+} from "./fixtures";
 
 test.use({ viewport: { width: 1280, height: 400 } });
 
@@ -32,6 +39,38 @@ test("the run history loads older runs while scrolling", async ({
   await expect(rows).toHaveCount(25);
   await expect(more).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("a merged run history loads the runs of both profiles", async ({
+  page,
+  context,
+  auth,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await expect.poll(() => guestToken(context)).toBeDefined();
+  await seedTests(auth.db, await guestProfileId(context, auth.db), 5);
+  await seedTests(auth.db, (await auth.signIn()).profileId, 25);
+
+  const release = await holdActions(page);
+  await page.goto(at("/"));
+  const nav = page.getByRole("banner").getByRole("navigation");
+  await nav.getByRole("link", { name: "Testovi" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Istorija" }).click();
+  const runs = page.getByRole("img", { name: "0 od 0 tačno" });
+  await expect(runs).toHaveCount(20);
+  expect(await guestToken(context)).toBeDefined();
+  release();
+  await expect
+    .poll(async () => {
+      await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+      const links = page.getByRole("main").locator('a[href*="/review/"]');
+      return new Set(
+        await links.evaluateAll((all) =>
+          all.map((a) => a.getAttribute("href")),
+        ),
+      ).size;
+    })
+    .toBe(30);
 });
 
 test("a finished variant shows its result in the catalog", async ({

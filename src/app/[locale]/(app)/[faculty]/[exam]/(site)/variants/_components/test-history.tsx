@@ -27,7 +27,13 @@ export function TestHistory({ first, ...scoring }: TestHistoryProps) {
     );
   }
 
-  return <TestFeed first={first} {...scoring} />;
+  return (
+    <TestFeed
+      key={first.items.map((test) => test.id).join()}
+      first={first}
+      {...scoring}
+    />
+  );
 }
 
 function HistoryRow({ test }: { test: TestSummary }) {
