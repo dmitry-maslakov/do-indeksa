@@ -2,6 +2,7 @@ import { withContentCollections } from "@content-collections/next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import messages from "./messages/sr-Latn.json";
 import { legacyPages } from "./src/lib/legacy-addresses";
 
 const withNextIntl = createNextIntlPlugin({
@@ -21,6 +22,11 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   deploymentId: process.env.GIT_SHA,
   agentRules: false,
+  env: {
+    ERROR_TITLE: messages.Errors.title,
+    ERROR_TEXT: messages.Errors.text,
+    ERROR_RETRY: messages.Errors.retry,
+  },
   cacheComponents: true,
   partialPrefetching: false,
   reactCompiler: { panicThreshold: "all_errors" },
