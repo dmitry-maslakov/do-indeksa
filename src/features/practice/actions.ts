@@ -85,13 +85,15 @@ export const checkAnswer = actionClient
         clientId,
       });
       if ("sitting" in submitted) return { sitting: submitted.sitting };
-      const { session, attempt, outcomes, problems, correct } = submitted;
+      const { session, attempt, outcomes, problems, reasons, correct } =
+        submitted;
       await trackOpening(profileId, exam, taskId, session, sessionId);
       if (attempt)
         await track(
           answerSubmitted,
           async () => ({
             ...(await attemptFacts(profileId, exam, attempt)),
+            reasons,
             context: "practice",
           }),
           { profileId },

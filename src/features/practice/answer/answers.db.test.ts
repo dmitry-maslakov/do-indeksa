@@ -13,7 +13,11 @@ it("stores an answer sent twice once", async () => {
   const profileId = await seedProfile();
   const answer = { taskId, answers: ["7"], clientId: randomUUID() };
   const first = await submitAnswer(profileId, answer);
-  expect(first).toMatchObject({ correct: false, attempt: { taskId } });
+  expect(first).toMatchObject({
+    correct: false,
+    reasons: ["value"],
+    attempt: { taskId },
+  });
   expect(await submitAnswer(profileId, answer)).toMatchObject({
     correct: false,
     attempt: undefined,

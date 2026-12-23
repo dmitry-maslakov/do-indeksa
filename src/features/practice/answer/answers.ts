@@ -37,6 +37,7 @@ export async function submitAnswer(
   const graded = gradeTask(task, answers);
   const outcomes = graded.map((g) => g.outcome);
   const problems = graded.map((g) => g.problem ?? null);
+  const reasons = graded.map(refusalOf);
   const correct = outcomes.every(isRight);
 
   return db.transaction(async (tx) => {
@@ -59,7 +60,7 @@ export async function submitAnswer(
         target: [attempts.profileId, attempts.clientId],
       })
       .returning();
-    return { outcomes, problems, correct, session, attempt };
+    return { outcomes, problems, reasons, correct, session, attempt };
   });
 }
 
@@ -101,6 +102,5 @@ export const attemptFacts = async (
   verdict: verdictOf(attempt.outcomes),
   outcomes: attempt.outcomes,
   answers: attempt.answers,
-  reasons: gradedFacts(attempt.taskId, attempt.answers, form).reasons,
   checker: attempt.checker,
 });
