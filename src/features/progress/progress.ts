@@ -181,7 +181,7 @@ export async function getSolved(profileId: string) {
 }
 
 export async function getStuck(profileId: string, examId: string) {
-  return isStuck((await getLearning(profileId, examId)).knowledge);
+  return isStuck((await getLearning(profileId, examId)).knowledge, Date.now());
 }
 
 export async function getTopicPlan(profileId: string, examId: string) {
