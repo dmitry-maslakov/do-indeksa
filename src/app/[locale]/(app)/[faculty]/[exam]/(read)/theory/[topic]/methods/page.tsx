@@ -7,12 +7,15 @@ import { getTheory, methodsOf, theories } from "@/features/theory/theory";
 import { InlineMarkdown } from "@/features/theory/theory-markdown";
 import { untranslated } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { TopicHero } from "../_components/hero";
 import { BackBar, PhoneTabs } from "../_components/phone-nav";
 import { TheoryArticle } from "../_components/theory-article";
 
-export function generateStaticParams() {
-  return theories.map((t) => ({ topic: t.topic }));
+export function generateStaticParams({ params }: ExamStaticParams) {
+  const examId = examAt(params);
+  const own = theories.filter((t) => getTheory(examId, t.topic));
+  return prerendered(own, theories).map((t) => ({ topic: t.topic }));
 }
 
 export async function generateMetadata({

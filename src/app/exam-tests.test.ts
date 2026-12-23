@@ -10,6 +10,8 @@ import {
 } from "@/features/variants/variants";
 import { weeklyVariant } from "@/features/variants/weekly";
 import proxy from "@/proxy";
+import { generateStaticParams as testPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(exam)/variants/[id]/page";
+import { generateStaticParams as solutionPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(site)/variants/[id]/solutions/page";
 import sitemap, { generateSitemaps } from "./sitemap";
 
 const first = "ftn-p1";
@@ -71,6 +73,8 @@ vi.mock("@/features/tests/finished-tests", () => ({
   getTests: vi.fn(),
   getTestAttempts: vi.fn(),
 }));
+
+vi.mock("@/server/env", () => ({ env: {} }));
 
 vi.mock("@/server/db", () => {
   const query: object = new Proxy(
@@ -142,6 +146,21 @@ describe("the variants of an exam", () => {
       "/ftn/p1/variants/ftn-p1-mix-1/solutions",
       "/ftn/p2/variants/short-2020/solutions",
     ]);
+  });
+
+  it.each([
+    ["test", testPagesOf],
+    ["solution", solutionPagesOf],
+  ])("have prerendered %s pages in that exam only", (_, pagesOf) => {
+    const pages = (exam: string) =>
+      pagesOf({ params: { locale: "sr-Latn", faculty: "ftn", exam } });
+    expect(pages("p1")).toEqual([
+      { id: "ftn-p1-2026" },
+      { id: "ftn-p1-2025" },
+      { id: "ftn-p1-mix-1" },
+    ]);
+    expect(pages("p2")).toEqual([{ id: "short-2020" }]);
+    expect(pages("p4")).toHaveLength(1);
   });
 
   it("give the exam its weekly variant, if it has any", () => {

@@ -5,10 +5,12 @@ import { examAt, inExam } from "@/features/catalog/exams";
 import { solutionsMetadata } from "@/features/variants/variant-title";
 import { listedVariants, variantsOf } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { SolutionsView } from "./_components/solutions-view";
 
-export function generateStaticParams() {
-  return listedVariants.map((v) => ({ id: v.id }));
+export function generateStaticParams({ params }: ExamStaticParams) {
+  const { listed } = variantsOf(examAt(params));
+  return prerendered(listed, listedVariants).map((v) => ({ id: v.id }));
 }
 
 const variantOf = (examId: string, id: string) =>

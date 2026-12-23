@@ -8,20 +8,23 @@ import {
   resultYears,
 } from "@/features/admission/admissions";
 import {
-  facultyPrograms,
+  checkedPrograms,
   getProgram,
   moduleKindOf,
 } from "@/features/admission/programs";
-import { faculties, facultyOf } from "@/features/catalog/faculties";
+import { facultyOf } from "@/features/catalog/faculties";
 import { untranslated } from "@/i18n/alternates";
 import { getFacts } from "@/i18n/facts";
 import { routing } from "@/i18n/routing";
 import { ProgramView } from "./_components/program-view";
 
-export function generateStaticParams() {
-  return faculties.flatMap((f) =>
-    facultyPrograms(f.id).map((p) => ({ faculty: f.id, slug: p.slug })),
-  );
+export function generateStaticParams({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
+  const pages = checkedPrograms.map(({ faculty, slug }) => ({ faculty, slug }));
+  return locale === routing.defaultLocale ? pages : pages.slice(0, 1);
 }
 
 async function programOf(params: Promise<{ faculty: string; slug: string }>) {

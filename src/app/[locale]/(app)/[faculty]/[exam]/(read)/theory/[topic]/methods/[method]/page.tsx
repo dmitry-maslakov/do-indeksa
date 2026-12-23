@@ -11,12 +11,18 @@ import {
 } from "@/features/theory/theory-markdown";
 import { untranslated } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { Hero } from "../../_components/hero";
 import { BackBar } from "../../_components/phone-nav";
 import { TheoryArticle } from "../../_components/theory-article";
 
-export function generateStaticParams() {
-  return theoryMethods.map((m) => ({ topic: m.topic, method: m.slug }));
+export function generateStaticParams({ params }: ExamStaticParams) {
+  const examId = examAt(params);
+  const own = theoryMethods.filter((m) => getMethod(examId, m.topic, m.slug));
+  return prerendered(own, theoryMethods).map((m) => ({
+    topic: m.topic,
+    method: m.slug,
+  }));
 }
 
 export async function generateMetadata({

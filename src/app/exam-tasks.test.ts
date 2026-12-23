@@ -26,6 +26,9 @@ import { tasksFor } from "@/features/variants/variants";
 import proxy from "@/proxy";
 import { noId } from "@/server/profile";
 import messages from "../../messages/sr-Latn.json";
+import { generateStaticParams as methodPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/[method]/page";
+import { generateStaticParams as methodListsOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/page";
+import { generateStaticParams as theoryPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/page";
 import TopicPageOf, {
   generateStaticParams as topicPagesOf,
 } from "./[locale]/(app)/[faculty]/[exam]/(site)/bank/topic/[topic]/[page]/page";
@@ -280,6 +283,21 @@ describe("theory that names its exams", () => {
     expect(await found(`/ftn/p4/${methods}`)).toBe(false);
     expect(await found(`/ftn/p4/${methods}/substitution`)).toBe(false);
     expect(await found(`/ftn/p4/theory/${topic}`)).toBe(false);
+  });
+
+  it("prerenders the pages of the exam, or one when it has none", () => {
+    const at = (exam: string) => ({
+      params: { locale: "sr-Latn", faculty: "ftn", exam },
+    });
+    const methods = (exam: string) =>
+      methodPagesOf(at(exam)).map((page) => page.method);
+    expect(methods("p1")).toContain("same-base");
+    expect(methods("p2")).toContain("substitution");
+    expect(methods("p2")).not.toContain("same-base");
+    for (const pagesOf of [theoryPagesOf, methodListsOf, methodPagesOf]) {
+      expect(pagesOf(at("p1"))[0]).toMatchObject({ topic });
+      expect(pagesOf(at("p4"))).toHaveLength(1);
+    }
   });
 });
 
