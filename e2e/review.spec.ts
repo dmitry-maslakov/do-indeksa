@@ -151,6 +151,26 @@ test("a test starts again right after it is finished", async ({
   expect(errors).toEqual([]);
 });
 
+test("a test taken again in the same tab is saved as a new draft", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const drafts = async () => {
+    const { rows } = await auth.db.query<Draft>(unfinished, [profileId]);
+    return rows.map(({ draft }) => draft.answers);
+  };
+  await finishSet(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+  await answer(page, "3");
+  await expect.poll(drafts).toEqual([[["3"]]]);
+  expect(await storedTest(auth.db, profileId)).toEqual([
+    { overtime: false, visits: 1 },
+  ]);
+});
+
 test("an unfinished test continues from the server on another device", async ({
   page,
   auth,
