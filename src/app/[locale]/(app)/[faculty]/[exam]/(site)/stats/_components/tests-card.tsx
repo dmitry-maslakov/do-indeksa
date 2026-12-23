@@ -3,13 +3,14 @@ import { clamp } from "es-toolkit";
 import { ChevronRightIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import { EmptyNote } from "@/components/empty-note";
-import { practiceWeeks } from "@/features/progress/practice-days";
 import { reviewHref } from "@/features/tests/review";
 import type { TestSummary } from "@/features/tests/summaries";
 import { Link } from "@/i18n/navigation";
 import { minuteMs } from "@/lib/dates";
 import { useDuration } from "@/lib/use-duration";
 import { usePoints } from "@/lib/use-points";
+
+export const practiceWeeks = 8;
 
 function TestRow({ test, latest }: { test: TestSummary; latest: boolean }) {
   const variants = useTranslations("Variants");
