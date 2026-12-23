@@ -7,12 +7,13 @@ import {
   use,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from "react";
 import { decides, isRight, type PartOutcome } from "@/db/columns";
 
-import { keepTaskSession } from "@/features/practice/actions";
+import { syncTaskSession } from "@/features/practice/actions";
 import { whenFieldReady } from "@/features/practice/answer/input-stats";
 import type { Verdict } from "@/features/practice/answer/verdicts";
 import { helpOf, openedOf } from "@/features/practice/reveal/help";
@@ -35,6 +36,7 @@ interface Visit {
   seq: number;
   typed: number;
   verdict?: Verdict;
+  verdictShown: boolean;
   revealed: boolean;
   readyMs?: number;
 }
@@ -44,9 +46,7 @@ type Exit = BrowserEvents["task_left"]["exit"];
 interface TaskSession {
   track: (send: Send) => Promise<string | undefined>;
   recorded: () => boolean;
-  note: (
-    change: Partial<Pick<Visit, "typed" | "verdict" | "revealed">>,
-  ) => void;
+  note: (change: Partial<Omit<Visit, "seq" | "readyMs">>) => void;
   opened: RevealPart[];
   hints: number;
   shown?: "answer" | "solution";
@@ -59,6 +59,7 @@ interface TaskSession {
   restore: (sitting: SittingState) => void;
   stuck: boolean;
   setStuck: (stuck: boolean) => void;
+  round: number;
 }
 
 const TaskSessionContext = createContext<TaskSession | null>(null);
@@ -90,6 +91,7 @@ export function TaskSessionProvider({
   const visit = useRef<Visit>({
     seq: 0,
     typed: 0,
+    verdictShown: false,
     revealed: false,
   });
   const track = useCallback((send: Send) => {
@@ -103,6 +105,21 @@ export function TaskSessionProvider({
   const [solved, setSolved] = useState<(string | undefined)[]>([]);
   const [answered, setAnswered] = useState(false);
   const [stuck, setStuck] = useState(false);
+  const [round, setRound] = useState(0);
+  const help = helpOf(opened);
+  const hasResult = useEffectEvent(
+    () =>
+      visit.current.verdictShown ||
+      Boolean(help.shown) ||
+      solved.some((s) => s !== undefined),
+  );
+  const renew = useEffectEvent((sitting: SittingState) => {
+    Object.assign(visit.current, { typed: 0, verdictShown: false });
+    setOpened(openedOf(sitting));
+    setSolved(sitting.solved);
+    setAnswered(false);
+    setRound((n) => n + 1);
+  });
 
   useEffect(() => {
     const current = visit.current;
@@ -111,8 +128,9 @@ export function TaskSessionProvider({
     const keep = (intent?: Intent) => {
       if (document.visibilityState !== "visible") return;
       track(async (id) => {
+        const before = current.revealed;
         const kept = (
-          await keepTaskSession({
+          await syncTaskSession({
             taskId,
             sessionId: id,
             tz: localTimeZone(),
@@ -120,11 +138,14 @@ export function TaskSessionProvider({
             intent,
           })
         )?.data;
-        if (id && kept && kept !== id) {
-          attention.restart();
-          Object.assign(current, { verdict: undefined, revealed: false });
+        if (kept?.sitting) {
+          const revealed = current.revealed && !before;
+          if (id) attention.restart();
+          Object.assign(current, { verdict: undefined, revealed });
+          if (!kept.sitting.current && !revealed && hasResult())
+            renew(kept.sitting);
         }
-        return kept;
+        return kept?.id;
       });
     };
     const leave = (exit: Exit) => {
@@ -170,7 +191,7 @@ export function TaskSessionProvider({
         recorded: () => sessionId.current !== undefined,
         note: (change) => Object.assign(visit.current, change),
         opened,
-        ...helpOf(opened),
+        ...help,
         solved,
         correct:
           solved.length > 0 && solved.every((text) => text !== undefined),
@@ -186,6 +207,7 @@ export function TaskSessionProvider({
         },
         stuck,
         setStuck,
+        round,
       }}
     >
       {children}

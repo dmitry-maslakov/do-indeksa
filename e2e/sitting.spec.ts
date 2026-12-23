@@ -1,6 +1,15 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Client } from "pg";
-import { answer, at, expect, seedAttempt, seedReveal, test } from "./fixtures";
+import { secondMs } from "@/lib/dates";
+import {
+  answer,
+  at,
+  expect,
+  holdActions,
+  seedAttempt,
+  seedReveal,
+  test,
+} from "./fixtures";
 
 const chip = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
@@ -213,6 +222,221 @@ test("a second right answer sent from another page is not recorded", async ({
   await expect(box(fields(page).first())).toHaveClass(/bg-success-tint/);
   await expectLocked(page);
   expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(1);
+});
+
+const field = (page: Page) => page.locator("math-field:visible");
+
+const row = (page: Page) =>
+  page.getByRole("complementary").locator('a[data-id="eks-001"]');
+
+const kept = (page: Page) =>
+  page.waitForResponse((response) =>
+    (response.request().postData() ?? "").includes(`"taskId":"eks-001"`),
+  );
+
+async function openOther(page: Page) {
+  await page
+    .getByRole("complementary")
+    .locator("a[data-id]:not([aria-current])")
+    .first()
+    .click();
+  await expect(page).not.toHaveURL(/eks-001$/);
+  await expect(field(page).first()).toBeVisible();
+}
+
+const setVisibility = (page: Page, state: DocumentVisibilityState) =>
+  page.evaluate((value) => {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      value,
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+
+const returns = [
+  {
+    way: "a link",
+    leave: openOther,
+    comeBack: (page: Page) => row(page).click(),
+  },
+  {
+    way: "Back",
+    leave: openOther,
+    comeBack: (page: Page) => page.goBack(),
+  },
+  {
+    way: "its browser tab",
+    leave: (page: Page) => setVisibility(page, "hidden"),
+    comeBack: (page: Page) => setVisibility(page, "visible"),
+  },
+];
+
+const backdate = async (db: Client, profileId: string, minutes: number) => {
+  for (const change of [
+    "attempts set created_at = created_at - $2 * interval '1 minute'",
+    "reveals set created_at = created_at - $2 * interval '1 minute'",
+    "task_sessions set started_at = started_at - $2 * interval '1 minute', last_seen_at = last_seen_at - $2 * interval '1 minute'",
+  ])
+    await db.query(`update ${change} where profile_id = $1`, [
+      profileId,
+      minutes,
+    ]);
+};
+
+async function expectOpen(page: Page) {
+  await expect(field(page)).toHaveJSProperty("value", "");
+  await expect(field(page)).toHaveJSProperty("readOnly", false);
+  await expect(chip(page, "Proveri")).toBeVisible();
+  await expect(chip(page, hints)).toBeVisible();
+  await expect(chip(page, "Rezultat")).toBeVisible();
+  await expect(chip(page, "Rešenje")).toBeVisible();
+  await expect(page.getByText("Tačno", { exact: true })).toBeHidden();
+}
+
+for (const { way, leave, comeBack } of returns) {
+  const away = async (
+    page: Page,
+    db: Client,
+    profileId: string,
+    minutes: number,
+  ) => {
+    await leave(page);
+    await backdate(db, profileId, minutes);
+    const saved = kept(page);
+    await comeBack(page);
+    await saved;
+    await page.waitForTimeout(secondMs / 2);
+  };
+
+  test(`a task solved or revealed two hours ago opens anew through ${way}`, async ({
+    page,
+    auth,
+  }) => {
+    const { profileId } = await auth.signIn();
+    await page.goto(at("/bank/eks-001"));
+    await answer(page, "2");
+    await chip(page, "Proveri").click();
+    await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+    await expect(row(page)).toContainText("tačno");
+    await away(page, auth.db, profileId, 120);
+    await expectOpen(page);
+
+    await chip(page, "Rešenje").click();
+    await expect
+      .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+      .toBe(1);
+    await expect(field(page)).toHaveJSProperty("readOnly", true);
+    await away(page, auth.db, profileId, 120);
+    await expectOpen(page);
+
+    await field(page).click();
+    await field(page).pressSequentially("2");
+    await chip(page, "Proveri").click();
+    await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+    expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(2);
+  });
+
+  test(`typed text and a recent verdict stay through ${way}`, async ({
+    page,
+    auth,
+  }) => {
+    const { profileId } = await auth.signIn();
+    await page.goto(at("/bank/eks-001"));
+    await chip(page, "Nagoveštaj 1/2").click();
+    await answer(page, "3");
+    await away(page, auth.db, profileId, 120);
+    await expect(field(page)).toHaveJSProperty("value", "3");
+    await expect(chip(page, "Nagoveštaj 2/2")).toBeVisible();
+
+    await chip(page, "Proveri").click();
+    await expect(page.getByText("Nije tačno")).toBeVisible();
+    await away(page, auth.db, profileId, 2);
+    await expect(field(page)).toHaveJSProperty("value", "3");
+    await expect(page.getByText("Nije tačno")).toBeVisible();
+
+    await field(page).click();
+    await page.keyboard.press("End");
+    await field(page).pressSequentially("45");
+    await expect(page.getByText("Nije tačno")).toBeHidden();
+    await away(page, auth.db, profileId, 120);
+    await expect(field(page)).toHaveJSProperty("value", "345");
+  });
+}
+
+test("text typed before the server opens the next session stays", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "3");
+  await chip(page, "Proveri").click();
+  await expect(page.getByText("Nije tačno")).toBeVisible();
+  await setVisibility(page, "hidden");
+  await backdate(auth.db, profileId, 120);
+  const release = await holdActions(page);
+  const saved = kept(page);
+  await setVisibility(page, "visible");
+  await field(page).click();
+  await page.keyboard.press("End");
+  await field(page).pressSequentially("45");
+  release();
+  await saved;
+  await page.waitForTimeout(secondMs / 2);
+  await expect(field(page)).toHaveJSProperty("value", "345");
+});
+
+test("a task solved two hours ago opens anew after Back over four tasks", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "2");
+  await chip(page, "Proveri").click();
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await expect(row(page)).toContainText("tačno");
+  const passed = [page.url()];
+  for (const label of [
+    "Kompleksni brojevi",
+    "Kvadratna jednačina i Vijetove formule",
+    "Logaritmi",
+    "Trigonometrija",
+  ]) {
+    await page.getByLabel("Tema").selectOption({ label });
+    await expect(page).not.toHaveURL(passed.at(-1) ?? "");
+    await expect(chip(page, "Proveri")).toBeVisible();
+    passed.push(page.url());
+  }
+  await backdate(auth.db, profileId, 120);
+  const saved = kept(page);
+  for (const url of passed.slice(0, -1).reverse()) {
+    await page.goBack();
+    await expect(page).toHaveURL(url);
+  }
+  await saved;
+  await page.waitForTimeout(secondMs / 2);
+  await expectOpen(page);
+});
+
+test("a state restored from another tab stays after Back", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/bank/eks-001"));
+  await page.waitForLoadState("networkidle");
+  await seedAttempt(auth.db, profileId, "eks-001", true);
+  await answer(page, "2");
+  await chip(page, "Proveri").click();
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+
+  await openOther(page);
+  const saved = kept(page);
+  await page.goBack();
+  await saved;
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await expect(field(page)).toHaveJSProperty("readOnly", true);
 });
 
 test("an answer that follows a reveal in the same sitting does not make a task solved", async ({
