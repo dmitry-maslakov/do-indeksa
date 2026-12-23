@@ -261,6 +261,9 @@ export async function renderChoice({ id, choice }: Task) {
   return rendered;
 }
 
+export const answerSource = ({ answer, choice, check }: Task) =>
+  answer ?? (choice ? choiceResult(choice) : resultOf(check));
+
 export async function renderTask(id: string, form?: AnswerForm) {
   const task = getTask(id, form);
   if (!task) return null;
@@ -271,10 +274,7 @@ export async function renderTask(id: string, form?: AnswerForm) {
   const html = {
     statement: await renderStatement(task),
     figure: figureOf(id),
-    answer: await render(
-      task.answer ??
-        (task.choice ? choiceResult(task.choice) : resultOf(task.check)),
-    ),
+    answer: await render(answerSource(task)),
     hints: await Promise.all(task.hints.map(render)),
     solution: await render(task.solution),
     answerValues: task.choice

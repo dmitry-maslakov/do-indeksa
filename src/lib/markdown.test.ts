@@ -16,6 +16,12 @@ describe("rendered formulas", () => {
   });
 });
 
+it("names the source of a formula that KaTeX rejects", async () => {
+  await expect(renderMarkdown("$\\frac{1$", "eks-001")).rejects.toThrow(
+    /^eks-001: KaTeX parse error/,
+  );
+});
+
 describe("punctuation after a formula", () => {
   it("stays on the formula's line", async () => {
     expect(await renderMarkdown("Neka je $x$, a $(y)$).", "test")).toMatch(

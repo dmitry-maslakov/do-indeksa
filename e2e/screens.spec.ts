@@ -67,6 +67,17 @@ test("preloads only the math fonts a page draws", async ({ request }) => {
   }
 });
 
+test("sends the html of a formula once", async ({ request }) => {
+  for (const path of [
+    "/theory/exponential-equations",
+    "/variants/ftn-p1-2025/solutions",
+  ]) {
+    const html = await (await request.get(at(path))).text();
+    expect(html, path).toContain('class="katex-html"');
+    expect(html, path).not.toContain('\\"katex-html');
+  }
+});
+
 test("serves robots and sitemap", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
