@@ -31,7 +31,7 @@ export function TopNav({ exam, languages, className }: TopNavProps) {
       )}
       <div className="ml-auto flex shrink-0 items-center gap-2 xs:gap-2.5 md:gap-4">
         {languages && <LocaleSwitcher />}
-        <UserMenu />
+        <UserMenu inExam={Boolean(exam)} />
       </div>
     </header>
   );
