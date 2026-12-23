@@ -202,7 +202,7 @@
   --ring: #111418;
   --radius: 0.625rem;
 
-  --subtle: #6e6e75;
+  --subtle: #696970;
   --untouched: #ebebe7;
   --data: #3f37a8;
   --google-border: #747775;
@@ -217,7 +217,7 @@
   --overtime-text: #9a5a00;
   --overtime-tint: #fff3dc;
   --success: #1a9d5a;
-  --success-text: #15804a;
+  --success-text: #127544;
   --success-tint: #e2f6ea;
   --progress: #7b9cf0;
   --progress-text: #3557b7;
@@ -361,6 +361,9 @@
     font-size: 1.125rem;
     &::part(container) {
       touch-action: pan-x pan-y;
+    }
+    &::part(placeholder) {
+      color: var(--subtle);
     }
     &::part(menu-toggle),
     &::part(virtual-keyboard-toggle) {
