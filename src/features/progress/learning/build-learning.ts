@@ -2,7 +2,6 @@ import type { Task } from "content-collections";
 import { memoize } from "es-toolkit";
 import { examDates, examOf, officialPapers } from "@/features/catalog/exams";
 import { bankOf } from "@/features/catalog/tasks";
-import { readinessOf } from "./knowledge/estimates";
 import { eventsOf } from "./knowledge/events";
 import { knowledgeOf } from "./knowledge/observe";
 import { examProfile } from "./knowledge/profile";
@@ -75,7 +74,6 @@ function buildLearning(
     topics: new Map(topics),
     tasks: new Map(tasks),
     knowledge,
-    readiness: readinessOf(knowledge, now),
   };
 }
 

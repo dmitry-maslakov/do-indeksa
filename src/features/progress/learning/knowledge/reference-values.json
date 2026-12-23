@@ -95,7 +95,6 @@
           "chances": [0.11351231952, 0.800472186138, 0.415692401285],
           "pExam": [0.244574791678, 0.292584105316, 0.276784382735],
           "status": ["warming", "notStarted", "notStarted"],
-          "readiness": 0.34010188366,
           "top": "trig-05",
           "value": 0.00305167025368,
           "topic": "trigonometry"
@@ -105,7 +104,6 @@
           "chances": [0.13824435631, 0.834980504675, 0.43506770565],
           "pExam": [0.313420358127, 0.336426322482, 0.298217037974],
           "status": ["inProgress", "warming", "notStarted"],
-          "readiness": 0.385291592104,
           "top": "trig-05",
           "value": 0.00189482891015,
           "topic": "trigonometry"
@@ -115,7 +113,6 @@
           "chances": [0.160244949177, 0.851602563981, 0.498632477632],
           "pExam": [0.29643946763, 0.404648865037, 0.185444364492],
           "status": ["inProgress", "inProgress", "warming"],
-          "readiness": 0.373708371036,
           "top": "log-08",
           "value": 0.00132574060019,
           "topic": "logarithms"
@@ -125,7 +122,6 @@
           "chances": [0.236990676546, 0.874543003769, 0.555442027972],
           "pExam": [0.393930738718, 0.48016734351, 0.205839921818],
           "status": ["inProgress", "inProgress", "warming"],
-          "readiness": 0.439353554971,
           "top": "log-09",
           "value": 0.00104616289604,
           "topic": "logarithms"
@@ -135,7 +131,6 @@
           "chances": [0.235415275053, 0.873533241079, 0.552705018426],
           "pExam": [0.391692579398, 0.477297095478, 0.207110365762],
           "status": ["inProgress", "inProgress", "warming"],
-          "readiness": 0.437892881541,
           "repeats": ["log-05", "trig-02", "log-06", "seq-03", "seq-01"],
           "top": "seq-01",
           "value": 0.00155494075422,
@@ -146,7 +141,6 @@
           "chances": [0.227344521664, 0.867941459747, 0.537929774728],
           "pExam": [0.37998596241, 0.461938645214, 0.21360066508],
           "status": ["inProgress", "inProgress", "warming"],
-          "readiness": 0.430125008885,
           "repeats": [
             "log-05",
             "trig-02",
@@ -206,7 +200,6 @@
           "chances": [0.478581121553, 0.577972273522, 0.199366353348],
           "pExam": [0.367936817698, 0.405662565173],
           "status": ["inProgress", "notStarted"],
-          "readiness": 0.435478362085,
           "top": "quad-02",
           "value": 0.00433332809289,
           "topic": "quadratics"
@@ -216,7 +209,6 @@
           "chances": [0.446879657933, 0.526416463565, 0.214084499693],
           "pExam": [0.327739402533, 0.391225363035],
           "status": ["inProgress", "inProgress"],
-          "readiness": 0.408234923706,
           "top": "quad-02",
           "value": 0.0013682732901,
           "topic": "quadratics"
@@ -226,7 +218,6 @@
           "chances": [0.448535888625, 0.55277890433, 0.195966061942],
           "pExam": [0.336421384762, 0.359710580338],
           "status": ["inProgress", "inProgress"],
-          "readiness": 0.401263798374,
           "top": null,
           "value": 0.0,
           "topic": "exponents"
@@ -236,7 +227,6 @@
           "chances": [0.447568492899, 0.552348903099, 0.195157631192],
           "pExam": [0.335646016908, 0.359115369819],
           "status": ["inProgress", "inProgress"],
-          "readiness": 0.400634428785,
           "top": null,
           "value": 0.0,
           "topic": "exponents"
@@ -291,7 +281,6 @@
           "chances": [0.612283192329, 0.892195227163, 0.651100260821],
           "pExam": [0.746612551181, 0.43702997135, 0.417110447625],
           "status": ["inProgress", "notStarted", "notStarted"],
-          "readiness": 0.617785683217,
           "top": "trig-06",
           "value": 0.00151460917709,
           "topic": "trigonometry"
@@ -301,7 +290,6 @@
           "chances": [0.739823244104, 0.90051000666, 0.699301666689],
           "pExam": [0.821064995417, 0.466823610399, 0.446442224233],
           "status": ["mastered", "notStarted", "notStarted"],
-          "readiness": 0.663054613701,
           "top": "trig-06",
           "value": 0.00214700194455,
           "topic": "trigonometry"
@@ -311,7 +299,6 @@
           "chances": [0.770789440756, 0.903142829722, 0.721077578641],
           "pExam": [0.845494591249, 0.476974534148, 0.456469032081],
           "status": ["mastered", "notStarted", "notStarted"],
-          "readiness": 0.678095807869,
           "top": "trig-06",
           "value": 0.00222251738564,
           "topic": "trigonometry"
@@ -321,7 +308,6 @@
           "chances": [0.763236772309, 0.903142829722, 0.721077578641],
           "pExam": [0.840457962263, 0.476974534148, 0.456469032081],
           "status": ["mastered", "notStarted", "notStarted"],
-          "readiness": 0.676003669675,
           "top": "trig-06",
           "value": 0.00222207437314,
           "topic": "trigonometry"
@@ -331,7 +317,6 @@
           "chances": [0.752426401482, 0.903142829722, 0.721077578641],
           "pExam": [0.833212878153, 0.476974534148, 0.456469032081],
           "status": ["mastered", "notStarted", "notStarted"],
-          "readiness": 0.672994173198,
           "top": "trig-06",
           "value": 0.0022214519946,
           "topic": "trigonometry"
@@ -341,7 +326,6 @@
           "chances": [0.707784178222, 0.903142829722, 0.721077578641],
           "pExam": [0.802843832512, 0.476974534148, 0.456469032081],
           "status": ["review", "notStarted", "notStarted"],
-          "readiness": 0.660379338855,
           "top": "trig-06",
           "value": 0.00221896248044,
           "topic": "trigonometry"
@@ -386,7 +370,6 @@
           "chances": [0.122009493546, 0.807726427771, 0.319088779943],
           "pExam": [0.268626685371, 0.236775876103, 0.231641291334],
           "status": ["warming", "warming", "warming"],
-          "readiness": 0.32526221089,
           "top": "log-08",
           "value": 0.00189684081078,
           "topic": "logarithms"
@@ -396,7 +379,6 @@
           "chances": [0.149107782857, 0.833021699059, 0.334753432808],
           "pExam": [0.317414846257, 0.250717317417, 0.283922677438],
           "status": ["warming", "warming", "inProgress"],
-          "readiness": 0.36024721089,
           "repeats": ["seq-02"],
           "top": "log-09",
           "value": 0.00204343987023,
@@ -407,7 +389,6 @@
           "chances": [0.14929307718, 0.834486972268, 0.337356300078],
           "pExam": [0.31703701081, 0.25461856043, 0.282474913127],
           "status": ["warming", "warming", "inProgress"],
-          "readiness": 0.360869918566,
           "repeats": ["seq-02", "seq-04", "trig-03", "log-07", "log-03"],
           "top": "log-09",
           "value": 0.00213667369493,

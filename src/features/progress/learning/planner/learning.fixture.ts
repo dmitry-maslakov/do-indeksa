@@ -71,6 +71,5 @@ export function learningAt(
     ]),
     tasks: new Map(Object.entries(tasks)),
     knowledge,
-    readiness: 0,
   };
 }

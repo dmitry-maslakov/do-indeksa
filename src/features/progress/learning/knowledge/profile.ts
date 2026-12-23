@@ -44,8 +44,6 @@ export interface TopicProfile {
 export interface ExamProfile {
   tasks: Map<string, TaskTerms>;
   topics: Map<string, TopicProfile>;
-  choice: boolean;
-  guess: number;
   dates: number[];
 }
 
@@ -70,11 +68,7 @@ const partsBuckets = 3;
 
 const typicalDifficulty = 3;
 
-const choiceExamShare = 0.5;
-
 const paperPrior = 2;
-
-const defaultGuess = 0.2;
 
 function termsOf({ topic, type, options, many, ...task }: BankTask): TaskTerms {
   const difficulty = difficultyOf(task.difficulty);
@@ -120,7 +114,6 @@ export function examProfile({
       .map((t) => [t.id, termsOf(t)]),
   );
   const examTasks = papers.flat().flatMap((id) => bank.get(id) ?? []);
-  const guesses = examTasks.filter((t) => t.guess > 0);
   const overall = examTasks.length
     ? meanBy(examTasks, (t) => t.delta)
     : labelDeltas[typicalDifficulty];
@@ -152,10 +145,6 @@ export function examProfile({
   return {
     tasks: bank,
     topics: new Map(topics.map((topic) => [topic, profileOf(topic)])),
-    choice:
-      examTasks.length > 0 &&
-      guesses.length / examTasks.length > choiceExamShare,
-    guess: guesses.length ? meanBy(guesses, (t) => t.guess) : defaultGuess,
     dates: dates.toSorted((a, b) => a - b),
   };
 }
