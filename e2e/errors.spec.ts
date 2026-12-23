@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
-import type { Page, Response } from "@playwright/test";
+import type { APIRequestContext, Page, Response } from "@playwright/test";
+import { partition } from "es-toolkit";
 import type { Client } from "pg";
 import {
   answer,
@@ -16,6 +17,9 @@ import {
 const offline = "Nema internet veze.";
 const updated = "Sajt je ažuriran. Osveži stranicu.";
 const unexpected = "Nešto nije uspelo. Pokušaj ponovo.";
+const incomplete =
+  "Nešto se nije učitalo. Osveži stranicu ili ažuriraj pregledač.";
+const chunks = "**/_next/static/chunks/*.js*";
 
 test("checking an answer offline says why it failed", async ({
   page,
@@ -129,7 +133,7 @@ for (const [device, hasTouch] of [
       page.on("pageerror", (error) => crashes.push(error.message));
       let failing = true;
       let failures = 0;
-      await page.route("**/_next/static/chunks/*.js*", async (route) => {
+      await page.route(chunks, async (route) => {
         const response = await route.fetch();
         if (failing && (await response.text()).includes("ML__caret")) {
           failures += 1;
@@ -521,4 +525,71 @@ test("the navigation stays when a composed test cannot be read", async ({
   } finally {
     await auth.db.query("delete from sets where code = $1", [legacy]);
   }
+});
+
+async function scriptsOf(request: APIRequestContext, path: string) {
+  const html = await (await request.get(path)).text();
+  return Array.from(
+    html.matchAll(/<script[^>]* src="[^"]*(\/chunks\/[^"?]+)/g),
+    ([, file = ""]) => file,
+  );
+}
+
+for (const [path, other] of [
+  ["/", at("/bank/eks-001")],
+  [at("/bank/eks-001"), "/"],
+  [at("/variants/ftn-p1-2025"), "/"],
+] as const)
+  for (const script of ["a shared script", "its own script"])
+    test(`${path} asks for a reload when ${script} does not load`, async ({
+      page,
+      request: http,
+    }) => {
+      const notice = page.getByText(incomplete);
+      const others = await scriptsOf(http, other);
+      const [shared, own] = partition(await scriptsOf(http, path), (file) =>
+        others.includes(file),
+      );
+      const [blocked = ""] = script === "a shared script" ? shared : own;
+      expect(blocked).not.toBe("");
+      await page.route(`**${blocked}*`, (route) => route.abort());
+      await page.goto(path);
+      await expect(notice).toBeVisible({ timeout: 15_000 });
+      await page.emulateMedia({ media: "print" });
+      await expect(notice).toBeHidden();
+      await page.emulateMedia({ media: null });
+      await page.unrouteAll();
+      await page.getByRole("link", { name: "Osveži", exact: true }).click();
+      await expect(notice).toHaveCount(0);
+    });
+
+test("a page whose scripts are slow does not ask for a reload", async ({
+  page,
+}) => {
+  const notice = page.getByText(incomplete);
+  const { promise, resolve } = Promise.withResolvers<void>();
+  let held: string | undefined;
+  await page.route(chunks, async (route, request) => {
+    held ??= request.url();
+    if (request.url() === held) await promise;
+    return route.fallback();
+  });
+  await page.goto(at("/variants/ftn-p1-2025"), { waitUntil: "commit" });
+  await expect(notice).toHaveCount(1);
+  await page.waitForTimeout(7_000);
+  await expect(notice).toBeHidden();
+  resolve();
+  await page.getByRole("timer").waitFor();
+  await expect(notice).toHaveCount(0);
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("a test page says that it did not load", async ({ page }) => {
+    await page.goto(at("/variants/ftn-p1-2025"));
+    await expect(page.getByText(incomplete)).toBeVisible();
+    await page.emulateMedia({ media: "print" });
+    await expect(page.getByText(incomplete)).toBeHidden();
+  });
 });

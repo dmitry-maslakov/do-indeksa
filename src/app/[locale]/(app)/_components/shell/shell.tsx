@@ -5,6 +5,7 @@ import { examNames, examOf, siteNames } from "@/features/catalog/exams";
 import { ExamBase } from "@/i18n/navigation";
 import { BottomNav } from "./bottom-nav";
 import { Footer } from "./footer";
+import { LoadNotice } from "./load-notice";
 import { TopNav } from "./top-nav";
 
 interface ShellProps {
@@ -43,6 +44,7 @@ export function Shell({
         mode === "exam" && "[--nav-bottom:0rem]",
       )}
     >
+      <LoadNotice />
       <ExamNav exam={exam}>
         <TopNav
           exam={exam}
