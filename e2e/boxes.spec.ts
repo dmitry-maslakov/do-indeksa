@@ -489,9 +489,15 @@ test.describe("on a phone", () => {
     await page.waitForTimeout(150);
     await key(page, "2").tap();
     await expect(sent(page)).toHaveValue("4;2");
+    for (const count of [2, 1]) {
+      await keys(page).locator('[data-command*="deleteBackward"]').tap();
+      await expect(fields(page)).toHaveCount(count);
+    }
+    await expect(keys(page)).toBeVisible();
     await cap(page, "∅").tap();
     await expect(fields(page)).toHaveCount(0);
     await expect(sent(page)).toHaveValue("\\emptyset");
+    await expect(keys(page)).toBeHidden();
   });
 
   test("an interval has the brackets, the infinity and the union on its keyboard", {

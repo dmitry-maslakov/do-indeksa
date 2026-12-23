@@ -162,7 +162,11 @@ export function useMathBox(
       greyDecimalComma(el);
       attachKeys(el, keysNow, signal);
     });
-    return () => listening.abort();
+    return () => {
+      listening.abort();
+      if (document.activeElement?.localName !== "math-field")
+        window.mathVirtualKeyboard?.hide();
+    };
   }, [field, active, stats, boxed]);
 
   useEffect(() => {
