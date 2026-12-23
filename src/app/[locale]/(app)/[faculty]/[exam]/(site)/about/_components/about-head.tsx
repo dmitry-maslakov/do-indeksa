@@ -9,12 +9,13 @@ import {
   examHours,
   examRecord,
   examTests,
+  pointsUnit,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { amountOf, penaltyFacts } from "@/features/catalog/penalty";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
-import { actionClass, pointsUnit, quietLink } from "./about-section";
+import { actionClass, quietLink } from "./about-section";
 
 export async function AboutHead({ examId }: { examId: string }) {
   const [t, count, meta, locale] = await Promise.all([
@@ -30,7 +31,7 @@ export async function AboutHead({ examId }: { examId: string }) {
   const [test] = tests;
   const points = uniq(exam.positions.map((p) => p.points));
   const aids = exam.about?.aids ?? [];
-  const measure = pointsUnit(exam.faculty);
+  const measure = pointsUnit(examId);
   const unit = t("unit", { unit: measure });
   const amount = (x: number) => count("amount", amountOf(x, measure));
   const rules = [

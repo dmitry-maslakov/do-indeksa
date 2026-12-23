@@ -9,12 +9,12 @@ import {
   examHours,
   examOf,
   examRecord,
+  pointsUnit,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
-import { pointsUnit } from "./_components/about-section";
 import { AboutView } from "./_components/about-view";
 
 async function aboutOf(params: Promise<{ faculty: string; exam: string }>) {
@@ -49,7 +49,7 @@ export async function generateMetadata({
       tasks: exam.positions.length,
       hours: examHours(exam),
       points: String(exam.points),
-      unit: t("unit", { unit: pointsUnit(exam.faculty) }),
+      unit: t("unit", { unit: pointsUnit(exam.id) }),
       grading: exam.about?.grading ?? "",
       papers: years ? "yes" : "no",
       from: String(years?.first ?? ""),

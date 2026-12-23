@@ -48,6 +48,7 @@ function Card({
   topics,
   hours,
   points,
+  unit,
   daysLeft,
   test,
   loading,
@@ -87,6 +88,7 @@ function Card({
                 tasks,
                 hours,
                 points,
+                unit,
                 days: daysLeft,
               })}
             </p>

@@ -46,6 +46,7 @@ export function TestTask({
         {t("meta", {
           number: task.number,
           points: task.points,
+          unit: task.unit,
           topic: task.topicName,
         })}
         {onSwap && (
@@ -70,7 +71,13 @@ export function TestTask({
             choice={task.choice}
             variant="exam"
             value={answers}
-            stakes={task.costs && { points: task.points, ...task.costs }}
+            stakes={
+              task.costs && {
+                points: task.points,
+                unit: task.unit,
+                ...task.costs,
+              }
+            }
             stats={stats}
             onChange={onPick}
           />

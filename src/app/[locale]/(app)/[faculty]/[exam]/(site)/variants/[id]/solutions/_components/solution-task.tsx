@@ -33,7 +33,7 @@ export function SolutionTask({ solution }: { solution: Solution }) {
           </h2>
         </div>
         <span className="ml-auto shrink-0 text-muted-foreground text-sm tabular-nums">
-          {t("points", { points: solution.points })}
+          {t("points", { points: solution.points, unit: solution.unit })}
         </span>
       </div>
       <MathHtml

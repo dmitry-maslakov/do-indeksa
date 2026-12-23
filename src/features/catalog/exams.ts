@@ -6,7 +6,7 @@ import {
   allTopics,
   allVariants,
 } from "content-collections";
-import { pick, sortBy, union, uniq } from "es-toolkit";
+import { maxBy, pick, sortBy, union, uniq } from "es-toolkit";
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
 import { z } from "zod";
@@ -14,6 +14,7 @@ import { hourMs, minuteMs } from "@/lib/dates";
 import { type ExamContent, isOwn } from "./exam-content";
 import { faculties, facultyNames, facultyOf } from "./faculties";
 import type { AnswerForm } from "./forms";
+import type { PointsUnit } from "./penalty";
 import { rankedOf, topicsOf } from "./places";
 
 const withBankTopics = (topics: string[]) =>
@@ -172,6 +173,15 @@ export const testForm = (examId: string): AnswerForm =>
   examTests(examId)[0]?.answers ?? "written";
 
 export const testPenalty = (examId: string) => examTests(examId)[0]?.penalty;
+
+export function pointsUnit(examId: string): PointsUnit {
+  const { faculty } = examRecord(examId);
+  const newest = maxBy(
+    allAdmissions.filter((a) => a.faculty === faculty),
+    (a) => a.year,
+  );
+  return newest?.scoring.exam.factor ? "test" : "admission";
+}
 
 export const officialPapers = (id: string) =>
   allVariants

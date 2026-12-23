@@ -2,19 +2,26 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { chipOf } from "@/components/segment-tone";
+import type { PointsUnit } from "@/features/catalog/penalty";
 import { tableGrid } from "./exam-row";
 
 const legend = ["done", "partial", "error"] as const;
 
 const penaltyLegend = ["done", "error", "dontKnow", "none"] as const;
 
-interface TestsTableProps {
+export interface TestsTableProps {
   first: "year" | "test" | "attempt";
   penalized: boolean;
+  unit: PointsUnit;
   children: ReactNode;
 }
 
-export function TestsTable({ first, penalized, children }: TestsTableProps) {
+export function TestsTable({
+  first,
+  penalized,
+  unit,
+  children,
+}: TestsTableProps) {
   const t = useTranslations("Variants");
 
   return (
@@ -29,7 +36,7 @@ export function TestsTable({ first, penalized, children }: TestsTableProps) {
         >
           <span>{t(first)}</span>
           <span>{t("cells")}</span>
-          <span className="text-right">{t("points")}</span>
+          <span className="text-right">{t("points", { unit })}</span>
         </div>
         <ul>{children}</ul>
       </div>

@@ -8,12 +8,17 @@ import {
   examOf,
   examRecord,
   maxPlaces,
+  pointsUnit,
   testForm,
   testPenalty,
 } from "@/features/catalog/exams";
 import type { AnswerForm } from "@/features/catalog/forms";
 import type { PartLabel } from "@/features/catalog/parts";
-import { type Costs, costsOf } from "@/features/catalog/penalty";
+import {
+  type Costs,
+  costsOf,
+  type PointsUnit,
+} from "@/features/catalog/penalty";
 import {
   bankOf,
   getTask,
@@ -107,6 +112,7 @@ export interface Slot {
   number: number;
   topic: string;
   points: number;
+  unit: PointsUnit;
   minutes: number;
   scoring: Task["scoring"];
   costs?: Costs;
@@ -126,6 +132,7 @@ export function slotsOf(examId: string, taskIds: string[]): Slot[] {
   const tasks = taskIds.flatMap((id) => getTask(id) ?? []);
   const places = placesFor(examId, tasks);
   const penalty = testPenalty(examId);
+  const unit = pointsUnit(examId);
   return tasks.flatMap((task, index) => {
     const place = places[index];
     if (!place) return [];
@@ -134,6 +141,7 @@ export function slotsOf(examId: string, taskIds: string[]): Slot[] {
       number: index + 1,
       topic: task.topic,
       points: place.points,
+      unit,
       minutes: place.minutes,
       scoring: task.scoring,
       costs: penalty && costsOf(penalty, place.points),

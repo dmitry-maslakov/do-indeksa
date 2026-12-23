@@ -3,6 +3,7 @@ import { SignInStrip } from "@/features/account/sign-in-strip";
 import {
   examOf,
   examRecord,
+  pointsUnit,
   testForm,
   testPenalty,
 } from "@/features/catalog/exams";
@@ -48,6 +49,7 @@ export async function TestReview({
       parts: row.parts,
       choice: row.choice,
       scoring: row.scoring,
+      unit: row.unit,
       points: row.points,
       earned: row.earned,
       segment: row.segment,
@@ -64,6 +66,7 @@ export async function TestReview({
       <ReviewSummary
         review={result}
         penalty={testPenalty(examId)}
+        unit={pointsUnit(examId)}
         variantId={found.test.variantId}
         href={code ? `/v/${code}` : `/variants/${found.test.variantId}`}
         title={
