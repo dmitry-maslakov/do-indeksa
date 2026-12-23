@@ -1,8 +1,7 @@
 import "server-only";
 import { allAdmissions } from "content-collections";
+import type { Ref } from "@/features/catalog/content-rules";
 import { facultyOf } from "@/features/catalog/faculties";
-
-export type Ref = { cycle: number; section?: string } | { link: string };
 
 export type Source =
   | { kind: "cycle"; year: number; section?: string; url: string }

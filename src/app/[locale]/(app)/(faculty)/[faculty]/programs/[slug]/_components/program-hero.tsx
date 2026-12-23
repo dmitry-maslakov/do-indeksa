@@ -5,8 +5,8 @@ import { MathHtml } from "@/components/math-html";
 import { PageTitle } from "@/components/page-title";
 import { buttonVariants } from "@/components/ui/button";
 import { OtherExams } from "@/features/admission/other-exams";
-import { type Program, programExam } from "@/features/admission/programs";
-import { examCode, examHeading } from "@/features/catalog/exams";
+import type { Program } from "@/features/admission/programs";
+import { examCode, examHeading, examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -19,7 +19,7 @@ async function ExamRow({ program }: { program: Program }) {
     getTranslations("Program"),
     getTranslations("Faculty"),
   ]);
-  const exam = programExam(program);
+  const exam = examOf(program.exam);
   const label = examHeading(exam, routing.defaultLocale);
 
   return (

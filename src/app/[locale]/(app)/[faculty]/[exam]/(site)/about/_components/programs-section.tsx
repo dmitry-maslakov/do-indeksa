@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { currentAdmission } from "@/features/admission/admissions";
+import { currentAdmission, maxPoints } from "@/features/admission/admissions";
 import { programsWith } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
 import { examWords } from "@/features/catalog/exam-words";
@@ -28,7 +28,8 @@ export async function ProgramsSection({ examId }: { examId: string }) {
   const words = await examWords(examId, await getLocale());
   const faculty = facultyOf(exam.faculty);
   const programs = programsWith(examId);
-  const { year, scoring } = currentAdmission(faculty.id);
+  const admission = currentAdmission(faculty.id);
+  const { year, scoring } = admission;
 
   return (
     <AboutSection
@@ -65,7 +66,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
             schoolMax: String(scoring.school.max),
             examMin: String(scoring.exam.min),
             examMax: String(scoring.exam.max),
-            max: String(scoring.school.max + scoring.exam.max),
+            max: String(maxPoints(admission)),
             factor: scoring.exam.factor
               ? format.number(scoring.exam.factor)
               : "none",

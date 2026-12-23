@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { getTranslations } from "next-intl/server";
 import {
   currentAdmission,
+  maxPoints,
   type ResultYear,
 } from "@/features/admission/admissions";
 import { Figure } from "@/features/admission/figure";
@@ -37,7 +38,7 @@ export async function CutoffsTable({
       <table className="w-full max-w-72 table-fixed border-collapse tabular-nums">
         <caption className="caption-top pb-2.5 text-left text-[13px] text-muted-foreground">
           {t.rich("cutoffsCaption", {
-            max: String(current.scoring.school.max + current.scoring.exam.max),
+            max: String(maxPoints(current)),
             link: (chunks) => (
               <Link
                 href={`/${program.faculty}#bodovi`}
