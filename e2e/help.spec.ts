@@ -123,12 +123,60 @@ test("hints are numbered and the cards keep the order they were opened in", asyn
   ).toHaveText(["Nagoveštaj 1 od 2", "Nagoveštaj 2 od 2", "Rešenje"]);
 });
 
-test("the next hint chip keeps the keyboard focus", async ({ page }) => {
-  await page.goto(at("/bank/eks-001"));
+async function pressChip(page: Page, name: string) {
   await hydrated(page);
-  await chip(page, "Nagoveštaj 1/2").focus();
+  await chip(page, name).focus();
   await page.keyboard.press("Enter");
+}
+
+test("an opened hint takes the focus and the next chip is one Tab away", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await pressChip(page, "Nagoveštaj 1/2");
+  const hint = page.getByRole("heading", { name: "Nagoveštaj 1 od 2" });
+  await expect(hint).toBeFocused();
+  await expect(hint).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Tab");
   await expect(chip(page, "Nagoveštaj 2/2")).toBeFocused();
+});
+
+for (const [id, name] of [
+  ["eks-001", "Rešenje"],
+  ["plan-001", "Rezultat"],
+] as const)
+  test(`${name} in ${id} moves the focus to its heading`, async ({ page }) => {
+    await page.goto(at(`/bank/${id}`));
+    await pressChip(page, name);
+    const heading = page.getByRole("heading", { name, exact: true });
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+  });
+
+test("Rezultat without a block moves the focus to Rešenje", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await pressChip(page, "Rezultat");
+  await expect(chip(page, "Rešenje")).toBeFocused();
+});
+
+test("a hint restored after a reload does not take the focus", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      !!response.request().postData()?.includes('"part":0'),
+  );
+  await pressChip(page, "Nagoveštaj 1/2");
+  await saved;
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Nagoveštaj 1 od 2" }),
+  ).toBeVisible();
+  await expect(page.locator("body")).toBeFocused();
 });
 
 test("Rezultat puts the answer into the field and locks it", async ({
