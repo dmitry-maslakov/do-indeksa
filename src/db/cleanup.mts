@@ -1,9 +1,9 @@
 import { createClient } from "@clickhouse/client";
-import { inArray, sql } from "drizzle-orm";
+import { inArray, lt, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { minuteMs } from "@/lib/dates";
 import { eraseAnalytics } from "./analytics-erasure";
-import { analyticsErasures } from "./schema";
+import { analyticsErasures, session } from "./schema";
 
 const db = drizzle({
   connection: process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL ?? "",
@@ -34,6 +34,11 @@ for (;;) {
   removed += rowCount;
 }
 console.log(`removed ${removed} guest profiles`);
+
+const { rowCount: expired } = await db
+  .delete(session)
+  .where(lt(session.expiresAt, new Date()));
+console.log(`removed ${expired} expired sessions`);
 
 const analyticsUrl = process.env.ANALYTICS_CLEANUP_URL;
 if (analyticsUrl) {
