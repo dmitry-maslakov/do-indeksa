@@ -147,7 +147,7 @@ export function attachKeys(
     "paste",
     (event) => {
       const text = event.clipboardData?.getData("text/plain");
-      if (!text || !pasted(text)) return;
+      if (!text || box.readOnly || !pasted(text)) return;
       event.preventDefault();
       event.stopPropagation();
     },
