@@ -1,7 +1,15 @@
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { secondMs } from "../src/lib/dates";
-import { answer, at, expect, finish, overflow, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  finish,
+  overflow,
+  scrollToEnd,
+  test,
+} from "./fixtures";
 
 async function finishSet(page: Page) {
   await page.goto(at("/variants/set-eks-001"));
@@ -308,6 +316,28 @@ for (const viewport of [
         await task.getByRole("button", { name: "Sledeći zadatak" }).click();
     }
   });
+
+test("the next and the previous task of a review start from their heading", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto(at("/variants/set-eks-001.vek-002"));
+  await finish(page);
+  const headingOf = (number: number) =>
+    page
+      .getByRole("article", { name: `Zadatak ${number}` })
+      .getByRole("heading", { level: 2 });
+  await expect(headingOf(1)).toBeVisible();
+  await scrollToEnd(page);
+  await expect(headingOf(1)).not.toBeInViewport();
+  await page.getByRole("button", { name: "Sledeći zadatak" }).click();
+  await expect(headingOf(2)).toBeFocused();
+  await expect(headingOf(2)).toBeInViewport({ ratio: 1 });
+  await scrollToEnd(page);
+  await page.getByRole("button", { name: "Prethodni zadatak" }).click();
+  await expect(headingOf(1)).toBeFocused();
+  await expect(headingOf(1)).toBeInViewport({ ratio: 1 });
+});
 
 test("a statement cut by a narrower screen can be opened", async ({ page }) => {
   test.skip(

@@ -2,9 +2,11 @@
 
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { chipOf } from "@/components/segment-tone";
 import { controlOf } from "@/lib/analytics-browser";
+import { focusInView } from "@/lib/focus-in-view";
 import { usePoints } from "@/lib/use-points";
 import type { ReviewEntry } from "./review-entry";
 import { ReviewTask, TaskBadge } from "./review-task";
@@ -39,6 +41,11 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
   const t = useTranslations("Review");
   const points = usePoints();
   const [index, setIndex] = useState(() => firstToReview(tasks));
+  const heading = useRef<HTMLHeadingElement>(null);
+  const step = (to: number) => {
+    flushSync(() => setIndex(to));
+    focusInView(heading.current);
+  };
   const task = tasks[index];
   const longest = Math.max(0, ...tasks.map((x) => x.ms));
   if (!task) return null;
@@ -150,8 +157,9 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
         next={tasks[index + 1]?.number}
         total={tasks.length}
         position={index + 1}
-        onPrev={() => setIndex(index - 1)}
-        onNext={() => setIndex(index + 1)}
+        heading={heading}
+        onPrev={() => step(index - 1)}
+        onNext={() => step(index + 1)}
       />
     </section>
   );

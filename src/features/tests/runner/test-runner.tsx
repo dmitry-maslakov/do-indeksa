@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { isNavigationError } from "next-safe-action";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
 import { dontKnow, fieldCount } from "@/features/catalog/choice";
@@ -21,6 +22,7 @@ import type {
 import { useExamPath, useRouter } from "@/i18n/navigation";
 import { navigationStarted, queueEvent } from "@/lib/analytics-browser";
 import { secondMs } from "@/lib/dates";
+import { focusInView, scrollToView } from "@/lib/focus-in-view";
 import { localTimeZone } from "@/lib/time-zone";
 import { useErrorText } from "@/lib/use-error-text";
 import { LeftDialog } from "./left-dialog";
@@ -225,6 +227,15 @@ export function TestRunner({
     { testKey: key, variantId, kind, tasks, saved, fallback },
     hydrated ? test?.testId : undefined,
   );
+  const heading = useRef<HTMLHeadingElement>(null);
+  const pick = (index: number, nav: "bar" | "rail") => {
+    flushSync(() => goTo(index, nav));
+    scrollToView(heading.current);
+  };
+  const step = (index: number, nav: "prev" | "next") => {
+    flushSync(() => goTo(index, nav));
+    focusInView(heading.current);
+  };
   const onAnswer = (part: number, value: string) => answer(key, part, value);
 
   if (left && test) {
@@ -312,10 +323,10 @@ export function TestRunner({
 
   return (
     <>
-      <TestBar {...rail} onGo={(i) => goTo(i, "bar")} />
+      <TestBar {...rail} onGo={(i) => pick(i, "bar")} />
       <div className="flex items-start gap-14">
         <RailPanel label={t("tasks")}>
-          <TestRail {...rail} code={code} onGo={(i) => goTo(i, "rail")} />
+          <TestRail {...rail} code={code} onGo={(i) => pick(i, "rail")} />
         </RailPanel>
         <div className="flex min-w-0 max-w-task flex-1 flex-col">
           {fallback && (
@@ -327,11 +338,12 @@ export function TestRunner({
             first={test.current === 0}
             last={test.current === tasks.length - 1}
             stats={stats}
+            heading={heading}
             onSwap={onSwap}
             onAnswer={onAnswer}
             onPick={(sent) => fill(key, [test.current], sent)}
-            onPrev={() => goTo(test.current - 1, "prev")}
-            onNext={() => goTo(test.current + 1, "next")}
+            onPrev={() => step(test.current - 1, "prev")}
+            onNext={() => step(test.current + 1, "next")}
           />
         </div>
       </div>

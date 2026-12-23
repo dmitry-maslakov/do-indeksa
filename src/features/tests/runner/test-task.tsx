@@ -17,6 +17,7 @@ interface TestTaskProps {
   first: boolean;
   last: boolean;
   stats: RefObject<InputStats>;
+  heading: RefObject<HTMLHeadingElement | null>;
   onSwap?: () => void;
   onAnswer: (part: number, value: string) => void;
   onPick: (sent: string[]) => void;
@@ -74,6 +75,7 @@ export function TestTask({
   first,
   last,
   stats,
+  heading,
   onSwap,
   onAnswer,
   onPick,
@@ -86,12 +88,18 @@ export function TestTask({
   return (
     <article className="flex flex-col pt-4.5 md:pt-3.5">
       <div className="flex min-h-5 items-center gap-1 text-[13px] text-subtle">
-        {t("meta", {
-          number: task.number,
-          points: task.points,
-          unit: task.unit,
-          topic: task.topicName,
-        })}
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="tracking-normal outline-offset-4"
+        >
+          {t("meta", {
+            number: task.number,
+            points: task.points,
+            unit: task.unit,
+            topic: task.topicName,
+          })}
+        </h2>
         {onSwap && (
           <button
             type="button"
