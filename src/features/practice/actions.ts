@@ -15,6 +15,7 @@ import { getTaskStatuses } from "@/features/progress/progress";
 import { timeZoneSchema } from "@/lib/time-zone";
 import { actionClient } from "@/server/action-client";
 import { track } from "@/server/analytics";
+import { isFromThisRelease } from "@/server/release";
 import { attemptFacts, submitAnswer } from "./answer/answers";
 import {
   answerSubmitted,
@@ -95,7 +96,7 @@ export const checkAnswer = actionClient
           }),
           { profileId },
         );
-      refresh();
+      if (await isFromThisRelease()) refresh();
       return { outcomes, problems, correct, sessionId: session.id };
     },
   );
@@ -188,7 +189,7 @@ export const saveSkip = actionClient
         () => factsAt(profileId, exam, taskId, session.id, createdAt),
         { profileId },
       );
-      refresh();
+      if (await isFromThisRelease()) refresh();
       return session.id;
     },
   );

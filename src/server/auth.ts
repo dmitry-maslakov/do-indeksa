@@ -19,6 +19,7 @@ import {
   markGuestToAdopt,
   profileIdsOf,
 } from "./profile";
+import { isFromThisRelease } from "./release";
 import { reportServerError } from "./report";
 import { isOneTap, signInSource, signUpSource } from "./sign-up-source";
 
@@ -138,5 +139,8 @@ export const auth = betterAuth({
 
 export const getSession = cache(async () => {
   await io();
-  return auth.api.getSession({ headers: await headers() });
+  const sent = await headers();
+  const disableRefresh =
+    sent.has("next-action") && !(await isFromThisRelease());
+  return auth.api.getSession({ headers: sent, query: { disableRefresh } });
 });

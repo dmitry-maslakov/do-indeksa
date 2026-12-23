@@ -1,7 +1,7 @@
 import { getOAuthState } from "better-auth/api";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "./analytics";
-import { auth } from "./auth";
+import { auth, getSession } from "./auth";
 import { ensureProfileOf, guestToken, markGuestToAdopt } from "./profile";
 import { reportServerError } from "./report";
 
@@ -13,6 +13,9 @@ vi.mock("./profile", () => ({
 }));
 vi.mock("./report", () => ({ reportServerError: vi.fn() }));
 vi.mock("./db", () => ({ db: {} }));
+vi.mock("next/cache", () => ({ io: vi.fn() }));
+let sent: Record<string, string> = {};
+vi.mock("next/headers", () => ({ headers: async () => new Headers(sent) }));
 vi.mock("./env", () => ({
   env: {
     BETTER_AUTH_URL: "http://localhost:3000",
@@ -43,6 +46,8 @@ beforeEach(() => {
   vi.mocked(guestToken).mockResolvedValue(undefined);
   vi.mocked(ensureProfileOf).mockResolvedValue({ id: "own" });
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("signed_in", () => {
   it("records a new account with its source and its guest profile", async () => {
@@ -101,5 +106,34 @@ describe("guest adoption", () => {
   it("leaves no mark without a guest cookie", async () => {
     await signIn("/callback/:id");
     expect(markGuestToAdopt).not.toHaveBeenCalled();
+  });
+});
+
+describe("getSession", () => {
+  it.each([
+    {
+      from: "a page of another release",
+      id: "old",
+      action: false,
+      kept: false,
+    },
+    { from: "an action of this release", id: "new", action: true, kept: false },
+    {
+      from: "an action of another release",
+      id: "old",
+      action: true,
+      kept: true,
+    },
+  ])("keeps the session cookie: $kept in $from", async (request) => {
+    vi.stubEnv("NEXT_DEPLOYMENT_ID", "new");
+    sent = {
+      "x-deployment-id": request.id,
+      ...(request.action && { "next-action": "1" }),
+    };
+    const read = vi.spyOn(auth.api, "getSession").mockResolvedValue(null);
+    await getSession();
+    expect(read).toHaveBeenCalledWith(
+      expect.objectContaining({ query: { disableRefresh: request.kept } }),
+    );
   });
 });
