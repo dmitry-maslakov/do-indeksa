@@ -129,7 +129,7 @@ export function TestRunner({
         : undefined,
     [saved, variantId, title, minutes],
   );
-  const synced = saved?.updatedAt ?? 0;
+  const [synced] = useState(saved?.updatedAt ?? 0);
   const [left, setLeft] = useState(false);
   const settle = useEffectEvent((latest: LocalTest | undefined) => {
     if (!latest || !isLeft(latest, Date.now())) return false;
@@ -142,16 +142,25 @@ export function TestRunner({
     start(key, meta);
     return true;
   });
+  const savedId = useRef<string>(undefined);
   const open = useEffectEvent((server: LocalTest | undefined) => {
     const local = useTestStore.getState().tests[key];
-    const newer = server && (!local || server.updatedAt > local.updatedAt);
-    if (settle(newer ? server : local)) return;
-    if (server) restore(key, server);
+    const echo = server?.testId === savedId.current;
+    const draft = echo ? undefined : server;
+    const newer = draft && (!local || draft.updatedAt > local.updatedAt);
+    if (settle(newer ? draft : local)) return;
+    if (draft) restore(key, draft);
     start(key, meta);
   });
   useEffect(() => {
     if (hydrated) open(resumed);
   }, [hydrated, resumed]);
+  useEffect(
+    () => () => {
+      savedId.current = undefined;
+    },
+    [],
+  );
   useEffect(() => {
     if (left) return;
     const stored = () => useTestStore.getState().tests[key];
@@ -185,6 +194,7 @@ export function TestRunner({
       return;
     const id = setTimeout(() => {
       if (finishing.current || settle(test)) return;
+      savedId.current = test.testId;
       saveTest({ ...payload(variantId, test), exam }).then(
         (result) =>
           (result?.serverError || result?.validationErrors) &&

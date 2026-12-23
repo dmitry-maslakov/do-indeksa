@@ -282,6 +282,40 @@ test("a guest finishes a test", { tag: "@mobile" }, async ({ page }) => {
   ).toBeVisible();
 });
 
+test("a guest keeps typing while the first answer of a test is saved", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const variant = at("/variants/ftn-p1-2025");
+  const typed = Promise.withResolvers<void>();
+  await page.route(`**${variant}`, async (route) => {
+    if (route.request().method() === "POST") await typed.promise;
+    await route.continue();
+  });
+  await page.goto(variant);
+  const save = page.waitForRequest(
+    (r) => r.method() === "POST" && r.url().endsWith(variant),
+  );
+  await answer(page, "2");
+  const saved = (await save).response();
+  const field = page.locator("math-field").first();
+  await field.pressSequentially("3");
+  typed.resolve();
+  await saved;
+  await expect
+    .poll(async () => {
+      const { rows } = await auth.db.query(
+        "select draft -> 'answers' -> 0 -> 0 as answer from test_sessions where profile_id = $1",
+        [await guestProfileId(context, auth.db)],
+      );
+      return rows.map((row) => row.answer);
+    })
+    .toEqual(["23"]);
+  await expect(page.getByText("Zadatak 1 · 6 bodova")).toBeVisible();
+  await expect(field).toHaveJSProperty("value", "23");
+});
+
 const composer = (page: Page) =>
   page
     .locator("section")

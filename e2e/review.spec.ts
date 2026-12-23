@@ -26,6 +26,13 @@ async function expectAnswers(page: Page, errors: string[]) {
   expect(errors).toEqual([]);
 }
 
+interface Draft {
+  draft: { answers: string[][] };
+}
+
+const unfinished =
+  "select draft from test_sessions where profile_id = $1 and finished_at is null";
+
 async function storedTest(db: Client, profileId: string) {
   const { rows } = await db.query(
     `select t.overtime, count(s.id)::int as visits
@@ -155,10 +162,7 @@ test("an unfinished test continues from the server on another device", async ({
   await answer(page, "7");
   await expect
     .poll(async () => {
-      const { rows } = await auth.db.query<{ draft: { answers: string[][] } }>(
-        "select draft from test_sessions where profile_id = $1 and finished_at is null",
-        [profileId],
-      );
+      const { rows } = await auth.db.query<Draft>(unfinished, [profileId]);
       return rows[0]?.draft.answers;
     })
     .toEqual([["7"]]);
@@ -173,6 +177,49 @@ test("an unfinished test continues from the server on another device", async ({
         .evaluate((el) => (el as HTMLElement & { value: string }).value),
     )
     .toBe("7");
+});
+
+test("a test opened again by a link takes the newer draft of another device", async ({
+  page,
+  context,
+  browser,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const variant = at("/variants/ftn-p1-2025");
+  const drafts = async () => {
+    const { rows } = await auth.db.query<Draft>(unfinished, [profileId]);
+    return rows.map(({ draft }) =>
+      draft.answers.slice(0, 2).map(([first]) => first),
+    );
+  };
+  const nav = page.getByRole("navigation", { name: "Glavna navigacija" });
+  await page.goto(at("/variants"));
+  await page.locator(`main a[href="${variant}"]`).first().click();
+  await answer(page, "2");
+  await expect.poll(drafts).toEqual([["2", ""]]);
+  await nav.getByRole("link", { name: "Testovi" }).click();
+  await expect(page).toHaveURL(at("/variants"));
+
+  const other = await browser.newContext();
+  await other.addCookies(await context.cookies());
+  const device = await other.newPage();
+  await device.goto(variant);
+  await expect(device.getByText("Zadatak 2 ·")).toBeVisible();
+  await answer(device, "9");
+  await expect.poll(drafts).toEqual([["2", "9"]]);
+  await other.close();
+
+  await page.locator(`main a[href="${variant}"]`).first().click();
+  const rail = page.getByRole("complementary", { name: "Zadaci" });
+  await expect(rail.getByText("Odgovoreno 2 od 10")).toBeVisible();
+  await rail.getByRole("navigation").getByRole("button").nth(1).click();
+  await expect(page.getByText("Zadatak 2 ·")).toBeVisible();
+  const field = page.locator("math-field").first();
+  await expect(field).toHaveJSProperty("value", "9");
+  await answer(page, "5");
+  await expect(field).toHaveJSProperty("value", "95");
+  await expect.poll(drafts).toEqual([["2", "95"]]);
 });
 
 test("a task in the result opens another task of its topic to practise", async ({
