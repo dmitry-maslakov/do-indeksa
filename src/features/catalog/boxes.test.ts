@@ -252,6 +252,29 @@ describe("splitAtComma", () => {
     expect(split("point", "(1{,}2{,}3;)")).toBe("(1{,}2{,}3;)");
   });
 
+  it("splits the decimal of an earlier box of the row", () => {
+    expect(split("point", "(0{,}1;-1;)", 1)).toBe("(0;1;-1)");
+    expect(split("point", "(0{,}1;\\frac{(1+2)}{3};)", 1)).toBe(
+      "(0;1;\\frac{(1+2)}{3})",
+    );
+    expect(split("points", "(5;6;7);(0{,}1;-1;)", 4)).toBe("(5;6;7);(0;1;-1)");
+    expect(split("point", "(0{,}5;1{,}2;)", 1)).toBe("(0{,}5;1;2)");
+    expect(split("point", "(0{,}5;1;2)", 2)).toBe("(0{,}5;1;2)");
+  });
+
+  it("splits a decimal at the end of a fraction, a root or a power", () => {
+    expect(split("interval", "(\\frac{1+\\sqrt5}{2{,}3};)")).toBe(
+      "(\\frac{1+\\sqrt5}{2};3)",
+    );
+    expect(split("interval", "(\\frac{1}{\\sqrt{2{,}3}};)")).toBe(
+      "(\\frac{1}{\\sqrt{2}};3)",
+    );
+    expect(split("point", "(2^{3{,}4{,}5};;)")).toBe("(2^{3};4;5)");
+    expect(split("interval", "(1;\\frac{1}{2{,}5})", 1)).toBe(
+      "(1;\\frac{1}{2{,}5})",
+    );
+  });
+
   it("keeps a decimal that has nothing to be split from", () => {
     expect(split("interval", "(0{,}5;1)")).toBe("(0{,}5;1)");
     expect(split("interval", "(0{,}5;)")).toBe("(0;5)");
