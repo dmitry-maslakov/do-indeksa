@@ -10,6 +10,14 @@ describe("fold", () => {
   it("drops diacritics and case", () => {
     expect(fold("Računarstvo")).toBe(fold("racunarstvo"));
   });
+
+  it("reads cyrillic as latin", () => {
+    expect(fold("Једначина")).toBe(fold("jednačina"));
+    expect(fold("Између њих, џак и љуљашка")).toBe(
+      fold("Između njih, džak i ljuljaška"),
+    );
+    expect(fold("Объём")).toBe("obem");
+  });
 });
 
 describe("slugOf", () => {

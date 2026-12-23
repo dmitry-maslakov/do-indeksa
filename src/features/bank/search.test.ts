@@ -22,6 +22,40 @@ describe("searchBank", () => {
     expect(ids({ q: "nema-takve-reci" })).toEqual([]);
   });
 
+  it("finds every form of a word", () => {
+    expect(ids({ q: "integral" })).toEqual(ids({ q: "integrala" }));
+    expect(ids({ q: "logaritam" })).toEqual(["log-001", "log-002"]);
+    expect(ids({ q: "jednačina" })).toEqual(ids({ q: "jednačinu" }));
+    expect(ids({ q: "jednačina" })).toContain("trig-001");
+  });
+
+  it("finds words in any order", () => {
+    const found = ids({ q: "jednačina kvadratna" });
+    expect(found).toEqual(ids({ q: "kvadratna jednačina" }));
+    expect(found).toEqual(expect.arrayContaining(["kv-002", "kv-003"]));
+    expect(ids({ q: "jednačina nema-takve-reci" })).toEqual([]);
+  });
+
+  it("searches in cyrillic", () => {
+    expect(ids({ q: "логаритам" })).toEqual(["log-001", "log-002"]);
+    expect(ids({ q: "Једначину" })).toEqual(ids({ q: "jednačinu" }));
+  });
+
+  it("searches the names of the topic", () => {
+    const topic = ids({ topic: "solid-geometry" });
+    expect(topic).toEqual(["ster-001"]);
+    for (const q of ["stereometrija", "стереометрия", "solid geometry"])
+      expect(ids({ q })).toEqual(topic);
+  });
+
+  it("finds formulas, years and task numbers literally", () => {
+    expect(ids({ q: "\\log_{2}" })).toEqual(["log-001", "log-002"]);
+    expect(ids({ q: "ftn 2024" })).toEqual(["kv-003"]);
+    expect(ids({ q: "zadatak 2" })).toEqual(["kv-003"]);
+    expect(ids({ q: "zadatak 20" })).toEqual([]);
+    expect(ids({ q: "202" })).toEqual([]);
+  });
+
   it("filters by topic, number and level", () => {
     expect(
       searchBank(exam, { topic: "logarithms" }).every(
