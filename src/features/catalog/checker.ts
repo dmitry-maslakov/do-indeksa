@@ -100,9 +100,20 @@ function proportional(a: BoxedExpression, b: BoxedExpression) {
   return ratio !== undefined && a.isIdenticallyEqual(b.mul(ratio)) === true;
 }
 
+const largeModulus = 1e15;
+const tolerance = 1e-9;
+
+function sameLarge(a: BoxedExpression, b: BoxedExpression) {
+  if (a.isRational && b.isRational) return false;
+  const value = a.N();
+  if (Math.hypot(value.re, value.im) < largeModulus) return false;
+  const { re, im } = a.div(b).N();
+  return Math.abs(re - 1) <= tolerance && Math.abs(im) <= tolerance;
+}
+
 function equal(a: BoxedExpression, b: BoxedExpression) {
   if (a.isEqual(b) === true) return true;
-  if (!hasUnknowns(a) && !hasUnknowns(b)) return false;
+  if (!hasUnknowns(a) && !hasUnknowns(b)) return sameLarge(a, b);
   const [sideA, sideB] = [oneSide(a), oneSide(b)];
   if (sideA && sideB) return proportional(sideA, sideB);
   return a.isIdenticallyEqual(b) === true;
