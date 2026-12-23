@@ -38,28 +38,21 @@ export async function TestReview({
   const byMethod = about?.grading === "method";
   const result = review(tasks, found.attempts);
   const answers = answersOf(formOf, found.test.taskIds, found.attempts);
-  const entries: ReviewEntry[] = result.rows.map((row) => {
-    const ms = row.attempt?.durationMs ?? 0;
-    return {
-      taskId: row.taskId,
-      href: taskHref(examId, row.taskId),
-      number: row.number,
-      topicName: row.topicName,
-      statement: row.statement + figureOf(row.taskId),
-      parts: row.parts,
-      choice: row.choice,
-      scoring: row.scoring,
-      unit: row.unit,
-      points: row.points,
-      earned: row.earned,
-      segment: row.segment,
-      penalized: row.costs !== undefined,
-      ms,
-      minutesSpent: toMinutes(ms),
-      answers: answers[row.taskId] ?? [],
-      outcomes: row.attempt?.outcomes ?? [],
-    };
-  });
+  const entries: ReviewEntry[] = result.rows.map(
+    ({ attempt, costs, ...task }) => {
+      const ms = attempt?.durationMs ?? 0;
+      return {
+        ...task,
+        href: taskHref(examId, task.taskId),
+        statement: task.statement + figureOf(task.taskId),
+        penalized: costs !== undefined,
+        ms,
+        minutesSpent: toMinutes(ms),
+        answers: answers[task.taskId] ?? [],
+        outcomes: attempt?.outcomes ?? [],
+      };
+    },
+  );
 
   return (
     <div className="flex flex-col gap-6 pt-2 md:gap-8 md:pt-5">

@@ -153,8 +153,6 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
         entry={task}
         timed={timed}
         testSessionId={testSessionId}
-        prev={tasks[index - 1]?.number}
-        next={tasks[index + 1]?.number}
         total={tasks.length}
         position={index + 1}
         heading={heading}
