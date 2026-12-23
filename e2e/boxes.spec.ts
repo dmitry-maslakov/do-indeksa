@@ -674,6 +674,16 @@ test.describe("on a phone", () => {
     await expect(sent(page)).toHaveValue("[1;\\left(2+3\\right))");
   });
 
+  test("an interval keyboard has a key for no solution", {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await touch(page, "/bank/eks-003");
+    await cap(page, "∅").tap();
+    await expect(fields(page)).toHaveCount(0);
+    await expect(sent(page)).toHaveValue("\\emptyset");
+    await expect(keys(page)).toBeHidden();
+  });
+
   test("the letters keyboard has the operators and keeps the keys of the kind", {
     tag: "@mobile",
   }, async ({ page }) => {
