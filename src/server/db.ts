@@ -1,5 +1,5 @@
 import "server-only";
-import { DrizzleQueryError } from "drizzle-orm";
+import { DrizzleQueryError, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { noop } from "es-toolkit";
 import { DatabaseError, Pool } from "pg";
@@ -33,6 +33,30 @@ const pool =
 
 if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
 
-export const db = drizzle({ client: pool, schema, casing: "snake_case" });
+const options = { schema, casing: "snake_case" } as const;
+
+export const db = drizzle({ client: pool, ...options });
+
+const transactionTimeouts = sql`select
+  set_config('statement_timeout', ${String(8 * secondMs)}, true),
+  set_config('lock_timeout', ${String(5 * secondMs)}, true)`;
+
+db.transaction = async (run, config) => {
+  const client = await pool.connect();
+  let failed = true;
+  try {
+    const result = await drizzle({ client, ...options }).transaction(
+      async (tx) => {
+        await tx.execute(transactionTimeouts);
+        return run(tx);
+      },
+      config,
+    );
+    failed = false;
+    return result;
+  } finally {
+    client.release(failed);
+  }
+};
 
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
