@@ -75,9 +75,12 @@ export function loadMathlive() {
   return setup;
 }
 
-function whenReady(run: () => void) {
+function whenReady(el: MathfieldElement, run: () => void) {
   if (customElements.get("math-field")) run();
-  else customElements.whenDefined("math-field").then(run);
+  else
+    customElements.whenDefined("math-field").then(() => {
+      if (el.isConnected) run();
+    });
 }
 
 function selectKeyboard(kind: Kind, next: string, symbols: AnswerSymbol[]) {
@@ -170,7 +173,7 @@ export function useMathBox(
       signal,
     });
     el.addEventListener("blur", confirmLatex, { signal });
-    whenReady(() => {
+    whenReady(el, () => {
       window.mathVirtualKeyboard.addEventListener(
         "virtual-keyboard-toggle",
         toggled,
@@ -192,7 +195,7 @@ export function useMathBox(
   useEffect(() => {
     const el = field.current;
     if (!el) return;
-    whenReady(() => {
+    whenReady(el, () => {
       if (trimComma(el.value) !== trimComma(value)) el.value = value;
     });
   }, [field, value]);
