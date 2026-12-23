@@ -6,7 +6,7 @@ import en from "../messages/en.json";
 import ru from "../messages/ru.json";
 import sr from "../messages/sr-Latn.json";
 import { examCookie } from "../src/lib/cookies";
-import { at, expect, test } from "./fixtures";
+import { at, expect, hydrated, test } from "./fixtures";
 
 const [exam] = sortBy(
   allExams.filter((e) => e.open),
@@ -136,6 +136,30 @@ test(
         .getByRole("link", { name: programs })
         .or(list.getByRole("menuitem", { name: programs })),
     ).toHaveAttribute("href", `/${faculty.id}`);
+  },
+);
+
+test(
+  "the header menus close when the student goes back",
+  { tag: "@responsive" },
+  async ({ page }, { project }) => {
+    const phone = project.name === "mobile";
+    const nav = page.getByRole("navigation", { name: "Glavna navigacija" });
+    const language = async () => {
+      await page.getByRole("button", { name: "Jezik" }).click();
+      return page.getByRole("menu");
+    };
+    await page.goto(at("/bank"));
+    await hydrated(page);
+    for (const open of [() => openList(page, phone, "Ispit"), language]) {
+      await nav.getByRole("link", { name: "Teorija" }).click();
+      await expect(page).toHaveURL(/\/theory$/);
+      const list = await open();
+      await expect(list).toBeVisible();
+      await page.goBack();
+      await expect(page).toHaveURL(/\/bank$/);
+      await expect(list).toBeHidden();
+    }
   },
 );
 

@@ -3,7 +3,6 @@
 import { compact } from "es-toolkit";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -23,6 +22,7 @@ import {
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { rememberExam } from "@/lib/cookies";
+import { useOpen } from "@/lib/use-open";
 import { ExamBadge } from "./exam-badge";
 import type { ExamGroup } from "./exams";
 
@@ -106,9 +106,10 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
 
 function ExamMenu({ entries, links, pill }: ExamListProps) {
   const t = useTranslations("ExamSwitcher");
+  const [open, setOpen] = useOpen();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         render={
           <Button
@@ -181,7 +182,7 @@ function ExamSheet({
   short,
 }: ExamListProps & { label: string; short: string }) {
   const t = useTranslations("ExamSwitcher");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpen();
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>

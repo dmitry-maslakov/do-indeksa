@@ -21,6 +21,7 @@ import { authClient } from "@/features/account/auth-client";
 import { GoogleSignInButton } from "@/features/account/sign-in-button";
 import { useTestStore } from "@/features/tests/runner/test-store";
 import { useRouter } from "@/i18n/navigation";
+import { useOpen } from "@/lib/use-open";
 
 type Status = "idle" | "pending" | "stale" | "error" | "deleted";
 
@@ -31,6 +32,7 @@ export function DeleteAccount() {
   const queryClient = useQueryClient();
   const { data, isPending } = authClient.useSession();
   const [status, setStatus] = useState<Status>("idle");
+  const [open, setOpen] = useOpen();
 
   if (status === "deleted") {
     return (
@@ -68,7 +70,13 @@ export function DeleteAccount() {
   };
 
   return (
-    <AlertDialog onOpenChange={(open) => open && setStatus("idle")}>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) setStatus("idle");
+      }}
+    >
       <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
         {t("deleteButton")}
       </AlertDialogTrigger>

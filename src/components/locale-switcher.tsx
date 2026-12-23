@@ -13,15 +13,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { useOpen } from "@/lib/use-open";
 
 export function LocaleSwitcher() {
   const t = useTranslations("LocaleSwitcher");
   const names = useTranslations("Locale");
   const locale = useLocale();
   const [pending, startTransition] = useTransition();
+  const [open, setOpen] = useOpen();
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         render={
           <Button

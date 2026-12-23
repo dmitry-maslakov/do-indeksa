@@ -2,13 +2,13 @@
 
 import { ChevronDownIcon, ChevronLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
 import { useListHref } from "@/features/bank/last-list";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import type { Tone, TopicIconData } from "@/features/catalog/topic-look";
 import { Link } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
+import { useOpen } from "@/lib/use-open";
 import { VisitPosition } from "../../_components/queue-progress";
 import { Rail } from "../../_components/rail";
 
@@ -20,10 +20,8 @@ interface PhoneBarProps {
 
 export function PhoneBar({ title, listHref, look }: PhoneBarProps) {
   const t = useTranslations("Solve");
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useOpen();
   const back = useListHref(listHref);
-
-  useEffect(() => () => setOpen(false), []);
 
   return (
     <Drawer

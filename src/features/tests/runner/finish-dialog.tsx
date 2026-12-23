@@ -20,6 +20,7 @@ import { nounCount } from "@/features/catalog/penalty";
 import { isAnswered } from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";
 import { controlOf, queueEvent } from "@/lib/analytics-browser";
+import { useOpen } from "@/lib/use-open";
 import { usePoints } from "@/lib/use-points";
 import type { LocalTest } from "./test-store";
 import { useClock } from "./test-timer";
@@ -76,6 +77,7 @@ export function FinishDialog({
 }: FinishDialogProps) {
   const t = useTranslations("Exam");
   const points = usePoints();
+  const [open, setOpen] = useOpen();
   const finishButton = useRef<HTMLButtonElement>(null);
   const [first] = tasks;
   const costs = first?.costs;
@@ -85,12 +87,14 @@ export function FinishDialog({
 
   return (
     <AlertDialog
-      onOpenChange={(open) =>
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
         queueEvent("control_used", {
           control: "finish_dialog",
-          value: open ? "opened" : "cancelled",
-        })
-      }
+          value: next ? "opened" : "cancelled",
+        });
+      }}
     >
       <AlertDialogTrigger render={trigger} disabled={pending}>
         {children}

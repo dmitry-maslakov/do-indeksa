@@ -1,6 +1,14 @@
 import type { Page } from "@playwright/test";
-import { secondMs } from "@/lib/dates";
-import { answer, at, expect, finish, overflow, test } from "./fixtures";
+import { dayMs, secondMs } from "@/lib/dates";
+import {
+  answer,
+  at,
+  expect,
+  finish,
+  hydrated,
+  overflow,
+  test,
+} from "./fixtures";
 
 test.skip(
   process.env.CONTENT_DIR === "bank",
@@ -43,6 +51,27 @@ test("one option is picked by click or letter and checked with Enter", async ({
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
   await expect(group).toHaveAttribute("aria-readonly", "true");
   expect(errors).toEqual([]);
+});
+
+test("letters pick an option after a test is left with its question open", async ({
+  page,
+}) => {
+  await page.clock.install();
+  await page.goto(at("/variants"));
+  await hydrated(page);
+  await page.locator(`main a[href="${at("/variants/ftn-p1-2025")}"]`).click();
+  await answer(page, "2");
+  await expect(page.getByText("Odgovoreno 1 od 10")).toBeVisible();
+  await page.clock.fastForward(2 * dayMs);
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/variants$/);
+  await page.getByRole("link", { name: "Zadaci", exact: true }).click();
+  await page.locator(`main a[href="${at("/bank/log-002")}"]`).click();
+  await expect(option(page, "radio", "B")).toBeVisible();
+  await page.keyboard.press("b");
+  await expect(option(page, "radio", "B")).toBeChecked();
 });
 
 test("a picked option stands out in forced colours", async ({ page }) => {
