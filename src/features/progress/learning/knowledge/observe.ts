@@ -59,7 +59,7 @@ function practise(
     knowledge.misses = 0;
     knowledge.run.fails = 0;
   }
-  knowledge.visit = test ? undefined : { topic: task.topic, at };
+  if (!test) knowledge.visit = { topic: task.topic, at };
 }
 
 function clearMisses(knowledge: Knowledge, topic: string) {
@@ -82,6 +82,7 @@ function answer(
   }
   attempt.submitted = true;
   practise(knowledge, moment, attempt);
+  if (attempt.test) knowledge.visit = undefined;
   topic.answers += 1;
   if (outcomes.includes("dontKnow")) {
     knowledge.dontKnows += 1;
