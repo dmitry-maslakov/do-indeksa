@@ -25,8 +25,8 @@ async function expectAnswers(page: Page, errors: string[]) {
   await expect(task).toContainText("Eksponencijalne");
   await expect(task).toContainText("0 od 6");
   const cells = task.getByRole("table", { name: "Odgovori" }).getByRole("cell");
-  await expect(cells.nth(0)).toContainText("0");
-  await expect(cells.nth(1)).toContainText("2");
+  await expect(cells.nth(0).getByRole("math").last()).toHaveText("0");
+  await expect(cells.nth(1).getByRole("math").last()).toHaveText("2");
   await expect(
     task.getByRole("link", { name: "Otvori u banci" }),
   ).toHaveAttribute("href", /\/bank\/eks-001$/);
@@ -68,6 +68,23 @@ test("a guest reviews a finished test and finds it in history", {
   await expectAnswers(page, errors);
   await page.goto(at("/variants?tab=history"));
   await expect(page.locator(`main a[href$="${review}"]`)).toBeVisible();
+});
+
+test("every row of an answer table names its part", async ({ page }) => {
+  test.skip(
+    process.env.CONTENT_DIR === "bank",
+    "the parts are checked on the public sample task",
+  );
+  await page.goto(at("/variants/set-kb-003"));
+  await answer(page, "6");
+  await finish(page);
+  const table = page.getByRole("table", { name: "Odgovori" });
+  await expect(table.getByRole("rowheader")).toHaveText([
+    "a)",
+    "a)",
+    "b)",
+    "b)",
+  ]);
 });
 
 test("a result link that was not copied shows an error", async ({ page }) => {
