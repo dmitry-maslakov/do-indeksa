@@ -19,19 +19,17 @@ const chipTone = (segment: Segment) =>
   segment === "done" ? "bg-card text-success-text" : segmentTone[segment].chip;
 
 function ResultChips({ test }: { test: TestSummary }) {
-  return test.looks
-    .map((look, i) => ({ look, position: i + 1 }))
-    .map(({ look, position }) => (
-      <span
-        key={position}
-        className={cn(
-          "inline-flex size-9 items-center justify-center rounded-lg font-bold [&_svg]:size-3",
-          chipTone(test.segments[position - 1] ?? "none"),
-        )}
-      >
-        <TopicGlyph icon={look.icon} size="sm" />
-      </span>
-    ));
+  return test.tasks.map(({ number, segment, icon }) => (
+    <span
+      key={number}
+      className={cn(
+        "inline-flex size-9 items-center justify-center rounded-lg font-bold [&_svg]:size-3",
+        chipTone(segment),
+      )}
+    >
+      <TopicGlyph icon={icon} size="sm" />
+    </span>
+  ));
 }
 
 const actionSlot =

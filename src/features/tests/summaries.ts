@@ -1,7 +1,7 @@
 import "server-only";
 import type { Locale } from "next-intl";
 import { examOf } from "@/features/catalog/exams";
-import type { TopicLook } from "@/features/catalog/topic-look";
+import type { TopicIconData } from "@/features/catalog/topic-look";
 import { topicLook } from "@/features/catalog/topics";
 import { variantTitle } from "@/features/variants/variant-title";
 import {
@@ -15,13 +15,7 @@ import type { Page } from "@/lib/use-feed";
 import { getLatestTests, getTestAttempts, getTests } from "./finished-tests";
 import { review } from "./review";
 
-export interface TestRow {
-  id: string;
-  examId: string;
-  variantId: string;
-  taskIds: string[];
-  finishedAt: Date;
-}
+type TestRow = Awaited<ReturnType<typeof getTests>>[number];
 
 type TestKind = ExamVariant["kind"] | "weekly";
 
@@ -32,9 +26,7 @@ export interface TestSummary {
   title: string;
   finishedAt: number;
   examTasks: number;
-  segments: Segment[];
-  looks: TopicLook[];
-  misses: number[];
+  tasks: { number: number; segment: Segment; icon: TopicIconData }[];
   penalized: boolean;
   score: number;
   max: number;
@@ -68,11 +60,11 @@ export async function summarizeTests(
         title: variant ? await variantTitle(variant, locale) : test.variantId,
         finishedAt: test.finishedAt.getTime(),
         examTasks: examOf(examId).positions.length,
-        segments: result.rows.map((r) => r.segment),
-        looks: result.rows.map((r) => topicLook(r.topic)),
-        misses: result.rows
-          .filter((r) => r.earned < r.points)
-          .map((r) => r.number),
+        tasks: result.rows.map(({ number, segment, topic }) => ({
+          number,
+          segment,
+          icon: topicLook(topic).icon,
+        })),
         penalized: result.rows.some((r) => r.costs),
         score: result.score,
         max: result.max,

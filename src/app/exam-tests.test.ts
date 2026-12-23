@@ -199,6 +199,10 @@ describe("a test", () => {
       [6, 12],
       [2.5, 6],
     ]);
+    expect(items[0]?.tasks).toEqual([
+      { number: 1, segment: "none", icon: { text: "aˣ" } },
+      { number: 2, segment: "done", icon: { text: "log" } },
+    ]);
   });
 
   it("is finished in the exam it was started in", async () => {
