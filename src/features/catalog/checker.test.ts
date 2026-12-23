@@ -557,6 +557,36 @@ describe("a part that is not accepted", () => {
   });
 });
 
+describe("a very large power", () => {
+  it.each([
+    [
+      "2^{1007}(\\cos\\frac{\\pi}{6}-i\\sin\\frac{\\pi}{6})",
+      "2^{1006}(\\sqrt{3}-i)",
+    ],
+    ["2^{1007}e^{-\\frac{\\pi i}{6}}", "2^{1006}(\\sqrt{3}-i)"],
+    ["2^{3026}\\cdot(-2i)", "-2^{3027}i"],
+    ["2^{2016{,}5}", "2^{2016}\\sqrt{2}"],
+    ["2^{2016}(\\cos672\\pi+i\\sin672\\pi)", "2^{2016}"],
+    [
+      "\\left(\\frac{2}{\\sqrt3}\\right)^{2013}(\\cos\\pi+i\\sin\\pi)",
+      "-\\left(\\frac{2}{\\sqrt{3}}\\right)^{2013}",
+    ],
+  ])("is accepted in another form: %s for %s", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(true);
+  });
+
+  it.each([
+    ["2^{3027}i", "-2^{3027}i"],
+    ["-2^{3028}i", "-2^{3027}i"],
+    ["2^{1006}(\\sqrt3+i)", "2^{1006}(\\sqrt{3}-i)"],
+    ["2^{2016}+1", "2^{2016}"],
+    ["3^{99}", "3^{100}"],
+    ["\\infty", "2^{2016}\\sqrt{2}"],
+  ])("is not taken for another value: %s for %s", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(false);
+  });
+});
+
 const gradeWithUnit = (
   part: Omit<GradedPart, "unit">,
   unit: string,
