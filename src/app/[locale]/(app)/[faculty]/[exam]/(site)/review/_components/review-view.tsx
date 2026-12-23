@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { examAt, examOf } from "@/features/catalog/exams";
 import { getTest } from "@/features/tests/finished-tests";
 import { ExamBase, Link } from "@/i18n/navigation";
@@ -25,12 +24,12 @@ export async function ReviewView({
         {t("title")}
       </PageTitle>
       {!found ? (
-        <Card className="max-w-xl items-start gap-4">
+        <div className="flex max-w-xl flex-col items-start gap-4 rounded-3xl bg-card p-6 shadow-card md:px-7">
           <p className="text-subtle">{t("empty")}</p>
           <Link href="/variants" className={buttonVariants()}>
             {t("toVariants")}
           </Link>
-        </Card>
+        </div>
       ) : (
         <ExamBase path={examOf(found.test.examId).path}>
           <TestReview found={found} guest={!session} />

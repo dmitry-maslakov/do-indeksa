@@ -34,7 +34,7 @@ export async function OfficialBand({ program }: { program: Program }) {
   ]);
 
   return (
-    <Band name="official" title={t("officialTitle", { short })}>
+    <Band id="official" title={t("officialTitle", { short })}>
       <ul className="mb-3">
         {list.map((link, i) => (
           <li key={link.url}>

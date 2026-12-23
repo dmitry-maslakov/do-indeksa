@@ -132,7 +132,7 @@ export async function SimilarBand({ program }: { program: Program }) {
   const row = { faculty: program.faculty, results: Boolean(results) };
 
   return (
-    <Band name="slicni" id="slicni" title={t("similarTitle")} wide>
+    <Band id="slicni" title={t("similarTitle")} wide>
       <table className="block w-full">
         <caption className="sr-only">
           {t("similarCaption", {
