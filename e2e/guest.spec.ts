@@ -50,6 +50,14 @@ async function solveFirst(page: Page) {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 }
 
+async function solveAgain(page: Page, db: Client, profileId: string) {
+  await db.query(
+    "update attempts set created_at = created_at - interval '2 hours' where profile_id = $1",
+    [profileId],
+  );
+  await solveFirst(page);
+}
+
 test("a guest with five solved tasks is offered to save them once a visit", async ({
   page,
   context,
@@ -62,25 +70,18 @@ test("a guest with five solved tasks is offered to save them once a visit", asyn
   const profileId = await guestProfileId(context, auth.db);
   for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
     await seedAttempt(auth.db, profileId, taskId, true);
-  const solveAgain = async (on: Page) => {
-    await auth.db.query(
-      "update attempts set created_at = created_at - interval '2 hours' where profile_id = $1",
-      [profileId],
-    );
-    await solveFirst(on);
-  };
 
-  await solveAgain(page);
+  await solveAgain(page, auth.db, profileId);
   await expect(strip).toContainText(
     "5 rešenih zadataka je samo na ovom uređaju",
   );
   await strip.getByRole("button", { name: "Zatvori" }).click();
   await expect(strip).toBeHidden();
-  await solveAgain(page);
+  await solveAgain(page, auth.db, profileId);
   await expect(strip).toHaveCount(0);
 
   const next = await context.newPage();
-  await solveAgain(next);
+  await solveAgain(next, auth.db, profileId);
   await expect(
     next.getByRole("region", { name: "Sačuvaj napredak" }),
   ).toBeVisible();
@@ -171,6 +172,48 @@ test("Google One Tap keeps a guest on the page where it is accepted", async ({
   await page.goto(at("/"));
   await page.waitForFunction("window.oneTap?.accept");
   await accept();
+});
+
+test("a guest practices and takes a test with browser storage blocked", async ({
+  page,
+  context,
+  auth,
+  errors,
+}) => {
+  const prompts: string[] = [];
+  await context.route("https://accounts.google.com/gsi/client", (route) => {
+    prompts.push(route.request().url());
+    return route.abort();
+  });
+  await page.addInitScript(() => {
+    for (const name of ["localStorage", "sessionStorage"])
+      Object.defineProperty(window, name, {
+        get() {
+          throw new DOMException("blocked", "SecurityError");
+        },
+      });
+  });
+  await solveFirst(page);
+  const profileId = await guestProfileId(context, auth.db);
+  for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
+    await seedAttempt(auth.db, profileId, taskId, true, 30);
+
+  await page.goto(at("/"));
+  await expect(page.getByRole("heading", { name: "Mapa tema" })).toBeVisible();
+  await page.goto(at("/bank?level=easy"));
+  await expect(page.locator("main article a").first()).toBeVisible();
+  await solveAgain(page, auth.db, profileId);
+  await expect(
+    page.getByRole("region", { name: "Sačuvaj napredak" }),
+  ).toHaveCount(0);
+
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  expect(prompts).toEqual([]);
+  expect(errors).toEqual([]);
 });
 
 const profileCookie = async (context: BrowserContext) =>

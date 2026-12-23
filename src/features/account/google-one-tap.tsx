@@ -2,6 +2,7 @@
 
 import { createAuthClient } from "better-auth/client";
 import { oneTapClient } from "better-auth/client/plugins";
+import { attempt } from "es-toolkit";
 import { useEffect } from "react";
 import { type BrowserEvents, flush, queueEvent } from "@/lib/analytics-browser";
 
@@ -27,8 +28,12 @@ interface GoogleOneTapProps {
 
 export function GoogleOneTap({ clientId, solved }: GoogleOneTapProps) {
   useEffect(() => {
-    if (sessionStorage.getItem(prompted)) return;
-    sessionStorage.setItem(prompted, "1");
+    const [blocked, before] = attempt(() => {
+      const mark = sessionStorage.getItem(prompted);
+      sessionStorage.setItem(prompted, "1");
+      return mark;
+    });
+    if (blocked || before) return;
     queueEvent("sign_in_prompt_shown", { from: "one_tap", solved });
     createAuthClient({ plugins: [oneTapClient({ clientId })] }).oneTap({
       onPromptNotification: (moment?: PromptMoment) => {
