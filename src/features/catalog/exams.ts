@@ -152,6 +152,14 @@ const tests = new Map(allTests.map((t) => [t.id, t]));
 export const examTests = (id: string) =>
   examOf(id).tests.flatMap((test) => tests.get(test) ?? []);
 
+export function aboutExam(id: string) {
+  const exam = examOf(id);
+  const [test] = examTests(id);
+  return exam.about && test && { ...exam, about: exam.about, test };
+}
+
+export type AboutExam = NonNullable<ReturnType<typeof aboutExam>>;
+
 export const examSubject = (id: string) => examTests(id)[0]?.subject;
 
 export const testForm = (examId: string): AnswerForm =>

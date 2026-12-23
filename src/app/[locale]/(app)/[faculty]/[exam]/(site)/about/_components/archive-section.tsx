@@ -3,8 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
 import { examWords } from "@/features/catalog/exam-words";
-import { examHours, examOf } from "@/features/catalog/exams";
-import { facultyOf } from "@/features/catalog/faculties";
+import { type AboutExam, examHours } from "@/features/catalog/exams";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers, variantsOf } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
@@ -57,24 +56,22 @@ async function PaperCaption({
 }
 
 export async function ArchiveSection({
-  examId,
+  exam,
   years,
 }: {
-  examId: string;
+  exam: AboutExam;
   years?: Years;
 }) {
   const [t, facts] = await Promise.all([
     getTranslations("ExamAbout"),
     getFacts(),
   ]);
-  const exam = examOf(examId);
-  const words = await examWords(examId, await getLocale());
-  const { short } = facultyOf(exam.faculty);
-  const papers = examPapers(examId);
-  const tests = variantsOf(examId).curated.length;
+  const words = await examWords(exam.id, await getLocale());
+  const { facultyShort: short } = exam;
+  const papers = examPapers(exam.id);
+  const tests = variantsOf(exam.id).curated.length;
   const admission = currentAdmission(exam.faculty);
-  const [sitting] = admission.schedule?.exams[examId] ?? [];
-  const papersLink = exam.about?.papers;
+  const [sitting] = admission.schedule?.exams[exam.id] ?? [];
 
   return (
     <AboutSection
@@ -130,14 +127,13 @@ export async function ArchiveSection({
         })}
       </ul>
       <p className={years && noteClass}>
-        {papersLink &&
-          t.rich("papers", {
-            link: () => (
-              <ExternalLink href={papersLink.url} className={quietLink}>
-                {t("documentTitle", { title: papersLink.title, short })}
-              </ExternalLink>
-            ),
-          })}{" "}
+        {t.rich("papers", {
+          link: () => (
+            <ExternalLink href={exam.about.papers.url} className={quietLink}>
+              {t("documentTitle", { title: exam.about.papers.title, short })}
+            </ExternalLink>
+          ),
+        })}{" "}
         {!years &&
           tests > 0 &&
           t.rich("ownTests", {
