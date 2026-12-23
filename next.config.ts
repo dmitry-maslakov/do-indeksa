@@ -61,7 +61,6 @@ export default withContentCollections(
   withSentryConfig(withNextIntl(nextConfig), {
     release: { name: process.env.GIT_SHA },
     sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
-    tunnelRoute: "/api/monitoring",
     telemetry: false,
     silent: !process.env.CI,
   }),

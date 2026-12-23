@@ -178,6 +178,9 @@ importers:
       '@cortex-js/compute-engine':
         specifier: ^0.148.0
         version: 0.148.0
+      '@sentry/core':
+        specifier: 11.8.0
+        version: 11.8.0
       '@sentry/nextjs':
         specifier: 11.8.0
         version: 11.8.0(@babel/core@7.29.7(supports-color@7.2.0))(next@16.4.6(@babel/core@7.29.7(supports-color@7.2.0))(@opentelemetry/api@1.9.1)(@playwright/test@1.63.0)(@types/node@24.19.1)(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(react@19.2.8)(vite@8.3.3(@types/node@24.19.1)(esbuild@0.25.12)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))

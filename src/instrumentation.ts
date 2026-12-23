@@ -17,7 +17,7 @@ export async function register() {
     tracesSampler: ({ normalizedRequest: request, inheritOrSampleWith }) =>
       request?.method === "HEAD" ||
       isbot(request?.headers?.["user-agent"]) ||
-      /\/api\/(healthz|events)$/.test(request?.url ?? "")
+      /\/api\/(healthz|events|monitoring)$/.test(request?.url ?? "")
         ? 0
         : inheritOrSampleWith(1),
   });
