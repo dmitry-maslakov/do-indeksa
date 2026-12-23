@@ -16,6 +16,8 @@ Pages with nothing personal, theory, privacy and terms, are prerendered whole an
 
 Cloudflare serves `/_next/static` on doindeksa.rs from the R2 bucket `do-indeksa-static` through a Cloud Connector rule, not from the pods. CI uploads the static files of every build of `main` before the image is tagged, and the bucket keeps the files of all these builds. A pull request preview serves its static files from its own pod. During a rollout two builds run side by side, so a page always finds the scripts and styles of the build that rendered it, and so does a tab opened before the rollout.
 
+CI runs the image with the heap, memory, CPU, user and read-only file system of the production deployment, whose values are repeated in `ci.yml`. After the browser tests it requests every address of the sitemap from the same container, and the job fails when a request fails or the container has stopped.
+
 ## Code map
 
 `content/` is a small public sample. Production builds read the private bank instead, through `CONTENT_DIR`, and content-collections validates both against the schemas in `content-collections.ts`. Rules that compare records live next to the code that reads them, in `catalog/content-rules.ts` and `admission/content-rules.ts`, and `content-collections.ts` only wires them, so a typo in a number fails the build with the file and the reason. The public sample uses invented facts only.

@@ -174,12 +174,15 @@ jobs:
       - run: pnpm test:db
       - name: Smoke test
         run: |
-          docker run -d --name web --network host -e DATABASE_URL \
+          docker run -d --name web --network host \
+            --memory 1536m --memory-swap 1536m --cpus 2 -e NODE_OPTIONS=--max-old-space-size=1024 \
+            --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges \
+            --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=65532,gid=65532 \
+            -e DATABASE_URL \
             -e BETTER_AUTH_SECRET -e ANALYTICS_CLICKHOUSE_URL \
             -e BETTER_AUTH_URL=http://localhost:3000 \
             -e GOOGLE_CLIENT_ID=smoke -e GOOGLE_CLIENT_SECRET=smoke app
           for _ in $(seq 30); do curl -fs localhost:3000/api/healthz && exit 0; sleep 1; done
-          docker logs web
           exit 1
       - id: playwright
         run: echo "version=$(pnpm exec playwright --version | cut -d' ' -f2)" >> "$GITHUB_OUTPUT"
@@ -191,8 +194,19 @@ jobs:
       - run: pnpm e2e
         env:
           CONTENT_DIR: ${{ github.event_name == 'pull_request' && 'content' || 'bank' }}
+      - name: Visit every page
+        shell: bash
+        run: |
+          site=http://localhost:3000
+          curl -fsS "$site/robots.txt" | sed -n "s#^Sitemap: https://[^/]*#$site#p" | xargs curl -fsS \
+            | grep -o '<loc>[^<]*' | sed "s#<loc>https://[^/]*#$site#" > "$RUNNER_TEMP/pages"
+          wc -l < "$RUNNER_TEMP/pages"
+          xargs -P 4 -n 1 curl -s -f -o /dev/null -w '%{onerror}%{http_code} %{url}\n' < "$RUNNER_TEMP/pages"
+          test "$(docker inspect -f '{{.State.Running}}' web)" = true
       - if: failure()
-        run: docker logs web
+        run: |
+          docker inspect -f 'exit code {{.State.ExitCode}}, killed for memory: {{.State.OOMKilled}}' web
+          docker logs web
       - if: failure() && github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
