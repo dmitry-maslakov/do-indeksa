@@ -17,17 +17,10 @@ const items = vi.hoisted(() => {
 
 const storageKey = "do-indeksa-exam";
 
-const meta = {
-  title: "2026",
-  minutes: 48,
-  taskIds: ["a", "b"],
-  parts: [2, 1],
-};
+const tasks = { taskIds: ["a", "b"], parts: [2, 1] };
 
 const saved: LocalTest = {
   testId: "00000000-0000-4000-8000-000000000000",
-  title: "2026",
-  minutes: 48,
   startedAt: 0,
   updatedAt: 0,
   current: 0,
@@ -41,7 +34,6 @@ const saved: LocalTest = {
 
 const server: UnfinishedTest = {
   id: saved.testId,
-  variantId: "v",
   startedAt: 0,
   updatedAt: 0,
   revision: 1,
@@ -62,21 +54,21 @@ afterEach(() => {
 
 describe("exam store", () => {
   it("starts a test once with empty answers", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     const first = test()?.testId;
-    store().start("v", meta);
+    store().start("v", tasks);
     expect(test()?.testId).toBe(first);
     expect(test()?.answers).toEqual([["", ""], [""]]);
   });
 
   it("answers parts of the current task", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     store().answer("v", 1, "x");
     expect(test()?.answers).toEqual([["", "x"], [""]]);
   });
 
   it("fills whole tasks with one answer", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     store().answer("v", 1, "B");
     store().fill("v", [0], ["N"]);
     expect(test()?.answers).toEqual([["N"], [""]]);
@@ -90,7 +82,7 @@ describe("exam store", () => {
 
   it("records each visit to a task", () => {
     vi.useFakeTimers({ now: 0 });
-    store().start("v", meta);
+    store().start("v", tasks);
     vi.setSystemTime(90_000);
     store().go("v", 1);
     vi.setSystemTime(120_000);
@@ -104,7 +96,7 @@ describe("exam store", () => {
   });
 
   it("restores a test for a variant without one and opens a new visit", () => {
-    store().restore("v", meta, { ...server, updatedAt: Date.now() });
+    store().restore("v", tasks.taskIds, { ...server, updatedAt: Date.now() });
     expect(test()?.answers).toEqual(saved.answers);
     expect(test()?.visits.slice(0, 1)).toEqual(saved.visits);
     expect(test()?.visits).toHaveLength(2);
@@ -112,32 +104,36 @@ describe("exam store", () => {
   });
 
   it("restores a left test without a new visit", () => {
-    store().restore("v", meta, server);
+    store().restore("v", tasks.taskIds, server);
     expect(test()?.visits).toEqual(saved.visits);
   });
 
   it("keeps an open test that has the saved revision", () => {
     put({ ...saved, current: 1, updatedAt: 5 });
     const local = test();
-    store().restore("v", meta, { ...server, updatedAt: Date.now() });
+    store().restore("v", tasks.taskIds, { ...server, updatedAt: Date.now() });
     expect(test()).toEqual(local);
   });
 
   it("keeps a test with unsaved answers when another one is saved later", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     store().answer("v", 0, "x");
     const local = test();
     const later = { ...server, id: randomUUID(), updatedAt: Date.now() + 1000 };
-    store().restore("v", meta, later);
+    store().restore("v", tasks.taskIds, later);
     expect(test()).toEqual(local);
     store().accept("v", local as LocalTest, 1);
-    store().restore("v", meta, later);
+    store().restore("v", tasks.taskIds, later);
     expect(test()?.testId).toBe(later.id);
   });
 
   it("keeps a saved test when the other one is older", () => {
     put({ ...saved, updatedAt: 5 });
-    store().restore("v", meta, { ...server, id: randomUUID(), updatedAt: 4 });
+    store().restore("v", tasks.taskIds, {
+      ...server,
+      id: randomUUID(),
+      updatedAt: 4,
+    });
     expect(test()?.testId).toBe(saved.testId);
   });
 
@@ -152,7 +148,7 @@ describe("exam store", () => {
   });
 
   it("does not send a test without a change", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     store().recheck("v", undefined);
     expect(test()?.unsaved).toBe(false);
   });
@@ -170,7 +166,7 @@ describe("exam store", () => {
 
   it("marks the current visit as seen until now", () => {
     vi.useFakeTimers({ now: 0 });
-    store().start("v", meta);
+    store().start("v", tasks);
     vi.setSystemTime(minuteMs);
     store().seen("v");
     expect(test()?.visits.at(-1)?.endedAt).toBe(minuteMs);
@@ -179,7 +175,7 @@ describe("exam store", () => {
 
   it("moves a test to the variant with a swapped task", () => {
     vi.useFakeTimers({ now: 0 });
-    store().start("v", meta);
+    store().start("v", tasks);
     store().answer("v", 0, "x");
     vi.setSystemTime(minuteMs);
     store().go("v", 1);
@@ -194,7 +190,7 @@ describe("exam store", () => {
   });
 
   it("answers every part of a swapped task", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     store().swap("v", "w", ["c", "b"]);
     store().answer("w", 2, "z");
     expect(store().tests.w?.answers[0]).toEqual(["", "", "z"]);
@@ -202,7 +198,7 @@ describe("exam store", () => {
 
   it("gives a test a new id and keeps its answers and visits", () => {
     vi.useFakeTimers({ now: 0 });
-    store().start("v", meta);
+    store().start("v", tasks);
     store().answer("v", 0, "x");
     vi.setSystemTime(minuteMs);
     store().go("v", 1);
@@ -225,7 +221,7 @@ describe("exam store", () => {
   });
 
   it("gives a new id only to the test that was refused", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     const before = test();
     store().renew("v", saved.testId);
     expect(test()).toEqual(before);
@@ -254,7 +250,7 @@ describe("saves of a test", () => {
   });
 
   it("marks answers and moves as unsaved, but not a new test", () => {
-    store().start("v", meta);
+    store().start("v", tasks);
     expect(test()).toMatchObject({ unsaved: false, edited: [] });
     store().go("v", 1);
     expect(test()).toMatchObject({ unsaved: true, edited: [] });
@@ -287,7 +283,7 @@ describe("saves of a test", () => {
 
   it("do not lower the revision of a test merged during the request", () => {
     put(two);
-    store().restore("v", meta, stored([["1"], ["4"]], 3));
+    store().restore("v", tasks.taskIds, stored([["1"], ["4"]], 3));
     store().accept("v", two, 2);
     expect(test()).toMatchObject({ answers: [["1"], ["4"]], revision: 3 });
   });
@@ -334,7 +330,7 @@ describe("saves of a test", () => {
 });
 
 describe("a test whose tasks changed places", () => {
-  const swapped = { ...meta, taskIds: ["b", "a"] };
+  const swapped = { ...tasks, taskIds: ["b", "a"] };
   const both: LocalTest = {
     ...saved,
     answers: [["1"], ["4"]],
@@ -357,7 +353,7 @@ describe("a test whose tasks changed places", () => {
   it("restores a draft saved in the old order", () => {
     const updatedAt = Date.now();
     const draft = { ...server.draft, answers: [["1"], [""]] };
-    store().restore("v", swapped, { ...server, updatedAt, draft });
+    store().restore("v", swapped.taskIds, { ...server, updatedAt, draft });
     expect(test()).toMatchObject({ answers: [[""], ["1"]], current: 0 });
   });
 
@@ -375,7 +371,7 @@ describe("a test whose tasks changed places", () => {
   it("keeps the other answers when the new task has another place", () => {
     put(both);
     store().swap("v", "w", ["c", "b"]);
-    store().start("w", { ...meta, taskIds: ["b", "c"] });
+    store().start("w", { ...tasks, taskIds: ["b", "c"] });
     expect(store().tests.w).toMatchObject({
       answers: [["4"], []],
       current: 1,
@@ -448,6 +444,15 @@ describe("persisted tests", () => {
     return store().tests;
   };
 
+  it("opens a test that the previous release stored with its title", async () => {
+    const before = { ...saved, title: "2026", minutes: 48, edited: [0] };
+    const state = { tests: { v: { ...before, unsaved: true } } };
+    items.set(storageKey, JSON.stringify({ state, version: 6 }));
+    await useTestStore.persist.rehydrate();
+    store().start("v", tasks);
+    expect(test()).toMatchObject({ ...saved, unsaved: true, edited: [0] });
+  });
+
   it("drops tests stored in an older shape", async () => {
     expect(await rehydrated(2)).toEqual({});
   });
@@ -461,12 +466,12 @@ describe("persisted tests", () => {
   it("combines a test stored without a revision with the saved draft", async () => {
     expect(await rehydrated(5)).toEqual({ v: upgraded });
     const draft = { ...server.draft, answers: [["y"]] };
-    store().restore("v", meta, { ...server, revision: 0, draft });
+    store().restore("v", tasks.taskIds, { ...server, revision: 0, draft });
     expect(test()).toMatchObject({
       revision: 0,
       unsaved: false,
       edited: [],
-      taskIds: meta.taskIds,
+      taskIds: tasks.taskIds,
     });
   });
 
@@ -485,7 +490,7 @@ describe("persisted tests", () => {
       useTestStore.setState({ tests: {} });
       items.set(storageKey, JSON.stringify({ state, version: 5 }));
       await useTestStore.persist.rehydrate();
-      store().restore("v", meta, { ...newer, updatedAt });
+      store().restore("v", tasks.taskIds, { ...newer, updatedAt });
       expect(test()).toMatchObject({ answers: expected, unsaved: true });
     }
   });

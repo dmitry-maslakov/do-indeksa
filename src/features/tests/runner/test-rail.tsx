@@ -4,7 +4,11 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { RailButton, RailContent, RailHeading } from "@/components/rail";
 import { Button } from "@/components/ui/button";
-import { answeredCount, isAnswered } from "@/features/tests/state";
+import {
+  answeredCount,
+  isAnswered,
+  type TestTiming,
+} from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";
 import { FinishDialog } from "./finish-dialog";
 import type { LocalTest } from "./test-store";
@@ -14,7 +18,9 @@ const showRow = (row: HTMLButtonElement | null) =>
   row?.scrollIntoView({ block: "nearest" });
 
 interface TestRailProps {
+  title: string;
   test: LocalTest;
+  timing: TestTiming;
   code?: string;
   tasks: VariantTask[];
   pending: boolean;
@@ -24,7 +30,9 @@ interface TestRailProps {
 }
 
 export function TestRail({
+  title,
   test,
+  timing,
   code,
   tasks,
   pending,
@@ -40,14 +48,14 @@ export function TestRail({
     <RailContent className="short:overflow-y-auto">
       <div className="flex flex-col gap-4.5 px-5 pb-3">
         <span className="flex flex-col gap-0.5">
-          <span className="font-semibold">{test.title}</span>
+          <span className="font-semibold">{title}</span>
           {code && (
             <span className="text-subtle text-xs">
               {variants("code", { code })}
             </span>
           )}
         </span>
-        <TestTimer timing={test} />
+        <TestTimer timing={timing} />
       </div>
       <nav
         aria-label={t("tasks")}
@@ -98,6 +106,7 @@ export function TestRail({
         </span>
         <FinishDialog
           test={test}
+          timing={timing}
           tasks={tasks}
           pending={pending}
           onSkip={onSkip}

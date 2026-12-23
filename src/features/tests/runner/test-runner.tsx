@@ -144,12 +144,7 @@ export function TestRunner({
   const { executeAsync: swapTasks } = useAction(swapTask, {
     onError: ({ error }) => toast.error(errorText(error)),
   });
-  const meta = {
-    title,
-    minutes,
-    taskIds,
-    parts: tasks.map(fieldCount),
-  };
+  const fields = { taskIds, parts: tasks.map(fieldCount) };
   const stored = () => useTestStore.getState().tests[key];
   const [leftId, setLeftId] = useState<string>();
   const left = test !== undefined && test.testId === leftId;
@@ -160,14 +155,14 @@ export function TestRunner({
       return true;
     }
     clear(key, latest);
-    start(key, meta);
+    start(key, fields);
     return true;
   });
   const opened = useRef<UnfinishedTest>(undefined);
   const open = useEffectEvent((server: UnfinishedTest | undefined) => {
-    if (server && server !== opened.current) restore(key, meta, server);
+    if (server && server !== opened.current) restore(key, taskIds, server);
     opened.current = server;
-    start(key, meta);
+    start(key, fields);
     recheck(key, server?.id);
     const latest = stored();
     if (latest) settle(latest);
@@ -229,7 +224,7 @@ export function TestRunner({
     if (finishing.current) return;
     const latest = stored();
     if (latest) settle(latest);
-    else start(key, meta);
+    else start(key, fields);
   });
   useEffect(() => {
     if (!hydrated || left) return;
@@ -269,7 +264,7 @@ export function TestRunner({
     };
   }, [test, left]);
   const { goTo, recordInput, stats } = useTestViews(
-    { testKey: key, variantId, kind, tasks, saved, fallback },
+    { testKey: key, variantId, kind, tasks, minutes, saved, fallback },
     hydrated ? test?.testId : undefined,
   );
   const heading = useRef<HTMLHeadingElement>(null);
@@ -297,7 +292,7 @@ export function TestRunner({
           onRestart={() => {
             discard({ id: test.testId });
             clear(key, test);
-            start(key, meta);
+            start(key, fields);
             setLeftId(undefined);
           }}
         />
@@ -355,7 +350,9 @@ export function TestRunner({
     onFinishFailed();
   };
   const rail = {
+    title,
     test,
+    timing: { ...test, minutes },
     tasks,
     pending: pending || waiting,
     onSkip: (blanks: number[]) => fill(key, blanks, [dontKnow]),
