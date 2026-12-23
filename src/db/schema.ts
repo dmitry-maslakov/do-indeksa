@@ -22,8 +22,8 @@ import {
   sessionKinds,
   storedReveals,
   suggestionReasons,
-  type TestDraft,
 } from "./columns";
+import type { TestDraft } from "./test-draft";
 
 export * from "./auth-schema";
 

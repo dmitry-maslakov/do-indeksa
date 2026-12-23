@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
-import { readingProps } from "@/lib/reading";
+import { readingProps } from "@/lib/reading-schema";
 import { theories, theoryMethods } from "./theory";
 
 const theoryRead = defineEvent("theory_read", {

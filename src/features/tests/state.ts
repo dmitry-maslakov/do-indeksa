@@ -1,5 +1,5 @@
 import { isEqual } from "es-toolkit";
-import type { TestDraft, Visit } from "@/db/columns";
+import type { TestDraft, Visit } from "@/db/test-draft";
 import { dayMs, minuteMs } from "@/lib/dates";
 
 interface TestProgress {

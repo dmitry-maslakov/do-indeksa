@@ -1,6 +1,6 @@
 import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
-import type { TestDraft } from "../src/db/columns";
+import type { TestDraft } from "../src/db/test-draft";
 import {
   answer,
   at,
