@@ -33,7 +33,7 @@ export function PhoneBar({ title, listHref, look }: PhoneBarProps) {
         if (next) queueEvent("control_used", { control: "rail_sheet" });
       }}
     >
-      <div className="-mx-2 flex h-14 items-center gap-1 md:hidden">
+      <div className="-mx-2 flex h-14 items-center gap-1 md:hidden print:hidden">
         <Link
           href={back}
           aria-label={t("back")}
