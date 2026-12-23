@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { decides, partOutcomes } from "@/db/columns";
 import { seedProfile, seedVisit } from "@/db/seed.fixture";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { getTaskLogs } from "./attempt-log";
@@ -60,6 +61,18 @@ it("reads how the profile answered", async () => {
   expect([...(await getTaskStatuses(own, ["eks-002", "eks-003"]))]).toEqual([
     ["eks-002", "wrong"],
   ]);
+});
+
+it("gives a status to the answers that decide", async () => {
+  const answers = partOutcomes.flatMap((first) =>
+    partOutcomes.map((second) => [first, second]),
+  );
+  const profileId = await seedProfile();
+  for (const outcomes of answers)
+    await seedVisit(profileId, { taskId: outcomes.join(), outcomes });
+  expect(new Set((await getTaskStatuses(profileId)).keys())).toEqual(
+    new Set(answers.filter(decides).map((outcomes) => outcomes.join())),
+  );
 });
 
 describe("the statuses of a visit", () => {

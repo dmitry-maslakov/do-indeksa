@@ -61,6 +61,15 @@ describe("eventsOf", () => {
     expect(
       kinds({ submits: [submit(0, ["empty"]), submit(1, ["dontKnow"])] }),
     ).toEqual(["open", "submit"]);
+    expect(
+      kinds({
+        submits: [
+          submit(0, ["right", "empty"]),
+          submit(1, ["right", "unreadable"]),
+          submit(2, ["right", "right"]),
+        ],
+      }),
+    ).toEqual(["open", "submit"]);
   });
 
   it("merges the tasks in time order and dates events in the student's zone", () => {

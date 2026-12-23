@@ -1,4 +1,4 @@
-import { isRight } from "@/db/columns";
+import { decides, isRight } from "@/db/columns";
 import type { LoggedReveal, LoggedSubmit, TaskLog } from "./types";
 
 interface Sitting<S extends LoggedSubmit = LoggedSubmit> {
@@ -7,8 +7,10 @@ interface Sitting<S extends LoggedSubmit = LoggedSubmit> {
   closed: boolean;
 }
 
-const decides = ({ outcomes }: LoggedSubmit) =>
+const isGraded = ({ outcomes }: LoggedSubmit) =>
   outcomes.some((o) => o === "right" || o === "wrong");
+
+const isFinished = ({ outcomes }: LoggedSubmit) => decides(outcomes);
 
 const shareRight = ({ outcomes }: LoggedSubmit) =>
   outcomes.filter(isRight).length / outcomes.length;
@@ -25,7 +27,7 @@ function sittingFrom<S extends LoggedSubmit>(
   gapMs: number,
 ) {
   const start = Math.min(
-    ...submits.filter((s) => s.at >= from && decides(s)).map((s) => s.at),
+    ...submits.filter((s) => s.at >= from && isGraded(s)).map((s) => s.at),
     ...reveals.filter((r) => r.at >= from && !isHint(r)).map((r) => r.at),
   );
   if (start === Infinity) return;
@@ -43,7 +45,7 @@ function sittingFrom<S extends LoggedSubmit>(
     end,
     sitting: {
       submits: submits
-        .filter((s) => within(s.at) && decides(s))
+        .filter((s) => within(s.at) && isGraded(s))
         .toSorted((a, b) => a.at - b.at),
       reveals: reveals.filter((r) => within(r.at)),
       closed: gap >= 0 || now - (times.at(-1) ?? now) >= gapMs,
@@ -80,12 +82,12 @@ export function resultOf({
   const right = submits.find((s) => s.correct && s.at < shownAt);
   if (right) {
     const hinted = reveals.some((r) => isHint(r) && r.at < right.at);
-    const clean = right === first && !hinted;
+    const clean = right === submits.find(isFinished) && !hinted;
     return { at: right.at, result: clean ? "clean" : "helped" };
   }
   const last = submits.findLast((s) => s.at < shownAt) ?? first;
   const shown = shownAt !== Infinity;
-  if (!shown && !closed) return;
+  if (!shown && !(closed && submits.some(isFinished))) return;
   return {
     at: shown ? shownAt : last.at,
     result: "fail",

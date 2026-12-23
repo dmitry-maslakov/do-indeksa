@@ -1,4 +1,4 @@
-import type { PartOutcome } from "@/db/columns";
+import { decides, type PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
 import { isHint } from "../sittings";
 import type { TaskLog } from "../types";
@@ -13,7 +13,7 @@ type Step =
 export type LearningEvent = Step & { taskId: string; at: number; day: string };
 
 const answered = (outcomes: PartOutcome[]) =>
-  outcomes.some((o) => o === "right" || o === "wrong" || o === "dontKnow");
+  decides(outcomes) || outcomes.includes("dontKnow");
 
 function eventsOfLog(log: TaskLog, gapMs: number): LearningEvent[] {
   const steps = [

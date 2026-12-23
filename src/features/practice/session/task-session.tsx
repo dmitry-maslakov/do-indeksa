@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { isRight, type PartOutcome } from "@/db/columns";
+import { decides, isRight, type PartOutcome } from "@/db/columns";
 
 import { keepTaskSession } from "@/features/practice/actions";
 import { whenFieldReady } from "@/features/practice/answer/input-stats";
@@ -28,9 +28,6 @@ import {
 import { watchAttention } from "@/lib/attention";
 import { localTimeZone } from "@/lib/time-zone";
 import { keepAliveMs } from "./session-kind";
-
-const decides = (outcomes: PartOutcome[]) =>
-  outcomes.every(isRight) || outcomes.includes("wrong");
 
 type Send = (sessionId?: string) => Promise<string | undefined>;
 

@@ -13,6 +13,9 @@ export type PartOutcome = (typeof partOutcomes)[number];
 
 export const isRight = (outcome: PartOutcome) => outcome === "right";
 
+export const decides = (outcomes: PartOutcome[]) =>
+  outcomes.every(isRight) || outcomes.includes("wrong");
+
 export const storedReveals = [
   "hint1",
   "hint2",
