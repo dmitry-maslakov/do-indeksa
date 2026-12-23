@@ -20,48 +20,33 @@ export const isHint = ({ part }: LoggedReveal) => part.startsWith("hint");
 export const firstShown = (reveals: LoggedReveal[]) =>
   Math.min(...reveals.filter((r) => !isHint(r)).map((r) => r.at));
 
-function sittingFrom<S extends LoggedSubmit>(
+export function sittings<S extends LoggedSubmit>(
   { submits, reveals, skips }: TaskLog<S>,
-  from: number,
   now: number,
   gapMs: number,
-) {
-  const start = Math.min(
-    ...submits.filter((s) => s.at >= from && isGraded(s)).map((s) => s.at),
-    ...reveals.filter((r) => r.at >= from && !isHint(r)).map((r) => r.at),
-  );
-  if (start === Infinity) return;
+): Sitting<S>[] {
   const times = [
     ...submits.map((s) => s.at),
     ...reveals.map((r) => r.at),
     ...skips,
-  ]
-    .filter((at) => at >= start)
-    .toSorted((a, b) => a - b);
-  const gap = times.findIndex((at, i) => at - (times[i - 1] ?? at) >= gapMs);
-  const end = times[gap] ?? Infinity;
-  const within = (at: number) => at >= from && at < end;
-  return {
-    end,
-    sitting: {
-      submits: submits
-        .filter((s) => within(s.at) && isGraded(s))
-        .toSorted((a, b) => a.at - b.at),
-      reveals: reveals.filter((r) => within(r.at)),
-      closed: gap >= 0 || now - (times.at(-1) ?? now) >= gapMs,
-    },
-  };
-}
-
-export function sittings<S extends LoggedSubmit>(
-  log: TaskLog<S>,
-  now: number,
-  gapMs: number,
-  from = -Infinity,
-): Sitting<S>[] {
-  const next = sittingFrom(log, from, now, gapMs);
-  if (!next) return [];
-  return [next.sitting, ...sittings(log, now, gapMs, next.end)];
+  ].toSorted((a, b) => a - b);
+  const starts = times.filter(
+    (at, i) => at - (times[i - 1] ?? -Infinity) >= gapMs,
+  );
+  const silent = now - (times.at(-1) ?? now) >= gapMs;
+  return starts
+    .map((start, i) => {
+      const end = starts[i + 1] ?? Infinity;
+      const within = ({ at }: { at: number }) => at >= start && at < end;
+      return {
+        submits: submits
+          .filter((s) => within(s) && isGraded(s))
+          .toSorted((a, b) => a.at - b.at),
+        reveals: reveals.filter(within),
+        closed: end !== Infinity || silent,
+      };
+    })
+    .filter((s) => s.submits.length > 0 || firstShown(s.reveals) !== Infinity);
 }
 
 type Outcome =
