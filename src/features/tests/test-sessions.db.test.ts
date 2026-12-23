@@ -42,7 +42,7 @@ it("gives two tests with the same visits their own task sessions", async () => {
   }
 });
 
-it("stores all answers of a test with one insert per table", async () => {
+it("stores all answers of a test with one write per table", async () => {
   const profileId = await seedProfile();
   const query = vi.spyOn(Client.prototype, "query");
   const finished = await finishTest(
@@ -53,10 +53,10 @@ it("stores all answers of a test with one insert per table", async () => {
   );
   const statements = query.mock.calls.map(([sent]) => JSON.stringify(sent));
   query.mockRestore();
-  const inserts = statements.flatMap(
-    (sent) => /insert into \\"(\w+)/.exec(sent)?.[1] ?? [],
+  const written = statements.flatMap(
+    (sent) => /(?:insert into|update) \\"(\w+)/.exec(sent)?.[1] ?? [],
   );
-  expect(inserts).toEqual(["test_sessions", "task_sessions", "attempts"]);
+  expect(written).toEqual(["test_sessions", "task_sessions", "attempts"]);
   expect(finished).toMatchObject({
     attempted: [
       { task_id: "log-001", position: 1, visits: 1, reasons: ["value"] },

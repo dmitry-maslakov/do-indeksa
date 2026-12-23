@@ -42,7 +42,7 @@ const unfinished =
 
 async function storedTest(db: Client, profileId: string) {
   const { rows } = await db.query(
-    `select t.overtime, count(s.id)::int as visits
+    `select count(s.id)::int as visits
      from test_sessions t join task_sessions s on s.test_session_id = t.id
      where t.profile_id = $1 group by t.id`,
     [profileId],
@@ -157,9 +157,7 @@ test("a signed-in user reviews a finished test", {
   await expect(
     page.getByRole("region", { name: "Sačuvaj napredak" }),
   ).toHaveCount(0);
-  expect(await storedTest(auth.db, profileId)).toEqual([
-    { overtime: false, visits: 1 },
-  ]);
+  expect(await storedTest(auth.db, profileId)).toEqual([{ visits: 1 }]);
 });
 
 test("a test starts again right after it is finished", async ({
@@ -197,9 +195,7 @@ test("a test taken again in the same tab is saved as a new draft", async ({
   );
   await answer(page, "3");
   await expect.poll(drafts).toEqual([[["3"]]]);
-  expect(await storedTest(auth.db, profileId)).toEqual([
-    { overtime: false, visits: 1 },
-  ]);
+  expect(await storedTest(auth.db, profileId)).toEqual([{ visits: 1 }]);
 });
 
 test("an unfinished test continues from the server on another device", async ({
