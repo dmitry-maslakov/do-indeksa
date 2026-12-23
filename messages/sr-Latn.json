@@ -300,11 +300,11 @@
       "first": "Kreni odavde.",
       "stuck": "Ovde je zapelo — bolje sad, dok je sveže.",
       "change": "U prethodnoj temi je zapelo — promeni temu na kratko, pa se vrati.",
-      "next": "Prethodna tema je gotova — ovo je sledeća.",
+      "next": "Ova tema još nije započeta.",
       "almost": "Još malo i tema je gotova.",
       "started": "Tema je započeta — vredi je završiti pre sledeće.",
       "done": "Sve teme su savladane — kratko ponavljanje ih drži svežim.",
-      "review": "Savladana pre nekog vremena — kratko ponavljanje je čuva."
+      "review": "Savladana — kratko ponavljanje je čuva."
     },
     "continueTopic": "Nastavi →",
     "startTopic": "Počni →",
