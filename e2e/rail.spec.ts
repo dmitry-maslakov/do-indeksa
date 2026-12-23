@@ -243,6 +243,50 @@ test("a topic chosen while a skip is being saved opens", async ({ page }) => {
   await expect(page).not.toHaveURL(/\/bank\/eks-[\w-]+$/);
 });
 
+const laterChoices = [
+  {
+    name: "a row of the list",
+    link: (page: Page) =>
+      rail(page).aside.locator("a[data-id]:not([aria-current])").nth(1),
+  },
+  {
+    name: "Svi zadaci",
+    link: (page: Page) =>
+      rail(page).aside.getByRole("link", { name: "Svi zadaci" }),
+  },
+  {
+    name: "the back link of the phone bar",
+    width: 390,
+    link: (page: Page) =>
+      page.getByRole("main").getByRole("link", { name: "Nazad" }),
+  },
+];
+
+for (const { name, width = 1280, link } of laterChoices)
+  test(`${name} pressed while a skip is being saved opens`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const save = await holdActions(page);
+    await page.goto(at("/bank/eks-001"));
+    const skip = page.getByRole("link", { name: "Preskoči" });
+    await expect(skip).toBeVisible();
+    await hydrated(page);
+    const chosen = (await link(page).getAttribute("href")) ?? "";
+    expect(chosen).not.toBe(await skip.getAttribute("href"));
+    const saved = page.waitForResponse((response) =>
+      skips(response.request().postData() ?? ""),
+    );
+    await skip.click();
+    await link(page).click();
+    save();
+
+    await saved;
+    await expect(page).toHaveURL(chosen);
+    await page.waitForTimeout(secondMs / 2);
+    await expect(page).toHaveURL(chosen);
+  });
+
 test("a task opened and left without new data is not offered again", async ({
   page,
 }) => {
