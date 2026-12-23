@@ -52,7 +52,7 @@ test("a finished variant shows its result in the catalog", async ({
   const row = page.locator("li").filter({
     has: page.locator(`a[href="${at(`/review/${testId.slice(0, 8)}`)}"]`),
   });
-  await expect(row).toContainText("Pregled");
+  await expect(row).toContainText("Analiza");
   await expect(row).toContainText("rešeno");
   await expect(page.locator(`a[href="${href}"]`)).toHaveCount(0);
 });
@@ -77,7 +77,7 @@ test("a finished weekly variant shows its score and review on both weekly cards"
   });
   await expect(card).toContainText("0 / 0");
   await expect(card).toContainText("Nova varijanta za");
-  await expect(card.getByRole("link", { name: "Pregled →" })).toHaveAttribute(
+  await expect(card.getByRole("link", { name: "Analiza →" })).toHaveAttribute(
     "href",
     at(`/review/${testId.slice(0, 8)}`),
   );
@@ -85,7 +85,7 @@ test("a finished weekly variant shows its score and review on both weekly cards"
 
   await page.goto(at("/"));
   await expect(card).toContainText("0 / 0");
-  await expect(card.getByRole("link", { name: "Pregled →" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Analiza →" })).toBeVisible();
   await expect(start).toHaveCount(0);
 });
 
