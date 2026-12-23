@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { PartOutcome } from "@/db/columns";
 import { dateIn, dayMs, minuteMs } from "@/lib/dates";
 import type { LearningEvent } from "./events";
-import { knowledgeOf } from "./observe";
+import { advance, startFold } from "./observe";
 import { examProfile } from "./profile";
 
 const profile = examProfile({
@@ -60,12 +60,12 @@ const next = (
 const day = dayMs / (10 * minuteMs);
 
 const practised = (tries: [string, boolean][]) =>
-  knowledgeOf(
-    profile,
+  advance(
+    startFold(profile),
     tries.flatMap(([id, correct], i) => tried(id, correct, i)),
   );
 
-describe("knowledgeOf", () => {
+describe("advance", () => {
   it("counts the misses in a row in the topic practised last", () => {
     const missed = practised([
       ["a1", false],
@@ -93,13 +93,13 @@ describe("knowledgeOf", () => {
       ...tried("a1", false, 1, true),
       ...tried("b2", false, 1, true),
     ];
-    expect(knowledgeOf(profile, tried("b1", true, 0)).visit).toEqual({
+    expect(advance(startFold(profile), tried("b1", true, 0)).visit).toEqual({
       topic: "b",
       at: minuteMs,
     });
-    expect(knowledgeOf(profile, test).visit).toBeUndefined();
+    expect(advance(startFold(profile), test).visit).toBeUndefined();
     expect(
-      knowledgeOf(profile, [...test, ...tried("b3", true, 2)]).visit,
+      advance(startFold(profile), [...test, ...tried("b3", true, 2)]).visit,
     ).toEqual({ topic: "b", at: 21 * minuteMs });
   });
 
@@ -107,12 +107,12 @@ describe("knowledgeOf", () => {
     const practice = tried("b1", true, 0);
     const [open] = tried("a1", false, 1, true) as [LearningEvent];
     expect(
-      knowledgeOf(profile, [
+      advance(startFold(profile), [
         ...practice,
         open,
         next("a1", 1, { kind: "reveal" }),
       ]).visit,
-    ).toEqual(knowledgeOf(profile, practice).visit);
+    ).toEqual(advance(startFold(profile), practice).visit);
   });
 
   it("counts no miss for a task solved after a hint", () => {
@@ -123,7 +123,7 @@ describe("knowledgeOf", () => {
       ];
       return [open, { ...open, kind: "hint", n: 1 } as const, submit];
     });
-    const knowledge = knowledgeOf(profile, hinted);
+    const knowledge = advance(startFold(profile), hinted);
     expect(knowledge.failStreak).toBe(5);
     expect(knowledge.misses).toBe(0);
     expect(knowledge.run.fails).toBe(0);
@@ -135,10 +135,13 @@ describe("knowledgeOf", () => {
       ...tried("a2", false, 1),
       ...tried("a3", false, 2),
     ];
-    const solved = knowledgeOf(profile, [...missed, next("a3", 2, right)]);
+    const solved = advance(startFold(profile), [
+      ...missed,
+      next("a3", 2, right),
+    ]);
     expect(solved.misses).toBe(0);
     expect(solved.run).toEqual({ topic: "a", fails: 0 });
-    const shown = knowledgeOf(profile, [
+    const shown = advance(startFold(profile), [
       ...missed,
       next("a3", 2, { kind: "reveal" }),
       next("a3", 3, right),
@@ -148,7 +151,7 @@ describe("knowledgeOf", () => {
   });
 
   it("keeps the misses of a topic when a task of another one is solved", () => {
-    const knowledge = knowledgeOf(profile, [
+    const knowledge = advance(startFold(profile), [
       ...tried("b1", false, 0),
       ...tried("a1", false, 1),
       ...tried("a2", false, 2),
@@ -160,7 +163,10 @@ describe("knowledgeOf", () => {
 
   it("starts the misses again with a new visit and after a test", () => {
     const missed = [...tried("a1", false, 0), ...tried("a2", false, 1)];
-    const later = knowledgeOf(profile, [...missed, ...tried("a3", false, day)]);
+    const later = advance(startFold(profile), [
+      ...missed,
+      ...tried("a3", false, day),
+    ]);
     expect(later.misses).toBe(1);
     expect(later.run).toEqual({ topic: "a", fails: 1 });
     const test = [
@@ -169,7 +175,7 @@ describe("knowledgeOf", () => {
       ...tried("a3", false, 0, true),
     ];
     expect(
-      knowledgeOf(profile, [...test, ...tried("a4", false, 1)]).misses,
+      advance(startFold(profile), [...test, ...tried("a4", false, 1)]).misses,
     ).toBe(1);
   });
 });

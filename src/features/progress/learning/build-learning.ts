@@ -4,11 +4,13 @@ import { servesExam } from "@/features/catalog/exam-content";
 import { examDates, examOf, officialPapers } from "@/features/catalog/exams";
 import { bankOf, tasks } from "@/features/catalog/tasks";
 import { eventsOf } from "./knowledge/events";
-import { knowledgeOf } from "./knowledge/observe";
+import type { Knowledge } from "./knowledge/knowledge";
+import { advance, startFold } from "./knowledge/observe";
 import { examProfile } from "./knowledge/profile";
 import { levelOf } from "./knowledge/task-value";
 import { taskHistory } from "./repeats/history";
 import { tasksToday } from "./rhythm";
+import { attemptGapMs } from "./sittings";
 import type { Learning } from "./state";
 import { topicStatus } from "./status/topic-status";
 import type { TaskActivity, TaskLog } from "./types";
@@ -38,53 +40,75 @@ const profileOf = memoize((examId: string) =>
   }),
 );
 
-const before = (logs: TaskLog[], at: number) =>
-  logs.map((log) => ({
-    ...log,
-    submits: log.submits.filter((s) => s.at < at),
-    reveals: log.reveals.filter((r) => r.at < at),
-    skips: log.skips.filter((skipped) => skipped < at),
-  }));
+const lastAt = ({ submits, reveals, skips }: TaskLog) =>
+  Math.max(...[...submits, ...reveals].map((e) => e.at), ...skips);
 
-function buildLearning(
+const before = (log: TaskLog, at: number) => ({
+  ...log,
+  submits: log.submits.filter((s) => s.at < at),
+  reveals: log.reveals.filter((r) => r.at < at),
+  skips: log.skips.filter((skipped) => skipped < at),
+});
+
+export function learningAsOf(
   examId: string,
   { logs, activity }: Evidence,
   now: number,
-): Learning {
-  const knowledge = knowledgeOf(profileOf(examId), eventsOf(logs));
-  const activityOf = Map.groupBy(activity, (a) => a.topic);
-  const topics = [...knowledge.topics.keys()].map(
-    (topic) =>
-      [
-        topic,
-        {
-          status: topicStatus(knowledge, topic, now),
-          tasksToday: tasksToday(activityOf.get(topic) ?? [], now),
-          level: levelOf(knowledge, topic, now),
-        },
-      ] as const,
-  );
-  const histories = logs.flatMap((log) => {
-    const history = taskHistory(log, now);
-    return history ? [[log.taskId, history] as const] : [];
-  });
-  return {
-    topics: new Map(topics),
-    tasks: new Map(histories),
-    knowledge,
-  };
-}
+) {
+  const profile = profileOf(examId);
+  const events = eventsOf(logs);
+  const entries = logs.map((log) => ({
+    log,
+    last: lastAt(log),
+    history: taskHistory(log, now),
+  }));
+  let fold = startFold(profile);
+  let folded = 0;
 
-export const learningAsOf = (examId: string, evidence: Evidence, now: number) =>
-  memoize((moment: number) =>
-    moment < now
-      ? buildLearning(
-          examId,
+  const knowledgeBefore = (end: number): Knowledge => {
+    const count = events.filter((e) => e.at < end).length;
+    if (count < folded) {
+      fold = startFold(profile);
+      folded = 0;
+    }
+    const { profile: shared, ...state } = advance(
+      fold,
+      events.slice(folded, count),
+    );
+    folded = count;
+    return { ...structuredClone(state), profile: shared };
+  };
+
+  return memoize((asked: number): Learning => {
+    const moment = Math.min(asked, now);
+    const end = asked < now ? asked : Infinity;
+    const knowledge = knowledgeBefore(end);
+    const activityOf = Map.groupBy(
+      activity.filter((a) => a.at < end),
+      (a) => a.topic,
+    );
+    const topics = [...knowledge.topics.keys()].map(
+      (topic) =>
+        [
+          topic,
           {
-            logs: before(evidence.logs, moment),
-            activity: evidence.activity.filter((a) => a.at < moment),
+            status: topicStatus(knowledge, topic, moment),
+            tasksToday: tasksToday(activityOf.get(topic) ?? [], moment),
+            level: levelOf(knowledge, topic, moment),
           },
-          moment,
-        )
-      : buildLearning(examId, evidence, now),
-  );
+        ] as const,
+    );
+    const histories = entries.flatMap(({ log, last, history }) => {
+      const known =
+        end - last < attemptGapMs
+          ? taskHistory(before(log, end), moment)
+          : history;
+      return known ? [[log.taskId, known] as const] : [];
+    });
+    return {
+      topics: new Map(topics),
+      tasks: new Map(histories),
+      knowledge,
+    };
+  });
+}
