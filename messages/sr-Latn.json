@@ -349,7 +349,7 @@
     "controller": "Do indeksa (doindeksa.rs), <mail>{email}</mail>.",
     "storedTitle": "Šta čuvamo",
     "storedGuest": "Bez naloga: nasumični identifikator profila u kolačiću i rad na sajtu: odgovori, otvoreni nagoveštaji i rešenja, preskočeni zadaci, testovi, vreme rada, vremenska zona i prijave grešaka u zadacima. Bez imena i e-adrese.",
-    "storedAccount": "Sa nalogom, dodatno: ime, e-adresa i slika sa Google naloga, tokeni za prijavu, IP adresa i pregledač za svaku sesiju i mesto na sajtu sa kog je pokrenuta prva prijava.",
+    "storedAccount": "Sa nalogom, dodatno: ime, e-adresa i slika sa Google naloga, token sesije, IP adresa i pregledač za svaku sesiju i mesto na sajtu sa kog je pokrenuta prva prijava.",
     "storedErrors": "Pri grešci u radu sajta: opis greške, adresa stranice, vrsta pregledača i uređaja, bez IP adrese i podataka o nalogu.",
     "purposeTitle": "Zašto",
     "purpose": "Da bi sajt radio: čuvanje napretka, statistika, testovi i prijava. Pravni osnov je izvršenje ugovora (Zakon o zaštiti podataka o ličnosti, član 12. stav 1. tačka 2). Bezbednost sesija, otklanjanje grešaka i unapređenje sajta zasnivaju se na legitimnom interesu (tačka 6). Podaci se ne koriste za oglašavanje i ne prodaju se.",

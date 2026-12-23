@@ -349,7 +349,7 @@
     "controller": "Do indeksa (doindeksa.rs), <mail>{email}</mail>.",
     "storedTitle": "What we store",
     "storedGuest": "Without an account: a random profile ID in a cookie and activity on the site: answers, opened hints and solutions, skipped tasks, tests, time spent, time zone and reports of errors in tasks. No name or email.",
-    "storedAccount": "With an account, in addition: name, email and picture from the Google account, sign-in tokens, the IP address and browser of each session, and the place on the site where the first sign-in started.",
+    "storedAccount": "With an account, in addition: name, email and picture from the Google account, the session token, the IP address and browser of each session, and the place on the site where the first sign-in started.",
     "storedErrors": "When the site fails: the error description, page address, browser and device type, without the IP address or account data.",
     "purposeTitle": "Why",
     "purpose": "To run the site: keeping progress, statistics, tests and sign-in. The legal basis is performance of a contract (Serbian Law on Personal Data Protection, Article 12(1)(2)). Session security, fixing errors and improving the site rely on legitimate interest (Article 12(1)(6)). Data is not used for advertising and is not sold.",
