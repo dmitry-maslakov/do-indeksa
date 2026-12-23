@@ -9,7 +9,7 @@ import { examProfile } from "./learning/knowledge/profile";
 import { history, start as now } from "./learning/planner/learning.fixture";
 import type { Learning, TaskHistory } from "./learning/state";
 import { topicStatus } from "./learning/status/topic-status";
-import { suggest } from "./topic-progress";
+import { isStuck, suggest } from "./topic-progress";
 
 const topics = ["a", "b", "c"];
 
@@ -183,5 +183,17 @@ describe("suggest", () => {
     visited(knowledge, "a");
     for (const id of ["a1", "a2", "a3"]) knowledge.opened.add(id);
     expect(suggest(learningOf(knowledge), now)?.topic).toBe("b");
+  });
+});
+
+describe("isStuck", () => {
+  it("counts three misses in a row, only during the visit", () => {
+    const knowledge = initialKnowledge(profile());
+    visited(knowledge, "a");
+    knowledge.misses = 2;
+    expect(isStuck(knowledge, now)).toBe(false);
+    knowledge.misses = 3;
+    expect(isStuck(knowledge, now)).toBe(true);
+    expect(isStuck(knowledge, now + dayMs)).toBe(false);
   });
 });

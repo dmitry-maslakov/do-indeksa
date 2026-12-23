@@ -30,7 +30,8 @@ const stuckAfter = 3;
 
 const leaveAfter = 5;
 
-export const isStuck = ({ failStreak }: Knowledge) => failStreak >= stuckAfter;
+export const isStuck = (knowledge: Knowledge, now: number) =>
+  knowledge.misses >= stuckAfter && ongoing(knowledge, now) !== undefined;
 
 const spentShare = 0.25;
 

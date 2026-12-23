@@ -8,6 +8,7 @@ import {
   type Knowledge,
   learn,
   type Moment,
+  ongoing,
   recordFirst,
   sureOf,
 } from "./knowledge";
@@ -54,7 +55,16 @@ function practise(
   { test }: Attempt,
 ) {
   topic.practicedAt = at;
+  if (!ongoing(knowledge, at)) {
+    knowledge.misses = 0;
+    knowledge.run.fails = 0;
+  }
   knowledge.visit = test ? undefined : { topic: task.topic, at };
+}
+
+function clearMisses(knowledge: Knowledge, topic: string) {
+  knowledge.misses = 0;
+  if (knowledge.run.topic === topic) knowledge.run.fails = 0;
 }
 
 function answer(
@@ -137,6 +147,8 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
       if (open) calibrate(knowledge, open, event.correct);
       topic.touched = true;
       answer(knowledge, moment, attempt, event);
+      if (event.correct && !attempt.revealed)
+        clearMisses(knowledge, task.topic);
     } else if (event.kind === "hint") {
       attempt.hints = Math.max(attempt.hints, event.n);
       topic.touched = true;
