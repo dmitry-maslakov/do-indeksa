@@ -10,6 +10,7 @@ import {
   type YesNo,
 } from "@/features/catalog/kinds";
 import { getTask } from "@/features/catalog/tasks";
+import { keepTex } from "@/lib/formula-html";
 
 export type Shown =
   | { html: string }
@@ -22,7 +23,7 @@ export interface PartAnswer {
 }
 
 const latexToHtml = (latex: string) =>
-  katex.renderToString(latex, { throwOnError: false, output: "html" });
+  keepTex(katex.renderToString(latex, { throwOnError: false }));
 
 function partAnswer(
   check: { expected: string; kind?: Kind | null },

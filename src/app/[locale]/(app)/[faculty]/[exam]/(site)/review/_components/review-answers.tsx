@@ -104,7 +104,9 @@ export function Answers({ entry }: { entry: ReviewEntry }) {
               >
                 {lettered && (
                   <th scope="row" className={cn(cell, "font-semibold")}>
-                    {!repeated && letters[i]}
+                    <span className={repeated ? "sr-only" : undefined}>
+                      {letters[i]}
+                    </span>
                   </th>
                 )}
                 <td className={cn(cell, outcome && givenTone[outcome])}>

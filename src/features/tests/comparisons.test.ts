@@ -16,9 +16,8 @@ describe("answersOf", () => {
       answersOf(written, ["eks-001"], [{ taskId: "eks-001", answers: ["3"] }])[
         "eks-001"
       ] ?? [];
-    expect(html(part?.given)).toContain('class="katex"');
-    expect(html(part?.given)).toContain("3");
-    expect(html(part?.key)).toContain("2");
+    expect(html(part?.given)).toContain("<mn>3</mn>");
+    expect(html(part?.key)).toContain("<mn>2</mn>");
   });
 
   it("writes the boxes of a list with commas, as the key is written", () => {
@@ -40,7 +39,8 @@ describe("answersOf", () => {
         [{ taskId: "eks-001", answers: ["\\tg x+\\ctg x+\\arctg2"] }],
       )["eks-001"] ?? [];
     expect(html(part?.given)).not.toContain("katex-error");
-    expect(html(part?.given).replace(/<[^>]+>/g, "")).toBe("tgx+ctgx+arctg2");
+    const [, drawn = ""] = html(part?.given).split('aria-hidden="true">');
+    expect(drawn.replace(/<[^>]+>/g, "")).toBe("tgx+ctgx+arctg2");
   });
 
   it("gives every part its key, with or without an answer", () => {
