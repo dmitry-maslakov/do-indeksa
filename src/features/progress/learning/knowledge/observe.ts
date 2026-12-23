@@ -116,7 +116,7 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
   const knowledge = initialKnowledge(profile);
   const attempts = new Map<string, Attempt>();
   for (const event of events) {
-    const task = profile.tasks.get(event.taskId);
+    const task = profile.terms.get(event.taskId);
     const topic = task && knowledge.topics.get(task.topic);
     const type = task && topic?.types.get(task.type);
     if (!task || !topic || !type) continue;

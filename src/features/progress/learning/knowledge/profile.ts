@@ -14,6 +14,7 @@ export interface BankTask {
 export interface ProfileInput {
   topics: string[];
   tasks: BankTask[];
+  otherTasks?: BankTask[];
   papers: string[][];
   dates: number[];
 }
@@ -43,6 +44,7 @@ export interface TopicProfile {
 
 export interface ExamProfile {
   tasks: Map<string, TaskTerms>;
+  terms: Map<string, TaskTerms>;
   topics: Map<string, TopicProfile>;
   dates: number[];
 }
@@ -105,14 +107,17 @@ const lowerMedian = (values: number[]) =>
 export function examProfile({
   topics,
   tasks,
+  otherTasks = [],
   papers,
   dates,
 }: ProfileInput): ExamProfile {
-  const bank = new Map(
-    tasks
-      .filter((t) => topics.includes(t.topic))
-      .map((t) => [t.id, termsOf(t)]),
-  );
+  const termsIn = (list: BankTask[]) =>
+    new Map(
+      list
+        .filter((t) => topics.includes(t.topic))
+        .map((t) => [t.id, termsOf(t)]),
+    );
+  const bank = termsIn(tasks);
   const examTasks = papers.flat().flatMap((id) => bank.get(id) ?? []);
   const overall = examTasks.length
     ? meanBy(examTasks, (t) => t.delta)
@@ -144,6 +149,7 @@ export function examProfile({
   };
   return {
     tasks: bank,
+    terms: new Map([...bank, ...termsIn(otherTasks)]),
     topics: new Map(topics.map((topic) => [topic, profileOf(topic)])),
     dates: dates.toSorted((a, b) => a - b),
   };

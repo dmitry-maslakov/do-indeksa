@@ -75,7 +75,7 @@ export const withGuess = (sure: number, floor: number) =>
   floor + (1 - floor - slip) * sure;
 
 export function chanceOf(knowledge: Knowledge, taskId: string, now: number) {
-  const task = knowledge.profile.tasks.get(taskId);
+  const task = knowledge.profile.terms.get(taskId);
   if (!task) return 0;
   const sure = sigmoid(
     logitOf(knowledge, task, now) + knowledge.offsets[task.difficulty],
