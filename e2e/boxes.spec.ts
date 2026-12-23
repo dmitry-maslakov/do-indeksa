@@ -283,6 +283,7 @@ test.describe("an interval", () => {
     ["(1+sqrt5)/2;3)", "(\\frac{\\left(1+\\sqrt5\\right)}{2};3)"],
     ["[0;(log2 3)^2)", "[0;\\left(\\log_23\\right)^2)"],
     ["(0,(1+2)]", "(0;\\left(1+2\\right)]"],
+    ["((1+sqrt5)/2,3)", "(\\frac{\\left(1+\\sqrt5\\right)}{2};3)"],
   ] as const)
     test(`keeps the inner parentheses of ${typed}`, async ({ page }) => {
       await enter(page, fields(page).first(), typed);
@@ -451,6 +452,8 @@ for (const [typed, value] of [
   ["(0;1;2)", "(0;1;2)"],
   ["(0,1,2)", "(0;1;2)"],
   ["(0, 1, 2)", "(0;1;2)"],
+  ["(0,1,-1)", "(0;1;-1)"],
+  ["(0,1,(1+2)/3)", "(0;1;\\frac{\\left(1+2\\right)}{3})"],
   ["(2+3)/2;1;2", "(\\frac{\\left(2+3\\right)}{2};1;2)"],
   ["((2+3)/2;1;2)", "(\\frac{\\left(2+3\\right)}{2};1;2)"],
 ] as const)

@@ -1,3 +1,4 @@
+import { range } from "es-toolkit";
 import type { MathfieldElement } from "mathlive";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -111,11 +112,17 @@ export function useBoxLayout(
       commit(withBracket(live.current, group, bracket));
       return true;
     }
-    const layout = withBox(live.current, index, text);
-    const split = splitAtComma(layout, index);
-    if (split !== layout) {
-      target.value = boxesOf(split)[index] ?? "";
-      go(index - column + size - 1);
+    const first = index - column;
+    const row = range(first, index + 1).flatMap((at) => boxAt(at) ?? []);
+    const typed = row.reduce(
+      (next, box, i) => withBox(next, first + i, trimComma(box.value)),
+      live.current,
+    );
+    const split = splitAtComma(typed, index);
+    if (split !== typed) {
+      const texts = boxesOf(split);
+      for (const [i, box] of row.entries()) box.value = texts[first + i] ?? "";
+      go(first + size - 1);
     } else if (column === 0 && bracket === ")" && text) {
       target.value = `\\left(${text}\\right)`;
       target.executeCommand("moveToMathfieldEnd");

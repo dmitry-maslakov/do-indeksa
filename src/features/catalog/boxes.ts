@@ -150,14 +150,44 @@ export function withBox(layout: Layout, index: number, text: string): Layout {
   }
 }
 
+function lastGroupAt(latex: string) {
+  if (!latex.endsWith("}")) return -1;
+  let depth = 0;
+  return latex.split("").findLastIndex((char) => {
+    if (char === "}") depth++;
+    if (char === "{") depth--;
+    return depth === 0;
+  });
+}
+
+function commaPartsToEnd(latex: string): string[] {
+  const parts = commaParts(latex);
+  const last = parts.at(-1) ?? "";
+  const at = lastGroupAt(last);
+  if (at === -1) return parts;
+  const [inside, ...outside] = commaPartsToEnd(last.slice(at + 1, -1));
+  return [...parts.slice(0, -1), `${last.slice(0, at)}{${inside}}`, ...outside];
+}
+
+function typedParts(box: string) {
+  const parts = commaPartsToEnd(box);
+  return parts.every(isFilled) ? parts : [box];
+}
+
 export function splitAtComma(layout: Layout, flat: number): Layout {
   const { group, index, size } = locate(layout, flat);
   const boxes = groupsOf(layout)[group] ?? [];
-  const parts = commaParts(boxes[index] ?? "");
-  const fits = parts.length > 1 && parts.length <= size - index;
-  if (!fits || !parts.every(isFilled) || boxes.slice(index + 1).some(isFilled))
-    return layout;
-  return parts.reduce((next, part, i) => withBox(next, flat + i, part), layout);
+  if (boxes.slice(index + 1).some(isFilled)) return layout;
+  for (let start = 0; start <= index; start++) {
+    const typed = boxes.slice(start, index + 1);
+    const parts = typed.flatMap(typedParts);
+    if (parts.length > typed.length && parts.length <= size - start)
+      return parts.reduce(
+        (next, part, i) => withBox(next, flat - index + start + i, part),
+        layout,
+      );
+  }
+  return layout;
 }
 
 export const isOpening = (bracket: Bracket): bracket is Range["open"] =>
