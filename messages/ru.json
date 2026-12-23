@@ -106,7 +106,6 @@
     "filters": "{count, plural, =0 {Фильтры} other {Фильтры · #}}",
     "show": "Показать {count, plural, one {# задачу} few {# задачи} many {# задач} other {# задачи}}",
     "exam": "Экзамен {faculty, select, own {} other {{faculty} }}{year} · {position, number}-я задача",
-    "mark": "{status, select, solved {верно} wrong {неверно} other {}}",
     "labelSource": "{source, select, exam {экзамен {faculty}} ours {Do indeksa} other {}}",
     "labelStatus": "{status, select, new {нерешённые} solved {верные} wrong {ошибки} other {}}",
     "labelQuery": "«{query}»"
@@ -214,13 +213,6 @@
     "solvedOn": "решён {date}",
     "go": "Начать →",
     "cellsLabel": "{ok, number} из {total, number} верно",
-    "result": {
-      "done": "верно",
-      "partial": "частично",
-      "error": "неверно",
-      "dontKnow": "не знаю",
-      "none": "без ответа"
-    },
     "weeklyReview": "Разбор →",
     "weeklyNext": "Новый вариант через {days, plural, one {# день} few {# дня} other {# дней}}",
     "testTitle": "{kind, select, weekly {Вариант недели} custom {Свой вариант} other {{title}}}",
@@ -264,7 +256,6 @@
     "retry": "Решить заново",
     "estimate": "Мы проверяем только итоговый ответ каждого пункта, поэтому это оценка, а не официальный результат.{faculty, select, none {} other { {faculty} на вступительном оценивает и ход решения и может дать частичные баллы.}}",
     "tasks": "Задачи",
-    "skipped": "без ответа",
     "minutes": "{minutes, plural, =0 {меньше минуты} other {# мин}}",
     "task": "Задача {number, number}",
     "earned": "{earned} из {points, number}",
@@ -280,7 +271,6 @@
     "toBank": "Открыть в банке",
     "similar": "Решить похожую",
     "estimateLink": "Это оценка — как мы считаем баллы?",
-    "tally": "{count, number} {segment, select, done {верно} error {неверно} dontKnow {не знаю} other {без ответа}}",
     "rulesLink": "Как мы считаем баллы?",
     "rules": "Верный ответ даёт все {unit, select, test {баллы} other {баллы}} задачи. Неверный отнимает {by, select, share {{share, number, ::percent} {unit, select, test {баллов} other {баллов}} задачи} other {{points}}}, задача без ответа — {blank}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
   },

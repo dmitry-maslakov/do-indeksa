@@ -53,7 +53,9 @@ function Given({
   if (outcome === "unreadable")
     return <span className="text-overtime-text">{t("unread")}</span>;
   if (!answer.given || !outcome || outcome === "empty")
-    return <span className="text-subtle">{t("skipped")}</span>;
+    return (
+      <span className="text-subtle">{t("status", { segment: "none" })}</span>
+    );
   return (
     <span className="flex items-center gap-2">
       {outcome === "right" ? (
