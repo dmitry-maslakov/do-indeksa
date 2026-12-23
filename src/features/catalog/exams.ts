@@ -24,32 +24,21 @@ const withBankTopics = (topics: string[]) =>
     allTopics.map((t) => t.id),
   );
 
-const buildExam = ({
-  id,
-  path,
-  faculty,
-  title,
-  order,
-  positions,
-  topics = withBankTopics(topicsOf(positions)),
-}: (typeof allExams)[number]) => {
-  const placeTopics = topicsOf(positions);
+type Exam = (typeof allExams)[number];
+
+const buildExam = (exam: Exam) => {
+  const placeTopics = topicsOf(exam.positions);
   return {
-    id,
-    path,
-    facultyShort: facultyOf(faculty).short,
-    title,
-    order,
-    positions,
+    ...exam,
+    facultyShort: facultyOf(exam.faculty).short,
     placeTopics,
-    rankedPlaces: rankedOf(positions),
-    topics,
+    rankedPlaces: rankedOf(exam.positions),
+    topics: exam.topics ?? withBankTopics(placeTopics),
     numberOf: (topic: string) => placeTopics.indexOf(topic) + 1 || null,
   };
 };
 
 const ordered = sortBy(allExams, ["order"]);
-const records = new Map(ordered.map((e) => [e.id, e]));
 const exams = new Map(ordered.map((e) => [e.id, buildExam(e)]));
 const openExams = ordered.filter((e) => e.open);
 
@@ -120,14 +109,6 @@ export const canonicalHref = (content: ExamContent, href: string) =>
 export const facultyExams = (faculty: string) =>
   ordered.filter((e) => e.faculty === faculty);
 
-export function examRecord(id: string) {
-  const exam = records.get(id);
-  if (!exam) throw new Error(`exam ${id} is missing`);
-  return exam;
-}
-
-type Exam = (typeof allExams)[number];
-
 export function examLabel({ name, label }: Exam, locale: Locale) {
   const labels: Partial<Record<Locale, string>> = label ?? {};
   return labels[locale] ?? name;
@@ -148,7 +129,7 @@ export const examHeading = (exam: Exam, locale: Locale) =>
     : examLabel(exam, locale);
 
 export const examNames = (id: string, locale: Locale) => {
-  const exam = examRecord(id);
+  const exam = examOf(id);
   return {
     ...facultyNames(exam.faculty, locale),
     exam: examCode(exam),
@@ -173,7 +154,7 @@ export const maxPlaces = Math.max(...allExams.map((e) => e.positions.length));
 const tests = new Map(allTests.map((t) => [t.id, t]));
 
 export const examTests = (id: string) =>
-  examRecord(id).tests.flatMap((test) => tests.get(test) ?? []);
+  examOf(id).tests.flatMap((test) => tests.get(test) ?? []);
 
 export const examSubject = (id: string) => examTests(id)[0]?.subject;
 
@@ -183,7 +164,7 @@ export const testForm = (examId: string): AnswerForm =>
 export const testPenalty = (examId: string) => examTests(examId)[0]?.penalty;
 
 export function pointsUnit(examId: string): PointsUnit {
-  const { faculty } = examRecord(examId);
+  const { faculty } = examOf(examId);
   const newest = maxBy(
     allAdmissions.filter((a) => a.faculty === faculty),
     (a) => a.year,
@@ -193,9 +174,7 @@ export function pointsUnit(examId: string): PointsUnit {
 
 export const officialPapers = (id: string) =>
   allVariants
-    .filter(
-      (v) => v.kind === "official" && examRecord(id).tests.includes(v.test),
-    )
+    .filter((v) => v.kind === "official" && examOf(id).tests.includes(v.test))
     .map((v) => v.taskIds);
 
 export const examDates = (id: string) =>

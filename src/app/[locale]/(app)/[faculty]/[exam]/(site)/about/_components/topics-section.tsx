@@ -2,8 +2,7 @@ import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { bankHref } from "@/features/bank/params";
-import { examOf, examRecord } from "@/features/catalog/exams";
-import { facultyOf } from "@/features/catalog/faculties";
+import { examOf } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { layoutSince, topicsSeen } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
@@ -44,10 +43,9 @@ export async function TopicsSection({
   years?: Years;
 }) {
   const t = await getTranslations("ExamAbout");
-  const exam = examRecord(examId);
-  const { short } = facultyOf(exam.faculty);
+  const exam = examOf(examId);
+  const { placeTopics, topics, facultyShort: short } = exam;
   const papers = examPapers(examId);
-  const { placeTopics, topics } = examOf(examId);
   const placed = placeTopics.length > 0;
   const syllabus = exam.about?.syllabus;
 

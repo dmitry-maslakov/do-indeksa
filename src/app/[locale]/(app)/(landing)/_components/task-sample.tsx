@@ -3,7 +3,7 @@ import type { Task } from "content-collections";
 import { compact } from "es-toolkit";
 import { getLocale, getTranslations } from "next-intl/server";
 import { MathHtml } from "@/components/math-html";
-import { examRecord } from "@/features/catalog/exams";
+import { examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
 import { examSource } from "@/features/catalog/source";
 import { getTask, renderStatement } from "@/features/catalog/tasks";
@@ -54,7 +54,7 @@ async function TaskCard({ task, statement, place, last }: TaskCardProps) {
 
 export async function TaskSample({ sample }: { sample: string }) {
   const tasks = compact(
-    (examRecord(sample).sampleTasks ?? []).map((id) => getTask(id)),
+    (examOf(sample).sampleTasks ?? []).map((id) => getTask(id)),
   );
   if (tasks.length === 0) return null;
   const statements = await Promise.all(tasks.map(renderStatement));

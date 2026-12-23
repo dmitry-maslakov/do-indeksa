@@ -9,7 +9,6 @@ import {
   examLabel,
   examNames,
   examOf,
-  examRecord,
   firstOpenExam,
   maxPlaces,
   pointsUnit,
@@ -150,7 +149,7 @@ describe("pointsUnit", () => {
 
 describe("examLabel", () => {
   it("names an exam in the locale and falls back to its own name", () => {
-    const exam = examRecord("ftn-p1");
+    const exam = examOf("ftn-p1");
     expect(examLabel(exam, "ru")).toBe(exam.label?.ru);
     expect(examLabel(exam, "sr-Latn")).toBe(exam.name);
   });
@@ -170,14 +169,14 @@ describe("examNames", () => {
       title: "P1",
     });
     expect(examNames("ftn-p1", "sr-Latn").inCity).toBe("Novom Sadu");
-    expect(examHeading(examRecord("ftn-p1"), "en")).toBe("P1 · Mathematics");
+    expect(examHeading(examOf("ftn-p1"), "en")).toBe("P1 · Mathematics");
   });
 
   it("calls an exam without a code by its name", async () => {
     const exams = await withExams((exam) => [
       { ...exam, id: "ftn-p1", title: exam.name, open: true },
     ]);
-    const exam = exams.examRecord("ftn-p1");
+    const exam = exams.examOf("ftn-p1");
     expect(exams.examNames("ftn-p1", "sr-Latn")).toMatchObject({
       exam: "none",
       title: exam.name,
