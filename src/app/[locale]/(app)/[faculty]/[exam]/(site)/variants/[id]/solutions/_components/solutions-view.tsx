@@ -8,7 +8,7 @@ import { RailContent, RailPanel } from "@/components/rail";
 import { SectionLinks } from "@/components/section-links";
 import { buttonVariants } from "@/components/ui/button";
 import { testForm } from "@/features/catalog/exams";
-import { renderTask } from "@/features/catalog/tasks";
+import { answerSource, figureOf, getTask } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { solutionsTitle } from "@/features/variants/variant-title";
 import { minutesOf, slotsOf } from "@/features/variants/variants";
@@ -17,30 +17,26 @@ import { controlOf, intentOf } from "@/lib/analytics-browser";
 import { type Solution, SolutionTask } from "./solution-task";
 import { SolutionsReading } from "./solutions-reading";
 
-async function loadSolutions(
+function solutionsOf(
   examId: string,
   taskIds: string[],
   locale: Locale,
-) {
+): Solution[] {
   const form = testForm(examId);
-  const solutions = await Promise.all(
-    slotsOf(examId, taskIds).map(async (slot): Promise<Solution[]> => {
-      const html = await renderTask(slot.taskId, form);
-      if (!html) return [];
-      const { statement, figure, answer, solution } = html;
-      const topic = topicName(slot.topic, locale);
-      return [
-        {
-          ...slot,
-          topicName: topic,
-          statement: statement + figure,
-          answer,
-          solution,
-        },
-      ];
-    }),
-  );
-  return solutions.flat();
+  return slotsOf(examId, taskIds).flatMap((slot) => {
+    const task = getTask(slot.taskId, form);
+    if (!task) return [];
+    return [
+      {
+        ...slot,
+        topicName: topicName(slot.topic, locale),
+        statement: task.text,
+        figure: figureOf(slot.taskId),
+        answer: answerSource(task),
+        solution: task.solution,
+      },
+    ];
+  });
 }
 
 export async function SolutionsView({
@@ -51,12 +47,12 @@ export async function SolutionsView({
   variant: Variant;
 }) {
   const locale = await getLocale();
-  const [t, variants, title, solutions] = await Promise.all([
+  const [t, variants, title] = await Promise.all([
     getTranslations("Solutions"),
     getTranslations("Variants"),
     solutionsTitle(examId, variant, locale),
-    loadSolutions(examId, variant.taskIds, locale),
   ]);
+  const solutions = solutionsOf(examId, variant.taskIds, locale);
 
   const anchor = (number: number) => `task-${number}`;
 

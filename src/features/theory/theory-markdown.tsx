@@ -1,32 +1,9 @@
-import "katex/dist/katex.min.css";
 import type { Root } from "hast";
-import { toHtml } from "hast-util-to-html";
-import Markdown, { type Components } from "react-markdown";
-import remarkMath from "remark-math";
 import type { Plugin } from "unified";
-import { SKIP, visit } from "unist-util-visit";
-import { KatexHtml } from "@/components/math-html";
-import { mathPlugins } from "@/lib/markdown";
+import { visit } from "unist-util-visit";
+import { MathMarkdown } from "@/components/math-markdown";
 import { Block } from "./block";
 import { theoryPlugins } from "./blocks";
-
-const katexRoots = ["katex", "katex-display"];
-
-const collapseMath: Plugin<[], Root> = () => (tree) => {
-  visit(tree, "element", (node) => {
-    const classes = node.properties.className;
-    const root =
-      Array.isArray(classes) &&
-      classes.some((c) => katexRoots.includes(String(c)));
-    if (!root) return;
-    node.properties.dataHtml = toHtml(node.children);
-    node.children = [];
-    return SKIP;
-  });
-};
-
-const remarkPlugins = [remarkMath, ...theoryPlugins];
-const rehypePlugins = [...mathPlugins, collapseMath];
 
 interface Figure {
   src: string;
@@ -41,12 +18,6 @@ const placeImages: Plugin<[Record<string, Figure>], Root> =
     });
   };
 
-const MathSpan: Components["span"] = ({ node, children, ...props }) => {
-  const html = node?.properties.dataHtml;
-  if (typeof html !== "string") return <span {...props}>{children}</span>;
-  return <KatexHtml html={html} className={props.className} />;
-};
-
 interface TheoryMarkdownProps {
   source: string;
   variant: "topic" | "method";
@@ -60,11 +31,10 @@ export function TheoryMarkdown({
 }: TheoryMarkdownProps) {
   return (
     <div className="theory" data-variant={variant}>
-      <Markdown
-        remarkPlugins={remarkPlugins}
-        rehypePlugins={[...rehypePlugins, [placeImages, images]]}
+      <MathMarkdown
+        plugins={theoryPlugins}
+        rehypePlugins={[[placeImages, images]]}
         components={{
-          span: MathSpan,
           div: ({ node, children }) => (
             <Block
               name={String(node?.properties.dataBlock)}
@@ -76,21 +46,15 @@ export function TheoryMarkdown({
         }}
       >
         {source}
-      </Markdown>
+      </MathMarkdown>
     </div>
   );
 }
 
 export function InlineMarkdown({ source }: { source: string }) {
   return (
-    <Markdown
-      remarkPlugins={[remarkMath]}
-      rehypePlugins={rehypePlugins}
-      components={{ span: MathSpan }}
-      disallowedElements={["p"]}
-      unwrapDisallowed
-    >
+    <MathMarkdown disallowedElements={["p"]} unwrapDisallowed>
       {source}
-    </Markdown>
+    </MathMarkdown>
   );
 }

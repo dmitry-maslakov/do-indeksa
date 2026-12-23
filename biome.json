@@ -61,6 +61,7 @@
     },
     {
       "includes": [
+        "src/components/formula.tsx",
         "src/components/math-html.tsx",
         "src/components/json-ld.tsx"
       ],

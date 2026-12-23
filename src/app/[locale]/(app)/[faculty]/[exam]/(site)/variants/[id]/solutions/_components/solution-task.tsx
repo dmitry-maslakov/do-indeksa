@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { ArrowUpRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MathHtml } from "@/components/math-html";
+import { MathMarkdown } from "@/components/math-markdown";
 import { ReportTask } from "@/features/practice/report-task";
 import type { Slot } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
@@ -10,12 +11,13 @@ import { intentOf } from "@/lib/analytics-browser";
 export interface Solution extends Slot {
   topicName: string;
   statement: string;
+  figure: string;
   answer: string;
   solution: string;
 }
 
 const label = "font-semibold text-subtle text-xs";
-const math = "leading-relaxed [&_strong]:font-semibold";
+const math = "math-text leading-relaxed [&_strong]:font-semibold";
 
 export function SolutionTask({ solution }: { solution: Solution }) {
   const t = useTranslations("Solutions");
@@ -36,17 +38,21 @@ export function SolutionTask({ solution }: { solution: Solution }) {
           {t("points", { points: solution.points, unit: solution.unit })}
         </span>
       </div>
-      <MathHtml
-        html={solution.statement}
-        className={cn(math, "text-base md:text-[17px]")}
-      />
+      <div className={cn(math, "text-base md:text-[17px]")}>
+        <MathMarkdown>{solution.statement}</MathMarkdown>
+        {solution.figure && <MathHtml html={solution.figure} />}
+      </div>
       <section className="flex flex-col gap-1 rounded-xl bg-muted px-4 py-3">
         <h3 className={label}>{solve("answer")}</h3>
-        <MathHtml html={solution.answer} className={math} />
+        <div className={math}>
+          <MathMarkdown>{solution.answer}</MathMarkdown>
+        </div>
       </section>
       <section className="flex flex-col gap-1">
         <h3 className={label}>{solve("solution")}</h3>
-        <MathHtml html={solution.solution} className={math} />
+        <div className={math}>
+          <MathMarkdown>{solution.solution}</MathMarkdown>
+        </div>
       </section>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <Link
