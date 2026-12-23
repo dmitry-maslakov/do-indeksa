@@ -41,9 +41,9 @@ const weekly = allVariants.filter((v) => v.kind === "weekly");
 export const listedVariants = [...official, ...curated];
 
 export const variantsOf = memoize((examId: string) => {
-  const { tests } = examOf(examId);
+  const { test } = examOf(examId);
   const own = <V extends Variant>(variants: V[]) =>
-    variants.filter((v) => tests.includes(v.test));
+    variants.filter((v) => v.test === test?.id);
   return {
     all: own(allVariants),
     official: own(official),

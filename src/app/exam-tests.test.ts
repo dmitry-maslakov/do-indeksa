@@ -25,13 +25,13 @@ vi.mock("content-collections", async (importOriginal) => {
   const p1 = content.allExams.find((e) => e.id === "ftn-p1");
   const test = content.allTests.find((t) => t.id === "ftn-math");
   const variant = content.allVariants.find((v) => v.test === "ftn-math");
-  const exam = (segment: string, order: number, testId = "") => ({
+  const exam = (segment: string, order: number, testId?: string) => ({
     ...p1,
     id: `ftn-${segment}`,
     segment,
     path: `/ftn/${segment}`,
     order,
-    tests: [testId],
+    test: testId,
     positions: p1?.positions.map((p) => ({ ...p, points: 3, minutes: 10 })),
   });
   return {
@@ -40,7 +40,7 @@ vi.mock("content-collections", async (importOriginal) => {
       p1,
       exam("p2", 2, "short-math"),
       exam("p4", 4, "bare-math"),
-      { ...exam("p5", 5, p1?.tests[0]), open: false },
+      { ...exam("p5", 5, p1?.test), open: false },
     ],
     allTests: [
       ...content.allTests,

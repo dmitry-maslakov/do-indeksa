@@ -287,8 +287,8 @@ const admissionContext: AdmissionContext = {
   newest: false,
   programs: ["ra", "geodezija"],
   exams: [
-    { id: "uni-m1", points: 60, tests: ["uni-math"] },
-    { id: "uni-m2", points: 60, tests: [] },
+    { id: "uni-m1", points: 60, test: "uni-math" },
+    { id: "uni-m2", points: 60 },
   ],
   links: ["rules"],
   years: [2025, 2026],
@@ -472,8 +472,8 @@ describe("admissionProblem", () => {
       {
         ...latest,
         exams: [
-          { id: "uni-m1", points: 50, tests: ["uni-math"] },
-          { id: "uni-m2", points: 60, tests: [] },
+          { id: "uni-m1", points: 50, test: "uni-math" },
+          { id: "uni-m2", points: 60 },
         ],
       },
       /50 points, not 60/,

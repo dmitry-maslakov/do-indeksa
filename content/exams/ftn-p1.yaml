@@ -3,7 +3,7 @@ title: P1
 name: Matematika
 label: { ru: Математика, en: Mathematics }
 tone: blue
-tests: [ftn-math]
+test: ftn-math
 points: 60
 open: true
 order: 1

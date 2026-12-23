@@ -67,7 +67,7 @@ vi.mock("content-collections", async (importOriginal) => {
     ],
     allExams: [
       ranked,
-      { ...ranked, id: "ftn-chosen", tests: ["picks"], order: 9 },
+      { ...ranked, id: "ftn-chosen", test: "picks", order: 9 },
     ],
   };
 });

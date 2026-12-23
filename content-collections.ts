@@ -6,7 +6,7 @@ import {
   defineCollection,
   defineConfig,
 } from "@content-collections/core";
-import { compact, isEqual, sumBy, uniqBy, uniqWith } from "es-toolkit";
+import { compact, sumBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
 import {
   admissionProblem,
@@ -438,7 +438,7 @@ const exams = defineCollection({
       .optional(),
     tone: z.enum(tones).optional(),
     topics: z.array(z.string()).min(1).optional(),
-    tests: z.array(z.string()).default([]),
+    test: z.string().optional(),
     points: z.number().int().positive(),
     minutes: z.number().int().positive().optional(),
     summary: z.string().min(1).optional(),
@@ -469,31 +469,21 @@ const exams = defineCollection({
     if (!id.startsWith(`${faculty}-`)) {
       throw new Error(`${origin}: an exam id starts with "${faculty}-"`);
     }
-    const parts = exam.tests.map((testId) => {
-      const test = documents(tests).find((t) => t._meta.path === testId);
-      if (!test) throw new Error(`${origin}: unknown test "${testId}"`);
-      if (test.faculty !== faculty) {
-        throw new Error(`${origin}: "${testId}" is not a test of ${faculty}`);
-      }
-      return test;
-    });
-    if (uniqBy(parts, (test) => test.answers).length > 1) {
-      throw new Error(`${origin}: the tests are not answered in one form`);
+    const test = documents(tests).find((t) => t._meta.path === exam.test);
+    if (exam.test && !test) {
+      throw new Error(`${origin}: unknown test "${exam.test}"`);
     }
-    const penalties = parts.map((test) => test.penalty);
-    if (uniqWith(penalties, isEqual).length > 1) {
-      throw new Error(`${origin}: the tests do not have one penalty`);
+    if (test && test.faculty !== faculty) {
+      throw new Error(`${origin}: "${exam.test}" is not a test of ${faculty}`);
     }
-    const positions = parts.flatMap((test) => test.positions);
-    if (parts.length > 0 && sumBy(positions, (p) => p.points) !== exam.points) {
-      throw new Error(`${origin}: the tests do not add up to ${exam.points}`);
+    const positions = test?.positions ?? [];
+    if (test && sumBy(positions, (p) => p.points) !== exam.points) {
+      throw new Error(`${origin}: the test does not add up to ${exam.points}`);
     }
     const segment = id.slice(faculty.length + 1);
     const links = documents(faculties).find(
       (f) => f._meta.path === faculty,
     )?.links;
-    const misplaced = placesProblem(positions);
-    if (misplaced) throw new Error(`${origin}: ${misplaced}`);
     const problem = examProblem(
       { ...exam, id, segment },
       {
@@ -513,7 +503,7 @@ const exams = defineCollection({
       segment,
       path: `/${faculty}/${segment}`,
       positions: positions.map((p, i) => ({ number: i + 1, ...p })),
-      minutes: parts.length > 0 ? sumBy(parts, (t) => t.minutes) : exam.minutes,
+      minutes: test?.minutes ?? exam.minutes,
     };
   },
 });

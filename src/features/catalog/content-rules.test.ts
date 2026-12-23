@@ -54,7 +54,7 @@ const open: ExamRecord = {
   segment: "m1",
   title: "M1",
   order: 1,
-  tests: ["uni-math"],
+  test: "uni-math",
   open: true,
   label: { ru: "Математика", en: "Mathematics" },
   sampleTasks: ["task-1", "task-1b", "task-1c"],
@@ -70,7 +70,6 @@ const closed: ExamRecord = {
   segment: "m2",
   title: "M2",
   order: 2,
-  tests: [],
   open: false,
   summary: "Opis",
 };
@@ -120,22 +119,22 @@ describe("examProblem", () => {
     ["a segment with a dash", { ...closed, segment: "m-2" }, /address/],
     ["a repeated title", { ...closed, title: "M1" }, /same title/],
     ["a repeated order", { ...closed, order: 1 }, /same title or order/],
-    ["minutes beside tests", { ...open, minutes: 240 }, /takes its minutes/],
-    ["a summary beside tests", { ...open, summary: "Opis" }, /no summary/],
+    ["minutes beside a test", { ...open, minutes: 240 }, /takes its minutes/],
+    ["a summary beside a test", { ...open, summary: "Opis" }, /no summary/],
     [
-      "no tests and no summary",
+      "no test and no summary",
       { ...closed, summary: undefined },
       /needs a summary/,
     ],
     [
-      "an open exam without tests",
+      "an open exam without a test",
       { ...closed, open: true, label: {} },
-      /without tests is closed/,
+      /without a test is closed/,
     ],
     [
-      "an exam without tests with an about page",
+      "an exam without a test with an about page",
       { ...closed, about: open.about },
-      /without tests is closed/,
+      /without a test is closed/,
     ],
     [
       "a topic the bank lacks",
@@ -189,7 +188,7 @@ describe("examProblem", () => {
 
 const known = [
   { ...open, topics: ["algebra"] },
-  { ...closed, tests: ["uni-math", "uni-logic"] },
+  { ...closed, test: "uni-logic" },
 ];
 
 describe("examsProblem", () => {
@@ -372,14 +371,14 @@ const paperExams = [
     facultyShort: "FTN",
     title: "P1",
     order: 1,
-    tests: ["ftn-math"],
+    test: "ftn-math",
   },
   {
     id: "ftn-p3",
     facultyShort: "FTN",
     title: "P3",
     order: 3,
-    tests: ["ftn-logic"],
+    test: "ftn-logic",
   },
 ];
 

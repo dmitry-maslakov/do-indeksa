@@ -36,7 +36,7 @@ export interface ExamRecord {
   title: string;
   order: number;
   topics?: string[];
-  tests: string[];
+  test?: string;
   open: boolean;
   minutes?: number;
   summary?: string;
@@ -73,22 +73,22 @@ export function refsProblem(refs: Ref[], context: RefContext) {
 }
 
 function closedProblem(exam: ExamRecord) {
-  if (exam.tests.length > 0) {
+  if (exam.test) {
     if (exam.minutes !== undefined || exam.summary !== undefined)
-      return "an exam with tests takes its minutes from them and has no summary";
+      return "an exam with a test takes its minutes from it and has no summary";
     return;
   }
-  if (!exam.summary) return "an exam without tests needs a summary";
+  if (!exam.summary) return "an exam without a test needs a summary";
   if (exam.open || exam.about || exam.sampleTasks)
-    return "an exam without tests is closed, without about and sampleTasks";
+    return "an exam without a test is closed, without about and sampleTasks";
 }
 
 function topicsProblem(
-  { topics, tests }: ExamRecord,
+  { topics, test }: ExamRecord,
   { bankTopics, placeTopics }: ExamContext,
 ) {
   if (!topics) {
-    if (tests.length > 0 && placeTopics.length === 0)
+    if (test && placeTopics.length === 0)
       return "an exam whose places have no topics lists its topics";
     return;
   }
@@ -153,7 +153,7 @@ export function methodProblem({ exams = [] }: Listed, theory: Listed) {
 export function sectionsProblem(
   limits: Record<string, string[]>,
   theory: ExamContent & { titles: string[] },
-  known: Pick<ExamRecord, "id" | "topics" | "tests">[],
+  known: Pick<ExamRecord, "id" | "topics" | "test">[],
 ) {
   for (const [title, exams] of Object.entries(limits)) {
     if (!theory.titles.includes(title)) return `no section "${title}"`;
@@ -164,7 +164,7 @@ export function sectionsProblem(
   }
   const bare = known.find(
     (exam) =>
-      exam.tests.length > 0 &&
+      exam.test &&
       theory.titles.length > 0 &&
       isOwn(exam, theory) &&
       theory.titles.every(
@@ -177,9 +177,9 @@ export function sectionsProblem(
 export function testTaskProblem(
   test: string,
   task: ExamContent & { id: string },
-  exams: Pick<ExamRecord, "id" | "topics" | "tests">[],
+  exams: Pick<ExamRecord, "id" | "topics" | "test">[],
 ) {
-  const exam = exams.find((e) => e.tests.includes(test) && !isOwn(e, task));
+  const exam = exams.find((e) => e.test === test && !isOwn(e, task));
   if (exam) return `"${task.id}" is not a task of "${exam.id}"`;
 }
 
@@ -194,14 +194,13 @@ export function sourceProblem(source: string, exams: PaperExam[]) {
 export function officialTaskProblem(
   { id, source }: { id: string; source: string },
   place: { test: string; year?: number; position: number },
-  exams: (PaperExam & Pick<ExamRecord, "tests">)[],
+  exams: (PaperExam & Pick<ExamRecord, "test">)[],
 ) {
   const paper = pastPaper(source);
   if (!paper) return;
   if (paper.year !== place.year || paper.position !== place.position)
     return `"${id}" is task ${paper.position} of ${paper.year}, not ${place.position}`;
-  const exam = paperExam(paper, exams);
-  if (!exam?.tests.includes(place.test))
+  if (paperExam(paper, exams)?.test !== place.test)
     return `"${id}" is from a past paper of another exam`;
 }
 
