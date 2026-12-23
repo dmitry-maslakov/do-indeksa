@@ -29,22 +29,25 @@ function Block({
   part,
   label,
   hidden,
+  quiet,
   children,
 }: {
   part: RevealPart;
   label: string;
   hidden: boolean;
+  quiet: boolean;
   children: ReactNode;
 }) {
   const Icon = icons[kindOf(part)];
   const solution = part === "solution";
   return (
     <section
-      data-part={part}
+      data-part={quiet ? undefined : part}
       hidden={hidden}
       className={cn(
         "flex flex-col gap-2",
         solution && "border-data-soft border-l-2 pl-4",
+        quiet && "sr-only",
       )}
     >
       <h2
@@ -112,7 +115,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
     );
   };
   const hintCount = help.hints.length;
-  const cards = cardsOf(opened, answerText);
+  const cards = cardsOf(opened);
   const chips = offered({ opened, hintCount, correct });
   const nudge = stuck && chips[0] === 0;
   const seen = useExposure(
@@ -122,11 +125,12 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
 
   return (
     <div ref={panel} className="mt-7 flex flex-col gap-4 border-t pt-4 md:mt-9">
-      {blocksOf(help, answerText).map(({ part, html }) => (
+      {blocksOf(help).map(({ part, html }) => (
         <Block
           key={part}
           part={part}
           hidden={!cards.includes(part)}
+          quiet={part === "answer" && !answerText}
           label={
             isHint(part)
               ? t("hintTitle", { number: part + 1, total: hintCount })

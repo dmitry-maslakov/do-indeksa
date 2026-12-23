@@ -162,7 +162,7 @@ for (const [id, name] of [
     await expect(heading).toBeInViewport({ ratio: 1 });
   });
 
-test("Rezultat without a block moves the focus to Rešenje", async ({
+test("Rezultat without a visible block moves the focus to Rešenje", async ({
   page,
 }) => {
   await page.goto(at("/bank/eks-001"));
@@ -200,7 +200,11 @@ test("Rezultat puts the answer into the field and locks it", async ({
   await expect(box(field)).toHaveClass(/bg-data-tint/);
   await expect(status(page)).toHaveText("Prikazan rezultat");
   await expectLocked(page);
-  await expect(page.getByRole("heading", { name: "Rezultat" })).toHaveCount(0);
+  const result = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Rezultat" }),
+  });
+  await expect(result).toHaveClass(/sr-only/);
+  await expect(result.getByRole("math")).toHaveText("x=2");
   await expect(chip(page, hints)).toBeHidden();
   await expect(chip(page, "Rezultat")).toBeHidden();
   await expect(chip(page, "Rešenje")).toBeVisible();
@@ -476,6 +480,7 @@ test.describe("before scripts run", () => {
     await expect(headings).toHaveText([
       "Nagoveštaj 1 od 2",
       "Nagoveštaj 2 od 2",
+      "Rezultat",
       "Rešenje",
     ]);
     for (const heading of await headings.all())
