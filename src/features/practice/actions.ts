@@ -64,22 +64,22 @@ function trackOpening(
 
 export const checkAnswer = actionClient
   .inputSchema(
-    zfd.formData({
-      taskId: zfd.text(taskIdSchema),
-      answer: zfd.repeatable(z.array(z.string().max(500)).max(maxParts)),
-      sessionId: zfd.text(z.uuid().optional()),
-      clientId: zfd.text(z.uuid()),
+    z.object({
+      taskId: taskIdSchema,
+      answers: z.array(z.string().max(500)).max(maxParts),
+      sessionId: z.uuid().optional(),
+      clientId: z.uuid(),
       exam: requestExamSchema,
     }),
   )
   .action(
     async ({
-      parsedInput: { taskId, answer, sessionId, clientId, exam },
+      parsedInput: { taskId, answers, sessionId, clientId, exam },
       ctx: { profileId },
     }) => {
       const submitted = await submitAnswer(profileId, {
         taskId,
-        answers: answer,
+        answers,
         sessionId,
         clientId,
       });

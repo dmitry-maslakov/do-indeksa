@@ -119,7 +119,8 @@ export function AnswerForm({
 
   return (
     <form
-      action={(form) => {
+      onSubmit={(event) => {
+        event.preventDefault();
         if (!answerId.current) {
           answerId.current = crypto.randomUUID();
           queueEvent("answer_input", {
@@ -131,11 +132,12 @@ export function AnswerForm({
             ...takeInput(stats),
           });
         }
-        form.set("clientId", answerId.current);
-        const sent = form.getAll("answer").map(String);
+        const clientId = answerId.current;
+        const answers = values.map((value, i) => fillOf(i) ?? value);
         help.track(async (sessionId) => {
-          if (sessionId) form.set("sessionId", sessionId);
-          const data = (await executeAsync(form))?.data;
+          const data = (
+            await executeAsync({ taskId, answers, sessionId, clientId, exam })
+          )?.data;
           setCheckedValues(values);
           if (!data) return;
           if (data.sitting) {
@@ -143,14 +145,12 @@ export function AnswerForm({
             return;
           }
           help.note({ verdict: verdictOf(data.outcomes) });
-          help.solve(data.outcomes, sent);
+          help.solve(data.outcomes, answers);
           return data.sessionId;
         });
       }}
       className="mt-6 flex max-w-task flex-col gap-4 md:mt-8"
     >
-      <input type="hidden" name="taskId" value={taskId} />
-      <input type="hidden" name="exam" value={exam} />
       {choice ? (
         <ChoiceField
           id={`answer-${taskId}`}
