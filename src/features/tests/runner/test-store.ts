@@ -13,6 +13,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { TestDraft, Visit } from "@/db/test-draft";
 import {
+  answeredCount,
   arrange,
   isAnswered,
   isLeft,
@@ -101,6 +102,19 @@ export const isTouched = (test: Pick<LocalTest, "startedAt" | "updatedAt">) =>
 const stillEdited = (test: LocalTest, saved: TestDraft) =>
   test.edited.filter((i) => !isEqual(test.answers[i], saved.answers[i]));
 
+const started = ({ taskIds, parts }: TestTasks, now: number): LocalTest => ({
+  testId: crypto.randomUUID(),
+  taskIds,
+  startedAt: now,
+  updatedAt: now,
+  current: 0,
+  answers: parts.map((count) => Array.from({ length: count }, () => "")),
+  visits: [visit(0, now)],
+  revision: 0,
+  unsaved: false,
+  edited: [],
+});
+
 const reopened = (test: LocalTest, now: number): LocalTest =>
   isLeft(test, now)
     ? test
@@ -159,6 +173,34 @@ function merged(test: LocalTest, server: UnfinishedTest): LocalTest {
     : reopened(next, Date.now());
 }
 
+function newerOf(
+  test: LocalTest | undefined,
+  server: UnfinishedTest,
+  taskIds: string[],
+): LocalTest {
+  if (test?.testId === server.id)
+    return server.revision > test.revision ? merged(test, server) : test;
+  if (test && (test.edited.length || test.updatedAt >= server.updatedAt))
+    return test;
+  return reopened(fromServer(taskIds, server), Date.now());
+}
+
+function opened(
+  kept: LocalTest | undefined,
+  tasks: TestTasks,
+  server?: UnfinishedTest,
+  isNew = true,
+): LocalTest {
+  const now = Date.now();
+  const own = kept && inOrder(kept, tasks.taskIds);
+  const test = server && isNew ? newerOf(own, server, tasks.taskIds) : own;
+  if (!test || (isLeft(test, now) && answeredCount(test) === 0))
+    return started(tasks, now);
+  return isTouched(test) && test.testId !== server?.id
+    ? { ...test, unsaved: true }
+    : test;
+}
+
 export const visitsAt = (test: LocalTest, now: number) =>
   test.visits.map((v, i) =>
     i === test.visits.length - 1 ? { ...v, endedAt: now } : v,
@@ -203,12 +245,15 @@ const newest = (stored: Tests, own: Tests) =>
 
 interface TestState {
   tests: Tests;
-  start: (key: string, tasks: TestTasks) => void;
+  open: (
+    key: string,
+    tasks: TestTasks,
+    server?: UnfinishedTest,
+    isNew?: boolean,
+  ) => void;
   answer: (key: string, part: number, value: string) => void;
   fill: (key: string, tasks: number[], answers: string[]) => void;
   go: (key: string, index: number) => void;
-  restore: (key: string, taskIds: string[], server: UnfinishedTest) => void;
-  recheck: (key: string, savedId: string | undefined) => void;
   resume: (key: string) => void;
   seen: (key: string) => void;
   accept: (key: string, sent: LocalTest, revision: number) => void;
@@ -233,27 +278,11 @@ export const useTestStore = create<TestState>()(
 
       return {
         tests: {},
-        start: (key, { taskIds, parts }) =>
-          change((tests) => {
-            const open = tests[key];
-            if (open) return { ...tests, [key]: inOrder(open, taskIds) };
-            const now = Date.now();
-            const test: LocalTest = {
-              testId: crypto.randomUUID(),
-              taskIds,
-              startedAt: now,
-              updatedAt: now,
-              current: 0,
-              answers: parts.map((count) =>
-                Array.from({ length: count }, () => ""),
-              ),
-              visits: [visit(0, now)],
-              revision: 0,
-              unsaved: false,
-              edited: [],
-            };
-            return { ...tests, [key]: test };
-          }),
+        open: (key, ...input) =>
+          change((tests) => ({
+            ...tests,
+            [key]: opened(tests[key], ...input),
+          })),
         answer: (key, part, value) =>
           update(key, (test) => {
             const { current, answers } = test;
@@ -271,25 +300,6 @@ export const useTestStore = create<TestState>()(
               visits: [...visitsAt(test, now), visit(index, now)],
             };
           }),
-        restore: (key, taskIds, server) =>
-          change((tests) => {
-            const open = tests[key];
-            const test = open && inOrder(open, taskIds);
-            if (test?.testId === server.id)
-              return server.revision > test.revision
-                ? { ...tests, [key]: merged(test, server) }
-                : tests;
-            if (test?.edited.length) return tests;
-            if (test && test.updatedAt >= server.updatedAt) return tests;
-            const restored = reopened(fromServer(taskIds, server), Date.now());
-            return { ...tests, [key]: restored };
-          }),
-        recheck: (key, savedId) =>
-          update(key, (test) =>
-            isTouched(test) && test.testId !== savedId
-              ? { ...test, unsaved: true }
-              : test,
-          ),
         resume: (key) =>
           update(key, (test) => {
             const visits = visitsAt(test, lastActiveAt(test));
@@ -299,10 +309,12 @@ export const useTestStore = create<TestState>()(
             };
           }),
         seen: (key) =>
-          update(key, (test) => ({
-            ...test,
-            visits: visitsAt(test, Date.now()),
-          })),
+          update(key, (test) => {
+            const now = Date.now();
+            return isLeft(test, now)
+              ? test
+              : { ...test, visits: visitsAt(test, now) };
+          }),
         accept: (key, sent, revision) =>
           update(key, (test) =>
             isBasedOn(test, sent)
