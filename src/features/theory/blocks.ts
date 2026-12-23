@@ -32,7 +32,7 @@ const blocks: Plugin<[], Root> = () => (tree, file) => {
 
 export const theoryPlugins = [remarkDirective, blocks];
 
-export const theoryMarkdown = markdown(theoryPlugins);
+const theoryMarkdown = markdown(theoryPlugins);
 
 export const sections = (source: string) =>
   theoryMarkdown
