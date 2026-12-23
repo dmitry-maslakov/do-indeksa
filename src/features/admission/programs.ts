@@ -1,7 +1,7 @@
 import "server-only";
 import { allPrograms, type Program } from "content-collections";
 import { lowerFirst } from "es-toolkit";
-import { sharedSubjects } from "@/features/admission/content-rules";
+import { sharedSubjects } from "@/features/admission/shared-subjects";
 import { examCode, examOf, facultyExams } from "@/features/catalog/exams";
 
 const collator = new Intl.Collator("sr-Latn");
