@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { contentLang } from "@/lib/site";
 import { preloadFonts } from "./math-fonts";
 
 interface MathHtmlProps {
@@ -18,6 +19,7 @@ export function MathHtml({
   return (
     <Tag
       {...aria}
+      lang={contentLang}
       className={cn("math-text", className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />

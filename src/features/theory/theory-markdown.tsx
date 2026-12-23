@@ -2,6 +2,7 @@ import type { Root } from "hast";
 import type { Plugin } from "unified";
 import { visit } from "unist-util-visit";
 import { MathMarkdown } from "@/components/math-markdown";
+import { contentLang } from "@/lib/site";
 import { Block } from "./block";
 import { theoryPlugins } from "./blocks";
 
@@ -30,7 +31,7 @@ export function TheoryMarkdown({
   images = {},
 }: TheoryMarkdownProps) {
   return (
-    <div className="theory" data-variant={variant}>
+    <div className="theory" data-variant={variant} lang={contentLang}>
       <MathMarkdown
         plugins={theoryPlugins}
         rehypePlugins={[[placeImages, images]]}
@@ -53,8 +54,10 @@ export function TheoryMarkdown({
 
 export function InlineMarkdown({ source }: { source: string }) {
   return (
-    <MathMarkdown disallowedElements={["p"]} unwrapDisallowed>
-      {source}
-    </MathMarkdown>
+    <span lang={contentLang}>
+      <MathMarkdown disallowedElements={["p"]} unwrapDisallowed>
+        {source}
+      </MathMarkdown>
+    </span>
   );
 }
