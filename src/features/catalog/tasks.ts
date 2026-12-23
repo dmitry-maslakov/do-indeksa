@@ -1,6 +1,6 @@
 import "server-only";
 import { allTasks, allVariants, type Task } from "content-collections";
-import { memoize, sortBy, sumBy, uniq } from "es-toolkit";
+import { memoize, sortBy, sumBy } from "es-toolkit";
 import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
@@ -112,7 +112,6 @@ export const bankOf = memoize((examId: string) => {
     testIdsByTopic: perTopic((group) =>
       idsOf(group).filter((id) => servesTest(form, getTask(id, form))),
     ),
-    typesByTopic: perTopic((group) => uniq(group.map((t) => t.type))),
   };
 });
 
@@ -228,10 +227,7 @@ export async function renderParts(task: Task) {
     source && renderMarkdown(source, task.id);
   const parts = await Promise.all(
     labelsOf(task).map(async (p) => ({
-      kind: p.kind,
-      arity: p.arity,
-      symbols: p.symbols,
-      letter: p.letter,
+      ...p,
       prefix: await optional(p.prefix),
       suffix: await optional(p.suffix),
       caption: await optional(p.caption),
