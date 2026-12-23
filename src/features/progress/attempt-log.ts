@@ -49,7 +49,6 @@ function toTaskLogs<S extends LoggedSubmit & Row & { tz: string | null }>(
     return {
       taskId,
       topic: task.topic,
-      type: task.type,
       difficulty: difficultyOf(task.difficulty),
       keyRev: task.keyRev,
       tz: mine.find((s) => s.tz)?.tz ?? null,
@@ -67,7 +66,6 @@ const submitFields = {
   at: epochMs(attempts.createdAt),
   outcomes: attempts.outcomes,
   correct: attempts.correct,
-  difficulty: attempts.difficulty,
   keyRev: attempts.keyRev,
   tz: taskSessions.tz,
 };
@@ -143,20 +141,19 @@ export async function getPracticeLogsOf(
   );
 }
 
-export async function getTasksWith(
-  table: typeof reveals | typeof skips,
+export async function getSkippedTasks(
   profileId: string,
-  taskIds?: string[],
-  ...conditions: (SQL | undefined)[]
+  taskIds: string[],
+  since: number,
 ) {
   const rows = await db
-    .selectDistinct({ taskId: table.taskId })
-    .from(table)
+    .selectDistinct({ taskId: skips.taskId })
+    .from(skips)
     .where(
       and(
-        eq(table.profileId, profileId),
-        taskIds && inArray(table.taskId, taskIds),
-        ...conditions,
+        eq(skips.profileId, profileId),
+        inArray(skips.taskId, taskIds),
+        gte(skips.createdAt, new Date(since)),
       ),
     );
   return new Set(rows.map((row) => row.taskId));
