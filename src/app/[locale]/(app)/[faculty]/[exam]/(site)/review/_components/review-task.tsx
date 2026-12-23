@@ -96,7 +96,7 @@ export function ReviewTask({
           </span>
         </span>
       </div>
-      <div className="grid gap-4 2xl:grid-cols-2 2xl:grid-rows-[auto_auto_1fr] 2xl:gap-x-7">
+      <div className="grid grid-cols-1 gap-4 2xl:grid-cols-2 2xl:grid-rows-[auto_auto_1fr] 2xl:gap-x-7">
         <Statement html={entry.statement} />
         {entry.choice ? (
           <ChoiceAnswers entry={entry} choice={entry.choice} />
