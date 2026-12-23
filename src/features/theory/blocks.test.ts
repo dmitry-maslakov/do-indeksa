@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderMarkdown } from "@/lib/markdown";
-import { images, keepSections, sections, theoryMarkdown } from "./blocks";
+import { markdown, renderMarkdown } from "@/lib/markdown";
+import { markdownCheck } from "@/lib/markdown-check";
+import { images, keepSections, sections, theoryPlugins } from "./blocks";
+
+const theoryMarkdown = markdown(theoryPlugins);
 
 const render = (source: string) =>
   renderMarkdown(source, "theory.md", theoryMarkdown);
@@ -17,6 +20,15 @@ describe("theory markdown", () => {
       'unknown directive "napomena"',
     );
     await expect(render("Odnos a:b.")).rejects.toThrow('unknown directive "b"');
+  });
+
+  it("rejects raw markup inside a block", async () => {
+    await expect(
+      markdownCheck(theoryPlugins)(
+        [":::remember\nBroj x_1.\n:::"],
+        "theory.md",
+      ),
+    ).rejects.toThrow('theory.md: raw markup or cyrillic letter in "x_1."');
   });
 
   it("gives sections the ids it lists", async () => {

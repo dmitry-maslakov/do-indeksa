@@ -45,9 +45,9 @@ import {
 import { topicsOf } from "./src/features/catalog/places";
 import { symbolNames } from "./src/features/catalog/symbols";
 import { iconNames, tones } from "./src/features/catalog/topic-look";
-import { images, sections, theoryMarkdown } from "./src/features/theory/blocks";
+import { images, sections, theoryPlugins } from "./src/features/theory/blocks";
 import { routing } from "./src/i18n/routing";
-import { renderMarkdown } from "./src/lib/markdown";
+import { markdownCheck } from "./src/lib/markdown-check";
 import { excerpt, headline, preview } from "./src/lib/plain-text";
 
 const keyRevOf = (expected: string[]) =>
@@ -99,12 +99,15 @@ const placeWorth = {
   minutes: z.number().int().positive(),
 };
 
-const renders = (cache: Context["cache"], sources: string[], origin: string) =>
-  cache(sources, (list) =>
-    Promise.all(list.map((source) => renderMarkdown(source, origin))).then(
-      () => true,
-    ),
-  );
+const checkText = markdownCheck();
+const checkTheory = markdownCheck(theoryPlugins);
+
+const renders = (
+  cache: Context["cache"],
+  sources: string[],
+  origin: string,
+  check = checkText,
+) => cache(sources, (list) => check(list, origin));
 
 const pairOf = (path: string) => {
   const [faculty = "", name = ""] = path.split("/");
@@ -231,12 +234,6 @@ const tasks = defineCollection({
     }
     const title = headline(content);
     if (!title) throw new Error(`${origin}: the statement gives no title`);
-    const rendered = (sources: string[], where: string) =>
-      cache(sources, (list) =>
-        Promise.all(list.map((source) => renderMarkdown(source, where))).then(
-          () => true,
-        ),
-      );
     if (onlyYesNo(markup)) {
       throw new Error(
         `${origin}: a yes/no part needs a part that justifies it`,
@@ -252,7 +249,8 @@ const tasks = defineCollection({
           `${origin}: part ${i + 1}: expected "${c.expected}" ${unsent}`,
         );
     });
-    await rendered(
+    await renders(
+      cache,
       compact([
         content,
         answer,
@@ -262,7 +260,8 @@ const tasks = defineCollection({
       ]),
       origin,
     );
-    await rendered(
+    await renders(
+      cache,
       compact([
         check && !answer && resultOf(markup),
         choice && choiceResult(choice),
@@ -271,7 +270,8 @@ const tasks = defineCollection({
     );
     for (const [i, c] of markup.entries()) {
       const { prefix, suffix, caption } = labelOf(c, i, markup.length);
-      await rendered(
+      await renders(
+        cache,
         compact([prefix, suffix, caption]),
         `${origin}: part ${i + 1}`,
       );
@@ -850,9 +850,7 @@ const theories = defineCollection({
         known,
       );
     if (unfit) throw new Error(`${origin}: ${unfit}`);
-    await cache(content, (source) =>
-      renderMarkdown(source, origin, theoryMarkdown).then(() => true),
-    );
+    await renders(cache, [content], origin, checkTheory);
     if (uniqBy(parts, (p) => p.id).length !== parts.length) {
       throw new Error(`${origin}: section titles must differ`);
     }
@@ -893,14 +891,8 @@ const methods = defineCollection({
       examsProblem({ ...method, topic }, withIds(documents(exams))) ??
       methodProblem(method, theory);
     if (unfit) throw new Error(`${origin}: ${unfit}`);
-    await cache([method.name, method.when], (sources) =>
-      Promise.all(sources.map((s) => renderMarkdown(s, origin))).then(
-        () => true,
-      ),
-    );
-    await cache(method.content, (source) =>
-      renderMarkdown(source, origin, theoryMarkdown).then(() => true),
-    );
+    await renders(cache, [method.name, method.when], origin);
+    await renders(cache, [method.content], origin, checkTheory);
     return {
       ...method,
       plainName: headline(method.name),
