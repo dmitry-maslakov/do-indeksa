@@ -358,6 +358,34 @@ test("an old test link opens the test under its short code", async ({
   }
 });
 
+test("a test link without a code opens the test and saves no set", async ({
+  page,
+  auth,
+}) => {
+  const taskIds = ["kb-003", "log-001", "eks-002"];
+  const link = at(`/variants/set-${taskIds.join(".")}`);
+  const saved = async () => {
+    const { rows } = await auth.db.query(
+      "select id from sets where task_ids = $1",
+      [taskIds],
+    );
+    return rows.length;
+  };
+  expect(await saved()).toBe(0);
+  await page.goto(link);
+  await expect(page.getByRole("timer")).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(link);
+  expect(await saved()).toBe(0);
+  try {
+    await auth.db.query("insert into sets (task_ids) values ($1)", [taskIds]);
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+    await expect(page.getByRole("timer")).toBeVisible();
+  } finally {
+    await auth.db.query("delete from sets where task_ids = $1", [taskIds]);
+  }
+});
+
 test("a guest cannot compose a test without topics", async ({ page }) => {
   await page.goto(at("/variants"));
   const card = composer(page);

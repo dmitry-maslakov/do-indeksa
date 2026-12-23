@@ -5,7 +5,6 @@ import { answer, at, expect, finish, test } from "./fixtures";
 
 async function finishSet(page: Page) {
   await page.goto(at("/variants/set-eks-001"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await answer(page, "0");
   await finish(page);
 }
@@ -52,7 +51,7 @@ test("a guest reviews a finished test and finds it in history", {
   const review = new URL(page.url()).pathname;
   await page.getByRole("button", { name: "Podeli" }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(
-    /\/v\/[2-9A-HJKMNP-Z]{5}\?utm_source=share&utm_medium=variant$/,
+    /\/(v\/[2-9A-HJKMNP-Z]{5}|variants\/set-eks-001)\?utm_source=share&utm_medium=variant$/,
   );
   await page.getByText("Ovo je procena — kako bodujemo?").click();
   await expect(
@@ -142,7 +141,9 @@ test("a test starts again right after it is finished", async ({
   await finishSet(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
   await page.getByRole("button", { name: "Reši ponovo" }).click();
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+  await expect(page).toHaveURL(
+    /\/(v\/[2-9A-HJKMNP-Z]{5}|variants\/set-eks-001)$/,
+  );
   const field = page.locator("math-field").first();
   await expect(field).toBeVisible();
   expect(
@@ -163,7 +164,9 @@ test("a test taken again in the same tab is saved as a new draft", async ({
   await finishSet(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
   await page.getByRole("button", { name: "Reši ponovo" }).click();
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+  await expect(page).toHaveURL(
+    /\/(v\/[2-9A-HJKMNP-Z]{5}|variants\/set-eks-001)$/,
+  );
   await answer(page, "3");
   await expect.poll(drafts).toEqual([[["3"]]]);
   expect(await storedTest(auth.db, profileId)).toEqual([
@@ -177,7 +180,6 @@ test("an unfinished test continues from the server on another device", async ({
 }) => {
   const { profileId } = await auth.signIn();
   await page.goto(at("/variants/set-eks-001"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   const test = page.url();
   await answer(page, "7");
   await expect

@@ -28,7 +28,6 @@ test("a guest sees a finished test, today's practice and the mistakes", {
   await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
 
   await page.goto(at("/variants/set-eks-001"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await answer(page, "0");
   await finish(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
