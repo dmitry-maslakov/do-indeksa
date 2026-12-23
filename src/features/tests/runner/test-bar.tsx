@@ -45,7 +45,7 @@ export function TestBar({
 
   return (
     <div className="md:hidden">
-      <div className="-mx-2 flex h-14 items-center gap-2">
+      <div className="-mx-2 flex min-h-14 flex-wrap items-center gap-2 py-1">
         <Link
           href="/variants"
           aria-label={solve("back")}
@@ -75,7 +75,7 @@ export function TestBar({
             <Button
               variant="ghost"
               size="sm"
-              className="mr-2 h-8.5 rounded-full px-3"
+              className="mr-2 ml-auto h-8.5 rounded-full px-3"
             />
           }
         >

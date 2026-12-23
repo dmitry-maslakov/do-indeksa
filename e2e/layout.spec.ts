@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 import en from "../messages/en.json";
 import ru from "../messages/ru.json";
-import { at, expect, scrollToEnd, test } from "./fixtures";
+import sr from "../messages/sr-Latn.json";
+import { at, expect, overflow, scrollToEnd, test } from "./fixtures";
 
 test(
   "the main navigation follows the breakpoint",
@@ -144,15 +145,56 @@ for (const [path, { UserMenu }] of [
     fitsPhone(page, errors, path, UserMenu.signIn),
   );
 
-test("the answer bar and the interval field fit a phone with large text", {
-  tag: "@mobile",
-}, async ({ page }) => {
+async function openInLargeText(page: Page, path: string) {
   const session = await page.context().newCDPSession(page);
   await session.send("Page.enable");
   await session.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
   await page.setViewportSize({ width: 360, height: 740 });
-  await page.goto(at("/bank/eks-003"));
+  await page.goto(path);
   await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+}
+
+for (const [locale, { Bank, UserMenu, LocaleSwitcher }] of [
+  ["", sr],
+  ["/ru", ru],
+  ["/en", en],
+] as const)
+  test(`${locale || "/sr-Latn"} bank fits a phone with large text`, {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await openInLargeText(page, at(`${locale}/bank`));
+    const header = page.getByRole("banner");
+    for (const control of [
+      header.getByRole("link", { name: "do indeksa" }),
+      header.getByRole("button", { name: "FTN · P1" }),
+      header.getByRole("button", { name: LocaleSwitcher.label }),
+      header.getByRole("button", { name: UserMenu.signIn }),
+      page
+        .getByRole("navigation", { name: Bank.title })
+        .getByRole("link", { name: Bank.all }),
+    ])
+      await expect(control).toBeInViewport({ ratio: 1 });
+    expect(await overflow(page)).toBe(0);
+  });
+
+test("the test bar fits a phone with large text", { tag: "@mobile" }, async ({
+  page,
+}) => {
+  await openInLargeText(page, at("/variants/ftn-p1-2025"));
+  const main = page.getByRole("main");
+  for (const control of [
+    main.getByRole("link", { name: "Nazad" }).filter({ visible: true }),
+    main.getByRole("timer").filter({ visible: true }),
+    main.getByRole("button", { name: "Završi", exact: true }),
+  ])
+    await expect(control).toBeInViewport({ ratio: 1 });
+  expect(await overflow(page)).toBe(0);
+});
+
+test("the answer bar and the interval field fit a phone with large text", {
+  tag: "@mobile",
+}, async ({ page }) => {
+  await openInLargeText(page, at("/bank/eks-003"));
   const bar = page.locator("[data-phone-bar]").filter({ visible: true });
   for (const action of [
     bar.getByRole("button", { name: "Proveri" }),
