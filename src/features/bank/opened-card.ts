@@ -5,6 +5,15 @@ interface OpenedCard {
   top: number;
 }
 
+let returned: OpenedCard | undefined;
+
+if (typeof window !== "undefined") {
+  returned = history.state?.openedCard;
+  addEventListener("popstate", ({ state }) => {
+    returned = state?.openedCard;
+  });
+}
+
 export function rememberCard(link: HTMLAnchorElement) {
   const openedCard: OpenedCard = {
     href: link.pathname,
@@ -14,10 +23,11 @@ export function rememberCard(link: HTMLAnchorElement) {
 }
 
 function takeCard(list: HTMLElement) {
+  if (!returned) return;
+  const { href, top } = returned;
+  returned = undefined;
   const { openedCard, ...state } = history.state ?? {};
-  if (!openedCard) return;
-  history.replaceState(state, "");
-  const { href, top }: OpenedCard = openedCard;
+  if (openedCard) history.replaceState(state, "");
   const link = list.querySelector(`a[href="${href}"]`);
   return link && { link, top };
 }

@@ -546,6 +546,7 @@ for (const path of [
   "/bank/topic/logarithms",
   "/bank?q=jednacin",
   "/bank?level=easy",
+  "/bank?utm_source=instagram",
 ])
   test(`going back from a task to ${path} shows the opened card`, async ({
     page,
@@ -573,6 +574,7 @@ for (const path of [
     await expect(page.getByRole("button", { name: "Proveri" })).toBeVisible();
 
     await page.goBack();
+    await page.waitForTimeout(secondMs);
     await expect
       .poll(async () => Math.abs((await top()) - placed))
       .toBeLessThan(8);
