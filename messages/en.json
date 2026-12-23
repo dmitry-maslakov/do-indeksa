@@ -123,8 +123,6 @@
     "incomplete": "Fill in every part.",
     "answerPart": "Answer {number, number}",
     "yourAnswer": "Your answer",
-    "list": "List",
-    "solve": "Solve",
     "skip": "Skip",
     "status": "{status, select, solved {correct} wrong {wrong} revealed {answer viewed} skipped {skipped} other {not solved}}",
     "repeat": "review",
@@ -139,7 +137,6 @@
     "nextTask": "Next task",
     "placeholder": "Answer",
     "unchecked": "{parts} is not entered here — compare your work with the solution.",
-    "partsRight": "{right, number} of {total, number} correct",
     "further": "Move on",
     "hintTitle": "Hint {number, number} of {total, number}",
     "hintStep": "{next, number}/{total, number}",
@@ -176,10 +173,8 @@
     "addPoint": "another point",
     "addPiece": "interval",
     "addIsolated": "point",
-    "noSolution": "no solution",
     "noSolutionShort": "∅ no solution",
     "clearNoSolution": "Remove “no solution”",
-    "infinity": "infinity",
     "hintValues": "; or a comma and a space opens the next solution",
     "hintPoint": "; or a comma and a space moves to the next coordinate",
     "hintSequence": "; or a comma and a space moves to the next position",
@@ -283,7 +278,6 @@
     "toBank": "Solve in the bank"
   },
   "Home": {
-    "timeEmpty": "Finish your first test to see which tasks take the most time.",
     "startTest": "Pick a test",
     "suggestion": "Suggested for today: <b>{reason}</b>",
     "reason": {

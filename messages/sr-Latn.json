@@ -123,8 +123,6 @@
     "incomplete": "Popuni sve delove.",
     "answerPart": "Odgovor {number, number}",
     "yourAnswer": "Tvoj odgovor",
-    "list": "Lista",
-    "solve": "Reši",
     "skip": "Preskoči",
     "status": "{status, select, solved {tačno} wrong {netačno} revealed {pogledan odgovor} skipped {preskočen} other {nije rešen}}",
     "repeat": "ponavljanje",
@@ -139,7 +137,6 @@
     "nextTask": "Sledeći zadatak",
     "placeholder": "Odgovor",
     "unchecked": "{parts} se ovde ne unosi — uporedi svoj rad sa rešenjem.",
-    "partsRight": "{right, number} od {total, number} tačno",
     "further": "Dalje",
     "hintTitle": "Nagoveštaj {number, number} od {total, number}",
     "hintStep": "{next, number}/{total, number}",
@@ -176,10 +173,8 @@
     "addPoint": "još jedna tačka",
     "addPiece": "interval",
     "addIsolated": "tačka",
-    "noSolution": "nema rešenja",
     "noSolutionShort": "∅ nema rešenja",
     "clearNoSolution": "Obriši „nema rešenja“",
-    "infinity": "beskonačno",
     "hintValues": "; ili zarez i razmak otvara sledeće rešenje",
     "hintPoint": "; ili zarez i razmak prelazi na sledeću koordinatu",
     "hintSequence": "; ili zarez i razmak prelazi na sledeće mesto",
@@ -283,7 +278,6 @@
     "toBank": "Reši u banci"
   },
   "Home": {
-    "timeEmpty": "Kad rešiš prvi test, ovde se vidi na kojim zadacima trošiš najviše vremena.",
     "startTest": "Izaberi test",
     "suggestion": "Predlog za danas: <b>{reason}</b>",
     "reason": {
