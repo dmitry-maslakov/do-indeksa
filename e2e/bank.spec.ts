@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
-import { answer, at, expect, test } from "./fixtures";
+import { minuteMs, secondMs } from "@/lib/dates";
+import { answer, at, expect, scrollToEnd, test } from "./fixtures";
 
 const urlOf = (page: Page) => {
   const { pathname, searchParams } = new URL(page.url());
@@ -483,6 +484,22 @@ test("the bank feed loads more cards and keeps them after going back", async ({
     .poll(() => cards.filter({ visible: true }).count())
     .toBeGreaterThanOrEqual(loaded);
   expect(errors).toEqual([]);
+});
+
+test("a list that gets no answer can be loaded again", async ({ page }) => {
+  test.setTimeout(minuteMs);
+  await page.route("**/api/bank?*", () => {});
+  await open(page);
+  const { count, cards } = bank(page);
+  const total = Number((await count.textContent())?.replace(/\D/g, ""));
+  test.skip(total <= 3, "the bank fits on the first page");
+  await expect(cards).toHaveCount(3);
+  await scrollToEnd(page);
+  const retry = page.getByRole("button", { name: "Pokušaj ponovo" });
+  await expect(retry).toBeVisible({ timeout: 40 * secondMs });
+  await page.unrouteAll();
+  await retry.click();
+  await expect.poll(() => cards.count()).toBeGreaterThan(3);
 });
 
 for (const [place, sort] of [

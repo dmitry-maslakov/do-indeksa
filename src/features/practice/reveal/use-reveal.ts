@@ -1,4 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
+import { withTimeout } from "es-toolkit";
+import { requestLimitMs } from "@/lib/request-limit";
 
 async function fetchSolution(
   taskId: string,
@@ -15,6 +17,7 @@ async function fetchSolution(
 export const useReveal = (taskId: string) =>
   useQuery({
     queryKey: ["reveal", taskId],
-    queryFn: ({ signal }) => fetchSolution(taskId, signal),
+    queryFn: ({ signal }) =>
+      withTimeout(() => fetchSolution(taskId, signal), requestLimitMs),
     staleTime: Number.POSITIVE_INFINITY,
   });
