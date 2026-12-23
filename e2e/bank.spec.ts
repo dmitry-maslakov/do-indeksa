@@ -602,15 +602,15 @@ test("a card opened in a new tab does not move the list later", async ({
   expect(errors).toEqual([]);
 });
 
-for (const [place, sort] of [
-  ["first", "easy"],
-  ["last", "hard"],
+for (const [place, filter] of [
+  ["first", "q=%3D0"],
+  ["last", "level=easy"],
 ])
   test(`a task solved on the ${place} page of the unsolved list is gone after going back`, async ({
     page,
     errors,
   }) => {
-    await open(page, `/bank?status=new&sort=${sort}`);
+    await open(page, `/bank?status=new&${filter}`);
     const { count, links } = bank(page);
     const total = Number((await count.textContent())?.replace(/\D/g, ""));
     test.skip(total > 50, "the list is too long to load in full");

@@ -16,7 +16,6 @@ const none = {
   topic: null,
   source: null,
   level: null,
-  sort: null,
   status: null,
 };
 
@@ -24,7 +23,7 @@ describe("bankParsers", () => {
   it("reads every filter", () => {
     expect(
       load(
-        "?q=%20Jednačina%20&number=3&topic=logarithms&source=exam&level=easy&sort=hard&status=wrong",
+        "?q=%20Jednačina%20&number=3&topic=logarithms&source=exam&level=easy&status=wrong",
       ),
     ).toEqual({
       q: "Jednačina",
@@ -32,7 +31,6 @@ describe("bankParsers", () => {
       topic: "logarithms",
       source: "exam",
       level: "easy",
-      sort: "hard",
       status: "wrong",
     });
   });
@@ -43,13 +41,15 @@ describe("bankParsers", () => {
 
   it("drops empty and unknown values", () => {
     expect(
-      load(
-        "?q=%20&number=-1&topic=&source=book&level=bogus&sort=up&status=favorite",
-      ),
+      load("?q=%20&number=-1&topic=&source=book&level=bogus&status=favorite"),
     ).toEqual(none);
     expect(load("?number=0")).toEqual(none);
     expect(load("?number=1.5")).toEqual(none);
     expect(load(`?q=${"a".repeat(101)}`)).toEqual(none);
+  });
+
+  it("ignores the sort of an old address", () => {
+    expect(load("?sort=hard")).toEqual(none);
   });
 
   it("takes the first of repeated keys", () => {
@@ -69,9 +69,8 @@ describe("bankHref", () => {
         topic: "logarithms",
         number: 3,
         source: "exam" as const,
-        sort: "hard" as const,
       },
-      "/bank/topic/logarithms?number=3&source=exam&sort=hard",
+      "/bank/topic/logarithms?number=3&source=exam",
     ],
     [{ topic: "", status: "wrong" as const }, "/bank?status=wrong"],
   ])("links %o to %s", (filters, href) => {
