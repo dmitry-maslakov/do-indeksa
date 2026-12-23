@@ -10,6 +10,7 @@ import type { Program } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
+import { PairFigures, PairHeads } from "./pair-columns";
 
 const head =
   "pb-2 text-right align-bottom font-medium text-muted-foreground text-xs";
@@ -78,23 +79,18 @@ export async function NowTable({
             >
               {t("nowHead", { year })}
             </th>
-            <th scope="col" className={head}>
-              {t("budget")}
-            </th>
-            <th scope="col" className={head}>
-              {t("self")}
-            </th>
+            <PairHeads className={head} />
           </tr>
         </thead>
         <tbody>
           <tr>
             <RowHead title={t("places")} />
-            <td className={figure}>
-              <Figure value={row?.budget} kind="count" short={short} />
-            </td>
-            <td className={figure}>
-              <Figure value={row?.self} kind="count" short={short} />
-            </td>
+            <PairFigures
+              pair={row}
+              kind="count"
+              short={short}
+              className={figure}
+            />
           </tr>
           <tr>
             <RowHead title={t("tuition")} note={t("tuitionUnit")} />
@@ -111,22 +107,12 @@ export async function NowTable({
                 title={t("cutoffs")}
                 note={t("cutoffsYear", { year: resultsYear })}
               />
-              <td className={figure}>
-                <Figure
-                  value={cutoff.budget}
-                  kind="score"
-                  short={short}
-                  missing={cutoff.missing}
-                />
-              </td>
-              <td className={figure}>
-                <Figure
-                  value={cutoff.self}
-                  kind="score"
-                  short={short}
-                  missing={cutoff.missing}
-                />
-              </td>
+              <PairFigures
+                pair={cutoff}
+                kind="score"
+                short={short}
+                className={figure}
+              />
             </tr>
           )}
         </tbody>

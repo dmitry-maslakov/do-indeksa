@@ -37,7 +37,7 @@ export async function getBound() {
 export const figureNote =
   "block whitespace-nowrap text-subtle text-xs leading-3.5";
 
-interface PairCellProps {
+export interface PairCellProps {
   pair?: {
     budget?: number | null;
     self?: number | null;

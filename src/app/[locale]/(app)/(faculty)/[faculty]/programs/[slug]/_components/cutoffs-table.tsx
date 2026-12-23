@@ -5,12 +5,12 @@ import {
   maxPoints,
   type ResultYear,
 } from "@/features/admission/admissions";
-import { Figure } from "@/features/admission/figure";
 import type { Program } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
 import { CutoffNotes } from "./cutoff-notes";
+import { PairFigures, PairHeads } from "./pair-columns";
 
 const head =
   "border-b pb-2 text-right align-bottom font-medium text-muted-foreground text-xs";
@@ -59,12 +59,7 @@ export async function CutoffsTable({
             <th scope="col" className={cn(head, "text-left")}>
               {t("colYear")}
             </th>
-            <th scope="col" className={head}>
-              {t("budget")}
-            </th>
-            <th scope="col" className={head}>
-              {t("self")}
-            </th>
+            <PairHeads className={head} />
           </tr>
         </thead>
         <tbody>
@@ -76,22 +71,12 @@ export async function CutoffsTable({
               >
                 {t("schoolYear", { year: facts.schoolYear(year) })}
               </th>
-              <td className={cell}>
-                <Figure
-                  value={cutoff.budget}
-                  kind="score"
-                  short={short}
-                  missing={cutoff.missing}
-                />
-              </td>
-              <td className={cell}>
-                <Figure
-                  value={cutoff.self}
-                  kind="score"
-                  short={short}
-                  missing={cutoff.missing}
-                />
-              </td>
+              <PairFigures
+                pair={cutoff}
+                kind="score"
+                short={short}
+                className={cell}
+              />
             </tr>
           ))}
         </tbody>
