@@ -23,7 +23,10 @@ export async function generateMetadata({
   const { code, ...exam } = await params;
   const examId = examAt(exam);
   const set = await load(examId, code);
-  return set ? variantMetadata(examId, set.variant) : {};
+  return {
+    ...(set && (await variantMetadata(examId, set.variant))),
+    robots: { index: false },
+  };
 }
 
 export default async function SetPage({

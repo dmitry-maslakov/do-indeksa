@@ -46,12 +46,15 @@ it("disallows personal pages of every exam and locale", async () => {
   for (const path of [
     "/ftn/p1/stats",
     "/ru/ftn/p1/review/abc",
-    "/en/ftn/p1/v/ABC",
     "/ftn/p1/variants/set-eks-001",
   ])
     expect(
       rules.some((r) => r.test(path)),
       path,
     ).toBe(true);
-  expect(rules.some((r) => r.test("/ftn/p1/variants/ftn-p1-2025"))).toBe(false);
+  for (const path of ["/ftn/p1/variants/ftn-p1-2025", "/ftn/p1/v/K7QM2"])
+    expect(
+      rules.some((r) => r.test(path)),
+      path,
+    ).toBe(false);
 });
