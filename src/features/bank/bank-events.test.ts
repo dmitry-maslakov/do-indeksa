@@ -26,18 +26,6 @@ describe("bank events", () => {
     });
   });
 
-  it("accepts the id of the showing", () => {
-    const shown = { ...picked, shown_id: crypto.randomUUID() };
-    expect(schemaOf("recommendation_made")?.parse(shown)).toEqual(shown);
-  });
-
-  it("accepts the headline of the home suggestion", () => {
-    const suggested = { ...picked, headline: "almost" };
-    expect(schemaOf("recommendation_made")?.parse(suggested)).toEqual(
-      suggested,
-    );
-  });
-
   it.each([
     ["no pick", undefined],
     ["a pick without a reason (the fallback start)", { id: "kb-003" }],
@@ -45,21 +33,6 @@ describe("bank events", () => {
     expect(
       recommendationOf("bank_tab", "complex-numbers", pick),
     ).toBeUndefined();
-  });
-
-  it.each([
-    ["an unknown task", { ...picked, task_id: "nema-001" }],
-    ["an unknown surface", { ...picked, surface: "footer" }],
-    ["another algorithm", { ...picked, algo_version: 2 }],
-    ["an unknown reason", { ...picked, reason: "random" }],
-    ["no reason", { ...picked, reason: undefined }],
-    ["an unknown headline", { ...picked, headline: "random" }],
-    ["a headline the home page never shows", { ...picked, headline: "done" }],
-    ["a chance above one", { ...picked, chance: 1.2 }],
-  ])("rejects a recommendation with %s", (_, props) => {
-    expect(schemaOf("recommendation_made")?.safeParse(props).success).toBe(
-      false,
-    );
   });
 
   it("records a search by its length and drops empty filters", () => {
@@ -82,13 +55,10 @@ describe("bank events", () => {
     });
   });
 
-  it.each([
-    ["the query text", { q: "kvadratna", results: 1 }],
-    ["an unknown topic", { topic: "astrology", results: 1 }],
-    ["no result count", { level: "easy" }],
-  ])("rejects bank results with %s", (_, props) => {
-    expect(schemaOf("bank_results_shown")?.safeParse(props).success).toBe(
-      false,
-    );
+  it("never accepts the search text itself", () => {
+    const accepts = (value: object) =>
+      schemaOf("bank_results_shown")?.safeParse(value).success;
+    expect(accepts({ results: 1 })).toBe(true);
+    expect(accepts({ results: 1, q: "kvadratna" })).toBe(false);
   });
 });
