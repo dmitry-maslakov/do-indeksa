@@ -40,6 +40,7 @@
     "unexpected": "Something didn't work. Please try again.",
     "offline": "No internet connection. Check it and try again.",
     "updated": "The site was updated. Reload the page.",
+    "incomplete": "Something did not load. Reload the page or update the browser.",
     "reload": "Reload"
   },
   "Nav": {

@@ -40,6 +40,7 @@
     "unexpected": "Nešto nije uspelo. Pokušaj ponovo.",
     "offline": "Nema internet veze. Proveri vezu i pokušaj ponovo.",
     "updated": "Sajt je ažuriran. Osveži stranicu.",
+    "incomplete": "Nešto se nije učitalo. Osveži stranicu ili ažuriraj pregledač.",
     "reload": "Osveži"
   },
   "Nav": {
