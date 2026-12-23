@@ -1,4 +1,4 @@
-import type { Page, Request } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import type { TestDraft } from "../src/db/test-draft";
 import {
@@ -11,6 +11,12 @@ import {
   scrollToEnd,
   test,
 } from "./fixtures";
+
+async function boxOf(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("the element has no box");
+  return { top: box.y, bottom: box.y + box.height };
+}
 
 test("the test rail tracks answers and hides the time", async ({ page }) => {
   await page.goto(at("/variants/ftn-p1-2025"));
@@ -484,3 +490,32 @@ test("the finish dialog is closed when the student returns to the test", async (
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
   await expect(button).toBeVisible();
 });
+
+for (const [width, height] of [
+  [667, 375],
+  [320, 256],
+] as const)
+  test(`the finish dialog fits a ${width}x${height} screen`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(at("/variants/ftn-p1-2025"));
+    await page
+      .getByRole("button", { name: /^Završi( test)?$/ })
+      .filter({ visible: true })
+      .press("Enter");
+    const dialog = page.getByRole("alertdialog");
+    await expect
+      .poll(async () => (await boxOf(dialog)).bottom)
+      .toBeLessThanOrEqual(height);
+    expect((await boxOf(dialog)).top).toBeGreaterThanOrEqual(0);
+    for (const part of [
+      dialog.getByRole("heading"),
+      dialog.getByText("Odgovoreno"),
+      dialog.getByRole("button", { name: "Nastavi" }),
+      dialog.getByRole("button", { name: "Završi test" }),
+    ]) {
+      await part.scrollIntoViewIfNeeded();
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+  });
