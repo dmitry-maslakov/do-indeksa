@@ -6,7 +6,7 @@ import { MathHtml } from "@/components/math-html";
 export type OptionLook = "idle" | "on" | "right" | "wrong" | "missed" | "shown";
 
 export const optionRow = cva(
-  "flex w-full items-center text-left ring-inset outline-none transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2",
+  "flex w-full items-center overflow-x-auto overflow-y-hidden text-left ring-inset outline-none transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2",
   {
     variants: {
       size: {
@@ -63,11 +63,11 @@ export function OptionBody({
   return (
     <>
       <span className={optionKey({ size, many, look })}>{letter}</span>
-      <MathHtml as="span" html={html} className="min-w-0 flex-1 [&_p]:inline" />
+      <MathHtml as="span" html={html} className="flex-1 [&_p]:inline" />
       {end}
     </>
   );
 }
 
 export const optionList = (short: boolean) =>
-  cn("grid gap-2", short && "md:grid-cols-2 md:gap-x-3");
+  cn("grid grid-cols-1 gap-2", short && "md:grid-cols-2 md:gap-x-3");
