@@ -5,11 +5,16 @@ import { z } from "zod";
 import { analyticsOptedIn, analyticsOptedOut } from "@/lib/site-events";
 import { baseClient } from "@/server/action-client";
 import { setAnalyticsConsent, track } from "@/server/analytics";
+import { getSession } from "@/server/auth";
+import { forgetGuest, guestToken } from "@/server/profile";
 import { profileMerged } from "./account-events";
-import { adoptGuestProfile } from "./adopt";
+import { mergeGuest } from "./adopt";
 
 export const adoptGuest = baseClient.action(async () => {
-  const adopted = await adoptGuestProfile();
+  const [session, token] = await Promise.all([getSession(), guestToken()]);
+  if (!session || !token) return false;
+  const adopted = await mergeGuest(session.user.id, token);
+  await forgetGuest();
   refresh();
   if (!adopted) return false;
   const { outcome, from, to, guestProgress, ownProgress, guestAgeDays } =
