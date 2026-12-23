@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { secondMs } from "@/lib/dates";
 import { answer, at, expect, finish, test } from "./fixtures";
 
 test.skip(
@@ -52,6 +53,36 @@ test("a picked option stands out in forced colours", async ({ page }) => {
     option(page, "radio", name).getByText(name, { exact: true });
   await expect(letter("B")).toHaveCSS("outline-style", "solid");
   await expect(letter("A")).toHaveCSS("outline-style", "none");
+});
+
+test("Enter checks the next option while the page still refreshes", async ({
+  page,
+}) => {
+  await page.addInitScript((delay) => {
+    const { fetch } = window;
+    window.fetch = async (input, init) => {
+      const response = await fetch(input, init);
+      if (!new Headers(init?.headers).has("next-action")) return response;
+      const decoder = new TextDecoder();
+      const body = response.body?.pipeThrough(
+        new TransformStream<Uint8Array, Uint8Array>({
+          transform: async (chunk, controller) => {
+            controller.enqueue(chunk);
+            if (decoder.decode(chunk).includes('"outcomes"'))
+              await new Promise((resolve) => setTimeout(resolve, delay));
+          },
+        }),
+      );
+      return new Response(body, response);
+    };
+  }, 2 * secondMs);
+  await page.goto(at("/bank/log-002"));
+  await option(page, "radio", "B").click();
+  await check(page);
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+  await page.keyboard.press("a");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 });
 
 test("several options are marked and the marks are counted", async ({
