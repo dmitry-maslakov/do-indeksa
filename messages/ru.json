@@ -123,8 +123,6 @@
     "incomplete": "Заполни все пункты.",
     "answerPart": "Ответ {number, number}",
     "yourAnswer": "Твой ответ",
-    "list": "Список",
-    "solve": "Решать",
     "skip": "Пропустить",
     "status": "{status, select, solved {верно} wrong {неверно} revealed {ответ показан} skipped {пропущена} other {не решена}}",
     "repeat": "повторение",
@@ -139,7 +137,6 @@
     "nextTask": "Следующая задача",
     "placeholder": "Ответ",
     "unchecked": "{parts} здесь не вводится — сверь своё решение с разбором.",
-    "partsRight": "{right, number} из {total, number} верно",
     "further": "Дальше",
     "hintTitle": "Подсказка {number, number} из {total, number}",
     "hintStep": "{next, number}/{total, number}",
@@ -176,10 +173,8 @@
     "addPoint": "ещё точка",
     "addPiece": "промежуток",
     "addIsolated": "точка",
-    "noSolution": "нет решений",
     "noSolutionShort": "∅ нет решений",
     "clearNoSolution": "Убрать «нет решений»",
-    "infinity": "бесконечность",
     "hintValues": "; или запятая и пробел открывает следующее решение",
     "hintPoint": "; или запятая и пробел переходит к следующей координате",
     "hintSequence": "; или запятая с пробелом переходят на следующее место",
@@ -283,7 +278,6 @@
     "toBank": "Решить в банке"
   },
   "Home": {
-    "timeEmpty": "Реши первый вариант, и здесь появится, на каких задачах уходит больше всего времени.",
     "startTest": "Выбрать вариант",
     "suggestion": "Предложение на сегодня: <b>{reason}</b>",
     "reason": {
