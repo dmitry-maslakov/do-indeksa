@@ -22,10 +22,10 @@ import { GoogleSignInButton } from "./sign-in-button";
 
 export function UserMenu({ inExam }: { inExam: boolean }) {
   const t = useTranslations("UserMenu");
-  const { data, isPending } = authClient.useSession();
+  const { data, error, isPending } = authClient.useSession();
   const [open, setOpen] = useOpen();
 
-  if (isPending)
+  if (isPending || (error && !data))
     return (
       <Skeleton className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 font-semibold text-sm *:invisible xs:px-3 sm:px-4 [&_svg]:size-4">
         <GoogleLogo />

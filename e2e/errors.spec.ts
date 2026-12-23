@@ -522,6 +522,45 @@ test("the bank stays open while the student's data cannot be read", async ({
   await expect(page.locator("article")).toHaveCount(1);
 });
 
+test("a similar task opens while the student's data cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", false, 10);
+  await breakReads(auth.db, profileId);
+  await page.goto(at("/bank/similar/eks-001"));
+  await expect(page).toHaveURL(/\/bank\/[\w-]+$/);
+  expect(page.url()).not.toMatch(/eks-001$/);
+  await expect(page.locator("article .katex").first()).toBeVisible();
+  await expect(
+    page
+      .locator("article")
+      .getByText("Eksponencijalne jednačine i nejednačine", { exact: true }),
+  ).toBeVisible();
+});
+
+test("the header offers no sign-in while the session cannot be read", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const session = "**/api/auth/get-session*";
+  const header = page.getByRole("banner");
+  await auth.signIn();
+  await page.route(session, (route) => route.fulfill({ status: 500 }));
+  await page.goto(at("/"), { waitUntil: "networkidle" });
+  await expect(header.locator("[data-slot=skeleton]")).toBeVisible();
+  await expect(header.getByRole("button", { name: "Prijavi se" })).toHaveCount(
+    0,
+  );
+
+  await page.unroute(session);
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(header.getByRole("button", { name: "Nalog" })).toBeVisible();
+});
+
 test("the statistics load again after an error", async ({ page, auth }) => {
   const { profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "eks-001", true, 1);
