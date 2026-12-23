@@ -1,4 +1,4 @@
-import { answer, at, expect, finish, test } from "./fixtures";
+import { answer, at, expect, finish, hydrated, test } from "./fixtures";
 
 const offline = "Nema internet veze.";
 
@@ -15,6 +15,28 @@ test("checking an answer offline says why it failed", async ({
   await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
   await expect(page.getByText(offline)).toBeHidden();
+});
+
+test("a report that was not sent keeps its text", async ({ page, context }) => {
+  await page.goto(at("/bank/eks-001"));
+  await hydrated(page);
+  await page.getByText("Prijavi grešku u zadatku").click();
+  const kind = page.getByLabel("Šta nije u redu");
+  const message = page.getByLabel("Opiši ukratko");
+  const send = page.getByRole("button", { name: "Pošalji" });
+  await kind.selectOption({ label: "Pogrešan rezultat" });
+  await message.fill("Rezultat je 3.");
+  await context.setOffline(true);
+  await send.click();
+  await expect(page.getByText(offline)).toBeVisible();
+  await expect(send).toBeEnabled();
+  await expect(kind).toHaveValue("answer");
+  await expect(message).toHaveValue("Rezultat je 3.");
+  await context.setOffline(false);
+  const sent = page.waitForRequest((request) => request.method() === "POST");
+  await send.click();
+  expect((await sent).postData()).toContain("Rezultat je 3.");
+  await expect(page.getByText("Hvala! Pogledaćemo zadatak.")).toBeVisible();
 });
 
 test("the hints and the solution open offline", async ({ page, context }) => {
