@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { algoVersion } from "@/features/bank/queue/recommendation";
 import {
   answer,
@@ -12,6 +13,19 @@ import {
 } from "./fixtures";
 
 needsRecorder();
+
+const reading = (page: Page, selector: string) =>
+  page.waitForFunction((selector) => {
+    const node = document.querySelector(selector);
+    return (
+      node &&
+      Object.keys(node).some(
+        (key) =>
+          key.startsWith("__reactFiber") &&
+          Reflect.get(node, key).ref?.current === node,
+      )
+    );
+  }, selector);
 
 test("home records the suggestion and the picks a visitor sees", async ({
   page,
@@ -222,7 +236,7 @@ test("an empty bank search is recorded by its length", async ({ page }) => {
 
 test("theory records how far a page was read", async ({ page }) => {
   await page.goto(at("/theory/exponential-equations"));
-  await hydrated(page);
+  await reading(page, "main article");
   const rail = page.getByRole("complementary", { name: "Teorija" });
   const last = rail.locator('a[href*="#"]').last();
   const section = (await last.getAttribute("href"))?.split("#").at(-1);
@@ -281,7 +295,7 @@ test("theory records how far a page was read", async ({ page }) => {
 
 test("a solutions page records how far it was read", async ({ page }) => {
   await page.goto(at("/variants/ftn-p1-2025/solutions"));
-  await hydrated(page);
+  await reading(page, "main ol:has(> #task-1)");
   await page
     .getByRole("complementary", { name: "Zadaci" })
     .getByRole("link", { name: /^10 / })
@@ -316,7 +330,7 @@ test("a solutions page counts the time on the task in the middle of the screen",
 }) => {
   await page.clock.install();
   await page.goto(at("/variants/ftn-p1-2025/solutions"));
-  await hydrated(page);
+  await reading(page, "main ol:has(> #task-1)");
   await page
     .locator("#task-3")
     .evaluate((task) =>
@@ -342,7 +356,7 @@ test("a solutions page counts the time on the task in the middle of the screen",
 test("an idle theory page is not counted as reading", async ({ page }) => {
   await page.clock.install();
   await page.goto(at("/theory/exponential-equations"));
-  await hydrated(page);
+  await reading(page, "main article");
   await page.clock.fastForward("05:00");
   await flush(page);
 
