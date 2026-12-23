@@ -8,6 +8,8 @@ import {
   expect,
   guestProfileId,
   guestToken,
+  holdActions,
+  hydrated,
   seedAttempt,
   test,
 } from "./fixtures";
@@ -186,6 +188,37 @@ test("signing in to an account with history merges both", async ({
   expect(await hasGuestCookie(page)).toBe(false);
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
+});
+
+test("the page reacts while the guest progress is merged", async ({
+  page,
+  auth,
+}) => {
+  await solveAsGuest(page);
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "fun-002", true);
+  const release = await holdActions(page);
+  const merging = page.waitForRequest(isAction);
+  await page.goto(at("/bank"));
+  await merging;
+  await hydrated(page);
+  let loads = 0;
+  page.on("load", () => {
+    loads += 1;
+  });
+  await page
+    .getByRole("combobox", { name: "Moj status" })
+    .selectOption("solved");
+  await expect(page).toHaveURL(/status=solved/);
+  await expect(solvedTask(page, "fun-002").first()).toBeVisible();
+  await expect(solvedTask(page, "eks-001")).toHaveCount(0);
+
+  release();
+  await expect(
+    page.getByText("Napredak sa ovog uređaja je spojen sa nalogom."),
+  ).toBeVisible();
+  await expect(solvedTask(page, "eks-001").first()).toBeVisible();
+  expect(loads).toBe(0);
 });
 
 test("a failed merge runs again on the next page load", async ({
