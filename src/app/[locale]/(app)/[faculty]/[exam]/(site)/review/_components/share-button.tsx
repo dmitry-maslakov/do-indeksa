@@ -1,13 +1,17 @@
 "use client";
 
+import { attemptAsync } from "es-toolkit";
 import { CheckIcon, Share2Icon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { examHref, getPathname, useExamPath } from "@/i18n/navigation";
 import { queueEvent, shareSource } from "@/lib/analytics-browser";
 import { secondMs } from "@/lib/dates";
+import { useErrorText } from "@/lib/use-error-text";
 
+const harmless = ["AbortError", "InvalidStateError"];
 const shareTags = { utm_source: shareSource, utm_medium: "variant" };
 
 interface ShareButtonProps {
@@ -27,6 +31,7 @@ export function ShareButton({
   const locale = useLocale();
   const exam = useExamPath();
   const [copied, setCopied] = useState(false);
+  const errorText = useErrorText();
 
   async function share() {
     const data = {
@@ -40,19 +45,16 @@ export function ShareButton({
     };
     const native =
       matchMedia("(pointer: coarse)").matches && navigator.canShare?.(data);
-    const sent = native
-      ? navigator.share(data)
-      : navigator.clipboard.writeText(data.url);
-    const ok = await sent.then(
-      () => true,
-      () => false,
+    const [error] = await attemptAsync<void, Error>(async () =>
+      native ? navigator.share(data) : navigator.clipboard.writeText(data.url),
     );
     queueEvent("result_shared", {
       variant_id: variantId,
       method: native ? "native" : "clipboard",
-      ok,
+      ok: !error,
     });
-    if (native || !ok) return;
+    if (error && !harmless.includes(error.name)) toast.error(errorText());
+    if (native || error) return;
     setCopied(true);
     setTimeout(() => setCopied(false), 2 * secondMs);
   }

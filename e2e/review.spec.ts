@@ -62,6 +62,26 @@ test("a guest reviews a finished test and finds it in history", {
   await expect(page.locator(`main a[href$="${review}"]`)).toBeVisible();
 });
 
+test("a result link that was not copied shows an error", async ({ page }) => {
+  await finishSet(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  const share = page.getByRole("button", { name: "Podeli" });
+  const failed = page.getByText("Nešto nije uspelo.");
+  const breakClipboard = (name: string) =>
+    page.evaluate((name) => {
+      navigator.clipboard.writeText = async () => {
+        throw new DOMException("denied", name);
+      };
+    }, name);
+  await breakClipboard("AbortError");
+  await share.click();
+  await expect(failed).toHaveCount(0);
+  await breakClipboard("NotAllowedError");
+  await share.click();
+  await expect(failed).toBeVisible();
+  await expect(share).toBeVisible();
+});
+
 test("finishing a test right after an answer sends no late draft save", async ({
   page,
   errors,
