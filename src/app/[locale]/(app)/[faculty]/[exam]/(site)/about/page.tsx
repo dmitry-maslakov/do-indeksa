@@ -11,7 +11,7 @@ import {
   examRecord,
   examTests,
 } from "@/features/catalog/exams";
-import { facultyOf } from "@/features/catalog/faculties";
+import { facultyNames, facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -34,12 +34,12 @@ export async function generateMetadata({
     getTranslations("ExamAbout"),
     getLocale(),
   ]);
-  const faculty = facultyOf(exam.faculty);
+  const { faculty: short, inCity } = facultyNames(exam.faculty, locale);
   const [test] = examTests(exam.id);
   return {
     title: {
       absolute: t("metaTitle", {
-        short: faculty.short,
+        short,
         exam: examCode(exam),
         subject: test?.subject ?? "",
         papers: years ? "yes" : "no",
@@ -47,9 +47,8 @@ export async function generateMetadata({
     },
     description: t("metaDescription", {
       exam: examCode(exam),
-      short: faculty.short,
-      city:
-        locale === routing.defaultLocale ? faculty.cityLocative : faculty.city,
+      short,
+      city: inCity,
       tasks: exam.positions.length,
       hours: examHours(exam),
       points: String(exam.points),
