@@ -25,6 +25,7 @@ import {
   sentOf,
 } from "./boxes";
 import { type Choice, gradeChoice } from "./choice";
+import { equal, sameList, sameNumbers, sameTuple } from "./equality";
 import { isTooLarge } from "./formula-size";
 import { isYesNo, type Kind, kindOf } from "./kinds";
 import { fromTextbook, plainAnswer } from "./notation";
@@ -71,54 +72,6 @@ const items = (expr: BoxedExpression) =>
     ? [...expr.ops]
     : [expr];
 
-const samplePoints = [0.37, 1.29, 2.53, 0.81];
-const rounding = 0.02;
-
-const pointAt = (names: string[], shift: number) =>
-  Object.fromEntries(
-    names.map((name, i) => [name, shift + (samplePoints[i] ?? 0)]),
-  );
-
-const hasUnknowns = (expr: BoxedExpression) => expr.unknowns.length > 0;
-
-const oneSide = (expr: BoxedExpression) =>
-  isFunction(expr) && expr.operator === "Equal"
-    ? expr.op1.sub(expr.op2)
-    : undefined;
-
-function ratioAt(a: BoxedExpression, b: BoxedExpression) {
-  const names = [...new Set([...a.unknowns, ...b.unknowns])];
-  for (const shift of samplePoints) {
-    const point = pointAt(names, shift);
-    const ratio = a.subs(point).N().re / b.subs(point).N().re;
-    if (Number.isFinite(ratio) && ratio !== 0) return ratio;
-  }
-}
-
-function proportional(a: BoxedExpression, b: BoxedExpression) {
-  const ratio = ratioAt(a, b);
-  return ratio !== undefined && a.isIdenticallyEqual(b.mul(ratio)) === true;
-}
-
-const largeModulus = 1e15;
-const tolerance = 1e-9;
-
-function sameLarge(a: BoxedExpression, b: BoxedExpression) {
-  if (a.isRational && b.isRational) return false;
-  const value = a.N();
-  if (Math.hypot(value.re, value.im) < largeModulus) return false;
-  const { re, im } = a.div(b).N();
-  return Math.abs(re - 1) <= tolerance && Math.abs(im) <= tolerance;
-}
-
-function equal(a: BoxedExpression, b: BoxedExpression) {
-  if (a.isEqual(b) === true) return true;
-  if (!hasUnknowns(a) && !hasUnknowns(b)) return sameLarge(a, b);
-  const [sideA, sideB] = [oneSide(a), oneSide(b)];
-  if (sideA && sideB) return proportional(sideA, sideB);
-  return a.isIdenticallyEqual(b) === true;
-}
-
 function sameItems(expected: BoxedExpression[], given: BoxedExpression[]) {
   const left = [...given];
   for (const e of expected) {
@@ -135,35 +88,12 @@ const readings = (latex: string) =>
 function matches(input: string, expected: string, target: BoxedExpression) {
   const given = parseMath(input);
   if (!given.isValid) return false;
-  if (isOrdered(expected)) return equal(given, target);
+  if (isOrdered(expected)) return equal(target, given);
   const candidates =
     expected.includes("\\circ") && !input.includes("\\circ")
       ? [given, parseMath(`${input}^\\circ`)]
       : [given];
   return candidates.some((c) => sameItems(items(target), items(c)));
-}
-
-function numbersOf(
-  expr: BoxedExpression,
-  point: Record<string, number>,
-): number[] {
-  const { re, im } = expr.subs(point).N();
-  if (!Number.isNaN(re)) return [re, im];
-  return isFunction(expr)
-    ? expr.ops.flatMap((op) => numbersOf(op, point))
-    : [re];
-}
-
-const near = (a: number, b: number) =>
-  a === b || Math.abs(a - b) <= rounding * Math.max(Math.abs(a), Math.abs(b));
-
-function sameNumbers(given: BoxedExpression[], expected: BoxedExpression[]) {
-  const names = [given, expected].flat().flatMap((expr) => expr.unknowns);
-  const point = pointAt([...new Set(names)], 0);
-  const [a = [], b = []] = [given, expected].map((side) =>
-    side.flatMap((expr) => numbersOf(expr, point)).sort((x, y) => x - y),
-  );
-  return a.length === b.length && a.every((x, i) => near(x, b[i] ?? NaN));
 }
 
 function reasonOf(box: string): Reason {
@@ -192,13 +122,6 @@ function gradeSingle(input: string, expected: string): Graded {
 const sameSet = <T>(a: T[], b: T[], same: (x: T, y: T) => boolean) =>
   a.every((x) => b.some((y) => same(x, y))) &&
   b.every((y) => a.some((x) => same(x, y)));
-
-const sameList = <T>(a: T[], b: T[], same: (x: T, y: T) => boolean) =>
-  a.length === b.length &&
-  a.every((x, i) => b[i] !== undefined && same(x, b[i]));
-
-const sameTuple = (a: BoxedExpression[], b: BoxedExpression[]) =>
-  sameList(a, b, equal);
 
 const parsed = (boxes: string[]) => boxes.filter(isFilled).map(parseMath);
 

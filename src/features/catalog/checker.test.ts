@@ -63,6 +63,16 @@ describe("an answer with a variable", () => {
     ["\\frac{\\sqrt{6}-\\sqrt{2}}{2}r", "r\\sqrt{2-\\sqrt{3}}"],
     ["(x-2)^2+(y-5)^2=4", "x^2+y^2-4x-10y+25=0"],
     ["2x^2+2y^2-8x-20y+50=0", "(x-2)^2+(y-5)^2=4"],
+    ["2x^2+2y^2=8", "x^2+y^2=4"],
+    ["2\\sin x\\cos x", "\\sin 2x"],
+    ["\\arctan\\frac{x}{\\sqrt{1-x^2}}", "\\arcsin x"],
+    ["\\binom{n+k-1}{n}", "\\binom{n+k-1}{k-1}"],
+    ["\\cos(n\\pi)", "(-1)^n"],
+    ["\\cos(n\\pi)+1", "(-1)^n+1"],
+    ["\\frac{\\ln b}{\\ln a}", "\\log_a b"],
+    ["\\sqrt a\\sqrt b", "\\sqrt{ab}"],
+    ["\\sqrt{x-3}\\sqrt{x+3}", "\\sqrt{x^2-9}"],
+    ["(a,a+a)", "(a,2a)"],
   ])("accepts %s for %s in another form", (input, expected) => {
     expect(isEquivalent(input, expected)).toBe(true);
   });
@@ -75,6 +85,17 @@ describe("an answer with a variable", () => {
     ["(x-2)^2+(y-5)^2=9", "(x-2)^2+(y-5)^2=4"],
     ["(x+2)^2+(y-5)^2=4", "x^2+y^2-4x-10y+25=0"],
     ["x+C", "x+5+C"],
+    ["\\frac{1}{3}\\arcsin(6x)", "\\frac{1}{3}\\arcsin\\frac{3x}{2}"],
+    [
+      "\\frac{a+2b}{3}-\\frac{4(b-a)}{3}(-\\frac12)^n",
+      "\\frac{a+2b}{3}+\\frac{4(b-a)}{3}(-\\frac{1}{2})^n",
+    ],
+    ["(-4)^k", "(-4)^n"],
+    ["n", "\\binom{n}{k}"],
+    ["x^2+y^2=5", "x^2+y^2=4"],
+    ["\\ln x", "\\ln|x|"],
+    ["x-3", "|x-3|"],
+    ["(a,a)", "(a,2a)"],
   ])("rejects %s for %s", (input, expected) => {
     expect(isEquivalent(input, expected)).toBe(false);
   });
