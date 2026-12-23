@@ -1,3 +1,4 @@
+import { noop } from "es-toolkit";
 import type { MathfieldElement } from "mathlive";
 import { type RefObject, useEffect, useEffectEvent } from "react";
 import { trimComma } from "@/features/catalog/boxes";
@@ -56,17 +57,22 @@ function submitForm(el: HTMLElement) {
   if (form && button && !button.disabled) form.requestSubmit(button);
 }
 
-function loadMathlive() {
-  setup ??= import("mathlive").then(({ MathfieldElement }) => {
-    MathfieldElement.fontsDirectory = "/mathlive-fonts";
-    MathfieldElement.soundsDirectory = null;
-    MathfieldElement.decimalSeparator = ",";
-    for (const event of ["virtual-keyboard-toggle", "geometrychange"])
-      window.mathVirtualKeyboard.addEventListener(event, () => {
-        publishKeyboardHeight();
-        requestAnimationFrame(revealAboveKeyboard);
-      });
-  });
+export function loadMathlive() {
+  setup ??= import("mathlive")
+    .then(({ MathfieldElement }) => {
+      MathfieldElement.fontsDirectory = "/mathlive-fonts";
+      MathfieldElement.soundsDirectory = null;
+      MathfieldElement.decimalSeparator = ",";
+      for (const event of ["virtual-keyboard-toggle", "geometrychange"])
+        window.mathVirtualKeyboard.addEventListener(event, () => {
+          publishKeyboardHeight();
+          requestAnimationFrame(revealAboveKeyboard);
+        });
+    })
+    .catch((error) => {
+      setup = undefined;
+      throw error;
+    });
   return setup;
 }
 
@@ -110,7 +116,7 @@ export function useMathBox(
   useEffect(() => {
     const el = field.current;
     if (!el) return;
-    loadMathlive();
+    loadMathlive().catch(noop);
     shown(stats.current);
     let closing = false;
     const sync = (event: Event) => {

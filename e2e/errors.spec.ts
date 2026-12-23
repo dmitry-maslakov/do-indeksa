@@ -39,6 +39,43 @@ test("a report that was not sent keeps its text", async ({ page, context }) => {
   await expect(page.getByText("Hvala! Pogledaćemo zadatak.")).toBeVisible();
 });
 
+for (const [device, hasTouch] of [
+  ["a mouse", false],
+  ["a finger", true],
+] as const)
+  test.describe(`with ${device}`, () => {
+    test.use({ hasTouch });
+
+    test("a field that failed to load works after another press", async ({
+      page,
+    }) => {
+      const crashes: string[] = [];
+      page.on("pageerror", (error) => crashes.push(error.message));
+      let failing = true;
+      let failures = 0;
+      await page.route("**/_next/static/chunks/*.js*", async (route) => {
+        const response = await route.fetch();
+        if (failing && (await response.text()).includes("ML__caret")) {
+          failures += 1;
+          return route.abort();
+        }
+        return route.fulfill({ response });
+      });
+      const frame = page.locator("[data-field]").first();
+      const press = () => (hasTouch ? frame.tap() : frame.click());
+      await page.goto(at("/bank/eks-001"));
+      await expect.poll(() => failures).toBeGreaterThan(0);
+      await press();
+      await expect(page.getByText(/^Nešto nije uspelo/)).toBeVisible();
+      failing = false;
+      await press();
+      await expect(page.locator("math-field").first()).toBeFocused();
+      await page.keyboard.type("2");
+      await expect(page.locator("input[name=answer]")).toHaveValue("2");
+      expect(crashes).toEqual([]);
+    });
+  });
+
 test("the hints and the solution open offline", async ({ page, context }) => {
   await page.goto(at("/bank/eks-001"));
   await page.waitForFunction(() => customElements.get("math-field"));
