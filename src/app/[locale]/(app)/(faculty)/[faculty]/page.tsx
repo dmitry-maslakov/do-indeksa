@@ -13,8 +13,13 @@ import { getFacts } from "@/i18n/facts";
 import { routing } from "@/i18n/routing";
 import { FacultyView } from "./_components/faculty-view";
 
-export function generateStaticParams() {
-  return faculties.map((f) => ({ faculty: f.id }));
+export function generateStaticParams({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) {
+  const pages = faculties.map((f) => ({ faculty: f.id }));
+  return locale === routing.defaultLocale ? pages : pages.slice(0, 1);
 }
 
 async function facultyAt(params: Promise<{ faculty: string }>) {

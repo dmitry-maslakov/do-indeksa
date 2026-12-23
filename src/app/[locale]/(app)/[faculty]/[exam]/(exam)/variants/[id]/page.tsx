@@ -4,13 +4,19 @@ import { examAt, inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
 import { findSetCode } from "@/features/variants/custom/sets";
 import { variantMetadata } from "@/features/variants/variant-title";
-import { getVariant, listedVariants } from "@/features/variants/variants";
+import {
+  getVariant,
+  listedVariants,
+  variantsOf,
+} from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 
 export const instant = false;
 
-export function generateStaticParams() {
-  return listedVariants.map((v) => ({ id: v.id }));
+export function generateStaticParams({ params }: ExamStaticParams) {
+  const { listed } = variantsOf(examAt(params));
+  return prerendered(listed, listedVariants).map((v) => ({ id: v.id }));
 }
 
 export async function generateMetadata({
