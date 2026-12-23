@@ -80,3 +80,16 @@ describe("a transaction", () => {
     expect(release.mock.calls).toEqual([[true]]);
   });
 });
+
+it("shares one pool between copies of the module in production", async () => {
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubGlobal("pool", undefined);
+  vi.resetModules();
+  const first = await import("./db");
+  vi.resetModules();
+  const second = await import("./db");
+  expect(first.db).not.toBe(second.db);
+  expect(first.db.$client).toBe(second.db.$client);
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
