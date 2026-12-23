@@ -6,7 +6,6 @@ import {
   moduleKindOf,
   neighbours,
   otherExams,
-  programExam,
   programsWith,
   similarPrograms,
 } from "./programs";
@@ -31,7 +30,6 @@ describe("programs", () => {
       { slug: "mehatronika", linked: false },
       { slug: "siit", linked: true },
     ]);
-    expect(ra && programExam(ra).id).toBe("ftn-p1");
   });
 
   it("names the exams that may be taken instead", () => {

@@ -77,5 +77,3 @@ export const otherExams = (program: ProgramRecord) =>
     .map((exam) =>
       examCode(exam) === "none" ? lowerFirst(exam.name) : exam.title,
     );
-
-export const programExam = (program: Program) => examOf(program.exam);

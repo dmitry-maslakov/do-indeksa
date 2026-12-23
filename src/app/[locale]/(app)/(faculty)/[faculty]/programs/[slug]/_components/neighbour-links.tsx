@@ -1,12 +1,9 @@
 import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
-import {
-  facultyPrograms,
-  type Program,
-  programExam,
-} from "@/features/admission/programs";
+import { facultyPrograms, type Program } from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
+import { examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
@@ -28,7 +25,7 @@ export async function NeighbourLinks({
   ]);
   const { faculty } = program;
   const { short } = facultyOf(faculty);
-  const exam = programExam(program);
+  const exam = examOf(program.exam);
   const { wishes } = currentAdmission(faculty);
   const papers = exam.about && officialYears(exam.id);
   const wishesHref = `/${faculty}#zelje`;

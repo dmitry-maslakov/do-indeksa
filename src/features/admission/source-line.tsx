@@ -2,9 +2,10 @@ import { cn } from "cn";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/external-link";
+import type { Ref } from "@/features/catalog/content-rules";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
-import { type Ref, resolveRefs } from "./sources";
+import { resolveRefs } from "./sources";
 
 export const sourceLink =
   "underline decoration-1 decoration-input underline-offset-3 hover:decoration-current";
