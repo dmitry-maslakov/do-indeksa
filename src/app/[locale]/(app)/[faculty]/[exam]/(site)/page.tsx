@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf } from "@/features/catalog/exams";
 import { currentWeekly } from "@/features/variants/weekly";
@@ -42,9 +43,11 @@ export default async function HomePage({
         weekly={weekly}
         personal={loadHome(examId, weekly)}
       />
-      <Suspense>
-        <OneTapGate />
-      </Suspense>
+      <PersonalBoundary fallback={null}>
+        <Suspense>
+          <OneTapGate />
+        </Suspense>
+      </PersonalBoundary>
     </>
   );
 }

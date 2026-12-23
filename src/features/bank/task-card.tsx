@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Suspense, use, useState } from "react";
 import { ExamMark } from "@/components/exam-mark";
 import { MathHtml } from "@/components/math-html";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import type { TaskStatuses } from "@/features/progress/status";
 import { StatusIcon, statusTones } from "@/features/progress/status-icon";
@@ -61,9 +62,11 @@ export function TaskCard({ card, statuses, intent }: TaskCardProps) {
           <Source exam={card.exam} />
           <span>{t("taskLevel", { level: card.level })}</span>
           {statuses && (
-            <Suspense>
-              <StatusMark id={card.id} statuses={statuses} />
-            </Suspense>
+            <PersonalBoundary fallback={null}>
+              <Suspense>
+                <StatusMark id={card.id} statuses={statuses} />
+              </Suspense>
+            </PersonalBoundary>
           )}
         </span>
       </div>

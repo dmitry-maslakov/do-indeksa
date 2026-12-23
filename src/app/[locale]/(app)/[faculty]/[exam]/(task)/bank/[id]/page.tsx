@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { MathHtml } from "@/components/math-html";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { TaskSignInStrip } from "@/features/account/sign-in-strip";
 import { bankHref } from "@/features/bank/params";
 import { examWords } from "@/features/catalog/exam-words";
@@ -91,9 +92,11 @@ export default async function SolvePage({
   return (
     <TaskSessionProvider key={id} taskId={id}>
       <QueueFeed {...feed} />
-      <Suspense>
-        <SittingFeed sitting={loadSitting(examId, id)} />
-      </Suspense>
+      <PersonalBoundary fallback={null}>
+        <Suspense>
+          <SittingFeed sitting={loadSitting(examId, id)} />
+        </Suspense>
+      </PersonalBoundary>
       <PhoneBar
         title={topic}
         listHref={feed.listHref}
@@ -102,9 +105,14 @@ export default async function SolvePage({
       <article className="flex min-w-0 max-w-task flex-1 flex-col pt-1">
         <h1 className="sr-only">{taskHeading(examId, task, locale, t)}</h1>
         <div className="flex min-h-10 items-start md:items-center">
-          <Suspense fallback={<TaskMeta {...meta} />}>
-            <TaskMeta {...meta} before={personal.then((p) => p.queue.before)} />
-          </Suspense>
+          <PersonalBoundary fallback={<TaskMeta {...meta} />}>
+            <Suspense fallback={<TaskMeta {...meta} />}>
+              <TaskMeta
+                {...meta}
+                before={personal.then((p) => p.queue.before)}
+              />
+            </Suspense>
+          </PersonalBoundary>
         </div>
         <MathHtml
           html={html.statement}
@@ -119,9 +127,11 @@ export default async function SolvePage({
             unchecked={html.unchecked}
             answerValues={html.answerValues}
             afterCorrect={
-              <Suspense>
-                <TaskSignInStrip solved={personal.then((p) => p.solved)} />
-              </Suspense>
+              <PersonalBoundary fallback={null}>
+                <Suspense>
+                  <TaskSignInStrip solved={personal.then((p) => p.solved)} />
+                </Suspense>
+              </PersonalBoundary>
             }
           />
         </LiveNextTask>

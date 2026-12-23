@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { LinkTabs } from "@/components/link-tabs";
+import { LoadFailed } from "@/components/load-failed";
 import { RailContent, RailSelect, type RailVariant } from "@/components/rail";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,7 +37,7 @@ function QueueSkeleton() {
 export function Rail({ variant }: { variant?: RailVariant }) {
   const bank = useTranslations("Bank");
   const { id: current } = useParams<{ id?: string }>();
-  const { meta, loaded, open } = useQueue();
+  const { meta, loaded, failed, open } = useQueue();
   const listHref = useListHref(meta?.listHref ?? "/bank");
 
   if (!current) return null;
@@ -83,6 +84,10 @@ export function Rail({ variant }: { variant?: RailVariant }) {
           topic={loaded.topic}
           href={href}
         />
+      ) : failed ? (
+        <div className="border-t p-4">
+          <LoadFailed />
+        </div>
       ) : (
         <QueueSkeleton />
       )}

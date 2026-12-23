@@ -15,12 +15,19 @@ export interface TopicRowProps {
   name: string;
   look: TopicLook;
   progress?: HomeData["rows"][string];
+  unknown?: boolean;
 }
 
 const row =
   "flex items-center gap-3 border-b py-3 text-sm md:gap-4 md:text-base";
 
-export function TopicRow({ name, look, progress }: TopicRowProps) {
+export function TopicRow({
+  topic,
+  name,
+  look,
+  progress,
+  unknown,
+}: TopicRowProps) {
   const t = useTranslations("Home");
   const seen = useExposure("recommendation_made", progress?.recommendation);
   const label = (
@@ -55,6 +62,10 @@ export function TopicRow({ name, look, progress }: TopicRowProps) {
               {t(`state.${progress.state}`)}
             </span>
           </span>
+        </Link>
+      ) : unknown ? (
+        <Link href={`/bank/topic/${topic}`} className={row}>
+          {label}
         </Link>
       ) : (
         <div className={row}>

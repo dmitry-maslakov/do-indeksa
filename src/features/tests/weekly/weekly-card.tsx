@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { segmentTone } from "@/components/segment-tone";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopicGlyph, TopicIcon } from "@/features/catalog/topic-icon";
@@ -135,10 +136,12 @@ interface WeeklyCardProps extends WeeklyVariant {
 
 export function WeeklyCard({ test, ...weekly }: WeeklyCardProps) {
   return (
-    <Suspense fallback={<Card {...weekly} loading />}>
-      <Await promise={test}>
-        {(found) => <Card {...weekly} test={found} />}
-      </Await>
-    </Suspense>
+    <PersonalBoundary fallback={<Card {...weekly} />}>
+      <Suspense fallback={<Card {...weekly} loading />}>
+        <Await promise={test}>
+          {(found) => <Card {...weekly} test={found} />}
+        </Await>
+      </Suspense>
+    </PersonalBoundary>
   );
 }

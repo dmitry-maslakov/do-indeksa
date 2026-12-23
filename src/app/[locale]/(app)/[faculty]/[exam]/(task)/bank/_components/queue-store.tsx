@@ -1,6 +1,5 @@
 "use client";
 
-import { noop } from "es-toolkit";
 import { useParams } from "next/navigation";
 import {
   createContext,
@@ -43,6 +42,7 @@ interface Personal {
 interface QueueStore {
   meta?: Meta;
   loaded?: Loaded;
+  failed: boolean;
   publish: (meta: Meta, personal: Personal) => void;
   open: NextTask["open"];
 }
@@ -57,6 +57,7 @@ const newest = (shown: Loaded | undefined, next: Loaded) =>
 export function QueueProvider({ children }: { children: ReactNode }) {
   const [meta, setMeta] = useState<Meta>();
   const [loaded, setLoaded] = useState<Loaded>();
+  const [failed, setFailed] = useState(false);
   const latest = useRef<{ topic: string; queue: Promise<Queue> }>(undefined);
   const opening = useRef(0);
   const router = useRouter();
@@ -65,12 +66,21 @@ export function QueueProvider({ children }: { children: ReactNode }) {
     if (published.has(queue) && latest.current?.topic === next.topic) return;
     published.add(queue);
     latest.current = { topic: next.topic, queue };
-    startTransition(() => setMeta(next));
-    Promise.all([queue, starts]).then(([data, starts]) => {
-      if (latest.current?.queue !== queue) return;
-      const fresh = { topic: next.topic, queue: data, starts };
-      startTransition(() => setLoaded((shown) => newest(shown, fresh)));
-    }, noop);
+    startTransition(() => {
+      setMeta(next);
+      setFailed(false);
+    });
+    Promise.all([queue, starts]).then(
+      ([data, starts]) => {
+        if (latest.current?.queue !== queue) return;
+        const fresh = { topic: next.topic, queue: data, starts };
+        startTransition(() => setLoaded((shown) => newest(shown, fresh)));
+      },
+      () => {
+        if (latest.current?.queue === queue)
+          startTransition(() => setFailed(true));
+      },
+    );
   }, []);
 
   const open = async (href: string, saving?: Promise<unknown>) => {
@@ -81,7 +91,7 @@ export function QueueProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <QueueContext value={{ meta, loaded, publish, open }}>
+    <QueueContext value={{ meta, loaded, failed, publish, open }}>
       {children}
     </QueueContext>
   );
@@ -101,8 +111,10 @@ export function useVisitProgress() {
 }
 
 function useNextTask(id: string): NextTask | undefined {
-  const { meta, loaded, open } = useQueue();
-  if (!meta || loaded?.topic !== meta.topic) return undefined;
+  const { meta, loaded, failed, open } = useQueue();
+  if (!meta) return undefined;
+  if (loaded?.topic !== meta.topic)
+    return failed ? { href: meta.listHref, open } : undefined;
   const [next] = arrange(loaded.queue, id).upcoming;
   return {
     href: next && `/bank/${next.id}`,

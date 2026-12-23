@@ -61,7 +61,7 @@ const {
   clear,
 } = useTestStore.getState();
 
-interface TestRunnerProps {
+export interface TestRunnerProps {
   variantId: string;
   kind: ExamVariant["kind"];
   tasks: Task[];

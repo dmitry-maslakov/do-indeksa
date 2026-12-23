@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
 import { Suspense, use, useState } from "react";
 import { toast } from "sonner";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { Button } from "@/components/ui/button";
 import { TopicGlyph } from "@/features/catalog/topic-icon";
 import type { TopicLook } from "@/features/catalog/topic-look";
@@ -92,13 +93,15 @@ export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
         ))}
       </div>
       <div className="flex gap-4 text-sm">
-        <Suspense>
-          <WeakButton
-            weak={weak}
-            only={only}
-            onPick={(ids) => choose(ids, "weak")}
-          />
-        </Suspense>
+        <PersonalBoundary fallback={null}>
+          <Suspense>
+            <WeakButton
+              weak={weak}
+              only={only}
+              onPick={(ids) => choose(ids, "weak")}
+            />
+          </Suspense>
+        </PersonalBoundary>
         <button
           type="button"
           aria-pressed={chosen.length === all.length}

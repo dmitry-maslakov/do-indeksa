@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { resultsShown } from "@/features/bank/bank-events";
 import { BankList } from "@/features/bank/bank-list";
 import { BankTabs } from "@/features/bank/bank-tabs";
@@ -81,17 +82,18 @@ export function BankResults({
   const pending = !personal;
   const start = `/bank/start/${filters.topic ?? examOf(examId).topics[0]}`;
   const list = bankHref(filters);
+  const plainTabs = <BankTabs start={start} list={list} pending={pending} />;
   const tabs = (
-    <Suspense
-      fallback={<BankTabs start={start} list={list} pending={pending} />}
-    >
-      <BankTabs
-        start={start}
-        list={list}
-        pending={pending}
-        pick={personal?.then((p) => p.pick)}
-      />
-    </Suspense>
+    <PersonalBoundary fallback={plainTabs}>
+      <Suspense fallback={plainTabs}>
+        <BankTabs
+          start={start}
+          list={list}
+          pending={pending}
+          pick={personal?.then((p) => p.pick)}
+        />
+      </Suspense>
+    </PersonalBoundary>
   );
 
   return (
