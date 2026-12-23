@@ -103,22 +103,24 @@ describe("rendered tasks", () => {
 describe("task excerpts", () => {
   it.each(tasks.map((t) => [t.id, t.excerpt]))("%s has no LaTeX", (_, text) => {
     expect(text).toBeTruthy();
-    expect(text).not.toMatch(/[\\$^_{}]/);
+    expect(text).not.toMatch(/[\\$]/);
     expect(text.length).toBeLessThanOrEqual(160);
   });
 
-  it("keeps the words and plain numbers of the statements", () => {
+  it("writes the words and the formulas of the statements", () => {
     expect(byId((t) => t.excerpt)).toMatchObject({
-      "eks-001": "Rešiti jednačinu…",
+      "eks-001": "Rešiti jednačinu 4^x - 3·2^x - 4 = 0.",
       "kb-003":
-        "Dat je kompleksan broj. Odrediti njegov moduo, glavni argument…",
-      "kv-002": "Data je jednačina…",
-      "log-001": "Rešiti jednačinu…",
+        "Dat je kompleksan broj. Odrediti njegov moduo, glavni argument arg z ∈ (-π,π] i napisati broj u trigonometrijskom obliku: a) z = -3 + 3√3 i; b) z…",
+      "kv-002":
+        "Data je jednačina x^2 - mx + 3 = 0, m ∈ ℝ, sa korenima x_1,x_2. Po Vijetovim formulama x_1 + x_2 = m, x_1x_2 = 3. a) Naći sve m za koje je 1/x_1 + 1/x_2…",
+      "log-001": "Rešiti jednačinu log_2 x + log_x 2 = 5/2.",
       "plan-001":
         "Razlika dijagonala romba je 14 cm, a stranica je 13 cm. Naći dijagonale, površinu i poluprečnik upisane kružnice.",
-      "trig-001": "Naći sva rešenja jednačine…",
+      "trig-001":
+        "Naći sva rešenja jednačine tg^2 x - 3 tg x + 2 = 0, koja pripadaju intervalu [0, π), i posebno ona od njih koja leže u (π/3, π/2).",
       "vek-002":
-        "U prostoru su date tačke A(1,1,1), B(-1,2,2) i C(0,0,3). a) Naći ugao…",
+        "U prostoru su date tačke A(1,1,1), B(-1,2,2) i C(0,0,3). a) Naći ugao ∠BAC. b) Izračunati površinu trougla ABC. v) Naći koordinate težišta (presečne tačke…",
     });
   });
 });
@@ -151,22 +153,25 @@ describe("part symbols", () => {
 describe("task titles", () => {
   it("take the first sentence of the statement", () => {
     expect(byId((t) => t.headline)).toMatchObject({
-      "eks-001": "Rešiti jednačinu",
-      "fun-002": "Data je funkcija…",
+      "eks-001": "Rešiti jednačinu 4^x - 3·2^x - 4 = 0",
+      "fun-002": "Data je funkcija f(x) = (x^2+2)/(x+1)",
       "kb-003": "Dat je kompleksan broj",
-      "komb-002": "Od cifara skupa…",
-      "kv-002": "Data je jednačina…",
+      "komb-002":
+        "Od cifara skupa {0,1,2,3,4,5} obrazuju se četvorocifreni brojevi sa različitim ciframa (cifre se u broju ne ponavljaju)",
+      "kv-002":
+        "Data je jednačina x^2 - mx + 3 = 0, m ∈ ℝ, sa korenima x_1,x_2",
       "plan-001": "Razlika dijagonala romba je 14 cm, a stranica je 13 cm",
       "ster-001":
         "Data je kocka kod koje je površina (brojno) jednaka zapremini",
-      "trig-001": "Naći sva rešenja jednačine",
+      "trig-001":
+        "Naći sva rešenja jednačine tg^2 x - 3 tg x + 2 = 0, koja pripadaju intervalu [0, π), i posebno ona od njih koja leže u (π/3, π/2)",
     });
   });
 
   it("name the topic and the task's number in it", () => {
     const meta = metaIn("sr-Latn");
     expect(taskTitle(examId, getTask("log-001") as Task, "sr-Latn", meta)).toBe(
-      "Logaritmi, zadatak 1: Rešiti jednačinu",
+      "Logaritmi, zadatak 1: Rešiti jednačinu log_2 x + log_x 2 = 5/2",
     );
     expect(
       taskTitle(examId, getTask("eks-003") as Task, "en", metaIn("en")),
@@ -175,7 +180,7 @@ describe("task titles", () => {
 
   it("name the year and the position of an exam task", () => {
     expect(taskTitle(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
-      "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i…",
+      "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
     );
   });
 
@@ -191,9 +196,16 @@ describe("task titles", () => {
     ).toMatch(/^FTN P3 prijemni 2019, zadatak 4: /);
   });
 
-  it("are cut from a heading that keeps the whole subject", () => {
-    expect(taskHeading(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
-      "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
+  it("cut the statement and the heading keeps it whole", () => {
+    const task = getTask("ster-001") as Task;
+    const meta = metaIn("sr-Latn");
+    const place = "Stereometrija, zadatak 1: ";
+    const long = { ...task, headline: `${"reč ".repeat(20)}kraj` };
+    expect(taskHeading(examId, long, "sr-Latn", meta)).toBe(
+      `${place}${long.headline}`,
+    );
+    expect(taskTitle(examId, long, "sr-Latn", meta)).toBe(
+      `${place}${"reč ".repeat(16)}reč…`,
     );
   });
 
@@ -201,8 +213,9 @@ describe("task titles", () => {
     const meta = metaIn(locale);
     const titles = tasks.map((t) => taskTitle(examId, t, locale, meta));
     for (const title of titles) {
-      expect(title.length).toBeLessThanOrEqual(60);
-      expect(title).not.toMatch(/[\\$^_{}]/);
+      const subject = title.slice(title.indexOf(": ") + 2);
+      expect(subject.length).toBeLessThanOrEqual(70);
+      expect(title).not.toMatch(/[\\$]/);
     }
     expect(new Set(titles).size).toBe(tasks.length);
   });
@@ -219,7 +232,7 @@ describe("task descriptions", () => {
         metaIn("sr-Latn"),
       ),
     ).toBe(
-      "Logaritmi, zadatak 1 za prijemni iz matematike. Rešiti jednačinu… Sa nagoveštajima i rešenjem.",
+      "Logaritmi, zadatak 1 za prijemni iz matematike. Rešiti jednačinu log_2 x + log_x 2 = 5/2. Sa nagoveštajima i rešenjem.",
     );
   });
 
@@ -231,7 +244,7 @@ describe("task descriptions", () => {
     expect(
       taskDescription(examId, task, "matematike", "sr-Latn", metaIn("sr-Latn")),
     ).toBe(
-      "FTN prijemni 2025, zadatak 3. Rešiti jednačinu… Sa nagoveštajima i rešenjem.",
+      "FTN prijemni 2025, zadatak 3. Rešiti jednačinu log_2 x + log_x 2 = 5/2. Sa nagoveštajima i rešenjem.",
     );
   });
 

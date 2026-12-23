@@ -114,7 +114,7 @@ const screens = [
   [
     "/bank/eks-001",
     "Proveri",
-    "Eksponencijalne jednačine i nejednačine, zadatak 1: Rešiti… · Do indeksa",
+    "Eksponencijalne jednačine i nejednačine, zadatak 1: Rešiti jednačinu 4^x - 3·2^x - 4 = 0 · Do indeksa",
   ],
   [
     "/variants",
@@ -147,7 +147,7 @@ test("names each bank page in its main heading", async ({ page }) => {
   await expect(heading).toHaveText("Eksponencijalne jednačine i nejednačine");
   await page.goto(at("/bank/eks-001"));
   await expect(heading).toHaveText(
-    "Eksponencijalne jednačine i nejednačine, zadatak 1: Rešiti jednačinu",
+    "Eksponencijalne jednačine i nejednačine, zadatak 1: Rešiti jednačinu 4^x - 3·2^x - 4 = 0",
   );
 });
 

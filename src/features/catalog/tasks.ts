@@ -1,10 +1,10 @@
 import "server-only";
 import { allTasks, allVariants, type Task } from "content-collections";
 import { memoize, sortBy, sumBy, uniq } from "es-toolkit";
-import { truncate } from "es-toolkit/compat";
 import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
+import { cut } from "@/lib/cut";
 import { renderMarkdown } from "@/lib/markdown";
 import { sentForm } from "./boxes";
 import {
@@ -295,11 +295,8 @@ export async function renderTask(id: string, form?: AnswerForm) {
   return html;
 }
 
-const titleLength = 60;
+const subjectLength = 70;
 const descriptionLength = 160;
-
-const cut = (text: string, length: number) =>
-  truncate(text, { length, separator: " ", omission: "…" });
 
 function heading(
   examId: string,
@@ -336,7 +333,8 @@ export function taskTitle(
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
 ) {
-  return cut(taskHeading(examId, task, locale, meta), titleLength);
+  const { place, subject } = heading(examId, task, locale, meta);
+  return meta("task", { place, subject: cut(subject, subjectLength) });
 }
 
 export function taskDescription(
