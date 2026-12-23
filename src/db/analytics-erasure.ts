@@ -15,6 +15,13 @@ const mergedGuests = `
   FROM analytics.events
   WHERE name = 'profile_merged' AND profile_id IN {ids:Array(UUID)}`;
 
+const guestsByProfile = `
+  SELECT toString(profile_id) AS id,
+    groupUniqArray(toString(props.from_profile_id)) AS guests
+  FROM analytics.events
+  WHERE name = 'profile_merged' AND toString(props.outcome) = 'merged'
+  GROUP BY profile_id`;
+
 const aidsOf = `
   SELECT DISTINCT aid
   FROM analytics.events
@@ -55,6 +62,9 @@ async function select<Row>(
   });
   return result.json<Row>();
 }
+
+export const mergedGuestsByProfile = (client: ClickHouseClient) =>
+  select<{ id: string; guests: string[] }>(client, guestsByProfile);
 
 export async function eraseAnalytics(
   client: ClickHouseClient,
