@@ -36,7 +36,7 @@ function Day({ day, today }: { day: PracticeDay; today: string }) {
     <span
       title={`${format.dateTime(noon(day.day), { day: "numeric", month: "short", timeZone: "UTC" })} · ${duration(day.ms)}`}
       className={cn(
-        "aspect-square rounded-[3px]",
+        "aspect-square rounded-xs",
         shadeOf(day),
         day.day === today && "outline-2 outline-foreground outline-offset-1",
       )}
@@ -129,7 +129,7 @@ export function RegularityCard({
       >
         {t("legendNone")}
         {shades.map((shade) => (
-          <span key={shade} className={cn("size-3 rounded-[3px]", shade)} />
+          <span key={shade} className={cn("size-3 rounded-xs", shade)} />
         ))}
         {t("legendMost", { hours: (steps.at(-1) ?? 0) / hourMs })}
       </div>

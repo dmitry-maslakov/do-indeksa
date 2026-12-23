@@ -46,7 +46,7 @@ async function TaskCard({ task, statement, place, last }: TaskCardProps) {
       </span>
       <MathHtml
         html={statement}
-        className="mt-0.5 text-base leading-relaxed lg:text-lg [&_.katex-display]:my-2 [&_p+p]:mt-2"
+        className="mt-0.5 text-base leading-relaxed lg:text-lg"
       />
     </article>
   );

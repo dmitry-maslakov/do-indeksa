@@ -132,7 +132,7 @@ export function FinishDialog({
             <li
               key={task.taskId}
               className={cn(
-                "flex h-10 items-center justify-center rounded-[10px] font-semibold text-[15px] tabular-nums md:h-9 md:text-sm",
+                "flex h-10 items-center justify-center rounded-lg font-semibold text-[15px] tabular-nums md:h-9 md:text-sm",
                 lookOf(test.answers[i] ?? [], costs !== undefined),
               )}
             >

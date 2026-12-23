@@ -68,7 +68,7 @@ export function SignInStrip({ from, solved, children }: SignInStripProps) {
   return (
     <section
       aria-label={t("label")}
-      className="flex max-w-full animate-in items-center gap-3 rounded-[18px] bg-muted py-2 pr-1.5 pl-4 md:gap-4 md:self-start md:py-2.5 md:pr-2 fade-in slide-in-from-bottom-[10px] delay-400 duration-500 ease-[cubic-bezier(.2,.8,.2,1)] fill-mode-both motion-reduce:animate-none"
+      className="flex max-w-full animate-in items-center gap-3 rounded-2xl bg-muted py-2 pr-1.5 pl-4 md:gap-4 md:self-start md:py-2.5 md:pr-2 fade-in slide-in-from-bottom-[10px] delay-400 duration-500 ease-[cubic-bezier(.2,.8,.2,1)] fill-mode-both motion-reduce:animate-none"
     >
       <DevicesIcon />
       <p className="min-w-0 flex-1 font-medium text-sm leading-[1.35] md:flex-[0_1_auto] md:text-[15px] md:leading-[1.4]">

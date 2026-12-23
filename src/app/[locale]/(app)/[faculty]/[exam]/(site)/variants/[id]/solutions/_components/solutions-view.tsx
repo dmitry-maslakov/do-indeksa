@@ -126,7 +126,7 @@ export async function SolutionsView({
                     value: anchor(s.number),
                   })}
                   aria-label={t("task", { number: s.number })}
-                  className="flex h-9 items-center justify-center rounded-[10px] bg-muted font-bold text-sm tabular-nums outline-none hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring"
+                  className="flex h-9 items-center justify-center rounded-lg bg-muted font-bold text-sm tabular-nums outline-none hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {s.number}
                 </a>

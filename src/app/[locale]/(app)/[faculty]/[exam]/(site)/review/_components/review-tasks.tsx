@@ -134,7 +134,7 @@ export function ReviewTasks({ tasks, timed, testSessionId }: ReviewTasksProps) {
               {...choose(i, x)}
               aria-label={`${t("task", { number: x.number })} · ${t("status", { segment: x.segment })}`}
               className={cn(
-                "flex h-10.5 w-full flex-col items-center justify-center rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:outline-2 aria-[current]:outline-foreground aria-[current]:outline-offset-2 aria-[current]:outline-solid",
+                "flex h-10.5 w-full flex-col items-center justify-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring aria-[current]:outline-2 aria-[current]:outline-foreground aria-[current]:outline-offset-2 aria-[current]:outline-solid",
                 chipOf(x.segment, x.penalized),
               )}
             >
