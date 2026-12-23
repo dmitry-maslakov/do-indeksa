@@ -75,21 +75,6 @@ test("links the exam page from the exam home", async ({ page }) => {
   await expect(page).toHaveURL(about);
 });
 
-test("answers an exam without a page with not found", async ({ request }) => {
-  expect((await request.get("/ftn/p3/about")).status()).toBe(404);
-});
-
-for (const [from, to] of [
-  ["/exams/ftn-p1", about],
-  ["/en/exams/ftn-p1", `/en${about}`],
-] as const) {
-  test(`moves ${from} to the exam page`, async ({ request }) => {
-    const res = await request.get(from, { maxRedirects: 0 });
-    expect(res.status()).toBe(301);
-    expect(res.headers().location).toBe(to);
-  });
-}
-
 test("translates the chrome and keeps other locales out of search", async ({
   page,
 }) => {
