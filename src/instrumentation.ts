@@ -13,6 +13,7 @@ export async function register() {
         disableIncomingRequestSpans: true,
         sessions: false,
       }),
+      Sentry.nodeRuntimeMetricsIntegration({ collect: { memExternal: true } }),
     ],
     tracesSampler: ({ normalizedRequest: request, inheritOrSampleWith }) =>
       request?.method === "HEAD" ||
