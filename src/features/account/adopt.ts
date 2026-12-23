@@ -8,9 +8,8 @@ import {
   testSessions,
 } from "@/db/schema";
 import { dayMs } from "@/lib/dates";
-import { getSession } from "@/server/auth";
 import { db, type Tx } from "@/server/db";
-import { forgetGuest, guestToken, tokenHashOf } from "@/server/profile";
+import { tokenHashOf } from "@/server/profile";
 
 const hasProgress = async (tx: Tx, profileId: string) =>
   (await tx.$count(attempts, eq(attempts.profileId, profileId))) > 0;
@@ -79,12 +78,4 @@ export async function mergeGuest(userId: string, token: string) {
       guestAgeDays,
     } as const;
   });
-}
-
-export async function adoptGuestProfile() {
-  const [session, token] = await Promise.all([getSession(), guestToken()]);
-  if (!session || !token) return;
-  const adopted = await mergeGuest(session.user.id, token);
-  await forgetGuest();
-  return adopted;
 }
