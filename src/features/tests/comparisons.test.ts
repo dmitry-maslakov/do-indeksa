@@ -6,7 +6,9 @@ import { answersOf, formsOf } from "./comparisons";
 const written = () => "written" as const;
 
 const html = (shown: unknown) =>
-  shown && typeof shown === "object" && "html" in shown ? shown.html : "";
+  shown && typeof shown === "object" && "html" in shown
+    ? String(shown.html)
+    : "";
 
 describe("answersOf", () => {
   it("renders the given answer and the key", () => {
@@ -38,7 +40,7 @@ describe("answersOf", () => {
         [{ taskId: "eks-001", answers: ["\\tg x+\\ctg x+\\arctg2"] }],
       )["eks-001"] ?? [];
     expect(html(part?.given)).not.toContain("katex-error");
-    expect(html(part?.given)).toContain("arctg");
+    expect(html(part?.given).replace(/<[^>]+>/g, "")).toBe("tgx+ctgx+arctg2");
   });
 
   it("gives every part its key, with or without an answer", () => {
