@@ -88,23 +88,41 @@ test("a guest with five solved tasks is offered to save them once a visit", asyn
   ).toBeVisible();
 });
 
-test("a guest back on another day with five solved tasks gets Google One Tap", async ({
-  page,
-  context,
-  auth,
-}) => {
+const oneTapScript = `
+  window.oneTap = {};
+  window.google = {
+    accounts: {
+      id: {
+        initialize: ({ callback }) => { window.oneTap.accept = callback; },
+        prompt() {},
+        cancel: () => { window.oneTap.closed = true; },
+      },
+    },
+  };
+`;
+
+async function returnOnAnotherDay(page: Page, db: Client) {
   const prompts: string[] = [];
+  const context = page.context();
   await context.route("https://accounts.google.com/gsi/client", (route) => {
     prompts.push(new URL(page.url()).pathname);
     return route.fulfill({
       contentType: "text/javascript",
-      body: "window.google = { accounts: { id: { initialize() {}, prompt() {} } } };",
+      body: oneTapScript,
     });
   });
   await solveFirst(page);
-  const profileId = await guestProfileId(context, auth.db);
+  const profileId = await guestProfileId(context, db);
   for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
-    await seedAttempt(auth.db, profileId, taskId, true, 30);
+    await seedAttempt(db, profileId, taskId, true, 30);
+  return prompts;
+}
+
+test("a guest back on another day with five solved tasks gets Google One Tap", async ({
+  page,
+  auth,
+}) => {
+  const prompts = await returnOnAnotherDay(page, auth.db);
 
   await page.goto(at("/bank/eks-001"));
   await expect(
@@ -115,6 +133,46 @@ test("a guest back on another day with five solved tasks gets Google One Tap", a
   await page.reload();
   await expect(page.getByRole("heading", { name: "Mapa tema" })).toBeVisible();
   expect(prompts).toEqual([at("/")]);
+});
+
+test("Google One Tap keeps a guest on the page where it is accepted", async ({
+  page,
+  auth,
+}) => {
+  await returnOnAnotherDay(page, auth.db);
+  await page.route("**/api/auth/one-tap/callback", (route) =>
+    route.fulfill({ json: {} }),
+  );
+  const accept = async () => {
+    const url = page.url();
+    const loaded = page.waitForEvent("load");
+    await page.evaluate("oneTap.accept({ credential: 'x' })");
+    await loaded;
+    await expect(page).toHaveURL(url);
+  };
+
+  await page.goto(at("/"));
+  await page.waitForFunction("window.oneTap?.accept");
+  const nav = page.getByRole("navigation", { name: "Glavna navigacija" });
+  await nav.getByRole("link", { name: "Testovi" }).click();
+  await expect(page).toHaveURL(at("/variants"));
+  await page.waitForFunction("oneTap.closed");
+
+  const variant = at("/variants/ftn-p1-2025");
+  await page.locator(`main a[href="${variant}"]`).first().click();
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await accept();
+  await expect(page).toHaveURL(variant);
+  await expect(page.locator("math-field").first()).toHaveJSProperty(
+    "value",
+    "2",
+  );
+
+  await page.evaluate(() => sessionStorage.clear());
+  await page.goto(at("/"));
+  await page.waitForFunction("window.oneTap?.accept");
+  await accept();
 });
 
 const profileCookie = async (context: BrowserContext) =>
