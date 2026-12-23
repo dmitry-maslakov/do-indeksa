@@ -8,6 +8,7 @@ import {
   resultYears,
   ruleGroups,
   runs,
+  scoringFacts,
 } from "./admissions";
 import { facultyPrograms } from "./programs";
 import { resolveRefs } from "./sources";
@@ -24,6 +25,20 @@ describe("admissions", () => {
     ["etf", "2026-07-01", 2026],
   ])("finds the statistics %s has not published by %s", (id, checked, year) => {
     expect(missingStatistics(id, checked)).toBe(year);
+  });
+
+  it.each([
+    ["ftn", "none"],
+    ["etf", "x3"],
+  ])("writes the scoring of %s with the factor %s", (faculty, factor) => {
+    expect(scoringFacts(currentAdmission(faculty), (n) => `x${n}`)).toEqual({
+      schoolMin: "20",
+      schoolMax: "40",
+      examMin: "0",
+      examMax: "60",
+      max: "100",
+      factor,
+    });
   });
 
   it("takes the foreign tuition of the programme or of the faculty", () => {
