@@ -88,7 +88,7 @@ export function AnswerStatus(props: AnswerStatusProps) {
   return (
     <div
       role="status"
-      className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-base empty:hidden"
+      className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 font-semibold text-base empty:sr-only"
     >
       <Content {...props} />
     </div>

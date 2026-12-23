@@ -58,6 +58,19 @@ test("the help chips go from the weakest to the strongest", async ({
   ]);
 });
 
+test("the verdict goes into the status that was there before the check", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  const region = status(page).and(page.getByRole("status"));
+  await expect(region).toBeEmpty();
+  const before = await region.elementHandle();
+  await answer(page, "3");
+  await chip(page, "Proveri").click();
+  await expect(region).toHaveText("Nije tačno");
+  expect(await before?.textContent()).toBe("Nije tačno");
+});
+
 const nudge = (page: Page) =>
   page.getByText("Zapelo je? Prvi nagoveštaj često pomogne.");
 
@@ -254,7 +267,7 @@ test("a corrected answer shows no verdict while it is being checked", async ({
   await typeInto(page, 2, "6");
   await chip(page, "Proveri").click();
   await page.waitForTimeout(secondMs / 2);
-  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toBeEmpty();
   await expect(box(fields(page).nth(1))).not.toHaveClass(/bg-error-tint/);
   await expect(status(page)).toHaveText("Tačno");
 });
@@ -281,7 +294,7 @@ test("an answer changed during a check gets no verdict and can be checked", asyn
   await typeInto(page, 0, "4");
   await expect(chip(page, "Proveri")).toBeDisabled();
   await expect(chip(page, "Proveri")).toBeEnabled();
-  await expect(status(page)).toBeHidden();
+  await expect(status(page)).toBeEmpty();
   await expect(box(fields(page).first())).not.toHaveClass(/bg-error-tint/);
 
   await clear(page, 0);
