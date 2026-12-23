@@ -6,10 +6,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { SourceLine } from "@/features/admission/source-line";
 import { examWords } from "@/features/catalog/exam-words";
 import {
+  type AboutExam,
   examHeading,
   examHours,
-  examOf,
-  examTests,
   pointsUnit,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -17,37 +16,35 @@ import { amountOf, penaltyFacts } from "@/features/catalog/penalty";
 import { Link } from "@/i18n/navigation";
 import { actionClass, quietLink } from "./about-section";
 
-export async function AboutHead({ examId }: { examId: string }) {
+export async function AboutHead({ exam }: { exam: AboutExam }) {
   const [t, count, meta, locale] = await Promise.all([
     getTranslations("ExamAbout"),
     getTranslations("Points"),
     getTranslations("Metadata"),
     getLocale(),
   ]);
-  const exam = examOf(examId);
   const faculty = facultyOf(exam.faculty);
-  const words = await examWords(examId, locale);
-  const tests = examTests(examId);
-  const [test] = tests;
+  const words = await examWords(exam.id, locale);
+  const { about, test } = exam;
+  const { aids } = about;
   const points = uniq(exam.positions.map((p) => p.points));
-  const aids = exam.about?.aids ?? [];
-  const measure = pointsUnit(examId);
+  const measure = pointsUnit(exam.id);
   const unit = t("unit", { unit: measure });
   const amount = (x: number) => count("amount", amountOf(x, measure));
   const rules = [
     t("answers", {
-      answers: test?.answers ?? "",
-      options: test?.options ?? 0,
-      penalty: test?.penalty ? "yes" : "no",
+      answers: test.answers,
+      options: test.options ?? 0,
+      penalty: test.penalty ? "yes" : "no",
     }),
     t("points", {
       same: points.length === 1 ? "yes" : "no",
       min: String(Math.min(...points)),
       max: String(Math.max(...points)),
       unit,
-      grading: exam.about?.grading ?? "",
+      grading: about.grading,
     }),
-    test?.penalty
+    test.penalty
       ? t("penalty", { ...penaltyFacts(test.penalty, amount), unit })
       : t("noPenalty"),
     t("aids", { aids: aids.length === 2 ? "both" : (aids[0] ?? "none") }),
@@ -55,7 +52,7 @@ export async function AboutHead({ examId }: { examId: string }) {
   const toc = [
     ["teme", t("tocTopics")],
     ["arhiva", t("tocArchive")],
-    ...(exam.about?.exemption ? [["oslobadjanje", t("tocExemption")]] : []),
+    ...(about.exemption ? [["oslobadjanje", t("tocExemption")]] : []),
     ["smerovi", t("tocPrograms")],
   ];
 
@@ -113,7 +110,7 @@ export async function AboutHead({ examId }: { examId: string }) {
       </ul>
       <SourceLine
         faculty={faculty.id}
-        refs={exam.about?.rulesSources ?? []}
+        refs={about.rulesSources}
         linkClassName={quietLink}
         className="mt-2"
       />

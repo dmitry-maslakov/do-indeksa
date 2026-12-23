@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { bankHref } from "@/features/bank/params";
-import { examOf } from "@/features/catalog/exams";
+import type { AboutExam } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { layoutSince, topicsSeen } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
@@ -36,18 +36,17 @@ async function TopicList({ topics }: { topics: string[] }) {
 }
 
 export async function TopicsSection({
-  examId,
+  exam,
   years,
 }: {
-  examId: string;
+  exam: AboutExam;
   years?: Years;
 }) {
   const t = await getTranslations("ExamAbout");
-  const exam = examOf(examId);
   const { placeTopics, topics, facultyShort: short } = exam;
-  const papers = examPapers(examId);
+  const { syllabus } = exam.about;
+  const papers = examPapers(exam.id);
   const placed = placeTopics.length > 0;
-  const syllabus = exam.about?.syllabus;
 
   return (
     <AboutSection
@@ -65,7 +64,7 @@ export async function TopicsSection({
         })
       }
     >
-      {placed ? <PlaceList examId={examId} /> : <TopicList topics={topics} />}
+      {placed ? <PlaceList examId={exam.id} /> : <TopicList topics={topics} />}
       <p className={noteClass}>
         {years
           ? t.rich("areas", {

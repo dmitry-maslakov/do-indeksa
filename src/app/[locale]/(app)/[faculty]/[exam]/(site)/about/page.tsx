@@ -4,9 +4,9 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { breadcrumbList, JsonLd } from "@/components/json-ld";
 import { examWords } from "@/features/catalog/exam-words";
 import {
+  aboutExam,
   examHeading,
   examHours,
-  examOf,
   pointsUnit,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -17,9 +17,8 @@ import { examAt } from "../../_components/exam-at";
 import { AboutView } from "./_components/about-view";
 
 async function aboutOf(params: Promise<{ faculty: string; exam: string }>) {
-  const exam = examOf(examAt(await params));
-  const years = officialYears(exam.id);
-  return exam.about ? { exam, years } : undefined;
+  const exam = aboutExam(examAt(await params));
+  return exam && { exam, years: officialYears(exam.id) };
 }
 
 export async function generateMetadata({
@@ -49,7 +48,7 @@ export async function generateMetadata({
       hours: examHours(exam),
       points: String(exam.points),
       unit: t("unit", { unit: pointsUnit(exam.id) }),
-      grading: exam.about?.grading ?? "",
+      grading: exam.about.grading,
       papers: years ? "yes" : "no",
       from: String(years?.first ?? ""),
       to: String(years?.last ?? ""),
@@ -68,7 +67,7 @@ export default async function AboutPage({
 
   return (
     <>
-      <AboutView examId={exam.id} years={years} />
+      <AboutView exam={exam} years={years} />
       <JsonLd
         data={breadcrumbList([
           { name: meta("title"), href: "/" },

@@ -4,6 +4,7 @@ import { createTranslator } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import messages from "../../../messages/sr-Latn.json";
 import {
+  aboutExam,
   examGroups,
   examHeading,
   examLabel,
@@ -73,6 +74,20 @@ describe("examOf", () => {
     const { numberOf } = examOf("ftn-p1");
     expect(numberOf("sequences")).toBeNull();
     expect(numberOf("")).toBeNull();
+  });
+});
+
+describe("aboutExam", () => {
+  it("gives an exam with its details and its test", () => {
+    expect(aboutExam("ftn-p1")).toMatchObject({
+      id: "ftn-p1",
+      about: { grading: "method" },
+      test: { answers: "written" },
+    });
+  });
+
+  it("gives nothing for an exam without details", () => {
+    expect(aboutExam("ftn-p3")).toBeUndefined();
   });
 });
 
