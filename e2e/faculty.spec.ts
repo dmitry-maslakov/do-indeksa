@@ -26,7 +26,7 @@ test("lists the programmes of a faculty by exam", async ({ page }) => {
   expect(ids.length).toBeGreaterThan(0);
   expect(new Set(ids).size).toBe(ids.length);
   await expect(
-    page.getByRole("button", { name: /^Vežbaj za/ }).first(),
+    page.getByRole("link", { name: /^Vežbaj za/ }).first(),
   ).toHaveAttribute("href", `/ftn/${await groups.first().getAttribute("id")}`);
   await expect(
     page.getByRole("banner").getByRole("button", { name: /jezik/i }),
@@ -105,7 +105,7 @@ test("finishes every prefetch when the page is opened again", async ({
   });
   await page.goto("/ftn");
   const home = await page
-    .getByRole("button", { name: /^Vežbaj za/ })
+    .getByRole("link", { name: /^Vežbaj za/ })
     .first()
     .getAttribute("href");
   await expect.poll(() => prefetched).toContain(home);

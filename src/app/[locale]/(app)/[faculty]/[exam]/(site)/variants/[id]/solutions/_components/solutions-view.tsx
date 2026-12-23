@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import type { Variant } from "content-collections";
 import type { Locale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -5,7 +6,7 @@ import { ExternalLink } from "@/components/external-link";
 import { PageTitle } from "@/components/page-title";
 import { RailContent, RailPanel } from "@/components/rail";
 import { SectionLinks } from "@/components/section-links";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { testForm } from "@/features/catalog/exams";
 import { renderTask } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
@@ -107,19 +108,16 @@ export async function SolutionsView({
               minutes: minutesOf(examId, variant),
             })}
           </p>
-          <Button
-            variant="lime"
-            className="mt-1 h-10 w-fit rounded-full px-5 print:hidden"
-            render={
-              <Link
-                href={`/variants/${variant.id}`}
-                data-intent={intentOf({ via: "solutions" })}
-              />
-            }
-            nativeButton={false}
+          <Link
+            href={`/variants/${variant.id}`}
+            data-intent={intentOf({ via: "solutions" })}
+            className={cn(
+              buttonVariants({ variant: "lime" }),
+              "mt-1 h-10 w-fit rounded-full px-5 print:hidden",
+            )}
           >
             {t("solve")}
-          </Button>
+          </Link>
         </header>
         <nav aria-label={t("tasks")} className="md:hidden print:hidden">
           <ol className="grid auto-cols-fr grid-flow-col gap-1">

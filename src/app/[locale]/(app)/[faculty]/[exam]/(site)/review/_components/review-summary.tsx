@@ -1,8 +1,9 @@
+import { cn } from "cn";
 import { InfoIcon, RotateCcwIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/external-link";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import type { Penalty, PointsUnit } from "@/features/catalog/penalty";
 import type { Review } from "@/features/tests/review";
 import { Link } from "@/i18n/navigation";
@@ -89,20 +90,14 @@ export function ReviewSummary({
           </p>
         )}
         <div className="flex gap-2 self-center max-md:w-full md:ml-auto">
-          <Button
-            variant="ghost"
-            className={action}
-            render={
-              <Link
-                href={href}
-                data-intent={intentOf({ via: "review", placement: "retry" })}
-              />
-            }
-            nativeButton={false}
+          <Link
+            href={href}
+            data-intent={intentOf({ via: "review", placement: "retry" })}
+            className={cn(buttonVariants({ variant: "ghost" }), action)}
           >
             <RotateCcwIcon />
             {t("retry")}
-          </Button>
+          </Link>
           <ShareButton
             title={title}
             variantId={variantId}

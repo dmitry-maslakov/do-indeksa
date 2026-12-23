@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { recordError } from "@/lib/analytics-browser";
 import { reportError } from "@/lib/sentry-browser";
@@ -31,9 +31,9 @@ export default function ErrorPage({
         <Button variant="lime" onClick={retry}>
           {t("retry")}
         </Button>
-        <Button variant="ghost" render={<Link href="/" />} nativeButton={false}>
+        <Link href="/" className={buttonVariants({ variant: "ghost" })}>
           {notFound("home")}
-        </Button>
+        </Link>
       </div>
     </main>
   );

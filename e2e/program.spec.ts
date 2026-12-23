@@ -36,9 +36,10 @@ test("shows the numbers of the faculty register on a programme page", async ({
   expect(await figures(page, "main table >> nth=0 >> tbody td")).toEqual(
     program.numbers,
   );
-  await expect(
-    page.getByRole("button", { name: /^Vežbaj za/ }),
-  ).toHaveAttribute("href", `/ftn/${program.exam}`);
+  await expect(page.getByRole("link", { name: /^Vežbaj za/ })).toHaveAttribute(
+    "href",
+    `/ftn/${program.exam}`,
+  );
   const neighbours = page.locator('section[aria-labelledby="h-neighbours"]');
   await expect(neighbours.locator("li")).toHaveCount(program.rows - 1);
   await expect(neighbours.locator("li a")).toHaveCount(program.linked - 1);

@@ -230,7 +230,7 @@ test("a test records its answers, controls and where it was started", async ({
     .nth(1);
   await row.click();
   await row.click();
-  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await page.getByRole("link", { name: "Reši ponovo" }).click();
   await expect(page).toHaveURL(new RegExp(`${href}$`));
   await expect(shown(page, /^Zadatak 1 · /)).toBeVisible();
   await flush(page);
@@ -374,7 +374,7 @@ test("the solutions of an exam record their links and the starts they lead to", 
     .getByRole("complementary", { name: "Zadaci" })
     .getByRole("link", { name: "3 Logaritmi" })
     .click();
-  await page.getByRole("button", { name: "Reši kao test" }).click();
+  await page.getByRole("link", { name: "Reši kao test" }).click();
   await expect(page).toHaveURL(/\/variants\/ftn-p1-2025$/);
   await expect(shown(page, /^Zadatak 1 · /)).toBeVisible();
   await page.goBack();
