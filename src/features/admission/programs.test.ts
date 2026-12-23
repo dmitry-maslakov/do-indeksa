@@ -72,7 +72,10 @@ describe("programs", () => {
   });
 
   it("builds module ids from module names", () => {
-    expect(getProgram("ftn", "ra")?.moduleIds).toEqual(["modul-a", "modul-b"]);
+    expect(getProgram("ftn", "ra")?.modules.map((m) => m.id)).toEqual([
+      "modul-a",
+      "modul-b",
+    ]);
   });
 });
 

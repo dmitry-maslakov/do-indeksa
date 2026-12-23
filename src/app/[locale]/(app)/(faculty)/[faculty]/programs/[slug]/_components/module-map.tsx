@@ -19,7 +19,7 @@ export async function ModuleMap({ program }: { program: Program }) {
     getFormatter(),
   ]);
   const choice = await renderMarkdown(program.choice, program.id);
-  const { modules, modulesFrom, moduleIds, years } = program;
+  const { modules, modulesFrom, years } = program;
 
   if (!modulesFrom) return null;
 
@@ -48,7 +48,7 @@ export async function ModuleMap({ program }: { program: Program }) {
         </dt>
         {modules.map((module, i) => (
           <dd
-            key={module.name}
+            key={module.id}
             className={cn(
               plate,
               "col-start-2",
@@ -56,10 +56,7 @@ export async function ModuleMap({ program }: { program: Program }) {
               i === modules.length - 1 && "rounded-b-xl",
             )}
           >
-            <Link
-              href={`#${moduleIds[i]}`}
-              className={cn(plateLink, "min-h-11")}
-            >
+            <Link href={`#${module.id}`} className={cn(plateLink, "min-h-11")}>
               {module.name}
             </Link>
           </dd>

@@ -10,7 +10,6 @@ import { compact, sumBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
 import {
   admissionProblem,
-  moduleIdsOf,
   programProblem,
 } from "./src/features/admission/content-rules";
 import { answerProblem, parseMath } from "./src/features/catalog/checker";
@@ -49,6 +48,7 @@ import { images, sections, theoryPlugins } from "./src/features/theory/blocks";
 import { routing } from "./src/i18n/routing";
 import { markdownCheck } from "./src/lib/markdown-check";
 import { excerpt, headline, preview } from "./src/lib/plain-text";
+import { slugOf } from "./src/lib/text";
 
 const keyRevOf = (expected: string[]) =>
   createHash("sha256")
@@ -620,7 +620,7 @@ const programs = defineCollection({
       id: program._meta.path,
       faculty,
       slug,
-      moduleIds: moduleIdsOf(program.modules),
+      modules: program.modules.map((m) => ({ ...m, id: slugOf(m.name) })),
     };
   },
 });

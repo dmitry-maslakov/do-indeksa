@@ -1,4 +1,5 @@
 import { cn } from "cn";
+import { zip } from "es-toolkit";
 import { useTranslations } from "next-intl";
 import { lettersOf, type RenderedChoice } from "@/features/catalog/choice";
 import {
@@ -40,7 +41,7 @@ export function ChoiceAnswers({
   const [answer] = entry.answers;
   const key = lettersIn(answer?.key);
   const given = lettersIn(answer?.given);
-  const letters = lettersOf(choice.options);
+  const options = zip(lettersOf(choice.options), choice.options);
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -53,8 +54,7 @@ export function ChoiceAnswers({
         </p>
       )}
       <ul aria-label={t("label")} className={optionList(choice.short)}>
-        {choice.options.map((html, i) => {
-          const letter = letters[i] ?? "";
+        {options.map(([letter, html]) => {
           const mark = markOf(
             given.includes(letter),
             key.includes(letter),
