@@ -2,15 +2,10 @@
 
 import { noop } from "es-toolkit";
 import { useParams } from "next/navigation";
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useOptimistic,
-  useState,
-} from "react";
+import { createContext, type ReactNode, use, useOptimistic } from "react";
+import { useOpen } from "@/lib/use-open";
 
-type Pair<T> = [T, (value: T) => void];
+type Pair<T> = readonly [T, (value: T) => void];
 
 const State = createContext<{
   topic: Pair<string | null>;
@@ -20,7 +15,7 @@ const State = createContext<{
 export function BankState({ children }: { children: ReactNode }) {
   const params = useParams<{ topic?: string }>();
   const topic = useOptimistic(params.topic ?? null);
-  const sheet = useState(false);
+  const sheet = useOpen();
   return <State value={{ topic, sheet }}>{children}</State>;
 }
 

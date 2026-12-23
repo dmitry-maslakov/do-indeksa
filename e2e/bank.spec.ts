@@ -588,6 +588,28 @@ test("the bank filters open in a sheet on a phone @mobile", async ({
   expect(errors).toEqual([]);
 });
 
+test("the filters sheet is closed when the bank is opened again", {
+  tag: "@mobile",
+}, async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Glavna navigacija" });
+  const filters = page.getByRole("button", { name: "Filteri", exact: true });
+  await open(page);
+  await nav.getByRole("link", { name: "Teorija" }).click();
+  await expect(page).toHaveURL(/\/theory$/);
+  await nav.getByRole("link", { name: "Zadaci" }).click();
+  await filters.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/theory$/);
+  await nav.getByRole("link", { name: "Zadaci" }).click();
+  await expect(filters).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.mouse.move(200, 400);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+});
+
 test("the bank feed rejects a malformed page request", async ({ request }) => {
   const page = await request.get("/api/bank?offset=-1&locale=xx");
   expect(page.status()).toBe(400);

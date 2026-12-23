@@ -7,6 +7,7 @@ import {
   expect,
   finish,
   guestProfileId,
+  hydrated,
   scrollToEnd,
   test,
 } from "./fixtures";
@@ -464,4 +465,22 @@ test("answers stay with their tasks when the tasks change places", async ({
   await finish(page);
   await expect(page).toHaveURL(reviewed);
   expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
+});
+
+test("the finish dialog is closed when the student returns to the test", async ({
+  page,
+}) => {
+  await page.goto(at("/variants"));
+  await hydrated(page);
+  await page.locator(`main a[href="${at("/variants/ftn-p1-2025")}"]`).click();
+  const button = page
+    .getByRole("complementary", { name: "Zadaci" })
+    .getByRole("button", { name: "Završi test" });
+  await button.click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/variants$/);
+  await page.goForward();
+  await expect(page.getByRole("alertdialog")).toHaveCount(0);
+  await expect(button).toBeVisible();
 });

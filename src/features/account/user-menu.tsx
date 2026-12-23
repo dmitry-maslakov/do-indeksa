@@ -15,6 +15,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useTestStore } from "@/features/tests/runner/test-store";
 import { Link } from "@/i18n/navigation";
+import { useOpen } from "@/lib/use-open";
 import { authClient, signOut } from "./auth-client";
 import { GoogleLogo } from "./google-logo";
 import { GoogleSignInButton } from "./sign-in-button";
@@ -22,6 +23,7 @@ import { GoogleSignInButton } from "./sign-in-button";
 export function UserMenu({ inExam }: { inExam: boolean }) {
   const t = useTranslations("UserMenu");
   const { data, isPending } = authClient.useSession();
+  const [open, setOpen] = useOpen();
 
   if (isPending)
     return (
@@ -47,7 +49,7 @@ export function UserMenu({ inExam }: { inExam: boolean }) {
 
   const { user } = data;
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger className="rounded-full" aria-label={t("account")}>
         <Avatar className="size-9 after:hidden">
           {user.image && <AvatarImage src={user.image} alt="" />}

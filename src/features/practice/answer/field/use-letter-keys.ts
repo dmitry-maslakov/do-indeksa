@@ -14,7 +14,9 @@ export function useLetterKeys(
     const letter = event.key.toUpperCase();
     const busy =
       (event.target as Element).closest?.(typing) ||
-      document.querySelector(dialog);
+      [...document.querySelectorAll(dialog)].some(
+        (element) => element.getClientRects().length > 0,
+      );
     if (event.altKey || event.ctrlKey || event.metaKey || busy) return;
     if (!letters.includes(letter)) return;
     event.preventDefault();
