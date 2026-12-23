@@ -19,6 +19,7 @@ import {
   NextTaskContext,
 } from "@/features/practice/answer/action-bar";
 import { useRouter } from "@/i18n/navigation";
+import { navigationCount } from "@/lib/analytics-browser";
 
 interface Meta {
   topic: string;
@@ -62,7 +63,6 @@ export function QueueProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState<Loaded>();
   const [failed, setFailed] = useState(false);
   const latest = useRef<{ topic: string; queue: Promise<Queue> }>(undefined);
-  const opening = useRef(0);
   const router = useRouter();
   const { id } = useParams<{ id?: string }>();
   const [current, setCurrent] = useState(id);
@@ -95,10 +95,9 @@ export function QueueProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const open = async (href: string, saving?: Promise<unknown>) => {
-    opening.current += 1;
-    const own = opening.current;
+    const before = navigationCount();
     await saving;
-    if (own === opening.current) router.push(href);
+    if (navigationCount() === before) router.push(href);
   };
 
   return (

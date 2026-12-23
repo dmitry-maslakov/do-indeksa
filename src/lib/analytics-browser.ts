@@ -58,6 +58,7 @@ let queuedBytes = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let loadPath = "/";
 let pageViews = 0;
+let navigations = 0;
 let lastRoute: RouteTemplate | undefined;
 let transition: { nav: Navigation; at: number } | undefined;
 let pendingIntent: Intent | null | undefined;
@@ -225,7 +226,10 @@ export function startAnalytics() {
   else document.cookie = `${aidCookie}=; Max-Age=0; Path=/`;
 }
 
+export const navigationCount = () => navigations;
+
 export function navigationStarted(nav: Navigation) {
+  navigations += 1;
   transition = { nav, at: performance.now() };
   if (nav === "traverse") intent = historyIntent;
   else if (pendingIntent !== undefined) intent = pendingIntent ?? undefined;
