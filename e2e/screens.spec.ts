@@ -26,6 +26,23 @@ test("serves pages with nothing personal whole from the cache", async ({
   }
 });
 
+for (const [path, status] of [
+  [at("/"), 200],
+  ["/api/healthz", 200],
+  [at("/nope"), 404],
+] as const)
+  test(`${path} carries the standard response headers`, async ({ request }) => {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(status);
+    const headers = response.headers();
+    expect(headers).toMatchObject({
+      "content-security-policy": "frame-ancestors 'none'",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "strict-origin-when-cross-origin",
+    });
+    expect(headers).not.toHaveProperty("x-powered-by");
+  });
+
 test("serves robots and sitemap", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);

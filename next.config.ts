@@ -18,6 +18,7 @@ const withNextIntl = createNextIntlPlugin({
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   deploymentId: process.env.GIT_SHA,
   agentRules: false,
   cacheComponents: true,
@@ -27,6 +28,14 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@cortex-js/compute-engine"],
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
       {
         source: "/:path*",
         has: [{ type: "header", key: "next-router-segment-prefetch" }],
