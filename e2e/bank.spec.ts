@@ -259,6 +259,23 @@ test("Svi zadaci from Preporučeno goes back to the list the student left", asyn
   expect(errors).toEqual([]);
 });
 
+test("Zadaci keeps the filters of its own exam", async ({ page }) => {
+  const zadaci = page
+    .getByRole("navigation", { name: "Glavna navigacija" })
+    .getByRole("link", { name: "Zadaci" });
+  const list = "/ftn/p1/bank/topic/logarithms?level=easy";
+  const other = "/etf/math/bank?level=easy";
+  await page.goto(list);
+  await expect(zadaci).toHaveAttribute("href", list);
+  await page.goto("/etf/math");
+  await hydrated(page);
+  await expect(zadaci).toHaveAttribute("href", "/etf/math/bank");
+  await page.goto(other);
+  await expect(zadaci).toHaveAttribute("href", other);
+  await page.goto("/ftn/p1");
+  await expect(zadaci).toHaveAttribute("href", list);
+});
+
 test("Zadaci and Svi zadaci keep the student's filters", async ({
   page,
   errors,

@@ -1,20 +1,24 @@
 import { useSyncExternalStore } from "react";
+import { useExamPath } from "@/i18n/navigation";
 
-const lastList = "bank-list";
+const keyOf = (exam: string) => `bank-list:${exam}`;
 
 const subscribe = (onChange: () => void) => {
   window.addEventListener("storage", onChange);
   return () => window.removeEventListener("storage", onChange);
 };
 
-export const rememberList = (href: string) => {
-  sessionStorage.setItem(lastList, href);
-  window.dispatchEvent(new StorageEvent("storage", { key: lastList }));
+export const rememberList = (exam: string, href: string) => {
+  const key = keyOf(exam);
+  sessionStorage.setItem(key, href);
+  window.dispatchEvent(new StorageEvent("storage", { key }));
 };
 
-export const useListHref = (fallback: string) =>
-  useSyncExternalStore(
+export const useListHref = (fallback: string) => {
+  const key = keyOf(useExamPath());
+  return useSyncExternalStore(
     subscribe,
-    () => sessionStorage.getItem(lastList) ?? fallback,
+    () => sessionStorage.getItem(key) ?? fallback,
     () => fallback,
   );
+};
