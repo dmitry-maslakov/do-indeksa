@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import type { BrowserContext, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { secondMs } from "@/lib/dates";
 import { setCode } from "../src/features/variants/custom/set-code";
@@ -9,7 +9,9 @@ import {
   expect,
   finish,
   guestProfileId,
+  guestToken,
   seedAttempt,
+  solveTask,
   test,
 } from "./fixtures";
 
@@ -24,29 +26,19 @@ async function openSheet(page: Page, topic: RegExp) {
 }
 
 test("a guest finds a solved task in the bank", async ({ page }) => {
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await solveTask(page);
   await page.goto(at("/bank?status=solved"));
   await expect(
     page.getByRole("main").locator('a[href$="/bank/eks-001"]').first(),
   ).toBeVisible();
 });
 
-async function solveFirst(page: Page) {
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-}
-
 async function solveAgain(page: Page, db: Client, profileId: string) {
   await db.query(
     "update attempts set created_at = created_at - interval '2 hours' where profile_id = $1",
     [profileId],
   );
-  await solveFirst(page);
+  await solveTask(page);
 }
 
 test("a guest with five solved tasks is offered to save them once a visit", async ({
@@ -55,7 +47,7 @@ test("a guest with five solved tasks is offered to save them once a visit", asyn
   auth,
 }) => {
   const strip = page.getByRole("region", { name: "Sačuvaj napredak" });
-  await solveFirst(page);
+  await solveTask(page);
   await expect(strip).toHaveCount(0);
 
   const profileId = await guestProfileId(context, auth.db);
@@ -84,7 +76,7 @@ test("a guest who edits a right answer during its check is offered to save it", 
   auth,
 }) => {
   await page.goto(at("/bank/eks-001"));
-  await expect.poll(() => profileCookie(context)).toBe(true);
+  await expect.poll(() => guestToken(context)).toBeDefined();
   const profileId = await guestProfileId(context, auth.db);
   for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
     await seedAttempt(auth.db, profileId, taskId, true);
@@ -126,7 +118,7 @@ async function returnOnAnotherDay(page: Page, db: Client) {
       body: oneTapScript,
     });
   });
-  await solveFirst(page);
+  await solveTask(page);
   const profileId = await guestProfileId(context, db);
   for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
     await seedAttempt(db, profileId, taskId, true, 30);
@@ -209,7 +201,7 @@ test("a guest practices and takes a test with browser storage blocked", async ({
         },
       });
   });
-  await solveFirst(page);
+  await solveTask(page);
   const profileId = await guestProfileId(context, auth.db);
   for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
     await seedAttempt(auth.db, profileId, taskId, true, 30);
@@ -232,9 +224,6 @@ test("a guest practices and takes a test with browser storage blocked", async ({
   expect(errors).toEqual([]);
 });
 
-const profileCookie = async (context: BrowserContext) =>
-  (await context.cookies()).some((c) => c.name === "__Host-profile");
-
 test("a task seen before comes after the ones not seen yet", async ({
   page,
   context,
@@ -243,7 +232,7 @@ test("a task seen before comes after the ones not seen yet", async ({
   await page.goto(start);
   await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
   const seen = page.url();
-  await expect.poll(() => profileCookie(context)).toBe(true);
+  await expect.poll(() => guestToken(context)).toBeDefined();
   await page.goto(start);
   await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
   expect(page.url()).not.toBe(seen);
@@ -256,7 +245,7 @@ test("a skipped task stays in the visit before the current one", async ({
   await page.goto(at("/bank/start/exponential-equations"));
   await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
   const skipped = new URL(page.url()).pathname;
-  await expect.poll(() => profileCookie(context)).toBe(true);
+  await expect.poll(() => guestToken(context)).toBeDefined();
   await page.getByRole("link", { name: "Preskoči" }).click();
   await expect(page).not.toHaveURL(skipped);
   const current = new URL(page.url()).pathname;
@@ -320,7 +309,7 @@ test("browsing without a task creates no profile", async ({
     await page.goto(at(path));
     await expect(page.getByRole("main")).toBeVisible();
   }
-  expect(await profileCookie(context)).toBe(false);
+  expect(await guestToken(context)).toBeUndefined();
 });
 
 test.describe("a crawler", () => {
@@ -333,7 +322,7 @@ test.describe("a crawler", () => {
     await page.goto(at("/bank/eks-001"));
     await expect(page.getByRole("button", { name: "Proveri" })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    expect(await profileCookie(context)).toBe(false);
+    expect(await guestToken(context)).toBeUndefined();
   });
 });
 

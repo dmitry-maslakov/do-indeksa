@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import type { MathfieldElement } from "mathlive";
-import { at, expect, mathKeys, test } from "./fixtures";
+import { at, expect, mathKeys, mathReady, test } from "./fixtures";
 
 test.use({ hasTouch: true, isMobile: true });
 
@@ -32,7 +32,7 @@ test("the math keyboard opens on tap and closes when the answer is checked", {
 }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(at("/bank/kv-002"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   const field = page.locator("math-field").last();
   await page.evaluate(
     (gap) => window.scrollBy(0, 8 - gap),
@@ -57,7 +57,7 @@ test("a swipe that starts on the answer field scrolls instead of opening it", {
 }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(at("/bank/kv-002"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   const field = page.locator("math-field").last();
   await page.evaluate(
     (gap) => window.scrollBy(0, 8 - gap),
@@ -97,7 +97,7 @@ test("the math field takes its fonts from the page", async ({ page }) => {
       fonts.push(new URL(request.url()).pathname);
   });
   await page.goto(at("/bank/kv-002"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   await page.locator("math-field").first().tap();
   await expect(mathKeys(page)).toBeVisible();
   await page.waitForLoadState("networkidle");

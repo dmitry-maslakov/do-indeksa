@@ -9,6 +9,7 @@ import {
   seedAttempt,
   seedReveal,
   seedSkip,
+  taskSaved,
   test,
 } from "./fixtures";
 
@@ -29,13 +30,6 @@ const rail = (page: Page) => {
 };
 
 const tall = (page: Page) => page.setViewportSize({ width: 1280, height: 900 });
-
-const recorded = (page: Page, task: string) =>
-  page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      (response.request().postData() ?? "").includes(`"taskId":"${task}"`),
-  );
 
 const about = (body: string) => body.includes('"taskId":"eks-001"');
 const opens = (body: string) => about(body) && body.includes('"tz"');
@@ -106,7 +100,7 @@ test("the rail names itself and marks the task the student is on", async ({
 });
 
 test("a skipped task is named in words", async ({ page }) => {
-  const opened = recorded(page, "eks-001");
+  const opened = taskSaved(page, "eks-001");
   await page.goto(at("/bank/eks-001"));
   const { rows } = rail(page);
   await expect(rows.first()).toBeVisible();
@@ -189,12 +183,12 @@ test("a repeat stays a repeat once it is opened", async ({ page, auth }) => {
 });
 
 test("a task whose result was shown says so", async ({ page }) => {
-  const opened = recorded(page, "eks-001");
+  const opened = taskSaved(page, "eks-001");
   await page.goto(at("/bank/eks-001"));
   const { rows } = rail(page);
   await opened;
 
-  const revealed = recorded(page, "eks-001");
+  const revealed = taskSaved(page, "eks-001");
   await page.getByRole("button", { name: "Rezultat" }).click();
   await revealed;
   await page.getByRole("link", { name: "Sledeći zadatak" }).click();
@@ -647,7 +641,7 @@ test("a task opened again keeps its earlier result until it is answered", async 
 test("the phone bar says where the student is in the visit", {
   tag: "@mobile",
 }, async ({ page }) => {
-  const opened = recorded(page, "eks-001");
+  const opened = taskSaved(page, "eks-001");
   await page.goto(at("/bank/eks-001"));
   const bar = page.getByRole("button", { name: /Eksponencijalne/ });
   await expect(bar).toContainText("1. zadatak");

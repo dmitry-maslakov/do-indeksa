@@ -1,43 +1,14 @@
 import type { Locator, Page } from "@playwright/test";
-import { at, expect, test } from "./fixtures";
+import { check, enter, fields, paste, sent } from "./answer-field";
+import { at, expect, mathReady, test } from "./fixtures";
 
 test.skip(
   process.env.CONTENT_DIR === "bank",
   "the boxes are checked on the public sample tasks",
 );
 
-const fields = (page: Page) => page.locator("math-field");
-
 const textOf = (box: Locator) =>
   box.evaluate((el) => (el as HTMLElement & { value: string }).value);
-
-const sent = (page: Page, part = 0) =>
-  page.locator("input[name=answer]").nth(part);
-
-async function enter(page: Page, box: Locator, text: string) {
-  await expect(async () => {
-    await box.click();
-    await expect(box).toBeFocused({ timeout: 500 });
-  }).toPass();
-  await page.keyboard.type(text);
-}
-
-const check = (page: Page) =>
-  page.getByRole("button", { name: "Proveri" }).click();
-
-const paste = (box: Locator, text: string) =>
-  box.evaluate((el, text) => {
-    const data = new DataTransfer();
-    data.setData("text/plain", text);
-    el.shadowRoot?.querySelector(".ML__keyboard-sink")?.dispatchEvent(
-      new ClipboardEvent("paste", {
-        clipboardData: data,
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-      }),
-    );
-  }, text);
 
 const shades = (box: Locator) =>
   box.evaluate((el) =>
@@ -51,7 +22,7 @@ const shades = (box: Locator) =>
 
 async function open(page: Page, path: string) {
   await page.goto(at(path));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
 }
 
 test.describe("a list of values", () => {
@@ -77,7 +48,7 @@ test.describe("a list of values", () => {
     await expect(fields(page)).toHaveCount(2);
     await expect(sent(page)).toHaveValue("1;4");
     await page.reload();
-    await page.waitForFunction(() => customElements.get("math-field"));
+    await mathReady(page);
     await enter(page, fields(page).first(), "");
     await paste(fields(page).first(), "1,4");
     await expect(fields(page)).toHaveCount(1);
@@ -107,7 +78,7 @@ test.describe("a list of values", () => {
     await enter(page, fields(page).first(), "1/2, 3");
     await expect(sent(page)).toHaveValue("\\frac12;3");
     await page.reload();
-    await page.waitForFunction(() => customElements.get("math-field"));
+    await mathReady(page);
     await enter(page, fields(page).first(), "1/2;3");
     await expect(sent(page)).toHaveValue("\\frac12;3");
     await expect(fields(page)).toHaveCount(2);
@@ -557,7 +528,7 @@ test("a test restores the boxes of its draft", async ({ page }) => {
   await expect(fields(page)).toHaveCount(2);
   await expect(sent(page)).toHaveValue("\\frac12;3");
   await page.reload();
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   await expect(fields(page)).toHaveCount(2);
   await expect(sent(page)).toHaveValue("\\frac12;3");
 });

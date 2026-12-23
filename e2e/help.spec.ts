@@ -1,5 +1,6 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { secondMs } from "@/lib/dates";
+import { box, chip, expectLocked, fields, hints, status } from "./answer-field";
 import {
   answer,
   at,
@@ -10,24 +11,6 @@ import {
   seedAttempt,
   test,
 } from "./fixtures";
-
-const chip = (page: Page, name: string | RegExp) =>
-  page.getByRole("button", { name });
-
-const hints = /^Nagoveštaj/;
-
-const status = (page: Page) => page.locator("form > [role=status]");
-
-const fields = (page: Page) => page.locator("math-field");
-
-const box = (field: Locator) => field.locator("..");
-
-async function typeInto(page: Page, index: number, value: string) {
-  await page.waitForFunction(() => customElements.get("math-field"));
-  const field = fields(page).nth(index);
-  await field.click();
-  await field.pressSequentially(value);
-}
 
 async function clear(page: Page, index: number) {
   await fields(page).nth(index).click();
@@ -40,14 +23,6 @@ const delayChecks = (page: Page, id: string) =>
     await new Promise((resolve) => setTimeout(resolve, secondMs));
     return route.continue();
   });
-
-async function expectLocked(page: Page) {
-  await expect(chip(page, "Proveri")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Preskoči" })).toBeHidden();
-  await expect(
-    page.getByRole("link", { name: "Sledeći zadatak" }),
-  ).toBeVisible();
-}
 
 test("the help chips go from the weakest to the strongest", async ({
   page,
@@ -335,8 +310,8 @@ test("a part solved alone locks at once while the others stay open", async ({
   page,
 }) => {
   await page.goto(at("/bank/kv-002"));
-  await typeInto(page, 0, "5");
-  await typeInto(page, 1, "1");
+  await answer(page, "5");
+  await answer(page, "1", 1);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Nije tačno");
   await expect(fields(page).nth(0)).toHaveJSProperty("readOnly", true);
@@ -347,8 +322,8 @@ test("a part solved alone locks at once while the others stay open", async ({
   await expect(chip(page, hints)).toBeVisible();
 
   await clear(page, 1);
-  await typeInto(page, 1, "4");
-  await typeInto(page, 2, "6");
+  await answer(page, "4", 1);
+  await answer(page, "6", 2);
   await expect(box(fields(page).nth(0))).toHaveClass(/bg-success-tint/);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Tačno");
@@ -361,15 +336,15 @@ test("a corrected answer shows no verdict while it is being checked", async ({
   page,
 }) => {
   await page.goto(at("/bank/kv-002"));
-  await typeInto(page, 0, "5");
-  await typeInto(page, 1, "1");
+  await answer(page, "5");
+  await answer(page, "1", 1);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Nije tačno");
 
   await delayChecks(page, "kv-002");
   await clear(page, 1);
-  await typeInto(page, 1, "4");
-  await typeInto(page, 2, "6");
+  await answer(page, "4", 1);
+  await answer(page, "6", 2);
   await chip(page, "Proveri").click();
   await page.waitForTimeout(secondMs / 2);
   await expect(status(page)).toBeEmpty();
@@ -396,7 +371,7 @@ test("an answer changed during a check gets no verdict and can be checked", asyn
   await delayChecks(page, "eks-001");
   await chip(page, "Proveri").click();
   await expect(chip(page, "Proveri")).toBeDisabled();
-  await typeInto(page, 0, "4");
+  await answer(page, "4");
   await expect(chip(page, "Proveri")).toBeDisabled();
   await expect(chip(page, "Proveri")).toBeEnabled();
   await expect(status(page)).toBeEmpty();
@@ -404,7 +379,7 @@ test("an answer changed during a check gets no verdict and can be checked", asyn
 
   await clear(page, 0);
   await clear(page, 0);
-  await typeInto(page, 0, "2");
+  await answer(page, "2");
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Tačno");
 });
@@ -435,8 +410,8 @@ test("Rezultat in a task with parts keeps the parts solved alone", async ({
   page,
 }) => {
   await page.goto(at("/bank/kv-002"));
-  await typeInto(page, 0, "5");
-  await typeInto(page, 1, "1");
+  await answer(page, "5");
+  await answer(page, "1", 1);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Nije tačno");
   await chip(page, "Rezultat").click();

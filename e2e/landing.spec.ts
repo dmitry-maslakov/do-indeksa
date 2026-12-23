@@ -2,7 +2,7 @@ import { allExams, allTasks, allTopics } from "content-collections";
 import { sortBy } from "es-toolkit";
 import ru from "../messages/ru.json";
 import sr from "../messages/sr-Latn.json";
-import { expect, hydrated, test } from "./fixtures";
+import { expect, hydrated, overflow, test } from "./fixtures";
 
 const open = sortBy(
   allExams.filter((e) => e.open),
@@ -297,14 +297,7 @@ test("fits a phone", { tag: "@mobile" }, async ({ page, errors }) => {
     await expect(examButtons(page).first()).toBeVisible();
     for (const width of [390, 375, 360]) {
       await page.setViewportSize({ width, height: 844 });
-      expect(
-        await page.evaluate(
-          () =>
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
-        ),
-        `${path} ${width}px`,
-      ).toBe(0);
+      expect(await overflow(page), `${path} ${width}px`).toBe(0);
     }
   }
   expect(errors).toEqual([]);

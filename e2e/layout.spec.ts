@@ -113,14 +113,7 @@ async function fitsPhone(
 
   for (const width of [390, 375, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
-    expect(
-      await page.evaluate(
-        () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
-      ),
-      `${width}px`,
-    ).toBe(0);
+    expect(await overflow(page), `${width}px`).toBe(0);
   }
   expect(errors).toEqual([]);
 }

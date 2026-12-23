@@ -6,12 +6,14 @@ import { minuteMs, secondMs } from "@/lib/dates";
 import {
   answer,
   at,
+  cookieOf,
   expect,
   finish,
   fromOldRelease,
   guestToken,
   hydrated,
   loseFirstReply,
+  mathReady,
   seedAttempt,
   test,
 } from "./fixtures";
@@ -249,7 +251,7 @@ test("a field removed before it loads throws no error", async ({
     await page.evaluate(() => customElements.get("math-field") === undefined),
   ).toBe(true);
   resolve();
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   await page.getByRole("button", { name: "Prethodni", exact: true }).click();
   await expect(page.getByText("Zadatak 1 ·")).toBeVisible();
   await answer(page, "2");
@@ -259,7 +261,7 @@ test("a field removed before it loads throws no error", async ({
 
 test("the hints and the solution open offline", async ({ page, context }) => {
   await page.goto(at("/bank/eks-001"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   await context.setOffline(true);
   await page.getByRole("button", { name: "Nagoveštaj" }).click();
   await expect(page.getByText("kvadrat od", { exact: false })).toBeVisible();
@@ -377,10 +379,7 @@ test("a page of an old release keeps the cookies of an expired session", async (
   auth,
 }) => {
   const check = page.getByRole("button", { name: "Proveri" });
-  const sessionToken = async () =>
-    (await context.cookies()).find(
-      ({ name }) => name === "better-auth.session_token",
-    )?.value;
+  const sessionToken = () => cookieOf(context, "better-auth.session_token");
   const { userId } = await auth.signIn();
   const token = await sessionToken();
   const opened = page.waitForResponse(isAction);
