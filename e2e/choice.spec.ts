@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { secondMs } from "@/lib/dates";
-import { answer, at, expect, finish, test } from "./fixtures";
+import { answer, at, expect, finish, overflow, test } from "./fixtures";
 
 test.skip(
   process.env.CONTENT_DIR === "bank",
@@ -83,6 +83,23 @@ test("Enter checks the next option while the page still refreshes", async ({
   await page.keyboard.press("a");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+});
+
+test("a long option scrolls inside its row", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(at("/bank/log-002"));
+  const long = option(page, "radio", "D");
+  await expect(long).toBeVisible();
+  expect(
+    await long.evaluate((row) => row.scrollWidth - row.clientWidth),
+  ).toBeGreaterThan(0);
+  expect(await overflow(page)).toBe(0);
+
+  await long.click();
+  await expect(long).toBeChecked();
+  await expect(long).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Proveri" })).toBeFocused();
 });
 
 test("several options are marked and the marks are counted", async ({

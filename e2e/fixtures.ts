@@ -188,6 +188,12 @@ export async function answer(page: Page, value: string) {
   await field.pressSequentially(value);
 }
 
+export const overflow = (page: Page) =>
+  page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    return scrollWidth - clientWidth;
+  });
+
 export const mathKeys = (page: Page) =>
   page.locator(".ML__keyboard.is-visible .MLK__layer.is-visible");
 
