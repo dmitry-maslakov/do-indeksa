@@ -1,6 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
 import { isbot } from "isbot";
-import { sentryOptions } from "@/lib/sentry";
+import { dropSpanQueries, sentryOptions } from "@/lib/sentry";
 
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
@@ -8,6 +8,7 @@ export async function register() {
   Sentry.init({
     ...sentryOptions,
     dsn: env.SENTRY_DSN,
+    beforeSendSpan: dropSpanQueries,
     integrations: [
       Sentry.httpIntegration({
         disableIncomingRequestSpans: true,
