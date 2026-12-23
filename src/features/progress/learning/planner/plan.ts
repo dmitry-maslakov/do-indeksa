@@ -1,46 +1,31 @@
 import { maxBy, sumBy } from "es-toolkit";
-import { defaultPolicy, type LearningPolicy } from "../policy";
 import type { Learning } from "../state";
-import type {
-  Candidate,
-  Decision,
-  PlanContext,
-  Rule,
-  Signal,
-} from "./contracts";
+import type { Candidate, Decision, Rule, Signal } from "./contracts";
 
 interface PlanOptions {
   now: number;
   picked?: Candidate[];
   rules?: Rule[];
-  policy?: LearningPolicy;
 }
-
-const contributions = (
-  candidate: Candidate,
-  context: PlanContext,
-  signals: Signal[],
-) =>
-  signals.map(({ name, score }) => ({
-    name,
-    value: context.policy.signalWeights[name] * score(candidate, context),
-  }));
 
 export function plan(
   candidates: Candidate[],
   learning: Learning,
   signals: Signal[],
   size: number,
-  { now, picked = [], rules = [], policy = defaultPolicy }: PlanOptions,
+  { now, picked = [], rules = [] }: PlanOptions,
 ): Decision[] {
   if (size <= 0) return [];
-  const context = { learning, candidates, picked, policy, now };
+  const context = { learning, candidates, picked, now };
   const best = maxBy(
     candidates
       .filter((candidate) => rules.every((r) => r.allows(candidate, context)))
       .map((candidate) => ({
         candidate,
-        parts: contributions(candidate, context, signals),
+        parts: signals.map(({ name, score }) => ({
+          name,
+          value: score(candidate, context),
+        })),
       })),
     ({ parts }) => sumBy(parts, (p) => p.value),
   );
@@ -53,7 +38,7 @@ export function plan(
       learning,
       signals,
       size - 1,
-      { now, picked: [...picked, best.candidate], rules, policy },
+      { now, picked: [...picked, best.candidate], rules },
     ),
   ];
 }

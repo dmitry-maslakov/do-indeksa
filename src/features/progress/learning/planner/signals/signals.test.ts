@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
-import { defaultPolicy } from "../../policy";
 import type { TaskHistory } from "../../state";
 import { candidate, history, learningAt, start } from "../learning.fixture";
 import { examGain } from "./exam-gain";
@@ -16,7 +15,6 @@ const context = (alpha: number, tasks: Record<string, TaskHistory> = {}) => ({
   learning: learningAt(alpha, pool, tasks),
   candidates: [],
   picked: [],
-  policy: defaultPolicy,
   now: start,
 });
 

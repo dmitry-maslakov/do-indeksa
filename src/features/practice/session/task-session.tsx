@@ -18,8 +18,8 @@ import { whenFieldReady } from "@/features/practice/answer/input-stats";
 import type { Verdict } from "@/features/practice/answer/verdicts";
 import { helpOf, openedOf } from "@/features/practice/reveal/help";
 import type { RevealPart } from "@/features/practice/reveal/reveals";
-import { defaultPolicy } from "@/features/progress/learning/policy";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
+import { attemptGapMs } from "@/features/progress/learning/sittings";
 import { useExamPath } from "@/i18n/navigation";
 import {
   type BrowserEvents,
@@ -79,7 +79,7 @@ function stateOf({ verdict, revealed, typed }: Visit) {
 }
 
 const inSitting = ({ openedAt }: UnsavedReveal) =>
-  Date.now() - openedAt < defaultPolicy.attemptGapMs;
+  Date.now() - openedAt < attemptGapMs;
 
 function failed() {
   queueEvent("request_failed", {

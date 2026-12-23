@@ -1,5 +1,5 @@
 import { isRight, type StoredReveal } from "@/db/columns";
-import { firstShown, isHint, sittings } from "./sittings";
+import { attemptGapMs, firstShown, isHint, sittings } from "./sittings";
 import type {
   LoggedReveal,
   LoggedSubmit,
@@ -34,13 +34,12 @@ const hintsOf = (reveals: LoggedReveal[]) =>
 export function sittingState(
   log: TaskLog<StoredSubmit>,
   now: number,
-  gapMs: number,
 ): SittingState {
-  const current = sittings(log, now, gapMs).at(-1);
+  const current = sittings(log, now).at(-1);
   if (!current || current.closed)
     return {
       ...openSitting,
-      hints: hintsOf(log.reveals.filter((r) => now - r.at < gapMs)),
+      hints: hintsOf(log.reveals.filter((r) => now - r.at < attemptGapMs)),
     };
   const shownAt = firstShown(current.reveals);
   const before = current.submits.filter(
@@ -65,9 +64,8 @@ export function sittingState(
 export function afterShown<S extends LoggedSubmit>(
   log: TaskLog<S>,
   now: number,
-  gapMs: number,
 ) {
-  return sittings(log, now, gapMs).flatMap(({ submits, reveals }) => {
+  return sittings(log, now).flatMap(({ submits, reveals }) => {
     const shownAt = firstShown(reveals);
     return submits.filter((s) => s.at > shownAt);
   });

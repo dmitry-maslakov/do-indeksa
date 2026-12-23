@@ -7,7 +7,6 @@ import { eventsOf } from "./knowledge/events";
 import { knowledgeOf } from "./knowledge/observe";
 import { examProfile } from "./knowledge/profile";
 import { levelOf } from "./knowledge/task-value";
-import { defaultPolicy } from "./policy";
 import { taskHistory } from "./repeats/history";
 import { tasksToday } from "./rhythm";
 import type { Learning } from "./state";
@@ -52,10 +51,7 @@ function buildLearning(
   { logs, activity }: Evidence,
   now: number,
 ): Learning {
-  const knowledge = knowledgeOf(
-    profileOf(examId),
-    eventsOf(logs, defaultPolicy.attemptGapMs),
-  );
+  const knowledge = knowledgeOf(profileOf(examId), eventsOf(logs));
   const activityOf = Map.groupBy(activity, (a) => a.topic);
   const topics = [...knowledge.topics.keys()].map(
     (topic) =>

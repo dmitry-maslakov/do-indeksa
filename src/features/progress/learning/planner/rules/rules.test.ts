@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { dayMs, hourMs } from "@/lib/dates";
-import { defaultPolicy } from "../../policy";
 import type { TaskHistory } from "../../state";
 import type { Candidate } from "../contracts";
 import {
@@ -25,16 +24,11 @@ const unpicked = (tasks: Record<string, TaskHistory>, picked: Candidate[]) =>
 
 const context = (
   tasks: Record<string, TaskHistory>,
-  {
-    picked = [] as Candidate[],
-    candidates = unpicked(tasks, picked),
-    policy = defaultPolicy,
-  } = {},
+  { picked = [] as Candidate[], candidates = unpicked(tasks, picked) } = {},
 ) => ({
   learning: learningAt(levelOne, [], tasks),
   candidates,
   picked,
-  policy,
   now,
 });
 
@@ -116,14 +110,6 @@ describe("repeatLevelCap", () => {
     expect(repeatLevelCap.allows(candidate("hardest", 4), context(tasks))).toBe(
       true,
     );
-    expect(
-      repeatLevelCap.allows(
-        candidate("hardest", 4),
-        context(tasks, {
-          policy: { ...defaultPolicy, stretchLevelsAbove: 2 },
-        }),
-      ),
-    ).toBe(false);
   });
 
   it("goes up once a nearer due task is picked", () => {

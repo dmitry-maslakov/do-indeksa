@@ -1,6 +1,6 @@
 import { round } from "es-toolkit";
 import type { placements } from "@/features/practice/practice-events";
-import { taskSignalNames } from "@/features/progress/learning/policy";
+import { taskSignalNames } from "@/features/progress/learning/planner/contracts";
 
 export const algoVersion = 5 as const;
 

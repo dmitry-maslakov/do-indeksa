@@ -1,5 +1,8 @@
 import { decides, isRight } from "@/db/columns";
+import { hourMs } from "@/lib/dates";
 import type { LoggedReveal, LoggedSubmit, TaskLog } from "./types";
+
+export const attemptGapMs = hourMs;
 
 interface Sitting<S extends LoggedSubmit = LoggedSubmit> {
   submits: S[];
@@ -23,7 +26,6 @@ export const firstShown = (reveals: LoggedReveal[]) =>
 export function sittings<S extends LoggedSubmit>(
   { submits, reveals, skips }: TaskLog<S>,
   now: number,
-  gapMs: number,
 ): Sitting<S>[] {
   const times = [
     ...submits.map((s) => s.at),
@@ -31,9 +33,9 @@ export function sittings<S extends LoggedSubmit>(
     ...skips,
   ].toSorted((a, b) => a - b);
   const starts = times.filter(
-    (at, i) => at - (times[i - 1] ?? -Infinity) >= gapMs,
+    (at, i) => at - (times[i - 1] ?? -Infinity) >= attemptGapMs,
   );
-  const silent = now - (times.at(-1) ?? now) >= gapMs;
+  const silent = now - (times.at(-1) ?? now) >= attemptGapMs;
   return starts
     .map((start, i) => {
       const end = starts[i + 1] ?? Infinity;
