@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { actionFailed } from "@/lib/site-events";
-import { actionClient } from "./action-client";
+import { actionClient, knownProfileClient } from "./action-client";
+import { adoptMarkedGuest } from "./adopt";
 import { track } from "./analytics";
-import { ensureProfile } from "./profile";
+import { ensureProfile, findProfileId } from "./profile";
 
+vi.mock("./adopt", () => ({ adoptMarkedGuest: vi.fn() }));
 vi.mock("./analytics", () => ({ track: vi.fn() }));
 vi.mock("./profile", () => ({
   ensureProfile: vi.fn(),
@@ -38,6 +40,35 @@ describe("action clients", () => {
   it("passes the profile id to the action", async () => {
     expect(await action({ n: 1 })).toEqual({ data: { profileId: "p1" } });
     expect(track).not.toHaveBeenCalled();
+  });
+
+  it("merges a marked guest before it gets a profile", async () => {
+    const steps: string[] = [];
+    vi.mocked(adoptMarkedGuest).mockImplementation(async () => {
+      steps.push("merge");
+      return undefined;
+    });
+    vi.mocked(ensureProfile).mockImplementation(async () => {
+      steps.push("ensure");
+      return { id: "p1" };
+    });
+    vi.mocked(findProfileId).mockImplementation(async () => {
+      steps.push("find");
+      return "p1";
+    });
+    await action({ n: 1 });
+    await knownProfileClient.action(async () => {})();
+    expect(steps).toEqual(["merge", "ensure", "merge", "find"]);
+  });
+
+  it("runs the action when the merge fails", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(adoptMarkedGuest).mockRejectedValueOnce(new Error("no merge"));
+    expect(await action({ n: 1 })).toEqual({ data: { profileId: "p1" } });
+    expect(log).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "no merge" }),
+    );
+    log.mockRestore();
   });
 
   it("records a profile the action created", async () => {

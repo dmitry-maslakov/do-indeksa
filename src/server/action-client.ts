@@ -1,8 +1,10 @@
 import "server-only";
+import { attemptAsync } from "es-toolkit";
 import { isbot } from "isbot";
 import { headers } from "next/headers";
 import { createSafeActionClient, returnServerError } from "next-safe-action";
 import { actionFailed } from "@/lib/site-events";
+import { adoptMarkedGuest } from "./adopt";
 import { track } from "./analytics";
 import { profileCreated } from "./identity-events";
 import { ensureProfile, findProfileId } from "./profile";
@@ -34,13 +36,19 @@ export const baseClient = createSafeActionClient({
     return next();
   });
 
-export const actionClient = baseClient.use(async ({ next }) => {
+const adoptingClient = baseClient.use(async ({ next }) => {
+  const [error] = await attemptAsync(adoptMarkedGuest);
+  if (error) reportServerError(error);
+  return next();
+});
+
+export const actionClient = adoptingClient.use(async ({ next }) => {
   const { id, created } = await ensureProfile();
   if (created)
     await track(profileCreated, { kind: created }, { profileId: id });
   return next({ ctx: { profileId: id } });
 });
 
-export const knownProfileClient = baseClient.use(async ({ next }) =>
+export const knownProfileClient = adoptingClient.use(async ({ next }) =>
   next({ ctx: { profileId: await findProfileId() } }),
 );

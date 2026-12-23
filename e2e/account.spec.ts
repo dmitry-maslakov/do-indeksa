@@ -133,6 +133,8 @@ const solveAsGuest = async (page: Page) => {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 };
 
+const isAction = (request: Request) => "next-action" in request.headers();
+
 const hasGuestCookie = async (page: Page) =>
   (await guestToken(page.context())) !== undefined;
 
@@ -192,7 +194,6 @@ test("a failed merge runs again on the next page load", async ({
 }) => {
   await solveAsGuest(page);
   await auth.signIn();
-  const isAction = (request: Request) => "next-action" in request.headers();
   await page.route("**", (route) =>
     isAction(route.request()) ? route.abort() : route.fallback(),
   );
@@ -207,6 +208,30 @@ test("a failed merge runs again on the next page load", async ({
   await expect.poll(() => hasGuestCookie(page)).toBe(false);
   expect(await hasAdoptionMark(page)).toBe(false);
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
+});
+
+test("an action merges the guest when the page could not", async ({
+  page,
+  auth,
+}) => {
+  await solveAsGuest(page);
+  const guest = await guestProfileId(page.context(), auth.db);
+  await seedAttempt(auth.db, guest, "fun-002", true, 2);
+  const { profileId } = await auth.signIn();
+  await page.route("**", (route) => {
+    const request = route.request();
+    return isAction(request) && !request.postData()?.includes("fun-002")
+      ? route.abort()
+      : route.fallback();
+  });
+  await page.goto(at("/bank/fun-002"));
+  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  const sessions = await auth.db.query(
+    `select kind from task_sessions
+     where profile_id = $1 and task_id = 'fun-002' order by started_at`,
+    [profileId],
+  );
+  expect(sessions.rows).toEqual([{ kind: "first" }, { kind: "retry" }]);
 });
 
 test("a merge without a session removes only the mark", async ({

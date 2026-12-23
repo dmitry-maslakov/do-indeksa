@@ -17,9 +17,9 @@ import {
   seedUser,
   seedVisit,
 } from "@/db/seed.fixture";
-import { db } from "@/server/db";
-import { profileIdsOf, tokenHashOf } from "@/server/profile";
 import { mergeGuest } from "./adopt";
+import { db } from "./db";
+import { profileIdsOf, tokenHashOf } from "./profile";
 
 async function seedGuest() {
   const token = randomUUID();
@@ -82,6 +82,19 @@ it("moves the rows of the guest into the profile of the account", async () => {
   expect(await profileOf(id)).toEqual([]);
   expect(await rowsOf(own)).toEqual([2, 1, 1, 1, 1, 1]);
   expect(await rowsOf(bystander.id)).toEqual([1, 1, 1, 1, 1, 1]);
+});
+
+it("merges a guest once when two requests do it together", async () => {
+  const userId = await seedUser();
+  const own = await seedProfile({ userId });
+  const { id, token } = await seedGuest();
+  const results = await Promise.all([
+    mergeGuest(userId, token),
+    mergeGuest(userId, token),
+  ]);
+  expect(results.filter(Boolean)).toHaveLength(1);
+  expect(await profileOf(own)).toMatchObject([{ guestIds: [id] }]);
+  expect(await rowsOf(own)).toEqual([1, 1, 1, 1, 1, 1]);
 });
 
 it("keeps the ids of all merged guests with the profile", async () => {

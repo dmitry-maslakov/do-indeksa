@@ -4,15 +4,6 @@ import { signInSources } from "@/server/sign-up-source";
 
 const promptSources = ["task", "result", "stats", "one_tap"] as const;
 
-export const profileMerged = defineEvent("profile_merged", {
-  outcome: z.enum(["claimed", "merged"]),
-  from_profile_id: z.uuid(),
-  to_profile_id: z.uuid(),
-  guest_had_progress: z.boolean(),
-  own_had_progress: z.boolean(),
-  guest_age_days: z.int().min(0),
-});
-
 const signInPromptShown = defineEvent("sign_in_prompt_shown", {
   from: z.enum(promptSources),
   solved: z.int().min(0).optional(),
