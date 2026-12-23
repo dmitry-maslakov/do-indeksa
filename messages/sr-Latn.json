@@ -468,7 +468,7 @@
   },
   "Faculty": {
     "metaTitle": "Smerovi {short}-a u {cityLocative}: prijemni, mesta{results, select, yes { i bodovi za upis} other {}}",
-    "metaDescription": "{count, plural, one {Jedini smer} =2 {Oba smera} few {Sva # smera} other {Svih # smerova}} {short}-a u {cityLocative} po prijemnom ispitu: broj mesta i školarina za {places}{results, select, yes { i najniži bodovi upisanih {year}} other {}}, sa izvorima.",
+    "metaDescription": "{count, plural, =1 {Jedini smer} =2 {Oba smera} few {Sva # smera} other {Svih # smerova}} {short}-a u {cityLocative} po prijemnom ispitu: broj mesta i školarina za {places}{results, select, yes { i najniži bodovi upisanih {year}} other {}}, sa izvorima.",
     "title": "Smerovi i prijemni na {short}-u",
     "lead": "<item>{name}</item> · <item>{city}</item> · <item>{programs, plural, one {# smer} few {# smera} other {# smerova}}</item> · <item>{exams, plural, one {# prijemni ispit} few {# prijemna ispita} other {# prijemnih ispita}}</item>",
     "onPage": "Na ovoj stranici",
@@ -623,7 +623,7 @@
     "syllabus": "Ova podela je naša, a {short} navodi {areas, plural, one {# oblast} other {# oblasti}}.",
     "documentTitle": "{title} ({short})",
     "archiveTitle": "Stari prijemni",
-    "archiveCaption": "{tasks, plural, one {Jedini zadatak} few {Sva # zadatka} other {Svih # zadataka}} svake godine, sa rešenjima, <nowrap>{from}–{to}</nowrap>. Reši na vreme: ceo prijemni za {hours, plural, one {# sat} few {# sata} other {# sati}}, sa proverom odgovora; provera je vežba, nije bodovanje {short}-a.",
+    "archiveCaption": "{papers, plural, one {# prijemni} few {# prijemna} other {# prijemnih}} sa svim zadacima i rešenjima, <nowrap>{from}–{to}</nowrap>. Reši na vreme: ceo prijemni za {hours, plural, one {# sat} few {# sata} other {# sati}}, sa proverom odgovora; provera je vežba, nije bodovanje {short}-a.",
     "ownTests": "Na sajtu ima <link>{count, plural, one {# probni test} few {# probna testa} other {# probnih testova}}</link> po pravilima {short}-a.",
     "yearName": "Prijemni {year}",
     "solutions": "Rešenja",

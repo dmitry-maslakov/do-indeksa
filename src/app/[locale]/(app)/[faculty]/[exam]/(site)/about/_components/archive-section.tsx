@@ -87,7 +87,7 @@ export async function ArchiveSection({
       caption={
         years &&
         t.rich("archiveCaption", {
-          tasks: exam.positions.length,
+          papers: papers.length,
           from: String(years.last),
           to: String(years.first),
           hours: examHours(exam),
