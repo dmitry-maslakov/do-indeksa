@@ -20,7 +20,14 @@ const eraseAnalytics = vi.hoisted(() =>
   })),
 );
 
-vi.mock("./analytics-erasure", () => ({ eraseAnalytics }));
+const mergedGuestsByProfile = vi.hoisted(() =>
+  vi.fn(async (): Promise<{ id: string; guests: string[] }[]> => []),
+);
+
+vi.mock("./analytics-erasure", () => ({
+  eraseAnalytics,
+  mergedGuestsByProfile,
+}));
 
 async function cleanUp() {
   vi.resetModules();
@@ -118,4 +125,44 @@ it("erases the analytics of deleted profiles and their guests only", async () =>
   await db.delete(profiles).where(eq(profiles.id, account));
   expect(new Set(await erasedNow())).toEqual(new Set([account, guest]));
   expect(await db.$count(analyticsErasures, queued)).toBe(0);
+});
+
+it("adds the merged guests missing in existing profiles once", async () => {
+  const known = randomUUID();
+  const added = randomUUID();
+  const queued = randomUUID();
+  const deleted = randomUUID();
+  const partly = await seedProfile({
+    userId: await seedUser(),
+    guestIds: [known],
+  });
+  const empty = await seedProfile({ userId: await seedUser() });
+  mergedGuestsByProfile.mockResolvedValue([
+    { id: partly, guests: [added, known] },
+    { id: empty, guests: [queued] },
+    { id: deleted, guests: [randomUUID()] },
+  ]);
+  const inQueue = eq(analyticsErasures.profileId, queued);
+  onTestFinished(async () => {
+    mergedGuestsByProfile.mockResolvedValue([]);
+    await db.delete(analyticsErasures).where(inQueue);
+  });
+  await db.insert(analyticsErasures).values({ profileId: queued });
+  for (const filled of [2, 0]) {
+    await cleanUp();
+    expect(console.log).toHaveBeenCalledWith(
+      `added merged guest ids to ${filled} profiles`,
+    );
+    const rows = await db
+      .select({ id: profiles.id, guestIds: profiles.guestIds })
+      .from(profiles)
+      .where(inArray(profiles.id, [partly, empty, deleted]));
+    expect(new Map(rows.map(({ id, guestIds }) => [id, guestIds]))).toEqual(
+      new Map([
+        [partly, [known, added]],
+        [empty, [queued]],
+      ]),
+    );
+    expect(await db.$count(analyticsErasures, inQueue)).toBe(1);
+  }
 });
