@@ -19,23 +19,32 @@ import {
   type NextTask,
   NextTaskContext,
 } from "@/features/practice/answer/action-bar";
+import { useRouter } from "@/i18n/navigation";
 
 interface Meta {
   topic: string;
   topics: { id: string; name: string }[];
   listHref: string;
-  starts: Promise<Record<string, string>>;
 }
+
+type Starts = Record<string, string>;
 
 interface Loaded {
   topic: string;
   queue: Queue;
+  starts: Starts;
+}
+
+interface Personal {
+  queue: Promise<Queue>;
+  starts: Promise<Starts>;
 }
 
 interface QueueStore {
   meta?: Meta;
   loaded?: Loaded;
-  publish: (meta: Meta, queue: Promise<Queue>) => void;
+  publish: (meta: Meta, personal: Personal) => void;
+  open: NextTask["open"];
 }
 
 const QueueContext = createContext<QueueStore | null>(null);
@@ -49,21 +58,32 @@ export function QueueProvider({ children }: { children: ReactNode }) {
   const [meta, setMeta] = useState<Meta>();
   const [loaded, setLoaded] = useState<Loaded>();
   const latest = useRef<{ topic: string; queue: Promise<Queue> }>(undefined);
+  const opening = useRef(0);
+  const router = useRouter();
 
-  const publish = useCallback((next: Meta, queue: Promise<Queue>) => {
+  const publish = useCallback((next: Meta, { queue, starts }: Personal) => {
     if (published.has(queue) && latest.current?.topic === next.topic) return;
     published.add(queue);
     latest.current = { topic: next.topic, queue };
     startTransition(() => setMeta(next));
-    queue.then((data) => {
+    Promise.all([queue, starts]).then(([data, starts]) => {
       if (latest.current?.queue !== queue) return;
-      const fresh = { topic: next.topic, queue: data };
+      const fresh = { topic: next.topic, queue: data, starts };
       startTransition(() => setLoaded((shown) => newest(shown, fresh)));
     }, noop);
   }, []);
 
+  const open = async (href: string, saving?: Promise<unknown>) => {
+    opening.current += 1;
+    const own = opening.current;
+    await saving;
+    if (own === opening.current) router.push(href);
+  };
+
   return (
-    <QueueContext value={{ meta, loaded, publish }}>{children}</QueueContext>
+    <QueueContext value={{ meta, loaded, publish, open }}>
+      {children}
+    </QueueContext>
   );
 }
 
@@ -81,12 +101,13 @@ export function useVisitProgress() {
 }
 
 function useNextTask(id: string): NextTask | undefined {
-  const { meta, loaded } = useQueue();
+  const { meta, loaded, open } = useQueue();
   if (!meta || loaded?.topic !== meta.topic) return undefined;
   const [next] = arrange(loaded.queue, id).upcoming;
   return {
     href: next && `/bank/${next.id}`,
     recommendation: recommendationOf("next", meta.topic, next),
+    open,
   };
 }
 
@@ -107,11 +128,11 @@ export function QueueFeed({
   listHref,
   starts,
   queue,
-}: Meta & { queue: Promise<Queue> }) {
+}: Meta & Personal) {
   const { publish } = useQueue();
 
   useEffect(() => {
-    publish({ topic, topics, listHref, starts }, queue);
+    publish({ topic, topics, listHref }, { queue, starts });
   }, [publish, topic, topics, listHref, starts, queue]);
 
   return null;

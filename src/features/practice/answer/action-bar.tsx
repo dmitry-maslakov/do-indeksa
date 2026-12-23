@@ -3,7 +3,7 @@ import { ArrowRightIcon, ClockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, type ReactNode, use, useTransition } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Link, useRouter } from "@/i18n/navigation";
+import { Link } from "@/i18n/navigation";
 import { type BrowserEvents, intentOf } from "@/lib/analytics-browser";
 import { useExposure } from "@/lib/use-exposure";
 
@@ -12,6 +12,7 @@ type Recommendation = BrowserEvents["recommendation_made"];
 export interface NextTask {
   href?: string;
   recommendation?: Recommendation;
+  open: (href: string, saving?: Promise<unknown>) => Promise<void>;
 }
 
 export const NextTaskContext = createContext<NextTask | undefined>(undefined);
@@ -40,18 +41,16 @@ const primary = cn(
 );
 
 function Skip({
-  href,
+  step,
   checked,
-  recommendation,
   onSkip,
 }: {
-  href?: string;
+  step?: NextTask;
   checked: boolean;
-  recommendation?: Recommendation;
   onSkip: () => Promise<unknown> | undefined;
 }) {
   const t = useTranslations("Solve");
-  const router = useRouter();
+  const { href, recommendation } = step ?? {};
   const [leaving, startLeaving] = useTransition();
   const seen = useExposure(
     "recommendation_made",
@@ -67,7 +66,7 @@ function Skip({
       <span>{t(checked ? "further" : "skip")}</span>
     </>
   );
-  if (!href)
+  if (!step || !href)
     return (
       <Button
         type="button"
@@ -88,10 +87,7 @@ function Skip({
         const saving = onSkip();
         if (!saving) return;
         event.preventDefault();
-        startLeaving(async () => {
-          await saving;
-          router.push(href);
-        });
+        startLeaving(() => step.open(href, saving));
       }}
       data-intent={intentOf({ via: "picker", placement: "skip" })}
       className={cn(buttonVariants({ variant: "ghost", size: "pill" }), look)}
@@ -125,13 +121,7 @@ export function ActionBar({ go, onSkip, checked, disabled }: ActionBarProps) {
         </Button>
       )}
       {!go && (!step || step.href) && (
-        <Skip
-          key={step?.href}
-          href={step?.href}
-          checked={checked}
-          recommendation={step?.recommendation}
-          onSkip={onSkip}
-        />
+        <Skip key={step?.href} step={step} checked={checked} onSkip={onSkip} />
       )}
     </PhoneBar>
   );
