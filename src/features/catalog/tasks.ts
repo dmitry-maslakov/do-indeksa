@@ -1,5 +1,5 @@
 import "server-only";
-import { allTasks, allVariants, type Task } from "content-collections";
+import { allVariants, type Task } from "content-collections";
 import { memoize, sortBy, sumBy } from "es-toolkit";
 import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
@@ -27,6 +27,7 @@ import {
   uncheckedLetters,
 } from "./parts";
 import { type ExamSource, examSource } from "./source";
+import { allTasks } from "./task-store";
 import { topicName, topics } from "./topics";
 
 export interface TaskSummary {

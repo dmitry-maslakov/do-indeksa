@@ -5,6 +5,7 @@ import { dropSpanQueries, sentryOptions } from "@/lib/sentry";
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { env } = await import("./server/env");
+  await import("./features/catalog/task-store");
   Sentry.init({
     ...sentryOptions,
     dsn: env.SENTRY_DSN,

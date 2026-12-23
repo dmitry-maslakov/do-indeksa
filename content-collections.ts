@@ -55,6 +55,7 @@ const keyRevOf = (expected: string[]) =>
     .slice(0, 12);
 
 const root = process.env.CONTENT_DIR ?? "content";
+const tasksFile = process.env.TASKS_FILE ?? ".content-collections/tasks.json";
 
 const choiceSchema = z.strictObject({
   many: z.boolean().default(false),
@@ -307,6 +308,7 @@ const tasks = defineCollection({
       choiceRev,
     };
   },
+  onSuccess: (records) => writeFile(tasksFile, JSON.stringify(records)),
 });
 
 const faculties = defineCollection({
