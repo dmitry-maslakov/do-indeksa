@@ -1,31 +1,18 @@
 import "server-only";
 import { allVariants, type Task } from "content-collections";
-import { memoize, sortBy, sumBy } from "es-toolkit";
-import { LRUCache } from "lru-cache";
+import { memoize, sortBy } from "es-toolkit";
 import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { cut } from "@/lib/cut";
 import { labelledMarkdown, renderMarkdown } from "@/lib/markdown";
 import { sentForm } from "./boxes";
-import {
-  answerCount,
-  choiceResult,
-  isShort,
-  keyOf,
-  pickOf,
-  type RenderedChoice,
-} from "./choice";
+import { answerCount, choiceResult, isShort, keyOf, pickOf } from "./choice";
 import { servesExam } from "./exam-content";
 import { canonicalExam, examOf, examOfPaper, inExam, testForm } from "./exams";
 import { type AnswerForm, inForm, servesTest } from "./forms";
+import { htmlCache } from "./html-cache";
 import { type Level, levelOf } from "./level";
-import {
-  answerAddsText,
-  labelOf,
-  type PartLabel,
-  resultOf,
-  uncheckedLetters,
-} from "./parts";
+import { answerAddsText, labelOf, resultOf, uncheckedLetters } from "./parts";
 import { type ExamSource, examSource } from "./source";
 import { allTasks } from "./task-store";
 import { topicName, topics } from "./topics";
@@ -148,48 +135,19 @@ export const taskIdSchema = z
   .string()
   .refine((id) => getTask(id) !== undefined);
 
-type RenderedTask = {
-  statement: string;
-  figure: string;
-  answer: string;
-  hints: string[];
-  solution: string;
-  answerValues: string[];
-  parts: PartLabel[];
-  choice: RenderedChoice | null;
-  unchecked: string[];
-  answerText: boolean;
-};
-
-const rendered = new LRUCache<Task, RenderedTask>({
-  maxSize: 32 * 1024 * 1024,
-  sizeCalculation: (html) =>
-    sumBy(
-      [
-        html.statement,
-        html.figure,
-        html.answer,
-        html.solution,
-        ...html.hints,
-        ...html.parts.flatMap((p) => [p.prefix, p.suffix, p.caption]),
-        ...(html.choice?.options ?? []),
-      ],
-      (part) => part?.length ?? 0,
-    ) + 1,
-});
-
-const statements = new LRUCache<string, string>({
-  maxSize: 8 * 1024 * 1024,
-  sizeCalculation: (html) => html.length + 1,
-});
-
-export async function renderStatement(task: Task) {
-  const cached = statements.get(task.id);
-  if (cached !== undefined) return cached;
-  const html = await renderMarkdown(task.text, task.id);
-  statements.set(task.id, html);
+async function render(
+  source: string,
+  id: string,
+  labelled?: typeof labelledMarkdown,
+) {
+  const key = labelled ? `labelled:${source}` : source;
+  const html =
+    htmlCache.get(key) ?? (await renderMarkdown(source, id, labelled));
+  htmlCache.set(key, html);
   return html;
 }
+
+export const renderStatement = ({ id, text }: Task) => render(text, id);
 
 const statementPixels = 18;
 
@@ -207,24 +165,9 @@ const labelsOf = (task: Task) =>
     labelOf(c, i, all.length, symbolsByTopic.get(task.topic)),
   );
 
-const partLabels = new LRUCache<Task, PartLabel[]>({
-  maxSize: 2 * 1024 * 1024,
-  sizeCalculation: (parts) =>
-    sumBy(
-      parts,
-      (p) =>
-        (p.prefix?.length ?? 0) +
-        (p.suffix?.length ?? 0) +
-        (p.caption?.length ?? 0),
-    ) + 1,
-});
-
-export async function renderParts(task: Task) {
-  const cached = partLabels.get(task);
-  if (cached) return cached;
-  const optional = (source: string | null) =>
-    source && renderMarkdown(source, task.id);
-  const parts = await Promise.all(
+export function renderParts(task: Task) {
+  const optional = (source: string | null) => source && render(source, task.id);
+  return Promise.all(
     labelsOf(task).map(async (p) => ({
       ...p,
       prefix: await optional(p.prefix),
@@ -232,30 +175,17 @@ export async function renderParts(task: Task) {
       caption: await optional(p.caption),
     })),
   );
-  partLabels.set(task, parts);
-  return parts;
 }
-
-const choices = new LRUCache<string, RenderedChoice>({
-  maxSize: 2 * 1024 * 1024,
-  sizeCalculation: (choice) => sumBy(choice.options, (o) => o.length) + 1,
-});
 
 export async function renderChoice({ id, choice }: Task) {
   if (!choice) return null;
-  const cached = choices.get(id);
-  if (cached) return cached;
-  const rendered = {
+  return {
     many: choice.many,
     options: await Promise.all(
-      choice.options.map((option) =>
-        renderMarkdown(option, id, labelledMarkdown),
-      ),
+      choice.options.map((option) => render(option, id, labelledMarkdown)),
     ),
     short: choice.options.every(isShort),
   };
-  choices.set(id, rendered);
-  return rendered;
 }
 
 export const answerSource = ({ answer, choice, check }: Task) =>
@@ -264,16 +194,13 @@ export const answerSource = ({ answer, choice, check }: Task) =>
 export async function renderTask(id: string, form?: AnswerForm) {
   const task = getTask(id, form);
   if (!task) return null;
-  const cached = rendered.get(task);
-  if (cached) return cached;
-  const render = (source: string) => renderMarkdown(source, id);
   const unchecked = uncheckedLetters(task.text, labelsOf(task));
-  const html = {
+  return {
     statement: await renderStatement(task),
     figure: figureOf(id),
-    answer: await render(answerSource(task)),
-    hints: await Promise.all(task.hints.map(render)),
-    solution: await render(task.solution),
+    answer: await render(answerSource(task), id),
+    hints: await Promise.all(task.hints.map((hint) => render(hint, id))),
+    solution: await render(task.solution, id),
     answerValues: task.choice
       ? keyOf(task.choice)
       : task.check.map((c) => sentForm(c) ?? c.expected),
@@ -288,8 +215,6 @@ export async function renderTask(id: string, form?: AnswerForm) {
           task.check.map((c) => c.expected),
         )),
   };
-  rendered.set(task, html);
-  return html;
 }
 
 const subjectLength = 70;

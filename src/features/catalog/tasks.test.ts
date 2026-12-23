@@ -114,6 +114,18 @@ describe("rendered options", () => {
       }
     }
   });
+
+  it("keep their labels when the statement has the same source", async () => {
+    const task = getTask("eks-001") as Task;
+    const options = ["$1$", "$2$"];
+    const statement = await renderStatement({ ...task, text: "$1$" });
+    const rendered = await renderChoice({
+      ...task,
+      choice: { many: false, options, correct: ["A"] },
+    });
+    expect(statement).not.toContain("<math aria-label");
+    expect(rendered?.options[0]).toContain("<math aria-label");
+  });
 });
 
 describe("part symbols", () => {
