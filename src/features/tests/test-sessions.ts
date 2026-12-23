@@ -3,6 +3,7 @@ import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { clamp, isEqual, sumBy } from "es-toolkit";
 import { cache } from "react";
 import { z } from "zod";
+import type { TestRules } from "@/db/columns";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { testDraft, type Visit } from "@/db/test-draft";
 import { checkerVersion } from "@/features/catalog/checker";
@@ -17,7 +18,6 @@ import {
   minutesOf,
   slotsOf,
 } from "@/features/variants/variants";
-import { weeklyVariant } from "@/features/variants/weekly";
 import { db } from "@/server/db";
 import { gradeTest } from "./grade";
 import { review } from "./review";
@@ -32,6 +32,7 @@ import {
   overtimeMs,
   type TestTiming,
 } from "./state";
+import { currentRules } from "./test-rules";
 
 export const testInput = z.object({
   id: z.uuid(),
@@ -54,7 +55,10 @@ function variantOf(examId: string, variantId: string) {
   return variant;
 }
 
-type StoredTest = Pick<typeof testSessions.$inferSelect, "draft" | "taskIds">;
+type StoredTest = Pick<
+  typeof testSessions.$inferSelect,
+  "draft" | "examId" | "taskIds" | "variantId"
+>;
 
 async function storedTest(
   executor: Pick<typeof db, "select">,
@@ -62,7 +66,12 @@ async function storedTest(
   id: string,
 ): Promise<StoredTest | undefined> {
   const [stored] = await executor
-    .select({ draft: testSessions.draft, taskIds: testSessions.taskIds })
+    .select({
+      draft: testSessions.draft,
+      examId: testSessions.examId,
+      taskIds: testSessions.taskIds,
+      variantId: testSessions.variantId,
+    })
     .from(testSessions)
     .where(and(eq(testSessions.id, id), eq(testSessions.profileId, profileId)));
   return stored;
@@ -287,6 +296,7 @@ function finishedFacts(
   >,
   timing: TestTiming,
   graded: GradedTest,
+  rules: TestRules,
   now: number,
 ) {
   const answered = graded.filter((g) => g.answered);
@@ -294,6 +304,7 @@ function finishedFacts(
     slotsOf(
       stored.examId,
       graded.map((g) => g.taskId),
+      rules,
     ),
     answered,
   );
@@ -304,7 +315,7 @@ function finishedFacts(
     variant_kind: stored.kind,
     tasks: graded.length,
     minutes: timing.minutes,
-    weekly: weeklyVariant(stored.examId)?.id === stored.variantId,
+    weekly: rules.weekly,
     answered: answered.length,
     correct,
     score,
@@ -328,9 +339,17 @@ export async function finishTest(
   const result = await db.transaction(async (tx) => {
     const row = await storedTest(tx, profileId, input.id);
     const test = placed(examId, input, row);
+    const finishedAt = new Date(now);
+    const rules = currentRules({
+      examId: row?.examId ?? examId,
+      variantId: row?.variantId ?? test.variantId,
+      taskIds: test.taskIds,
+      finishedAt,
+    });
     const [stored] = await upsert(tx, profileId, examId, test, {
       draft: null,
-      finishedAt: new Date(now),
+      finishedAt,
+      rules,
     });
     if (!stored) return refusalOf(tx, profileId, test);
     const startedAt = stored.startedAt.getTime();
@@ -372,15 +391,16 @@ export async function finishTest(
       stored,
       timing: { startedAt, minutes, visits },
       graded,
+      rules,
       attempted,
     } as const;
   });
   if (result.state !== "finished") return result;
-  const { state, stored, timing, graded, attempted } = result;
+  const { state, stored, timing, graded, rules, attempted } = result;
   return {
     state,
     examId: stored.examId,
-    facts: finishedFacts(input.id, stored, timing, graded, now),
+    facts: finishedFacts(input.id, stored, timing, graded, rules, now),
     attempted: attempted.map(({ facts }) => facts),
   };
 }

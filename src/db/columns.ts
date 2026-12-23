@@ -46,3 +46,14 @@ export const reportKinds = [
   "solution",
   "other",
 ] as const;
+
+export interface Penalty {
+  wrong: { share: number } | { points: number };
+  blank: number;
+}
+
+export interface TestRules {
+  weekly: boolean;
+  penalty?: Penalty;
+  places: Record<string, { points: number; minutes: number }>;
+}

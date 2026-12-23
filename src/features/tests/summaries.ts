@@ -14,6 +14,7 @@ import type { Segment } from "@/lib/strip";
 import type { Page } from "@/lib/use-feed";
 import { getLatestTests, getTestAttempts, getTests } from "./finished-tests";
 import { review } from "./review";
+import { rulesOf } from "./test-rules";
 
 type TestRow = Awaited<ReturnType<typeof getTests>>[number];
 
@@ -45,16 +46,15 @@ export async function summarizeTests(
     tests.map(async (test) => {
       const { examId } = test;
       const variant = getVariant(examId, test.variantId);
+      const rules = rulesOf(test);
       const result = review(
-        slotsOf(examId, test.taskIds),
+        slotsOf(examId, test.taskIds, rules),
         byTest.get(test.id) ?? [],
       );
-      const weekly =
-        weeklyVariant(examId, test.finishedAt)?.id === test.variantId;
       return {
         id: test.id,
         variantId: test.variantId,
-        kind: weekly ? "weekly" : (variant?.kind ?? "custom"),
+        kind: rules.weekly ? "weekly" : (variant?.kind ?? "custom"),
         title: variant ? await variantTitle(variant, locale) : test.variantId,
         finishedAt: test.finishedAt.getTime(),
         examTasks: examOf(examId).positions.length,

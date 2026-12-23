@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { attemptsOf, seedProfile, seedTest } from "@/db/seed.fixture";
 import { db } from "@/server/db";
+import { getTest } from "./finished-tests";
 import { dropDraft, finishTest, saveDraft } from "./test-sessions";
 
 const examId = "ftn-p1";
@@ -94,6 +95,36 @@ it("stores the answers of a test finished twice once", async () => {
     state: "reviewed",
   });
   expect(await attemptsOf(profileId)).toBe(2);
+});
+
+it("stores the rules a test was finished under", async () => {
+  const profileId = await seedProfile();
+  const test = taken(randomUUID());
+  await finishTest(profileId, examId, test, undefined);
+  const read = await getTest(profileId, examId, test.id);
+  expect(read?.test.rules).toEqual({
+    weekly: false,
+    places: {
+      "log-001": { points: 6, minutes: 24 },
+      "eks-001": { points: 6, minutes: 24 },
+    },
+  });
+});
+
+it("stores the rules of the exam a test was started in", async () => {
+  const profileId = await seedProfile();
+  const test = taken(randomUUID());
+  await saveDraft(profileId, "etf-math", test);
+  await finishTest(profileId, examId, test, undefined);
+  const read = await getTest(profileId, examId, test.id);
+  expect(read?.test.rules).toEqual({
+    weekly: false,
+    penalty: { wrong: { share: 0.2 }, blank: 0.5 },
+    places: {
+      "log-001": { points: 5, minutes: 15 },
+      "eks-001": { points: 3, minutes: 15 },
+    },
+  });
 });
 
 it("refuses only new answers to a finished test and leaves it as it was", async () => {

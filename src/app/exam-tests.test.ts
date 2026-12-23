@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
+import type { TestRules } from "@/db/columns";
 import { getTestAttempts, getTests } from "@/features/tests/finished-tests";
 import { testPage } from "@/features/tests/summaries";
 import { finishTest } from "@/features/tests/test-sessions";
@@ -183,12 +184,13 @@ describe("a test", () => {
     taskIds: ["eks-001", "log-001"],
   };
 
-  it("is summed up by the exam it was taken in", async () => {
+  const inHistory = (rules: TestRules | null) => {
     vi.mocked(getTests).mockResolvedValue(
       [first, second].map((examId) => ({
         ...set,
         id: examId,
         examId,
+        rules,
         finishedAt: new Date(),
       })),
     );
@@ -201,6 +203,10 @@ describe("a test", () => {
         durationMs: 0,
       })),
     );
+  };
+
+  it("without stored rules is summed up by its exam", async () => {
+    inHistory(null);
     const { items } = await testPage("student", first, 0, "sr-Latn");
     expect(items.map(({ score, max }) => [score, max])).toEqual([
       [6, 12],
@@ -210,6 +216,20 @@ describe("a test", () => {
       { number: 1, segment: "none", icon: { text: "aˣ" } },
       { number: 2, segment: "done", icon: { text: "log" } },
     ]);
+  });
+
+  it("keeps the rules it was finished under", async () => {
+    inHistory({
+      weekly: true,
+      penalty: { wrong: { points: 2 }, blank: 1 },
+      places: {
+        "log-001": { points: 9, minutes: 20 },
+        "eks-001": { points: 4, minutes: 10 },
+      },
+    });
+    const { items } = await testPage("student", first, 0, "sr-Latn");
+    const kept = { score: 8, max: 13, penalized: true, kind: "weekly" };
+    expect(items).toMatchObject([kept, kept]);
   });
 
   it("is finished in the exam it was started in", async () => {

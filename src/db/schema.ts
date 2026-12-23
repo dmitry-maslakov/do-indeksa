@@ -22,6 +22,7 @@ import {
   sessionKinds,
   storedReveals,
   suggestionReasons,
+  type TestRules,
 } from "./columns";
 import type { TestDraft } from "./test-draft";
 
@@ -68,6 +69,7 @@ export const testSessions = pgTable(
     finishedAt: stamp(),
     draft: jsonb().$type<TestDraft>(),
     revision: integer().notNull().default(0),
+    rules: jsonb().$type<TestRules>(),
   },
   (t) => [
     unique().on(t.id, t.profileId),

@@ -1,15 +1,11 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
-import {
-  examOf,
-  pointsUnit,
-  testForm,
-  testPenalty,
-} from "@/features/catalog/exams";
+import { examOf, pointsUnit, testForm } from "@/features/catalog/exams";
 import { figureOf, taskHref } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "@/features/tests/comparisons";
 import type { getTest } from "@/features/tests/finished-tests";
 import { review } from "@/features/tests/review";
+import { rulesOf } from "@/features/tests/test-rules";
 import { findSetCode } from "@/features/variants/custom/sets";
 import { variantTitle } from "@/features/variants/variant-title";
 import { getVariant, tasksFor } from "@/features/variants/variants";
@@ -29,9 +25,10 @@ export async function TestReview({
   const locale = await getLocale();
   const strip = await getTranslations("SignInStrip");
   const variant = getVariant(examId, found.test.variantId);
+  const rules = rulesOf(found.test);
   const formOf = formsOf(testForm(examId), found.attempts);
   const [tasks, code] = await Promise.all([
-    tasksFor(examId, found.test.taskIds, locale, formOf),
+    tasksFor(examId, found.test.taskIds, locale, { formOf, rules }),
     variant?.kind === "custom" && findSetCode(variant.taskIds),
   ]);
   const { about, facultyShort } = examOf(examId);
@@ -58,7 +55,7 @@ export async function TestReview({
     <div className="flex flex-col gap-6 pt-2 md:gap-8 md:pt-5">
       <ReviewSummary
         review={result}
-        penalty={testPenalty(examId)}
+        penalty={rules.penalty}
         unit={pointsUnit(examId)}
         variantId={found.test.variantId}
         href={code ? `/v/${code}` : `/variants/${found.test.variantId}`}
