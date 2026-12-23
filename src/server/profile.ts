@@ -92,7 +92,7 @@ export async function forgetGuest() {
   await forgetAdoptionMark();
 }
 
-export async function profileIdOf(userId?: string, token?: string) {
+async function profileIdOf(userId?: string, token?: string) {
   const own = userId && (await accountProfileOf(userId));
   if (own) return own;
   return token ? guestProfileOf(token) : undefined;
@@ -104,6 +104,14 @@ export async function profileIdsOf(userId: string) {
     .from(profiles)
     .where(eq(profiles.userId, userId));
   return own ? [own.id, ...own.guestIds] : [];
+}
+
+export async function ensureProfileOf(
+  userId: string,
+  token?: string,
+): Promise<EnsuredProfile> {
+  const id = await profileIdOf(userId, token);
+  return id ? { id } : createAccountProfile(userId);
 }
 
 export const findProfileId = cache(async () => {

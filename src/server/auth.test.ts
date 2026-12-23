@@ -2,14 +2,14 @@ import { getOAuthState } from "better-auth/api";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "./analytics";
 import { auth } from "./auth";
-import { guestToken, markGuestToAdopt, profileIdOf } from "./profile";
+import { ensureProfileOf, guestToken, markGuestToAdopt } from "./profile";
 import { reportServerError } from "./report";
 
 vi.mock("./analytics", () => ({ track: vi.fn() }));
 vi.mock("./profile", () => ({
+  ensureProfileOf: vi.fn(),
   guestToken: vi.fn(),
   markGuestToAdopt: vi.fn(),
-  profileIdOf: vi.fn(),
 }));
 vi.mock("./report", () => ({ reportServerError: vi.fn() }));
 vi.mock("./db", () => ({ db: {} }));
@@ -30,7 +30,7 @@ const { user, session } = auth.options.databaseHooks;
 const signUp = () => user.create.after({ id: "u1" } as never);
 const signIn = (path: string) =>
   session.create.after({ userId: "u1" } as never, { path } as never);
-const signedIn = (props: object, profileId?: string) =>
+const signedIn = (props: object, profileId: string) =>
   expect(track).toHaveBeenLastCalledWith(
     expect.objectContaining({ name: "signed_in" }),
     props,
@@ -41,30 +41,51 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(getOAuthState).mockResolvedValue(null);
   vi.mocked(guestToken).mockResolvedValue(undefined);
-  vi.mocked(profileIdOf).mockResolvedValue(undefined);
+  vi.mocked(ensureProfileOf).mockResolvedValue({ id: "own" });
 });
 
 describe("signed_in", () => {
   it("records a new account with its source and its guest profile", async () => {
     vi.mocked(getOAuthState).mockResolvedValue({ from: "task" } as never);
     vi.mocked(guestToken).mockResolvedValue("token");
-    vi.mocked(profileIdOf).mockResolvedValue("guest");
+    vi.mocked(ensureProfileOf).mockResolvedValue({ id: "guest" });
     await signUp();
     await signIn("/callback/:id");
     signedIn(
       { method: "google", from: "task", new_account: true, had_guest: true },
       "guest",
     );
-    expect(profileIdOf).toHaveBeenCalledWith("u1", "token");
+    expect(ensureProfileOf).toHaveBeenCalledWith("u1", "token");
+    expect(track).toHaveBeenCalledTimes(1);
+  });
+
+  it("records the profile created for a new account first", async () => {
+    vi.mocked(ensureProfileOf).mockResolvedValue({
+      id: "new",
+      created: "account",
+    });
+    await signUp();
+    await signIn("/callback/:id");
+    expect(track).toHaveBeenCalledTimes(2);
+    expect(track).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({ name: "profile_created" }),
+      { kind: "account" },
+      { profileId: "new" },
+    );
+    signedIn({ method: "google", new_account: true, had_guest: false }, "new");
   });
 
   it("records a returning One Tap sign-in", async () => {
     await signIn("/one-tap/callback");
-    signedIn({ method: "one_tap", new_account: false, had_guest: false });
+    signedIn(
+      { method: "one_tap", new_account: false, had_guest: false },
+      "own",
+    );
   });
 
-  it("lets the sign-in go on when recording fails", async () => {
-    vi.mocked(profileIdOf).mockRejectedValue(new Error("db down"));
+  it("lets the sign-in go on when the profile cannot be created", async () => {
+    vi.mocked(ensureProfileOf).mockRejectedValue(new Error("db down"));
     await expect(signIn("/callback/:id")).resolves.toBeUndefined();
     expect(reportServerError).toHaveBeenCalled();
   });

@@ -12,11 +12,11 @@ import { daySeconds } from "@/lib/dates";
 import { track } from "./analytics";
 import { db } from "./db";
 import { env } from "./env";
-import { accountDeleted, signedIn } from "./identity-events";
+import { accountDeleted, profileCreated, signedIn } from "./identity-events";
 import {
+  ensureProfileOf,
   guestToken,
   markGuestToAdopt,
-  profileIdOf,
   profileIdsOf,
 } from "./profile";
 import { reportServerError } from "./report";
@@ -88,19 +88,23 @@ export const auth = betterAuth({
     },
     session: {
       create: {
-        after: async (session, ctx) => {
+        after: async ({ userId }, ctx) => {
+          const newAccount = signUps.delete(userId);
           try {
             const token = await guestToken();
             if (token) await markGuestToAdopt();
+            const { id, created } = await ensureProfileOf(userId, token);
+            if (created)
+              await track(profileCreated, { kind: created }, { profileId: id });
             await track(
               signedIn,
               {
                 method: isOneTap(ctx?.path) ? "one_tap" : "google",
                 from: await signInSource(),
-                new_account: signUps.delete(session.userId),
+                new_account: newAccount,
                 had_guest: Boolean(token),
               },
-              { profileId: await profileIdOf(session.userId, token) },
+              { profileId: id },
             );
           } catch (error) {
             reportServerError(error);
