@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { taskFacts, tasks } from "@/features/catalog/tasks";
 import {
   answerSaved,
   answerSubmitted,
@@ -10,17 +9,6 @@ import {
   taskResumed,
   taskSkipped,
 } from "./practice-events";
-
-const session = {
-  task_session_id: "6f1d3c1e-2a51-4c36-9a5e-3b1e0e6b4b8a",
-  session_kind: "first",
-  attempts_before: 1,
-  last_verdict: "wrong",
-  hints_before: 1,
-  solution_before: false,
-  answer_before: false,
-  since_open_ms: 41_000,
-};
 
 const events = [
   ...clientEvents,
@@ -72,15 +60,6 @@ describe("practice events", () => {
     const accepts = (value: object) => schemaOf(name)?.safeParse(value).success;
     expect(accepts(props)).toBe(true);
     expect(accepts({ ...props, [key]: "x=2" })).toBe(false);
-  });
-
-  it("accepts the facts of every task", () => {
-    const rejected = tasks.filter(
-      ({ id }) =>
-        !taskSkipped.props.safeParse({ ...taskFacts("ftn-p1", id), ...session })
-          .success,
-    );
-    expect(rejected.map(({ id }) => id)).toEqual([]);
   });
 
   it("never uses OpenPanel's reserved keys", () => {

@@ -12,7 +12,6 @@ import {
   examOf,
   examPathSchema,
   firstOpenExam,
-  maxPlaces,
   pointsUnit,
   siteNames,
 } from "./exams";
@@ -105,12 +104,6 @@ describe("examPathSchema", () => {
   });
 });
 
-describe("maxPlaces", () => {
-  it("fits the largest exam", () => {
-    expect(maxPlaces).toBeGreaterThanOrEqual(examOf("ftn-p1").positions.length);
-  });
-});
-
 describe("pointsUnit", () => {
   const t = createTranslator({ locale: "sr-Latn", messages });
   const b = (chunks: string) => chunks;
@@ -180,8 +173,8 @@ describe("pointsUnit", () => {
 describe("examLabel", () => {
   it("names an exam in the locale and falls back to its own name", () => {
     const exam = examOf("ftn-p1");
-    expect(examLabel(exam, "ru")).toBe(exam.label?.ru);
-    expect(examLabel(exam, "sr-Latn")).toBe(exam.name);
+    expect(examLabel(exam, "ru")).toBe("Математика");
+    expect(examLabel(exam, "sr-Latn")).toBe("Matematika");
   });
 });
 

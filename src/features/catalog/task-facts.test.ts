@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import { examOf } from "./exams";
 import { taskFacts } from "./tasks";
 
 vi.mock("content-collections", async (importOriginal) => {
@@ -30,11 +29,10 @@ describe("task facts", () => {
   });
 
   it("place our own task at the position of its topic", () => {
-    const facts = taskFacts("ftn-p1", "our-own");
-    expect(facts).toMatchObject({
+    expect(taskFacts("ftn-p1", "our-own")).toMatchObject({
       level: "easy",
       exam_year: undefined,
-      exam_position: examOf("ftn-p1").numberOf(facts.topic) ?? undefined,
+      exam_position: 4,
     });
   });
 });
