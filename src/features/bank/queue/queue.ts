@@ -47,7 +47,7 @@ export interface Queue {
 export interface EarlierGroup {
   key: string;
   period: Period;
-  rows: QueueRow[];
+  count: number;
 }
 
 export interface Earlier {
@@ -202,24 +202,42 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
   };
 }
 
-export async function loadEarlier(
-  profileId: string,
-  examId: string,
-  topic: string,
-): Promise<Earlier> {
+async function earlierOf(profileId: string, examId: string, topic: string) {
   const ids = topicIds(examId, topic);
   const [{ touches }, outcomes, zone] = await Promise.all([
     getTouched(profileId, ids),
     getOutcomes(profileId, ids),
     getZone(profileId),
   ]);
-  const groups = earlierGroups(touches, outcomes, Date.now(), zone);
   return {
     tz: zone ?? timeZone,
+    groups: earlierGroups(touches, outcomes, Date.now(), zone),
+  };
+}
+
+export async function loadEarlier(
+  profileId: string,
+  examId: string,
+  topic: string,
+): Promise<Earlier> {
+  const { tz, groups } = await earlierOf(profileId, examId, topic);
+  return {
+    tz,
     groups: groups.map(({ key, period, tasks }) => ({
       key,
       period,
-      rows: tasks.flatMap((t) => rowOf(examId, t.id, t.result)),
+      count: tasks.length,
     })),
   };
+}
+
+export async function loadEarlierRows(
+  profileId: string,
+  examId: string,
+  topic: string,
+  group: string,
+) {
+  const { groups } = await earlierOf(profileId, examId, topic);
+  const tasks = groups.find((g) => g.key === group)?.tasks ?? [];
+  return tasks.flatMap((t) => rowOf(examId, t.id, t.result));
 }

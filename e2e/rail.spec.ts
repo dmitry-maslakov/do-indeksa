@@ -406,6 +406,12 @@ test("the nearest earlier session shows above the visit and the rest load on scr
   await seedAttempt(auth.db, profileId, "eks-001", false, 72);
   await seedAttempt(auth.db, profileId, "eks-002", true, 26);
   await seedSkip(auth.db, profileId, "eks-002");
+  const opened: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/bank/sessions" && url.searchParams.has("group"))
+      opened.push(url.href);
+  });
   await page.goto(at("/bank/eks-003"));
   const { aside, rows, current, list } = rail(page);
   const headings = list.getByRole("heading");
@@ -434,6 +440,7 @@ test("the nearest earlier session shows above the visit and the rest load on scr
   const newest = headings.last().getByRole("button");
   await settled(page, list);
   const placed = await topOf(newest, list);
+  expect(opened).toEqual([]);
   await newest.click();
   await expect(newest).toHaveAttribute("aria-expanded", "true");
   await expect(earlier).toHaveCount(1);
@@ -442,6 +449,7 @@ test("the nearest earlier session shows above the visit and the rest load on scr
   await expect
     .poll(async () => Math.abs((await topOf(newest, list)) - placed))
     .toBeLessThan(2);
+  expect(opened).toHaveLength(1);
 
   const revealed = headings.nth(3).getByRole("button");
   await revealed.click();
@@ -456,6 +464,72 @@ test("the nearest earlier session shows above the visit and the rest load on scr
   await expect(current).toHaveAttribute("data-id", "eks-002");
   await expect(headings).toHaveCount(4);
   await expect(earlier).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a session that loads after another task is opened stays closed", async ({
+  page,
+  auth,
+  errors,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", true, 72);
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page.route(/\/api\/bank\/sessions\?.*group=/, async (route) => {
+    await promise;
+    return route.continue();
+  });
+  await page.goto(at("/bank/eks-003"));
+  const { aside, rows, current, list } = rail(page);
+  const heading = list.getByRole("heading").getByRole("button");
+  const loaded = page.waitForResponse(/group=/);
+  await heading.click();
+  const next = rows.nth(1);
+  const id = (await next.getAttribute("data-id")) ?? "";
+  await next.click();
+  await expect(current).toHaveAttribute("data-id", id);
+  resolve();
+  await loaded;
+
+  await settled(page, list);
+  await expect(heading).toHaveAttribute("aria-expanded", "false");
+  await expect(aside.locator("a[data-earlier]")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("a session whose key changed on the server opens after the headings load again", async ({
+  page,
+  auth,
+  errors,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", true, 72);
+  await page.route(
+    (url) =>
+      url.pathname === "/api/bank/sessions" && !url.searchParams.has("group"),
+    async (route) => {
+      const response = await route.fetch();
+      const { tz, groups } = await response.json();
+      const [group] = groups;
+      const old = { ...group, key: "old", count: 9 };
+      return route.fulfill({ response, json: { tz, groups: [old] } });
+    },
+    { times: 1 },
+  );
+  await page.goto(at("/bank/eks-003"));
+  const { aside, list } = rail(page);
+  const heading = list.getByRole("heading").getByRole("button");
+  await expect(heading).toContainText("· 9");
+  await heading.click();
+  await expect(heading).toContainText("· 1");
+  await expect(heading).toHaveAttribute("aria-expanded", "false");
+
+  await heading.click();
+  await expect(heading).toHaveAttribute("aria-expanded", "true");
+  await expect(aside.locator("a[data-earlier]")).toHaveAttribute(
+    "data-earlier",
+    "eks-001",
+  );
   expect(errors).toEqual([]);
 });
 
