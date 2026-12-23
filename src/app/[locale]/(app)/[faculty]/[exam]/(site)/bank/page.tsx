@@ -1,15 +1,12 @@
 import { lowerFirst } from "es-toolkit";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { PersonalBoundary } from "@/components/personal-boundary";
-import { findTasks } from "@/features/bank/search";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf, inExam } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { examAt } from "../../_components/exam-at";
-import { Bank, BankResults } from "./_components/bank-results";
+import { Bank } from "./_components/bank-results";
 
 const namedTopics = 3;
 
@@ -45,19 +42,7 @@ export default async function BankPage({
   return (
     <>
       <h1 className="sr-only">{t("title")}</h1>
-      <PersonalBoundary>
-        <Suspense
-          fallback={
-            <BankResults
-              examId={examId}
-              filters={{}}
-              tasks={findTasks(examId, {})}
-            />
-          }
-        >
-          <Bank examId={examId} topic={null} searchParams={searchParams} />
-        </Suspense>
-      </PersonalBoundary>
+      <Bank examId={examId} topic={null} searchParams={searchParams} />
     </>
   );
 }

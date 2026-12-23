@@ -14,12 +14,12 @@ import { queueEvent } from "@/lib/analytics-browser";
 import { useBankState } from "./bank-state";
 
 interface FiltersSheetProps {
-  active: number;
-  count: number;
+  label: ReactNode;
+  show: ReactNode;
   children: ReactNode;
 }
 
-export function FiltersSheet({ active, count, children }: FiltersSheetProps) {
+export function FiltersSheet({ label, show, children }: FiltersSheetProps) {
   const t = useTranslations("Bank");
   const [open, setOpen] = useBankState().sheet;
 
@@ -39,7 +39,7 @@ export function FiltersSheet({ active, count, children }: FiltersSheetProps) {
           />
         }
       >
-        {t("filters", { count: active })}
+        {label}
       </DrawerTrigger>
       <DrawerContent title={t("filters", { count: 0 })}>
         <DrawerBody className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-6">
@@ -49,7 +49,7 @@ export function FiltersSheet({ active, count, children }: FiltersSheetProps) {
           <DrawerClose
             render={<Button variant="lime" size="pill" className="w-full" />}
           >
-            {t("show", { count })}
+            {show}
           </DrawerClose>
         </div>
       </DrawerContent>

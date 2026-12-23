@@ -437,6 +437,38 @@ test("back and forward restore the bank filters", async ({ page }) => {
   await expect(empty).toBeVisible();
 });
 
+test("text typed in the search while the bank loads stays there", async ({
+  page,
+  errors,
+}) => {
+  const { level, search, empty } = bank(page);
+  await page.goto(at("/bank/log-001"), { waitUntil: "networkidle" });
+  const { promise, resolve: load } = Promise.withResolvers<void>();
+  await page.route(/\/bank\/topic\//, async (route) => {
+    const headers = route.request().headers();
+    if (headers.rsc && !headers["next-router-prefetch"]) await promise;
+    return route.fallback();
+  });
+  await page.getByRole("link", { name: "Svi zadaci" }).first().click();
+  await level.selectOption({ label: "lako" });
+  await search.click();
+  await page.keyboard.type("nema-tak");
+  await expect(search).toHaveValue("nema-tak");
+
+  load();
+  await expect(empty).toBeVisible();
+  await page.keyboard.type("ve-reci");
+  await expect(search).toHaveValue("nema-takve-reci");
+  await expect
+    .poll(() => urlOf(page))
+    .toEqual({
+      path: at("/bank/topic/logarithms"),
+      level: "easy",
+      q: "nema-takve-reci",
+    });
+  expect(errors).toEqual([]);
+});
+
 test("a signed-in user filters the bank by status", async ({ page, auth }) => {
   await auth.signIn();
   await open(page);
