@@ -57,6 +57,25 @@ for (const path of pages) {
   });
 }
 
+const facultyPage = /^\/(ftn|etf)(\/programs\/[^/]+)?$/;
+
+for (const path of ["/ru", "/en", `/ru${exam}/about`, `/en${exam}/about`]) {
+  test(`links the faculty pages on ${path} without a redirect`, async ({
+    page,
+    request,
+  }) => {
+    await page.goto(path);
+    const links = [...new Set(await linksOf(page))].filter((link) =>
+      facultyPage.test(link.replace(/^\/(ru|en|sr-Latn)(?=\/)/, "")),
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      const res = await request.get(link, { maxRedirects: 0 });
+      expect(res.status(), link).toBe(200);
+    }
+  });
+}
+
 test("stays in the exam when moving between tasks", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${exam}/bank/${task?.id}`);

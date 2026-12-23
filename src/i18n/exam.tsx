@@ -1,5 +1,6 @@
 "use client";
 
+import NextLink from "next/link";
 import { useLocale } from "next-intl";
 import { createNavigation } from "next-intl/navigation";
 import { type ComponentProps, createContext, type ReactNode, use } from "react";
@@ -49,15 +50,26 @@ export function useExamPath() {
 export function Link({
   exam,
   href,
-  locale,
+  serbian,
   ...props
-}: ComponentProps<typeof intl.Link> & { exam?: string | null }) {
+}: Omit<ComponentProps<typeof intl.Link>, "locale"> & {
+  exam?: string | null;
+  serbian?: boolean;
+}) {
   const current = useExamBase();
-  const here = useLocale();
+  const locale = useLocale();
+  if (serbian)
+    return (
+      <NextLink
+        href={href}
+        hrefLang={routing.defaultLocale}
+        prefetch={locale === routing.defaultLocale ? undefined : false}
+        {...props}
+      />
+    );
   return (
     <intl.Link
       href={examHref(exam === undefined ? current : exam, href)}
-      locale={locale === here ? undefined : locale}
       {...props}
     />
   );

@@ -41,7 +41,8 @@ interface ExamListProps {
 
 interface ExamLink {
   label: string;
-  exam: string | null;
+  exam?: string | null;
+  serbian?: boolean;
   href: string | typeof pickAll;
   intent?: string;
 }
@@ -76,7 +77,7 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
     },
     {
       label: t("faculty", { faculty: group.short }),
-      exam: null,
+      serbian: true,
       href: `/${group.id}`,
       intent: intentOf({ via: "switcher_faculty" }),
     },
@@ -150,6 +151,7 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
             render={
               <Link
                 exam={link.exam}
+                serbian={link.serbian}
                 href={link.href}
                 data-intent={link.intent}
               />
@@ -241,6 +243,7 @@ function ExamSheet({
             <Link
               key={link.label}
               exam={link.exam}
+              serbian={link.serbian}
               href={link.href}
               data-intent={link.intent}
               onClick={() => setOpen(false)}
