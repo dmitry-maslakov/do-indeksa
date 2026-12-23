@@ -141,6 +141,10 @@ jobs:
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
           SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
           SENTRY_AUTH_TOKEN: ${{ github.event_name != 'pull_request' && secrets.SENTRY_AUTH_TOKEN || '' }}
+      - name: Browser chunks hold no server or unused code
+        run: |
+          test -d .next/static/chunks
+          ! grep -rlE 'ZodObject|ExamAbout|replayIntegration|feedbackIntegration' .next/static/chunks
       - if: github.ref == 'refs/heads/main'
         name: Upload static files
         env:
