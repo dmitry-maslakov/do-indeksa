@@ -48,13 +48,13 @@ export async function generateMetadata({
     getTranslations("Metadata"),
     getLocale(),
   ]);
-  const name = topicName(topic, locale);
+  const names = {
+    ...examNames(examId, locale),
+    topic: topicName(topic, locale),
+  };
   return {
-    title: meta("bankTopicPage", { topic: name, page }),
-    description: meta("bankTopicDescription", {
-      ...examNames(examId, locale),
-      topic: name,
-    }),
+    title: meta("bankTopicPage", { ...names, page }),
+    description: meta("bankTopicDescription", names),
     alternates: alternates(inExam(examId, bankPageHref(topic, page)), locale),
   };
 }

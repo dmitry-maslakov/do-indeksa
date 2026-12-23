@@ -7,9 +7,9 @@
     "description": "Бесплатная подготовка к вступительному экзамену по математике{faculty, select, none {} other { в {faculty} {inCity}}}: задачи с решениями и пробные варианты в формате экзамена, без аккаунта.",
     "bankTitle": "Задачи к вступительному по математике в {faculty}",
     "bankDescription": "Задачи вступительного по математике в {faculty} по темам: комплексные числа, логарифмы, тригонометрия{integrals, select, yes {, интегралы} other {}} и другие — с подсказками и решениями.",
-    "bankTopic": "{topic}: задачи с решениями к вступительному",
+    "bankTopic": "{topic}: задачи с решениями к вступительному в {faculty}",
     "bankTopicDescription": "{topic} для вступительного по математике в {faculty}: задачи с подсказками и решениями.",
-    "bankTopicPage": "{topic}: задачи с решениями, страница {page, number}",
+    "bankTopicPage": "{topic}: задачи с решениями к вступительному в {faculty}, страница {page, number}",
     "variantsTitle": "Вступительные по математике в {faculty}: задачи с решениями и пробные тесты",
     "variantsDescription": "Пробные вступительные по математике в {faculty} {inCity}: варианты в формате экзамена и наши подборки, с таймером, как на экзамене.",
     "examTestTitle": "Вступительный {faculty} {year}: пробный вариант",
@@ -26,7 +26,7 @@
     "theoryMethodsDescription": "Методы решения по теме «{topic}»: {methods}.",
     "theoryMethod": "{method} · {topic}",
     "theoryMethodDescription": "{method}, метод решения по теме «{topic}»: когда применять, порядок решения, пример и частая ошибка.",
-    "solutionsTitle": "{kind, select, official {Вступительный {faculty} {year}: задачи с решениями} other {{title}: задачи с решениями}}",
+    "solutionsTitle": "{kind, select, official {Вступительный {faculty} {year}: задачи с решениями} other {{title}, вступительный в {faculty}: задачи с решениями}}",
     "solutionsDescription": "{kind, select, official {{tasks, plural, one {# задача} few {# задачи} other {# задач}} вступительного по математике в {faculty} {year} года} other {{title}: {tasks, plural, one {# задача} few {# задачи} other {# задач}} в формате вступительного по математике в {faculty}}} с ответами и решениями. Их можно решить и как пробный вариант с таймером."
   },
   "NotFound": {
