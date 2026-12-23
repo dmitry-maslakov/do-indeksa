@@ -66,11 +66,12 @@ test("answers from the route handlers inside an exam", async ({ request }) => {
   for (const path of [
     `/ftn/p1/bank/start/${allTopics[0]?.id}`,
     `/ftn/p1/bank/similar/${allTasks[0]?.id}`,
-  ]) {
-    const res = await request.get(path, { maxRedirects: 0 });
-    expect(res.status(), path).toBe(307);
-    expect(res.headers().location, path).toMatch(/^\/ftn\/p1\//);
-  }
+  ])
+    for (const prefix of ["", "/ru"]) {
+      const res = await request.get(prefix + path, { maxRedirects: 0 });
+      expect(res.status(), path).toBe(307);
+      expect(res.headers().location).toMatch(RegExp(`^${prefix}/ftn/p1/`));
+    }
 });
 
 for (const path of [
@@ -78,6 +79,9 @@ for (const path of [
   "/ftn/p9/bank",
   "/xyz/p1/bank",
   "/ftn/p1/nope",
+  "/ftn/p1/bank/start/nope",
+  "/ftn/p1/bank/similar/nope",
+  "/ftn/p3/bank/start/logarithms",
   "/a/b/c.php",
   "/ftn/p1/x.php",
   "/ftn/p1/.env",

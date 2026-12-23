@@ -1,13 +1,15 @@
 import { attemptAsync } from "es-toolkit";
+import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { similarTask } from "@/features/bank/queue/queue";
-import { examByParams, inExam } from "@/features/catalog/exams";
+import { inExam } from "@/features/catalog/exams";
 import { getTask } from "@/features/catalog/tasks";
 import { getTopicPlan } from "@/features/progress/progress";
-import { getPathname } from "@/i18n/navigation";
+import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getProfileId, noId } from "@/server/profile";
 import { reportServerError } from "@/server/report";
+import { examAt } from "../../../../_components/exam-at";
 
 async function targetOf(
   profileId: string,
@@ -27,22 +29,19 @@ export async function GET(
   _: Request,
   { params }: RouteContext<"/[locale]/[faculty]/[exam]/bank/similar/[id]">,
 ) {
-  const { locale, id, faculty, exam } = await params;
-  const examId = examByParams({ faculty, exam });
+  const { locale, id, ...exam } = await params;
+  const examId = examAt(exam);
   const task = getTask(id);
-  if (!task || !examId || !hasLocale(routing.locales, locale)) {
-    return new Response(null, { status: 404 });
-  }
+  if (!task || !hasLocale(routing.locales, locale)) notFound();
   const [error, target] = await attemptAsync(async () =>
     targetOf(await getProfileId(), examId, id, task.topic),
   );
   if (error) reportServerError(error);
-  const href = getPathname({
+  redirect({
     href: inExam(
       examId,
       target ?? (await targetOf(noId, examId, id, task.topic)),
     ),
     locale,
   });
-  return new Response(null, { status: 307, headers: { Location: href } });
 }
