@@ -1,23 +1,29 @@
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { withTimeout } from "es-toolkit";
 import type { Earlier, QueueRow } from "@/features/bank/queue/queue";
 import { useExamPath } from "@/i18n/navigation";
 import { minuteMs } from "@/lib/dates";
+import { requestLimitMs } from "@/lib/request-limit";
 
 const path = "/api/bank/sessions";
 
 const staleMs = 5 * minuteMs;
 
-async function fetchEarlier<T>(
+function fetchEarlier<T>(
   query: { exam: string; topic: string; group?: string },
   signal: AbortSignal,
 ): Promise<T> {
-  const params = new URLSearchParams(query);
-  const response = await fetch(`${path}?${params}`, { signal });
-  if (!response.ok)
-    throw new Error(`${path} failed: ${response.status}`, {
-      cause: response.status,
+  const load = async () => {
+    const response = await fetch(`${path}?${new URLSearchParams(query)}`, {
+      signal,
     });
-  return response.json();
+    if (!response.ok)
+      throw new Error(`${path} failed: ${response.status}`, {
+        cause: response.status,
+      });
+    return response.json();
+  };
+  return withTimeout(load, requestLimitMs);
 }
 
 export function useEarlier(topic: string, earlier: boolean) {

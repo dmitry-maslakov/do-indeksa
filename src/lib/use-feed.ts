@@ -1,6 +1,8 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
+import { withTimeout } from "es-toolkit";
 import { useLocale } from "next-intl";
 import { type BrowserEvents, queueEvent } from "./analytics-browser";
+import { requestLimitMs } from "./request-limit";
 
 export interface Page<T> {
   items: T[];
@@ -37,12 +39,14 @@ export function useFeed<T extends { id: string }>(
       params.set("offset", String(pageParam));
       params.set("locale", locale);
       if (exam) params.set("exam", exam);
-      const response = await fetch(`${path}?${params}`, { signal });
-      if (!response.ok)
-        throw new Error(`${path} failed: ${response.status}`, {
-          cause: response.status,
-        });
-      const page: Page<T> = await response.json();
+      const page = await withTimeout(async (): Promise<Page<T>> => {
+        const response = await fetch(`${path}?${params}`, { signal });
+        if (!response.ok)
+          throw new Error(`${path} failed: ${response.status}`, {
+            cause: response.status,
+          });
+        return response.json();
+      }, requestLimitMs);
       queueEvent("list_page_loaded", {
         list,
         offset: pageParam,
