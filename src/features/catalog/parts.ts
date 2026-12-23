@@ -53,7 +53,7 @@ const partFields = {
     .optional(),
 };
 
-const mathPart = z.object({
+const mathPart = z.strictObject({
   ...partFields,
   var: tex.optional(),
   kind: z.enum(mathKinds).optional(),

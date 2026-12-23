@@ -337,6 +337,7 @@ describe("partSchema", () => {
     [{ var: "$x$" }, "TeX without $…$"],
     [{ unit: "^\\circ$" }, "TeX without $…$"],
     [{ var: "" }, "Too small"],
+    [{ unt: "cm" }, 'Unrecognized key: "unt"'],
     [{ label: "x^2" }, "TeX outside $…$"],
     [{ label: "$x$ i y_1" }, "TeX outside $…$"],
     [{ kind: "yesno", expected: "maybe" }, 'expected one of "yes"|"no"'],

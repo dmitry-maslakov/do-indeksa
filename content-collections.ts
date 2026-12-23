@@ -147,11 +147,11 @@ const topics = defineCollection({
   directory: `${root}/topics`,
   include: "*.yaml",
   parser: "yaml",
-  schema: z.object({
+  schema: z.strictObject({
     name: localized,
     icon: z.union([
-      z.object({ text: z.string().min(1).max(3) }),
-      z.object({ name: z.enum(iconNames) }),
+      z.strictObject({ text: z.string().min(1).max(3) }),
+      z.strictObject({ name: z.enum(iconNames) }),
     ]),
     tone: z.enum(tones),
     keys: z.array(z.enum(symbolNames)).min(1),
@@ -192,11 +192,12 @@ const tasks = defineCollection({
   name: "tasks",
   directory: `${root}/tasks`,
   include: "*.md",
-  schema: z.object({
+  schema: z.strictObject({
     content: z.string().min(1),
     topic: z.string(),
     difficulty: z.number().int().min(1).max(5),
     source: z.string().min(1),
+    origin: z.string().min(1).optional(),
     answer: z.string().min(1).optional(),
     check: z.array(partSchema).min(1).max(maxParts).optional(),
     choice: choiceSchema.optional(),
@@ -207,7 +208,16 @@ const tasks = defineCollection({
     exams: examList,
   }),
   transform: async (
-    { content, answer, check, choice, hints, solution, ...task },
+    {
+      content,
+      origin: provenance,
+      answer,
+      check,
+      choice,
+      hints,
+      solution,
+      ...task
+    },
     { documents, cache },
   ) => {
     const origin = task._meta.filePath;
@@ -314,7 +324,7 @@ const faculties = defineCollection({
   directory: `${root}/faculties`,
   include: "*.yaml",
   parser: "yaml",
-  schema: z.object({
+  schema: z.strictObject({
     short: z.string().min(1),
     name: z.string().min(1),
     nameLocative: z.string().min(1),
@@ -377,7 +387,7 @@ const tests = defineCollection({
   directory: `${root}/tests`,
   include: "*.yaml",
   parser: "yaml",
-  schema: z.object({
+  schema: z.strictObject({
     faculty: z.string(),
     subject: z.enum(["math", "physics", "logic"]),
     answers: z.enum(answerForms),
@@ -430,7 +440,7 @@ const exams = defineCollection({
   include: "*.yaml",
   parser: "yaml",
   schema: z
-    .object({
+    .strictObject({
       faculty: z.string(),
       title: z.string().min(1),
       name: z.string().min(1),
@@ -516,7 +526,7 @@ const programs = defineCollection({
   name: "programs",
   directory: `${root}/programs`,
   include: "*/*.md",
-  schema: z.object({
+  schema: z.strictObject({
     content: z.string(),
     name: z.string().min(1),
     short: z.string().min(1).optional(),
@@ -620,7 +630,7 @@ const admissions = defineCollection({
   directory: `${root}/admissions`,
   include: "*/*.yaml",
   parser: "yaml",
-  schema: z.object({
+  schema: z.strictObject({
     konkurs: z.url(),
     statistics: z.url().optional(),
     scoring: z.strictObject({
@@ -739,18 +749,18 @@ const variants = defineCollection({
   include: "*.yaml",
   parser: "yaml",
   schema: z.discriminatedUnion("kind", [
-    z.object({
+    z.strictObject({
       ...variantFields,
       kind: z.literal("official"),
       year,
       held: isoDate.optional(),
     }),
-    z.object({
+    z.strictObject({
       ...variantFields,
       kind: z.literal("curated"),
       title: z.string().min(1),
     }),
-    z.object({
+    z.strictObject({
       ...variantFields,
       kind: z.literal("weekly"),
       title: z.string().min(1),
@@ -827,7 +837,7 @@ const theories = defineCollection({
   name: "theories",
   directory: theoryRoot,
   include: "*/index.md",
-  schema: z.object({
+  schema: z.strictObject({
     content: z.string().min(1),
     exams: examList,
     sections: z.record(z.string(), z.array(z.string()).min(1)).default({}),
@@ -875,7 +885,7 @@ const methods = defineCollection({
   name: "methods",
   directory: theoryRoot,
   include: "*/methods/*.md",
-  schema: z.object({
+  schema: z.strictObject({
     name: z.string().min(1),
     when: z.string().min(1),
     order: z.number().int(),
