@@ -30,7 +30,7 @@ import { customTaskIds } from "./variant-id";
 
 const official = allVariants
   .filter((v) => v.kind === "official")
-  .sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+  .sort((a, b) => b.year - a.year);
 
 const curated = allVariants.filter(
   (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),
@@ -42,7 +42,7 @@ export const listedVariants = [...official, ...curated];
 
 export const variantsOf = memoize((examId: string) => {
   const { tests } = examOf(examId);
-  const own = (variants: Variant[]) =>
+  const own = <V extends Variant>(variants: V[]) =>
     variants.filter((v) => tests.includes(v.test));
   return {
     all: own(allVariants),
@@ -56,7 +56,6 @@ export const variantsOf = memoize((examId: string) => {
 export const examPapers = (examId: string) =>
   variantsOf(examId).official.map((v) => ({
     ...v,
-    year: v.year ?? 0,
     topics: v.taskIds.map((id) => getTask(id)?.topic ?? ""),
   }));
 
@@ -64,15 +63,12 @@ export function officialYears(...examIds: string[]) {
   const years = examIds.flatMap((id) => examPapers(id).map((p) => p.year));
   const first = Math.min(...years);
   const last = Math.max(...years);
-  return years.length && first ? { first, last } : undefined;
+  return years.length > 0 ? { first, last } : undefined;
 }
 
-export interface ExamVariant
-  extends Pick<Variant, "id">,
-    Partial<Pick<Variant, "title" | "year" | "original" | "test">> {
-  kind: Variant["kind"] | "custom";
-  taskIds: string[];
-}
+export type ExamVariant =
+  | Variant
+  | { id: string; kind: "custom"; taskIds: string[] };
 
 export const testPool = (examId: string) => bankOf(examId).testIdsByTopic;
 

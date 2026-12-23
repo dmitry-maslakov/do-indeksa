@@ -103,7 +103,7 @@ describe("slotsOf", () => {
 
 describe("officialYears", () => {
   it("spans the official papers of the exams and nothing for an exam without", () => {
-    const years = variantsOf(exam).official.flatMap((v) => v.year ?? []);
+    const years = variantsOf(exam).official.map((v) => v.year);
     const span = { first: Math.min(...years), last: Math.max(...years) };
     expect(officialYears(exam)).toEqual(span);
     expect(officialYears(exam, "ftn-p3")).toEqual(span);

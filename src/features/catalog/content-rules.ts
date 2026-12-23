@@ -248,13 +248,7 @@ export function placeProblem(place: Place, task: { difficulty: number }) {
     return `is not of difficulty ${place.difficulty.join(" or ")}`;
 }
 
-export function variantProblem(variant: {
-  kind: string;
-  year?: number;
-  held?: string;
-}) {
-  if (!variant.held) return;
-  if (variant.kind !== "official") return "only an official variant is held";
-  if (Number(variant.held.slice(0, 4)) !== variant.year)
-    return `held is not in ${variant.year}`;
+export function heldProblem({ year, held }: { year: number; held?: string }) {
+  if (held && Number(held.slice(0, 4)) !== year)
+    return `held is not in ${year}`;
 }
