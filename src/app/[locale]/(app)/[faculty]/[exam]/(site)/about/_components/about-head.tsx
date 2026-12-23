@@ -13,7 +13,6 @@ import {
 import { facultyOf } from "@/features/catalog/faculties";
 import { amountOf, penaltyFacts } from "@/features/catalog/penalty";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import { intentOf } from "@/lib/analytics-browser";
 import { actionClass, pointsUnit, quietLink } from "./about-section";
 
@@ -73,8 +72,7 @@ export async function AboutHead({ examId }: { examId: string }) {
           </li>
           <li>
             <Link
-              exam={null}
-              locale={routing.defaultLocale}
+              serbian
               href={`/${faculty.id}`}
               className="py-1 hover:text-muted-foreground hover:underline"
             >

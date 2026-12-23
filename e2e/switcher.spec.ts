@@ -135,7 +135,7 @@ test(
       list
         .getByRole("link", { name: programs })
         .or(list.getByRole("menuitem", { name: programs })),
-    ).toHaveAttribute("href", `/en/${faculty.id}`);
+    ).toHaveAttribute("href", `/${faculty.id}`);
   },
 );
 

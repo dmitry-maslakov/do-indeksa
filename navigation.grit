@@ -4,7 +4,7 @@ or {
   or {
     JsImportDefaultClause(source=$s),
     JsImportCombinedClause(source=$s)
-  } where { $s <: r"['\"]next/link['\"]" },
+  } where { $s <: r"['\"]next/link['\"]", $filename <: not r".*src/i18n/.*" },
   or {
     JsImportNamedClause(source=$s, named_specifiers=$names),
     JsImportCombinedClause(source=$s, specifier=$names),

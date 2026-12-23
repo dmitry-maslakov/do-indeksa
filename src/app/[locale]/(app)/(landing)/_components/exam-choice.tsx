@@ -92,7 +92,7 @@ export function ExamChoice() {
             <Fragment key={id}>
               {i > 0 && " · "}
               <Link
-                exam={null}
+                serbian
                 href={`/${id}`}
                 data-intent={intentOf({ via: "landing_programs", rank: i + 1 })}
                 className="rounded-sm text-data outline-none focus-visible:ring-2 focus-visible:ring-ring"

@@ -7,7 +7,6 @@ import { examCode, examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
-import { routing } from "@/i18n/routing";
 import {
   AboutSection,
   actionClass,
@@ -45,8 +44,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
           <li key={program.slug}>
             {program.checked ? (
               <Link
-                exam={null}
-                locale={routing.defaultLocale}
+                serbian
                 href={`/${faculty.id}/programs/${program.slug}`}
                 className={cn(rowClass, linkClass)}
               >
@@ -79,20 +77,14 @@ export async function ProgramsSection({ examId }: { examId: string }) {
         />
       </div>
       <p className="mt-1 flex flex-col items-start lg:flex-row lg:items-center">
-        <Link
-          exam={null}
-          locale={routing.defaultLocale}
-          href={`/${faculty.id}#bodovi`}
-          className={actionClass}
-        >
+        <Link serbian href={`/${faculty.id}#bodovi`} className={actionClass}>
           {t("scoringLink")}
         </Link>
         <span aria-hidden className="hidden px-2 text-subtle lg:inline">
           ·
         </span>
         <Link
-          exam={null}
-          locale={routing.defaultLocale}
+          serbian
           href={`/${faculty.id}#${exam.segment}`}
           className={actionClass}
         >
