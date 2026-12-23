@@ -1,3 +1,4 @@
+import type { Page, Response } from "@playwright/test";
 import { answer, at, expect, finish, hydrated, test } from "./fixtures";
 
 const offline = "Nema internet veze.";
@@ -15,6 +16,33 @@ test("checking an answer offline says why it failed", async ({
   await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
   await expect(page.getByText(offline)).toBeHidden();
+});
+
+const fromOldRelease = (page: Page) =>
+  page.route("**", (route, request) =>
+    request.headers()["next-action"]
+      ? route.continue({
+          headers: { ...request.headers(), "x-deployment-id": "old" },
+        })
+      : route.fallback(),
+  );
+
+const isAction = (response: Response) =>
+  response.request().headers()["next-action"] !== undefined;
+
+test("a page of an old release keeps the answer it checks", async ({
+  page,
+}) => {
+  const opened = page.waitForResponse(isAction);
+  await page.goto(at("/bank/eks-001"));
+  await opened;
+  await fromOldRelease(page);
+  await answer(page, "3");
+  const checked = page.waitForResponse(isAction);
+  await page.getByRole("button", { name: "Proveri" }).click();
+  expect((await checked).headers()).not.toHaveProperty("x-action-revalidated");
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+  await expect(page.locator("input[name=answer]")).toHaveValue("3");
 });
 
 test("a report that was not sent keeps its text", async ({ page, context }) => {
