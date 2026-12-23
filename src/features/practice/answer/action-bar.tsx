@@ -45,12 +45,12 @@ function Skip({
   href,
   checked,
   recommendation,
-  onClick,
+  onSkip,
 }: {
   href?: string;
   checked: boolean;
   recommendation?: Recommendation;
-  onClick: () => Promise<unknown> | undefined;
+  onSkip: () => Promise<unknown> | undefined;
 }) {
   const t = useTranslations("Solve");
   const router = useRouter();
@@ -85,9 +85,9 @@ function Skip({
     <Link
       ref={seen}
       href={href}
-      onClick={(event) => {
+      onNavigate={(event) => {
         if (leaving) return event.preventDefault();
-        const saving = onClick();
+        const saving = onSkip();
         if (!saving) return;
         event.preventDefault();
         startLeaving(async () => {
@@ -140,7 +140,7 @@ export function ActionBar({
           href={step?.href}
           checked={checked}
           recommendation={step?.recommendation}
-          onClick={onSkip}
+          onSkip={onSkip}
         />
       )}
     </PhoneBar>
