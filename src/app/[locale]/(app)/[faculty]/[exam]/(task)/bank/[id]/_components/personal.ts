@@ -1,6 +1,5 @@
 import "server-only";
-import { loadQueue, nextTasks, topicStart } from "@/features/bank/queue/queue";
-import { examOf } from "@/features/catalog/exams";
+import { loadQueue, nextTasks } from "@/features/bank/queue/queue";
 import { getSolved, getStuck } from "@/features/progress/progress";
 import { getSittingState } from "@/features/progress/sitting";
 import { getSession } from "@/server/auth";
@@ -28,7 +27,7 @@ export async function loadPersonal({ examId, id, topic }: PersonalInput) {
   return {
     queue,
     starts: Object.fromEntries(
-      examOf(examId).topics.map((topic) => [topic, topicStart(starts, topic)]),
+      Array.from(starts, ([topic, next]) => [topic, `/bank/${next.id}`]),
     ),
     solved,
   };

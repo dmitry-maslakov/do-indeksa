@@ -4,16 +4,12 @@ import { useTranslations } from "next-intl";
 import { use, useEffect, useTransition } from "react";
 import { LinkTabs } from "@/components/link-tabs";
 import { useExamPath, useRouter } from "@/i18n/navigation";
-import { type BrowserEvents, intentOf } from "@/lib/analytics-browser";
+import { intentOf } from "@/lib/analytics-browser";
 import { useExposure } from "@/lib/use-exposure";
 import { rememberList } from "./last-list";
+import type { TopicStart } from "./queue/queue";
 
-export interface BankPick {
-  href: string;
-  recommendation?: BrowserEvents["recommendation_made"];
-}
-
-interface TabsProps extends Partial<BankPick> {
+interface TabsProps extends Partial<TopicStart> {
   start: string;
   list: string;
 }
@@ -46,7 +42,7 @@ interface BankTabsProps {
   start: string;
   list: string;
   pending: boolean;
-  pick?: Promise<BankPick>;
+  pick?: Promise<TopicStart>;
 }
 
 export function BankTabs({ start, list, pending, pick }: BankTabsProps) {

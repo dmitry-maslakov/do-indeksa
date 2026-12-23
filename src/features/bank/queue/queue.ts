@@ -17,7 +17,7 @@ import { timeZone } from "@/lib/dates";
 import { noId } from "@/server/profile";
 import { earlierGroups, type Period } from "./earlier";
 import { type Pick, planQueue, startSize, upcomingSize } from "./picks";
-import type { PickReason } from "./recommendation";
+import { type PickReason, recommendationOf } from "./recommendation";
 import { similarPool } from "./similar";
 import { type Preview, previewOf } from "./task-preview";
 import { earlierRuns, visitOf } from "./visit";
@@ -172,10 +172,19 @@ export async function similarTask(
   return upcoming[0]?.id ?? pool[0]?.taskId;
 }
 
-export const topicStart = (
-  starts: Map<string, { id: string }>,
+export function startOf(
+  starts: Awaited<ReturnType<typeof nextTasks>>,
   topic: string,
-) => `/bank/${starts.get(topic)?.id ?? `start/${topic}`}`;
+  surface: Parameters<typeof recommendationOf>[0],
+) {
+  const start = starts.get(topic);
+  return {
+    href: `/bank/${start?.id ?? `start/${topic}`}`,
+    recommendation: recommendationOf(surface, topic, start),
+  };
+}
+
+export type TopicStart = ReturnType<typeof startOf>;
 
 export async function loadQueue(input: PoolInput): Promise<Queue> {
   const { touched, queue, now } = await plan(input);
