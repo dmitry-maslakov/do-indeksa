@@ -63,6 +63,9 @@ export function logitOf(knowledge: Knowledge, task: TaskTerms, now: number) {
   );
 }
 
+export const sureOf = (knowledge: Knowledge, task: TaskTerms, now: number) =>
+  sigmoid(logitOf(knowledge, task, now) + knowledge.offsets[task.difficulty]);
+
 export function guessRate({ wrongChoices, dontKnows }: Knowledge) {
   const guesses = wrongChoices * guessesPerWrong;
   return (
@@ -77,10 +80,10 @@ export const withGuess = (sure: number, floor: number) =>
 export function chanceOf(knowledge: Knowledge, taskId: string, now: number) {
   const task = knowledge.profile.terms.get(taskId);
   if (!task) return 0;
-  const sure = sigmoid(
-    logitOf(knowledge, task, now) + knowledge.offsets[task.difficulty],
+  const chance = withGuess(
+    sureOf(knowledge, task, now),
+    task.guess * guessRate(knowledge),
   );
-  const chance = withGuess(sure, task.guess * guessRate(knowledge));
   return clamp(chance, chanceBounds.low, chanceBounds.high);
 }
 
