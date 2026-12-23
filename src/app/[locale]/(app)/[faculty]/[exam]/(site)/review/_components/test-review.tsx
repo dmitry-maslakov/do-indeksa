@@ -66,7 +66,7 @@ export async function TestReview({
           variant ? await variantTitle(variant, locale) : found.test.variantId
         }
         faculty={byMethod ? facultyShort : "none"}
-        original={variant?.original}
+        original={variant?.kind === "custom" ? undefined : variant?.original}
         finishedAt={found.test.finishedAt}
       >
         {guest && <SignInStrip from="result">{strip("result")}</SignInStrip>}

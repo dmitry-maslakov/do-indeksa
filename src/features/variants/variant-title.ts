@@ -9,11 +9,11 @@ import { type ExamVariant, minutesOf } from "./variants";
 export async function variantTitle(variant: ExamVariant, locale: Locale) {
   const t = await getTranslations({ locale, namespace: "Variants" });
   if (variant.kind === "custom") return t("custom");
-  if (variant.kind === "official" && variant.year) {
+  if (variant.kind === "official") {
     const solve = await getTranslations({ locale, namespace: "Solve" });
     return solve("exam", { faculty: "own", year: String(variant.year) });
   }
-  return variant.title ?? variant.id;
+  return variant.title;
 }
 
 export async function variantMetadata(
@@ -25,7 +25,7 @@ export async function variantMetadata(
     tasks: variant.taskIds.length,
     minutes: minutesOf(examId, variant),
   };
-  if (variant.kind === "official" && variant.year) {
+  if (variant.kind === "official") {
     const t = await getTranslations("Metadata");
     const facts = {
       ...format,
@@ -51,7 +51,7 @@ const solutionsFacts = async (
 ) => ({
   ...(await examWords(examId, locale)),
   kind: variant.kind,
-  year: String(variant.year ?? ""),
+  year: variant.kind === "official" ? String(variant.year) : "",
   title: variant.title,
   tasks: variant.taskIds.length,
 });

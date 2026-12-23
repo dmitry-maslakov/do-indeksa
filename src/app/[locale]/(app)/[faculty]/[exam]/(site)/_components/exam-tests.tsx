@@ -11,7 +11,7 @@ export function ExamTests({ examId }: { examId: string }) {
   const t = useTranslations("Home");
   const { official, curated } = variantsOf(examId);
   const kind = official.length > 0 ? "official" : "curated";
-  const tests = { official, curated }[kind].slice(0, shown);
+  const tests = kind === "official" ? official : curated;
   const exam = examOf(examId);
 
   return (
@@ -38,17 +38,19 @@ export function ExamTests({ examId }: { examId: string }) {
         </div>
       </div>
       <div className="mt-5 flex gap-2 overflow-x-auto scrollbar-none empty:hidden">
-        {tests.map(({ id, year }, i) => (
+        {tests.slice(0, shown).map((v, i) => (
           <Link
-            key={id}
-            href={`/variants/${id}`}
+            key={v.id}
+            href={`/variants/${v.id}`}
             data-intent={intentOf({ via: "exam_years" })}
             className={cn(
               "flex h-9 flex-1 items-center justify-center whitespace-nowrap rounded-md bg-muted font-semibold text-xs",
-              year ? "min-w-17" : "min-w-14",
+              v.kind === "official" ? "min-w-17" : "min-w-14",
             )}
           >
-            {year ?? t("testNumber", { number: i + 1 })}
+            {v.kind === "official"
+              ? v.year
+              : t("testNumber", { number: i + 1 })}
           </Link>
         ))}
       </div>

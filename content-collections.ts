@@ -19,6 +19,7 @@ import {
   examProblem,
   examsProblem,
   facultyProblem,
+  heldProblem,
   methodProblem,
   officialTaskProblem,
   placeProblem,
@@ -28,7 +29,6 @@ import {
   sourceProblem,
   taskProblem,
   testTaskProblem,
-  variantProblem,
 } from "./src/features/catalog/content-rules";
 import { answerForms, servesTest } from "./src/features/catalog/forms";
 import {
@@ -741,25 +741,40 @@ function weekOf(id: string, origin: string) {
   return week;
 }
 
+const variantFields = {
+  test: z.string(),
+  original: z.url().optional(),
+  taskIds: z.array(z.string()).min(1),
+};
+
 const variants = defineCollection({
   name: "variants",
   directory: `${root}/variants`,
   include: "*.yaml",
   parser: "yaml",
-  schema: z.object({
-    test: z.string(),
-    kind: z.enum(["official", "curated", "weekly"]),
-    year: z.number().int().optional(),
-    title: z.string().optional(),
-    original: z.url().optional(),
-    released: z.boolean().default(false),
-    held: isoDate.optional(),
-    taskIds: z.array(z.string()).min(1),
-  }),
+  schema: z.discriminatedUnion("kind", [
+    z.object({
+      ...variantFields,
+      kind: z.literal("official"),
+      year,
+      held: isoDate.optional(),
+    }),
+    z.object({
+      ...variantFields,
+      kind: z.literal("curated"),
+      title: z.string().min(1),
+    }),
+    z.object({
+      ...variantFields,
+      kind: z.literal("weekly"),
+      title: z.string().min(1),
+      released: z.boolean().default(false),
+    }),
+  ]),
   transform: (variant, { documents }) => {
     const origin = variant._meta.filePath;
     const id = variant._meta.path;
-    const problem = variantProblem(variant);
+    const problem = variant.kind === "official" && heldProblem(variant);
     if (problem) throw new Error(`${origin}: ${problem}`);
     const week = variant.kind === "weekly" ? weekOf(id, origin) : undefined;
     const test = documents(tests).find((t) => t._meta.path === variant.test);
@@ -801,8 +816,8 @@ const variants = defineCollection({
         throw new Error(`${origin}: "${taskId}" is easier than difficulty 3`);
       }
     });
-    const title = variant.title ?? variant.year?.toString();
-    if (!title) throw new Error(`${origin}: needs a title or a year`);
+    const title =
+      variant.kind === "official" ? String(variant.year) : variant.title;
     return { ...variant, id, title, week };
   },
 });

@@ -17,12 +17,10 @@ import { review } from "./review";
 
 type TestRow = Awaited<ReturnType<typeof getTests>>[number];
 
-type TestKind = ExamVariant["kind"] | "weekly";
-
 export interface TestSummary {
   id: string;
   variantId: string;
-  kind: TestKind;
+  kind: ExamVariant["kind"];
   title: string;
   finishedAt: number;
   examTasks: number;

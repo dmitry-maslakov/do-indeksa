@@ -6,6 +6,7 @@ import {
   examProblem,
   examsProblem,
   facultyProblem,
+  heldProblem,
   methodProblem,
   officialTaskProblem,
   placeProblem,
@@ -14,7 +15,6 @@ import {
   sourceProblem,
   taskProblem,
   testTaskProblem,
-  variantProblem,
 } from "./content-rules";
 
 describe("facultyProblem", () => {
@@ -351,19 +351,18 @@ describe("placeProblem", () => {
   });
 });
 
-describe("variantProblem", () => {
-  it.each([
-    { kind: "official", year: 2025, held: "2025-07-01" },
-    { kind: "curated" },
-  ])("accepts %j", (variant) => {
-    expect(variantProblem(variant)).toBeUndefined();
-  });
+describe("heldProblem", () => {
+  it.each([{ year: 2025, held: "2025-07-01" }, { year: 2025 }])(
+    "accepts %j",
+    (paper) => {
+      expect(heldProblem(paper)).toBeUndefined();
+    },
+  );
 
-  it.each([
-    [{ kind: "curated", held: "2025-07-01" }, /only an official/],
-    [{ kind: "official", year: 2024, held: "2025-07-01" }, /not in 2024/],
-  ])("rejects %j", (variant, message) => {
-    expect(variantProblem(variant)).toMatch(message);
+  it("rejects a date outside the year of the paper", () => {
+    expect(heldProblem({ year: 2024, held: "2025-07-01" })).toMatch(
+      /not in 2024/,
+    );
   });
 });
 
