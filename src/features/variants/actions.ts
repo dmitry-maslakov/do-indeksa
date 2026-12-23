@@ -22,7 +22,7 @@ const fits = (examId: string, size: number) =>
 async function openSet(
   { examId, locale }: { examId: string; locale: Locale },
   taskIds: string[],
-  query = "",
+  query: string,
   type?: "push" | "replace",
 ) {
   const code = await saveSet(taskIds);

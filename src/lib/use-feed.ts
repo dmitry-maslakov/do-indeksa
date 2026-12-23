@@ -19,7 +19,7 @@ interface FeedOptions {
 export function useFeed<T extends { id: string }>(
   list: List,
   first: Page<T>,
-  { search = "", exam, keep = false, offset = 0 }: FeedOptions = {},
+  { search = "", exam, keep = false, offset = 0 }: FeedOptions,
 ) {
   const locale = useLocale();
   const path = `/api/${list}`;

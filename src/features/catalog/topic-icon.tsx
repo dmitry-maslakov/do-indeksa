@@ -49,13 +49,10 @@ const text = cva("", {
 interface TopicIconProps {
   icon: TopicIconData;
   tone: Tone;
-  size?: "sm" | "md" | "lg";
+  size: "sm" | "md" | "lg";
 }
 
-export function TopicGlyph({
-  icon,
-  size = "md",
-}: Omit<TopicIconProps, "tone">) {
+export function TopicGlyph({ icon, size }: Omit<TopicIconProps, "tone">) {
   if ("name" in icon) {
     const Glyph = glyphs[icon.name];
     return <Glyph />;
@@ -67,7 +64,7 @@ export function TopicGlyph({
   );
 }
 
-export function TopicIcon({ icon, tone, size = "md" }: TopicIconProps) {
+export function TopicIcon({ icon, tone, size }: TopicIconProps) {
   return (
     <span aria-hidden="true" className={`${box({ size })} ${tones[tone]}`}>
       <TopicGlyph icon={icon} size={size} />
