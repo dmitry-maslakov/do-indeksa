@@ -80,6 +80,10 @@ export async function markGuestToAdopt() {
   });
 }
 
+export async function isAdoptionMarked() {
+  return (await cookies()).has(adoptGuestCookie);
+}
+
 export async function forgetAdoptionMark() {
   (await cookies()).delete(adoptGuestCookie);
 }

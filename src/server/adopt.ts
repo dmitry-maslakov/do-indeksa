@@ -8,8 +8,17 @@ import {
   testSessions,
 } from "@/db/schema";
 import { dayMs } from "@/lib/dates";
-import { db, type Tx } from "@/server/db";
-import { tokenHashOf } from "@/server/profile";
+import { track } from "./analytics";
+import { getSession } from "./auth";
+import { db, type Tx } from "./db";
+import { profileMerged } from "./identity-events";
+import {
+  forgetAdoptionMark,
+  forgetGuest,
+  guestToken,
+  isAdoptionMarked,
+  tokenHashOf,
+} from "./profile";
 
 const hasProgress = async (tx: Tx, profileId: string) =>
   (await tx.$count(attempts, eq(attempts.profileId, profileId))) > 0;
@@ -78,4 +87,31 @@ export async function mergeGuest(userId: string, token: string) {
       guestAgeDays,
     } as const;
   });
+}
+
+export async function adoptMarkedGuest() {
+  if (!(await isAdoptionMarked())) return;
+  const [session, token] = await Promise.all([getSession(), guestToken()]);
+  if (!session || !token) {
+    await forgetAdoptionMark();
+    return;
+  }
+  const adopted = await mergeGuest(session.user.id, token);
+  await forgetGuest();
+  if (!adopted) return;
+  const { outcome, from, to, guestProgress, ownProgress, guestAgeDays } =
+    adopted;
+  await track(
+    profileMerged,
+    {
+      outcome,
+      from_profile_id: from,
+      to_profile_id: to,
+      guest_had_progress: guestProgress,
+      own_had_progress: ownProgress,
+      guest_age_days: guestAgeDays,
+    },
+    { profileId: to },
+  );
+  return adopted;
 }
