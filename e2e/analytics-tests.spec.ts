@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { hourMs } from "@/lib/dates";
 import {
   aidOf,
   answer,
@@ -424,4 +425,26 @@ test("the solutions of an exam record their links and the starts they lead to", 
     control: "solutions_task_link",
     value: "task-3",
   });
+});
+
+test("a test finished after its time records the overtime", async ({
+  page,
+}) => {
+  await page.clock.install({ time: Date.now() - 5 * hourMs });
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await answer(page, "2");
+  await expect(shown(page, /Vreme je isteklo/)).toBeHidden();
+  await page.clock.fastForward("04:01:00");
+  await expect(shown(page, /Vreme je isteklo/)).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^\+/);
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await expect
+    .poll(() => propsOf(page, "test_finished"))
+    .toEqual([
+      expect.objectContaining({
+        overtime: true,
+        overtime_ms: expect.any(Number),
+      }),
+    ]);
 });
