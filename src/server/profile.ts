@@ -92,6 +92,14 @@ export async function profileIdOf(userId?: string, token?: string) {
   return token ? guestProfileOf(token) : undefined;
 }
 
+export async function profileIdsOf(userId: string) {
+  const [own] = await db
+    .select({ id: profiles.id, guestIds: profiles.guestIds })
+    .from(profiles)
+    .where(eq(profiles.userId, userId));
+  return own ? [own.id, ...own.guestIds] : [];
+}
+
 export const findProfileId = cache(async () => {
   const [session, token] = await Promise.all([getSession(), guestToken()]);
   return profileIdOf(session?.user.id, token);

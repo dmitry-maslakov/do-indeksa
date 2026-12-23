@@ -13,7 +13,12 @@ import { track } from "./analytics";
 import { db } from "./db";
 import { env } from "./env";
 import { accountDeleted, signedIn } from "./identity-events";
-import { guestToken, markGuestToAdopt, profileIdOf } from "./profile";
+import {
+  guestToken,
+  markGuestToAdopt,
+  profileIdOf,
+  profileIdsOf,
+} from "./profile";
 import { reportServerError } from "./report";
 import { isOneTap, signInSource, signUpSource } from "./sign-up-source";
 
@@ -38,11 +43,11 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
       beforeDelete: async (user) => {
-        const profileId = await profileIdOf(user.id);
-        if (profileId)
+        const ids = await profileIdsOf(user.id);
+        if (ids.length)
           await db
             .insert(analyticsErasures)
-            .values({ profileId })
+            .values(ids.map((profileId) => ({ profileId })))
             .onConflictDoNothing();
       },
       afterDelete: () => track(accountDeleted, {}, { anonymous: true }),

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { dayMs } from "../src/lib/dates";
@@ -14,6 +15,15 @@ const count = async (db: Client, table: string, column: string, id: string) =>
 const userExists = async (db: Client, id: string) =>
   (await db.query(`select 1 from "user" where id = $1`, [id])).rowCount;
 
+async function deleteAccount(page: Page) {
+  await page.getByRole("button", { name: "Obriši nalog" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Obriši nalog" })
+    .click();
+  await expect(page.getByText("Nalog i napredak su obrisani.")).toBeVisible();
+}
+
 test("a user deletes the account", async ({ page, auth }) => {
   const { userId, profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "eks-001", true);
@@ -24,13 +34,7 @@ test("a user deletes the account", async ({ page, auth }) => {
     ),
   );
   await page.goto("/privacy");
-  await page.getByRole("button", { name: "Obriši nalog" }).click();
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: "Obriši nalog" })
-    .click();
-
-  await expect(page.getByText("Nalog i napredak su obrisani.")).toBeVisible();
+  await deleteAccount(page);
   await expect(
     page.getByRole("banner").getByRole("button", { name: "Prijavi se" }),
   ).toBeVisible();
@@ -92,8 +96,40 @@ const solveAsGuest = async (page: Page) => {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 };
 
+const guestCookie = async (page: Page) =>
+  (await page.context().cookies()).find((c) => c.name === "__Host-profile")
+    ?.value;
+
 const hasGuestCookie = async (page: Page) =>
-  (await page.context().cookies()).some((c) => c.name === "__Host-profile");
+  (await guestCookie(page)) !== undefined;
+
+test("deleting the account queues every profile of the student for erasure", async ({
+  page,
+  auth,
+  baseURL,
+}) => {
+  await page
+    .context()
+    .addCookies([{ name: "analytics", value: "off", url: baseURL }]);
+  await solveAsGuest(page);
+  const tokenHash = createHash("sha256")
+    .update((await guestCookie(page)) ?? "")
+    .digest("base64url");
+  const guest = await auth.db.query(
+    `select id from profiles where token_hash = $1`,
+    [tokenHash],
+  );
+  const { profileId } = await auth.signIn();
+  await page.goto("/privacy");
+  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  await deleteAccount(page);
+
+  const queued = await auth.db.query(
+    `delete from analytics_erasures where profile_id = any($1)`,
+    [[profileId, guest.rows[0].id]],
+  );
+  expect(queued.rowCount).toBe(2);
+});
 
 test("signing in keeps what a guest solved", async ({ page, auth }) => {
   await solveAsGuest(page);
