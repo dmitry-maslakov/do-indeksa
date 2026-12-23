@@ -119,7 +119,7 @@ function sessionsOf(
     if (!taskId) return [];
     const start = clamp(visit.startedAt, startedAt, now);
     const end = clamp(visit.endedAt, start, now);
-    return [{ ...visit, taskId, start, end }];
+    return [{ id: crypto.randomUUID(), task: visit.task, taskId, start, end }];
   });
 }
 
@@ -213,21 +213,18 @@ export async function finishTest(
       now,
     );
     if (sessions.length > 0) {
-      await tx
-        .insert(taskSessions)
-        .values(
-          sessions.map((s) => ({
-            id: s.id,
-            profileId,
-            taskId: s.taskId,
-            testSessionId: test.id,
-            kind: "mock" as const,
-            tz,
-            startedAt: new Date(s.start),
-            lastSeenAt: new Date(s.end),
-          })),
-        )
-        .onConflictDoNothing();
+      await tx.insert(taskSessions).values(
+        sessions.map((s) => ({
+          id: s.id,
+          profileId,
+          taskId: s.taskId,
+          testSessionId: test.id,
+          kind: "mock" as const,
+          tz,
+          startedAt: new Date(s.start),
+          lastSeenAt: new Date(s.end),
+        })),
+      );
     }
     const graded = gradeTest(
       stored.taskIds.map((taskId) => {

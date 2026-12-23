@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { expect, it } from "vitest";
-import { testSessions } from "@/db/schema";
+import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { attemptsOf, seedProfile, seedTest } from "@/db/seed.fixture";
 import { db } from "@/server/db";
 import { finishTest, saveDraft } from "./test-sessions";
@@ -14,14 +14,32 @@ const taken = (id: string) => ({
   startedAt: Date.now(),
   draft: {
     answers: [["7"], ["2"]],
-    visits: [
-      { id: randomUUID(), task: 0, startedAt: Date.now(), endedAt: Date.now() },
-    ],
+    visits: [{ task: 0, startedAt: Date.now(), endedAt: Date.now() }],
   },
 });
 
 const storedTest = (id: string) =>
   db.select().from(testSessions).where(eq(testSessions.id, id));
+
+const answersIn = async (testSessionId: string) => {
+  const rows = await db
+    .select({ answers: attempts.answers })
+    .from(attempts)
+    .innerJoin(taskSessions, eq(taskSessions.id, attempts.sessionId))
+    .where(eq(taskSessions.testSessionId, testSessionId))
+    .orderBy(attempts.taskId);
+  return rows.map(({ answers }) => answers);
+};
+
+it("gives two tests with the same visits their own task sessions", async () => {
+  const profileId = await seedProfile();
+  const first = taken(randomUUID());
+  const second = { ...first, id: randomUUID() };
+  for (const test of [first, second]) {
+    await finishTest(profileId, examId, test, undefined);
+    expect(await answersIn(test.id)).toEqual([["2"], ["7"]]);
+  }
+});
 
 it("stores the answers of a test finished twice once", async () => {
   const profileId = await seedProfile();

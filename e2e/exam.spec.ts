@@ -1,4 +1,7 @@
-import { answer, at, expect, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+import type { Client } from "pg";
+import type { TestDraft } from "../src/db/columns";
+import { answer, at, expect, finish, test } from "./fixtures";
 
 test("the test rail tracks answers and hides the time", async ({ page }) => {
   await page.goto(at("/variants/ftn-p1-2025"));
@@ -99,4 +102,64 @@ test("a composed test swaps an unanswered task and keeps the answers", async ({
   await expect(
     page.getByRole("button", { name: "Zameni zadatak 2" }),
   ).toHaveCount(0);
+});
+
+const draftAnswers = async (db: Client, profileId: string) => {
+  const { rows } = await db.query<{ draft: TestDraft }>(
+    `select draft from test_sessions
+     where profile_id = $1 and draft is not null order by updated_at`,
+    [profileId],
+  );
+  return rows.map(({ draft }) => draft.answers.flat().filter(Boolean));
+};
+
+const finishedAnswers = async (db: Client, profileId: string) => {
+  const { rows } = await db.query<{ answers: string[] }>(
+    `select array_remove(array_agg(a.answers[1]
+       order by array_position(t.task_ids, a.task_id)), null) as answers
+     from test_sessions t
+       left join task_sessions s on s.test_session_id = t.id
+       left join attempts a on a.session_id = s.id
+     where t.profile_id = $1 and t.finished_at is not null
+     group by t.id order by t.finished_at`,
+    [profileId],
+  );
+  return rows.map(({ answers }) => answers);
+};
+
+async function finishOnOtherDevice(page: Page) {
+  const browser = page.context().browser();
+  const other = await browser?.newContext({
+    storageState: { cookies: await page.context().cookies(), origins: [] },
+  });
+  if (!other) throw new Error("the page has no browser");
+  const device = await other.newPage();
+  await device.goto(page.url());
+  await expect(device.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
+  await finish(device);
+  await expect(device).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await other.close();
+}
+
+test("a swapped test finished after the first one has its own task sessions", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/variants/set-kb-003.eks-001"));
+  const first = page.url();
+  await answer(page, "5");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["5"]]);
+  await finishOnOtherDevice(page);
+  await page.getByRole("button", { name: "Sledeći" }).click();
+  await page.getByRole("button", { name: "Zameni zadatak 2" }).click();
+  await expect(page).not.toHaveURL(first);
+  await expect(page.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
+  await answer(page, "1");
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([
+    ["5"],
+    ["5", "1"],
+  ]);
 });

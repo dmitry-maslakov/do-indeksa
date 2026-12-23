@@ -53,7 +53,6 @@ export const reportKinds = [
 ] as const;
 
 const visit = z.object({
-  id: z.uuid(),
   task: z.number().int().min(0),
   startedAt: z.number().int(),
   endedAt: z.number().int(),
