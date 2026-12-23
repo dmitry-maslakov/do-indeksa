@@ -8,8 +8,5 @@
   ],
   "project": ["src/**/*.{ts,tsx,mts,css}!", "*.ts"],
   "ignoreExportsUsedInFile": true,
-  "ignoreDependencies": ["content-collections"],
-  "ignoreIssues": {
-    "src/components/ui/**": ["exports", "types"]
-  }
+  "ignoreDependencies": ["content-collections"]
 }
