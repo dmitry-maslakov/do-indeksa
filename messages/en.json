@@ -510,7 +510,7 @@
     "original": "{short} original (PDF)",
     "differentLayout": "Different topic layout",
     "papers": "Originals by year: <link></link>.",
-    "sitting": "The {year} {exam, select, none {maths} other {{exam}}} exam was held on {day}, {closed, select, yes {from {from} to {to}} other {from {from}}} (admission {schoolYear}){missing, select, yes {; its tasks are not there} other {}}.",
+    "sitting": "The {year} {exam, select, none {maths} other {{exam}}} exam: {day}, {closed, select, yes {from {from} to {to}} other {from {from}}} (admission {schoolYear}){missing, select, yes {; its tasks are not there} other {}}.",
     "exemptionTitle": "Exemption from the exam",
     "programsTitle": "Programmes with the {exam, select, none {maths} other {{exam}}} exam",
     "programsCaption": "The {exam, select, none {maths} other {{exam}}} exam leads to {count, plural, one {# programme} other {# programmes}} (admission {schoolYear}).{pages, select, yes { Each programme page has places, tuition and the lowest admitted scores.} other {}}",

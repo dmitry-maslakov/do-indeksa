@@ -510,7 +510,7 @@
     "original": "Оригинал {short} (PDF)",
     "differentLayout": "Другая раскладка тем",
     "papers": "Оригиналы по годам: <link></link>.",
-    "sitting": "Экзамен {exam, select, none {по математике} other {{exam}}} {year} года прошёл {day}, {closed, select, yes {с {from} до {to}} other {с {from}}} (конкурс {schoolYear}){missing, select, yes {; его задач там нет} other {}}.",
+    "sitting": "Экзамен {exam, select, none {по математике} other {{exam}}} {year} года: {day}, {closed, select, yes {с {from} до {to}} other {с {from}}} (конкурс {schoolYear}){missing, select, yes {; его задач там нет} other {}}.",
     "exemptionTitle": "Освобождение от экзамена",
     "programsTitle": "Направления с экзаменом {exam, select, none {по математике} other {{exam}}}",
     "programsCaption": "Экзамен {exam, select, none {по математике} other {{exam}}} сдают на {count, plural, one {# направление} few {# направления} other {# направлений}} (конкурс {schoolYear}).{pages, select, yes { На странице направления — места, стоимость обучения и проходные баллы.} other {}}",
