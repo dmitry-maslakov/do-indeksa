@@ -142,6 +142,7 @@ describe("proxy", () => {
 
   it.each([
     ["__Host-exam=ftn-p1", "/", "/ftn/p1"],
+    ["__Host-exam=ftn-p1", "/sr-Latn", "/ftn/p1"],
     ["__Host-exam=ftn-p1", "/ru", "/ru/ftn/p1"],
     ["__Host-exam=ftn-p1", "/RU", "/ru/ftn/p1"],
     ["__Host-exam=ftn-p3", "/", "/ftn/p3"],

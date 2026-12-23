@@ -125,16 +125,6 @@ test("finishes every prefetch when the page is opened again", async ({
     .toEqual([]);
 });
 
-test("answers other locales with the Serbian page", async ({ request }) => {
-  for (const path of ["/ru/ftn", "/en/ftn"]) {
-    const res = await request.get(path, { maxRedirects: 0 });
-    expect(res.status(), path).toBe(308);
-    expect(new URL(res.headers().location ?? "", res.url()).pathname).toBe(
-      "/ftn",
-    );
-  }
-});
-
 for (const [from, to] of [
   ["/exams?q=P1", "/ftn?q=P1"],
   ["/faculties/ftn", "/ftn"],

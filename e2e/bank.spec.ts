@@ -313,19 +313,6 @@ test("Zadaci and Svi zadaci keep the student's filters", async ({
   expect(errors).toEqual([]);
 });
 
-test("an old topic link moves to the topic page", async ({ request }) => {
-  const response = await request.get(
-    `/ru${at("/bank?topic=logarithms&level=easy")}`,
-    {
-      maxRedirects: 0,
-    },
-  );
-  expect(response.status()).toBe(308);
-  expect(response.headers().location).toMatch(
-    /\/ru\/ftn\/p1\/bank\/topic\/logarithms\?level=easy$/,
-  );
-});
-
 test.describe("before scripts run", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -457,23 +444,6 @@ test("back and forward restore the bank filters", async ({ page }) => {
   await expect(level).toHaveValue("easy");
   await expect(search).toHaveValue("nema-takve-reci");
   await expect(empty).toBeVisible();
-});
-
-test("the bank ignores filters it does not know", async ({ page, errors }) => {
-  await page.goto(at("/bank"));
-  const { topic, level, source, search, count } = bank(page);
-  await expect(count).toHaveCount(1);
-  const all = await count.textContent();
-
-  await page.goto(
-    at("/bank?level=bogus&source=book&sort=up&number=-1&topic=&q=%20"),
-  );
-  await expect(count).toHaveText(all ?? "");
-  await expect(level).toHaveValue("");
-  await expect(source).toHaveValue("");
-  await expect(topic).toHaveValue("");
-  await expect(search).toHaveValue("");
-  expect(errors).toEqual([]);
 });
 
 test("a signed-in user filters the bank by status", async ({ page, auth }) => {

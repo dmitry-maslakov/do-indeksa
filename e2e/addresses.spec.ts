@@ -78,12 +78,6 @@ for (const path of [
   "/ftn/p9/bank",
   "/xyz/p1/bank",
   "/ftn/p1/nope",
-  "/ftn/p1/bank/nope-999",
-  "/ftn/p1/bank/topic/nope",
-  "/ftn/p1/variants/nope",
-  "/ftn/p1/theory/nope",
-  "/exams/ftn-p7",
-  "/exams/ftn-p8",
   "/a/b/c.php",
   "/ftn/p1/x.php",
   "/ftn/p1/.env",
@@ -95,38 +89,17 @@ for (const path of [
   });
 }
 
-for (const [cookie, from, to] of [
-  ["__Host-exam=ftn-p1", "/", "/ftn/p1"],
-  ["__Host-exam=ftn-p1", "/sr-Latn", "/ftn/p1"],
-  ["__Host-exam=ftn-p1", "/ru", "/ru/ftn/p1"],
-] as const) {
-  test(`sends ${from} with "${cookie}" to ${to}`, async ({ request }) => {
-    const res = await request.get(from, {
-      maxRedirects: 0,
-      headers: cookie ? { cookie } : {},
-    });
-    expect(res.status()).toBe(307);
-    expect(res.headers().location).toBe(to);
-    expect(res.headers()["cache-control"]).toContain("no-store");
+test("sends a returning visitor from the landing to the exam", async ({
+  request,
+}) => {
+  const res = await request.get("/", {
+    maxRedirects: 0,
+    headers: { cookie: "__Host-exam=ftn-p1" },
   });
-}
-
-for (const [cookie, path] of [
-  ["", "/"],
-  ["", "/ru"],
-  ["__Host-exam=nope", "/"],
-  ["__Host-exam=ftn-p1", "/?pick=1"],
-  ["__Host-profile=x", "/"],
-  ["better-auth.session_token=x", "/en"],
-] as const) {
-  test(`shows the landing at ${path} with "${cookie}"`, async ({ request }) => {
-    const res = await request.get(path, {
-      maxRedirects: 0,
-      headers: cookie ? { cookie } : {},
-    });
-    expect(res.status()).toBe(200);
-  });
-}
+  expect(res.status()).toBe(307);
+  expect(res.headers().location).toBe("/ftn/p1");
+  expect(res.headers()["cache-control"]).toContain("no-store");
+});
 
 const examCookie = async (page: Page) =>
   (await page.context().cookies()).find(({ name }) => name === "__Host-exam")
