@@ -22,6 +22,8 @@ const guessesPerWrong = 1.25;
 
 const daysWithoutDate = 180;
 
+const examYearMs = 364 * dayMs;
+
 const chanceBounds = { low: 0.01, high: 0.99 };
 
 export const sigmoid = (x: number) => 1 / (1 + Math.exp(-x));
@@ -97,6 +99,11 @@ export function examChance(knowledge: Knowledge, topic: string, now: number) {
 }
 
 export function daysLeft({ dates }: ExamProfile, now: number) {
-  const next = dates.find((date) => date >= now);
-  return next === undefined ? daysWithoutDate : (next - now) / dayMs;
+  const last = dates.at(-1);
+  if (last === undefined) return daysWithoutDate;
+  const yearsPassed = Math.floor((now - last - dayMs) / examYearMs);
+  const next =
+    dates.find((date) => date + dayMs > now) ??
+    last + (yearsPassed + 1) * examYearMs;
+  return Math.max(next - now, 0) / dayMs;
 }
