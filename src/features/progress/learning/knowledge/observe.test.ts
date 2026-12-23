@@ -103,6 +103,18 @@ describe("knowledgeOf", () => {
     ).toEqual({ topic: "b", at: 21 * minuteMs });
   });
 
+  it("keeps the visit when a solution is opened in the review of a test", () => {
+    const practice = tried("b1", true, 0);
+    const [open] = tried("a1", false, 1, true) as [LearningEvent];
+    expect(
+      knowledgeOf(profile, [
+        ...practice,
+        open,
+        next("a1", 1, { kind: "reveal" }),
+      ]).visit,
+    ).toEqual(knowledgeOf(profile, practice).visit);
+  });
+
   it("counts no miss for a task solved after a hint", () => {
     const hinted = ["a1", "a2", "a3", "a4", "b1"].flatMap((id, i) => {
       const [open, submit] = tried(id, true, i) as [
