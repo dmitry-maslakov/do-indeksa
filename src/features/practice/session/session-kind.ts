@@ -8,12 +8,10 @@ export const sessionLiveMs = 45 * secondMs;
 export interface LastEvent {
   kind: SessionKind;
   recent: boolean;
+  worked: boolean;
 }
 
-export function practiceKind(
-  last: LastEvent | undefined,
-  worked: boolean,
-): Exclude<SessionKind, "mock"> {
+export function practiceKind(last?: LastEvent): Exclude<SessionKind, "mock"> {
   if (last?.recent && last.kind !== "mock") return last.kind;
-  return worked ? "retry" : "first";
+  return last?.worked ? "retry" : "first";
 }

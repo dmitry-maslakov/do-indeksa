@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, gt, inArray, lt, type SQL, sql } from "drizzle-orm";
+import { unionAll } from "drizzle-orm/pg-core";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { taskFacts } from "@/features/catalog/tasks";
 import { verdictOf } from "@/features/practice/answer/verdicts";
@@ -9,67 +10,37 @@ import { practiceKind, sessionLiveMs } from "./session-kind";
 
 type Executor = Pick<typeof db, "insert" | "update" | "select">;
 
-async function lastEvent(
-  executor: Executor,
-  table: typeof attempts | typeof reveals | typeof skips,
-  profileId: string,
-  taskId: string,
-) {
-  const [last] = await executor
-    .select({
-      at: table.createdAt,
-      kind: taskSessions.kind,
-      recent: sql<boolean>`${table.createdAt} > now() - ${attemptGapMs} * interval '1 millisecond'`,
-    })
-    .from(table)
-    .innerJoin(taskSessions, eq(taskSessions.id, table.sessionId))
-    .where(and(eq(table.profileId, profileId), eq(table.taskId, taskId)))
-    .orderBy(desc(table.createdAt))
-    .limit(1);
-  return last;
-}
-
 const decidingAnswer = sql`${attempts.outcomes} && array['right', 'wrong']::part_outcome[]`;
 
-async function hasWorked(
-  executor: Executor,
-  profileId: string,
-  taskId: string,
-) {
-  const [answered] = await executor
-    .select({ id: attempts.id })
-    .from(attempts)
-    .where(
-      and(
-        eq(attempts.profileId, profileId),
-        eq(attempts.taskId, taskId),
-        decidingAnswer,
-      ),
-    )
-    .limit(1);
-  if (answered) return true;
-  const [shown] = await executor
-    .select({ id: reveals.id })
-    .from(reveals)
-    .where(
-      and(
-        eq(reveals.profileId, profileId),
-        eq(reveals.taskId, taskId),
-        inArray(reveals.part, ["answer", "solution"]),
-      ),
-    )
-    .limit(1);
-  return Boolean(shown);
-}
-
 async function kindFor(executor: Executor, profileId: string, taskId: string) {
-  const answered = await lastEvent(executor, attempts, profileId, taskId);
-  const revealed = await lastEvent(executor, reveals, profileId, taskId);
-  const skipped = await lastEvent(executor, skips, profileId, taskId);
-  const [last] = [answered, revealed, skipped]
-    .filter((e) => e !== undefined)
-    .sort((a, b) => b.at.getTime() - a.at.getTime());
-  return practiceKind(last, await hasWorked(executor, profileId, taskId));
+  const eventsIn = (
+    table: typeof attempts | typeof reveals | typeof skips,
+    worked: SQL,
+  ) =>
+    executor
+      .select({
+        createdAt: table.createdAt,
+        sessionId: table.sessionId,
+        worked: sql<boolean>`${worked}`.as("worked"),
+      })
+      .from(table)
+      .where(and(eq(table.profileId, profileId), eq(table.taskId, taskId)));
+  const events = unionAll(
+    eventsIn(attempts, decidingAnswer),
+    eventsIn(reveals, inArray(reveals.part, ["answer", "solution"])),
+    eventsIn(skips, sql`false`),
+  ).as("events");
+  const [last] = await executor
+    .select({
+      kind: taskSessions.kind,
+      recent: sql<boolean>`${events.createdAt} > now() - ${attemptGapMs} * interval '1 millisecond'`,
+      worked: sql<boolean>`bool_or(${events.worked}) over ()`,
+    })
+    .from(events)
+    .innerJoin(taskSessions, eq(taskSessions.id, events.sessionId))
+    .orderBy(desc(events.createdAt))
+    .limit(1);
+  return practiceKind(last);
 }
 
 const alive = sql`now() - ${sessionLiveMs} * interval '1 millisecond'`;
