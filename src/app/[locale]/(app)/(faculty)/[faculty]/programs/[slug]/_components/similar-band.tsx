@@ -8,7 +8,10 @@ import {
   maxPoints,
 } from "@/features/admission/admissions";
 import { Figure, PairCell } from "@/features/admission/figure";
-import { type Program, similarPrograms } from "@/features/admission/programs";
+import {
+  type CheckedProgram,
+  similarPrograms,
+} from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -119,7 +122,7 @@ async function ColumnHead({ faculty }: { faculty: string }) {
   );
 }
 
-export async function SimilarBand({ program }: { program: Program }) {
+export async function SimilarBand({ program }: { program: CheckedProgram }) {
   const list = similarPrograms(program);
   if (list.length === 0) return null;
   const [t, tf, facts] = await Promise.all([
@@ -155,14 +158,14 @@ export async function SimilarBand({ program }: { program: Program }) {
               </>
             }
           />
-          {list.map(({ program: other, linked, text, ...counts }) => (
+          {list.map(({ program: other, text, ...counts }) => (
             <Row
               key={other.slug}
               {...row}
               slug={other.slug}
               head={
                 <>
-                  {linked ? (
+                  {other.checked ? (
                     <Link
                       href={`/${other.faculty}/programs/${other.slug}`}
                       className={cn(link, "font-medium")}

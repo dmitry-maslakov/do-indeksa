@@ -5,7 +5,7 @@ import {
   maxPoints,
   type ResultYear,
 } from "@/features/admission/admissions";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +20,7 @@ export async function CutoffsTable({
   program,
   results,
 }: {
-  program: Program;
+  program: CheckedProgram;
   results: ResultYear[];
 }) {
   const [t, facts] = await Promise.all([

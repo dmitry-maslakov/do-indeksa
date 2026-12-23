@@ -1,5 +1,5 @@
 import { programHistory, resultYears } from "@/features/admission/admissions";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { AdmissionBand } from "./admission-band";
 import { NeighboursBand } from "./neighbours-band";
 import { OfficialBand } from "./official-band";
@@ -7,7 +7,7 @@ import { PlanBand } from "./plan-band";
 import { ProgramHero } from "./program-hero";
 import { SimilarBand } from "./similar-band";
 
-export function ProgramView({ program }: { program: Program }) {
+export function ProgramView({ program }: { program: CheckedProgram }) {
   const history = programHistory(program.faculty, program.slug);
   const results = resultYears(history);
 

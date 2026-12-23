@@ -8,7 +8,7 @@ import {
   type Run,
   runs,
 } from "@/features/admission/admissions";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { renderMarkdown } from "@/lib/markdown";
@@ -20,7 +20,7 @@ export async function MoneyFacts({
   program,
   history,
 }: {
-  program: Program;
+  program: CheckedProgram;
   history: ProgramYear[];
 }) {
   const [t, facts, format] = await Promise.all([

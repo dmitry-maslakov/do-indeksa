@@ -1,7 +1,10 @@
 import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
-import { facultyPrograms, type Program } from "@/features/admission/programs";
+import {
+  type CheckedProgram,
+  facultyPrograms,
+} from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -15,7 +18,7 @@ export async function NeighbourLinks({
   program,
   className,
 }: {
-  program: Program;
+  program: CheckedProgram;
   className: string;
 }) {
   const [t, facts, words] = await Promise.all([

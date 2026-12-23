@@ -1,5 +1,5 @@
 import "server-only";
-import { allPrograms } from "content-collections";
+import { allPrograms, type Program } from "content-collections";
 import { lowerFirst } from "es-toolkit";
 import { sharedSubjects } from "@/features/admission/content-rules";
 import { examCode, examOf, facultyExams } from "@/features/catalog/exams";
@@ -10,16 +10,11 @@ const ordered = allPrograms.toSorted((a, b) =>
   collator.compare(a.name, b.name),
 );
 
-type ProgramRecord = (typeof ordered)[number];
-
-export type Program = ProgramRecord &
-  Required<Pick<ProgramRecord, "espb" | "degree" | "choice">> & {
+export type CheckedProgram = Program &
+  Required<Pick<Program, "espb" | "degree" | "choice">> & {
     checked: string;
-    links: Required<Pick<ProgramRecord["links"], "plan">>;
+    links: Required<Pick<Program["links"], "plan">>;
   };
-
-const isChecked = (p: ProgramRecord): p is Program =>
-  Boolean(p.checked && p.espb && p.degree && p.choice && p.links.plan);
 
 export const facultyPrograms = (faculty: string) =>
   ordered.filter((p) => p.faculty === faculty);
@@ -39,39 +34,38 @@ export const programGroups = (faculty: string) =>
         programs.length > 0 || (exam.open && accepting.length > 0),
     );
 
-export const checkedPrograms = ordered.filter(isChecked);
+export const checkedPrograms = ordered.filter(
+  (p): p is CheckedProgram => p.checked !== undefined,
+);
 
 export const getProgram = (faculty: string, slug: string) =>
   checkedPrograms.find((p) => p.faculty === faculty && p.slug === slug);
 
-export const neighbours = (program: Program) =>
-  ordered
-    .filter(
-      (p) =>
-        p.faculty === program.faculty &&
-        p.exam === program.exam &&
-        p.slug !== program.slug,
-    )
-    .map((p) => ({ ...p, linked: isChecked(p) }));
+export const neighbours = (program: CheckedProgram) =>
+  ordered.filter(
+    (p) =>
+      p.faculty === program.faculty &&
+      p.exam === program.exam &&
+      p.slug !== program.slug,
+  );
 
-export const similarPrograms = (program: Program) =>
+export const similarPrograms = (program: CheckedProgram) =>
   program.similar.flatMap(({ program: slug, text }) => {
     const other = facultyPrograms(program.faculty).find((p) => p.slug === slug);
     if (!other) return [];
     return [
       {
         program: other,
-        linked: isChecked(other),
         text,
         ...sharedSubjects(program.plan, other.plan),
       },
     ];
   });
 
-export const moduleKindOf = (program: Program) =>
+export const moduleKindOf = (program: CheckedProgram) =>
   program.modules.length > 0 ? program.moduleKind : "none";
 
-export const otherExams = (program: ProgramRecord) =>
+export const otherExams = (program: Program) =>
   program.otherExams
     .map(examOf)
     .map((exam) =>

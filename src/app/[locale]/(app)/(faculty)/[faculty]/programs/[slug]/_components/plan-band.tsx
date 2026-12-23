@@ -2,7 +2,10 @@ import { upperFirst } from "es-toolkit";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { MathHtml } from "@/components/math-html";
-import { moduleKindOf, type Program } from "@/features/admission/programs";
+import {
+  type CheckedProgram,
+  moduleKindOf,
+} from "@/features/admission/programs";
 import { mutedSourceLink } from "@/features/admission/source-line";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
@@ -11,7 +14,7 @@ import { Band } from "./band";
 
 const label = "block text-[13px] text-muted-foreground";
 
-async function Plan({ program }: { program: Program }) {
+async function Plan({ program }: { program: CheckedProgram }) {
   const [t, format] = await Promise.all([
     getTranslations("Program"),
     getFormatter(),
@@ -50,7 +53,7 @@ async function Plan({ program }: { program: Program }) {
   ));
 }
 
-async function Modules({ program }: { program: Program }) {
+async function Modules({ program }: { program: CheckedProgram }) {
   const t = await getTranslations("Program");
   const { short } = facultyOf(program.faculty);
   const modules = await Promise.all(
@@ -88,7 +91,7 @@ async function Modules({ program }: { program: Program }) {
   );
 }
 
-async function Degree({ program }: { program: Program }) {
+async function Degree({ program }: { program: CheckedProgram }) {
   const [t, facts] = await Promise.all([
     getTranslations("Program"),
     getFacts(),
@@ -121,7 +124,7 @@ async function Degree({ program }: { program: Program }) {
   );
 }
 
-export async function PlanBand({ program }: { program: Program }) {
+export async function PlanBand({ program }: { program: CheckedProgram }) {
   const t = await getTranslations("Program");
   const { short } = facultyOf(program.faculty);
   const { plan, courseBook } = program.links;
