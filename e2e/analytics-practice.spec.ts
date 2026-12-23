@@ -262,6 +262,7 @@ test("an answer changed after going back is still recorded", async ({
   await page.getByRole("link", { name: "Svi zadaci" }).click();
   await expect(page).toHaveURL(/\/bank\/topic\//);
   await page.goBack();
+  await expect(field).toBeVisible();
   await field.press("Backspace");
   await field.pressSequentially("2");
   await page.getByRole("button", { name: "Proveri" }).click();
