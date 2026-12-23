@@ -3,11 +3,13 @@
 import { cn } from "cn";
 import { BookOpenIcon, EyeIcon, LightbulbIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
+import { flushSync } from "react-dom";
 import { MathHtml } from "@/components/math-html";
 import { saveReveal } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { useExamPath } from "@/i18n/navigation";
+import { focusInView } from "@/lib/focus-in-view";
 import { useExposure } from "@/lib/use-exposure";
 import { blocksOf, cardsOf, type HelpHtml, isHint, offered } from "./help";
 import type { RevealPart } from "./reveals";
@@ -40,6 +42,7 @@ function Block({
   const solution = part === "solution";
   return (
     <section
+      data-part={part}
       hidden={hidden}
       className={cn(
         "flex flex-col gap-2",
@@ -47,8 +50,9 @@ function Block({
       )}
     >
       <h2
+        tabIndex={-1}
         className={cn(
-          "flex items-center gap-1.5 font-semibold text-xs",
+          "flex items-center gap-1.5 font-semibold text-xs outline-offset-4",
           solution ? "text-data" : "text-muted-foreground",
         )}
       >
@@ -100,14 +104,20 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const t = useTranslations("Solve");
   const exam = useExamPath();
   const { track, note, opened, correct, open, stuck } = useTaskSession();
-  const choose = (part: RevealPart) => () => {
+  const panel = useRef<HTMLDivElement>(null);
+  const choose = (part: RevealPart) => {
     if (!isHint(part)) note({ revealed: true });
     track(
       async (sessionId) =>
         (await saveReveal({ taskId, part, owner: { sessionId }, exam }))
           ?.data ?? undefined,
     );
-    open(part);
+    flushSync(() => open(part));
+    const heading = `[data-part="${part}"] > h2`;
+    focusInView(
+      panel.current?.querySelector<HTMLElement>(heading) ??
+        panel.current?.querySelector("button"),
+    );
   };
   const hintCount = help.hints.length;
   const cards = cardsOf(opened, answerText);
@@ -119,7 +129,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   );
 
   return (
-    <div className="mt-7 flex flex-col gap-4 border-t pt-4 md:mt-9">
+    <div ref={panel} className="mt-7 flex flex-col gap-4 border-t pt-4 md:mt-9">
       {blocksOf(help, answerText).map(({ part, html }) => (
         <Block
           key={part}
@@ -159,7 +169,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
                   : undefined
               }
               nudge={nudge && part === 0}
-              onClick={choose(part)}
+              onClick={() => choose(part)}
             />
           ))}
         </div>
