@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import type { Client } from "pg";
+import { setCode } from "../src/features/variants/custom/set-code";
 import { answer, at, expect, finish, seedAttempt, test } from "./fixtures";
 
 async function openSheet(page: Page, topic: RegExp) {
@@ -436,6 +437,30 @@ test("an old test link opens the test under its short code", async ({
     await expect(page).toHaveURL(new RegExp(`/v/${code}$`));
   } finally {
     await auth.db.query("delete from sets where code = $1", [legacy]);
+  }
+});
+
+test("a shared test shows its preview to messengers and stays out of search", async ({
+  request,
+  auth,
+}) => {
+  const { rows } = await auth.db.query(
+    "insert into sets (task_ids) values ($1) returning id",
+    [["log-001", "eks-003"]],
+  );
+  const [{ id }] = rows;
+  try {
+    const headers = { "user-agent": "facebookexternalhit/1.1" };
+    const page = await request.get(at(`/v/${setCode(id)}`), { headers });
+    expect(page.status()).toBe(200);
+    const html = await page.text();
+    for (const property of ["og:title", "og:description", "og:image"])
+      expect(html).toMatch(
+        new RegExp(`<meta property="${property}" content=".`),
+      );
+    expect(html).toContain('<meta name="robots" content="noindex"');
+  } finally {
+    await auth.db.query("delete from sets where id = $1", [id]);
   }
 });
 
