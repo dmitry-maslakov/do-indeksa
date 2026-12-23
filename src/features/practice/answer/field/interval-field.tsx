@@ -5,12 +5,8 @@ import { useTranslations } from "next-intl";
 import {
   isInfiniteEnd,
   isRange,
-  locate,
   type Piece,
-  splitAtComma,
   startOf,
-  trimComma,
-  withBox,
   withBracket,
 } from "@/features/catalog/boxes";
 import type { BoxKeys } from "./box-keys";
@@ -77,11 +73,11 @@ export function IntervalField({
     commit,
     go,
     back,
-    settle,
     clear,
     add,
     paste,
     edit,
+    enclose,
   } = useBoxLayout("interval", { part, defaultValue, fill, locked, onEdit });
   const pieces = shown.kind === "interval" ? shown.pieces : [];
 
@@ -89,15 +85,7 @@ export function IntervalField({
     next: (carry) => go(index + 1, carry),
     back: () => back(index),
     step: (direction) => go(index + direction),
-    bracket: (bracket, text) => {
-      const layout = withBox(current(), index, trimComma(text));
-      const closing = bracket === ")" || bracket === "]";
-      const settled = closing ? splitAtComma(layout, index) : layout;
-      commit(withBracket(settled, locate(layout, index).group, bracket));
-      if (settled === layout) return;
-      settle(index);
-      go(index + 1);
-    },
+    bracket: (...typed) => enclose(index, ...typed),
     union: () => add(),
     none: () => commit({ kind: "none" }),
     paste,

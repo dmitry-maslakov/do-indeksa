@@ -1,6 +1,7 @@
 import type { MathfieldElement } from "mathlive";
 import {
   type Bracket,
+  isOpening,
   noSolution,
   pastedComma,
 } from "@/features/catalog/boxes";
@@ -9,7 +10,7 @@ export interface BoxKeys {
   next: (carry?: string) => void;
   back: () => void;
   step: (direction: 1 | -1) => boolean;
-  bracket?: (bracket: Bracket, text: string) => void;
+  bracket?: (bracket: Bracket, again: boolean) => boolean;
   union?: () => void;
   none?: () => void;
   paste?: (text: string) => boolean;
@@ -17,7 +18,14 @@ export interface BoxKeys {
 
 const digit = /^\d$/;
 const modifiers = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
-const brackets = new Set(["(", "[", ")", "]"]);
+const brackets = new Map<string, Bracket>([
+  ["(", "("],
+  ["[", "["],
+  [")", ")"],
+  ["]", "]"],
+  ["\\left(\\right?", "("],
+  ["\\left\\lbrack\\right?", "["],
+]);
 const separators = new Set(["", ";", ",", "{,}", "U", "∪"]);
 
 const sinkOf = (box: MathfieldElement) =>
@@ -44,8 +52,6 @@ export function typeInto(box: MathfieldElement, key: string) {
     );
 }
 
-const isBracket = (key: string): key is Bracket => brackets.has(key);
-
 export function attachKeys(
   box: MathfieldElement,
   current: () => BoxKeys | undefined,
@@ -53,6 +59,7 @@ export function attachKeys(
 ) {
   let comma = false;
   let busy = false;
+  let opened = false;
   const previousIsDigit = () =>
     digit.test(box.getValue(box.position - 1, box.position, "latex"));
   const separate = (carry: string) => {
@@ -75,21 +82,24 @@ export function attachKeys(
     (event) => {
       const { key } = event;
       const keys = current();
-      if (!keys || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (!keys) return;
       const claim = () => {
         event.preventDefault();
         event.stopPropagation();
       };
+      if (event.altKey && (key === "[" || key === "]")) {
+        claim();
+        typeInto(box, key);
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (comma && key.length === 1 && !digit.test(key)) {
         claim();
         separate(key);
         return;
       }
       if (key.length > 1 && !modifiers.has(key)) comma = false;
-      if (keys.bracket && isBracket(key)) {
-        claim();
-        keys.bracket(key, box.value);
-      } else if (keys.union && (key === "U" || key === "∪")) {
+      if (keys.union && (key === "U" || key === "∪")) {
         claim();
         keys.union();
       }
@@ -102,6 +112,8 @@ export function attachKeys(
     (event) => {
       const keys = current();
       if (busy || !keys) return;
+      const again = opened;
+      opened = false;
       if (event.inputType === "deleteContentBackward") {
         comma = false;
         if (box.value === "") {
@@ -112,12 +124,9 @@ export function attachKeys(
       }
       if (event.inputType !== "insertText") return;
       const data = event.data ?? "";
+      const bracket = brackets.get(data);
       const act =
-        (isBracket(data) &&
-          keys.bracket &&
-          (() => keys.bracket?.(data, box.value))) ||
-        (data === "\\cup" && keys.union) ||
-        (data === noSolution && keys.none);
+        (data === "\\cup" && keys.union) || (data === noSolution && keys.none);
       if (act) {
         event.preventDefault();
         act();
@@ -127,8 +136,12 @@ export function attachKeys(
         if (digit.test(data)) comma = false;
         else {
           event.preventDefault();
-          separate(data);
+          separate(bracket ?? data);
         }
+      } else if (bracket) {
+        if (!keys.bracket?.(bracket, again)) return;
+        event.preventDefault();
+        opened = isOpening(bracket);
       } else if (data === ";" || data === ",") {
         event.preventDefault();
         keys.next();

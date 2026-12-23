@@ -3,11 +3,13 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   type BoxKind,
+  type Bracket,
   blankLayout,
   boxesOf,
   groupsOf,
   grown,
   isFilled,
+  isOpening,
   type Layout,
   layoutOf,
   locate,
@@ -15,8 +17,10 @@ import {
   pastedLayout,
   sentOf,
   shrunk,
+  splitAtComma,
   trimComma,
   withBox,
+  withBracket,
 } from "@/features/catalog/boxes";
 import { focusBox, typeInto } from "./box-keys";
 import type { FieldProps } from "./field-frame";
@@ -64,12 +68,6 @@ export function useBoxLayout(
     if (removable && column === 0 && !groupsOf(layout)[group]?.some(isFilled))
       flushSync(() => commit(shrunk(layout, group)));
   };
-  const settle = (index: number) => {
-    const target = boxAt(index);
-    const text = boxesOf(live.current)[index];
-    if (target && text !== undefined && trimComma(target.value) !== text)
-      target.value = text;
-  };
   const clear = () => {
     flushSync(() => commit(blankLayout(kind, arity)));
     go(0);
@@ -94,6 +92,30 @@ export function useBoxLayout(
       (kind === "values" || kind === "interval") && latex.trim() === noSolution;
     commit(none ? { kind: "none" } : withBox(live.current, index, latex));
   };
+  const enclose = (index: number, bracket: Bracket, again: boolean) => {
+    const target = boxAt(index);
+    const { group, index: column, size } = locate(live.current, index);
+    if (!target || size === 1) return false;
+    const text = trimComma(target.value);
+    if (isOpening(bracket)) {
+      if (column > 0 || text || (again && bracket === "(")) return false;
+      commit(withBracket(live.current, group, bracket));
+      return true;
+    }
+    const layout = withBox(live.current, index, text);
+    const split = splitAtComma(layout, index);
+    if (split !== layout) {
+      target.value = boxesOf(split)[index] ?? "";
+      go(index - column + size - 1);
+    } else if (column === 0 && bracket === ")" && text) {
+      target.value = `\\left(${text}\\right)`;
+      target.executeCommand("moveToMathfieldEnd");
+      edit(index, target.value);
+      return true;
+    }
+    commit(withBracket(split, group, bracket));
+    return true;
+  };
 
   return {
     root,
@@ -103,10 +125,10 @@ export function useBoxLayout(
     commit,
     go,
     back,
-    settle,
     clear,
     add,
     paste,
     edit,
+    enclose,
   };
 }

@@ -276,6 +276,27 @@ test.describe("an interval", () => {
     await expect(sent(page)).toHaveValue("[0;2]\\cup(3;4)");
   });
 
+  for (const [typed, value] of [
+    ["(1;2(3+1))", "(1;2\\left(3+1\\right))"],
+    ["(1;(1+sqrt5)/2)", "(1;\\frac{\\left(1+\\sqrt5\\right)}{2})"],
+    ["((1+sqrt5)/2;3)", "(\\frac{\\left(1+\\sqrt5\\right)}{2};3)"],
+    ["(1+sqrt5)/2;3)", "(\\frac{\\left(1+\\sqrt5\\right)}{2};3)"],
+    ["[0;(log2 3)^2)", "[0;\\left(\\log_23\\right)^2)"],
+    ["(0,(1+2)]", "(0;\\left(1+2\\right)]"],
+  ] as const)
+    test(`keeps the inner parentheses of ${typed}`, async ({ page }) => {
+      await enter(page, fields(page).first(), typed);
+      await expect(sent(page)).toHaveValue(value);
+    });
+
+  test("takes square brackets typed with Alt", async ({ page }) => {
+    await enter(page, fields(page).first(), "");
+    await page.keyboard.press("Alt+[");
+    await page.keyboard.type("1;2");
+    await page.keyboard.press("Control+Alt+]");
+    await expect(sent(page)).toHaveValue("[1;2]");
+  });
+
   test("keeps a name typed right after the comma", async ({ page }) => {
     await enter(page, fields(page).first(), "(0,pi)");
     await expect(sent(page)).toHaveValue("(0;\\pi)");
@@ -622,6 +643,22 @@ test.describe("on a phone", () => {
     await cap(page, "]").tap();
     await expect(fields(page)).toHaveCount(2);
     await expect(sent(page)).toHaveValue("[0;2]");
+  });
+
+  test("the bracket keys keep the inner parentheses of an end", {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await touch(page, "/bank/eks-003");
+    await cap(page, "[").tap();
+    await key(page, "1").tap();
+    await keys(page).locator('[data-command*="insertDecimalSeparator"]').tap();
+    await cap(page, "(").tap();
+    await expect(fields(page).nth(1)).toBeFocused();
+    await page.waitForTimeout(150);
+    for (const value of ["2", "+", "3"]) await key(page, value).tap();
+    await cap(page, ")").tap();
+    await cap(page, ")").tap();
+    await expect(sent(page)).toHaveValue("[1;\\left(2+3\\right))");
   });
 
   test("the letters keyboard has the operators and keeps the keys of the kind", {

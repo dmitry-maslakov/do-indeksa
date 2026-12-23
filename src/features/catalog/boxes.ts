@@ -160,21 +160,23 @@ export function splitAtComma(layout: Layout, flat: number): Layout {
   return parts.reduce((next, part, i) => withBox(next, flat + i, part), layout);
 }
 
+export const isOpening = (bracket: Bracket): bracket is Range["open"] =>
+  bracket === "(" || bracket === "[";
+
 export function withBracket(
   layout: Layout,
   group: number,
   bracket: Bracket,
 ): Layout {
   if (layout.kind !== "interval") return layout;
-  const opening = bracket === "(" || bracket === "[";
   const square = bracket === "[" || bracket === "]";
   return {
     ...layout,
     pieces: layout.pieces.map((piece, i) => {
       if (i !== group || !isRange(piece)) return piece;
-      if (square && isInfiniteEnd(opening ? piece.from : piece.to))
+      if (square && isInfiniteEnd(isOpening(bracket) ? piece.from : piece.to))
         return piece;
-      return opening
+      return isOpening(bracket)
         ? { ...piece, open: bracket }
         : { ...piece, close: bracket };
     }),
