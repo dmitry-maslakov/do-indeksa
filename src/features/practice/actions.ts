@@ -12,6 +12,7 @@ import {
   keepSession,
 } from "@/features/practice/session/task-sessions";
 import { getTaskStatuses } from "@/features/progress/progress";
+import { getSittingState } from "@/features/progress/sitting";
 import { timeZoneSchema } from "@/lib/time-zone";
 import { actionClient } from "@/server/action-client";
 import { track } from "@/server/analytics";
@@ -143,7 +144,7 @@ export const saveReveal = actionClient
     },
   );
 
-export const keepTaskSession = actionClient
+export const syncTaskSession = actionClient
   .inputSchema(
     z.object({
       taskId: taskIdSchema,
@@ -163,7 +164,12 @@ export const keepTaskSession = actionClient
     }) => {
       const session = await keepSession(profileId, taskId, sessionId, tz);
       await trackOpening(profileId, exam, taskId, session, sessionId, intent);
-      return session.id;
+      return {
+        id: session.id,
+        sitting: session.created
+          ? await getSittingState(profileId, taskId)
+          : undefined,
+      };
     },
   );
 

@@ -46,7 +46,7 @@ describe("sittingState", () => {
       stateAt(5, {
         submits: [{ ...stored(1, ["right"], ["2"]), keyRev: "k0" }],
       }),
-    ).toEqual(openSitting);
+    ).toEqual({ ...openSitting, current: true });
     expect(
       stateAt(5, {
         submits: [
@@ -64,6 +64,7 @@ describe("sittingState", () => {
         reveals: [reveal(1, "hint1"), reveal(1, "hint1"), reveal(3, "hint2")],
       }),
     ).toEqual({
+      current: true,
       hints: 2,
       answer: false,
       solution: false,
@@ -86,6 +87,7 @@ describe("sittingState", () => {
         submits: [stored(1, ["right", "wrong", "empty"], ["5", "1", ""])],
       }),
     ).toEqual({
+      current: true,
       hints: 0,
       answer: false,
       solution: false,
@@ -179,6 +181,7 @@ describe("sittingState", () => {
         reveals: [reveal(2, "solution"), reveal(days(1) - 6, "hint1")],
       }),
     ).toEqual({
+      current: true,
       hints: 1,
       answer: false,
       solution: false,

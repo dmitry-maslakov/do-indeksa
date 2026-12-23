@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
 import { type ReactNode, useRef, useState } from "react";
-import type { PartOutcome } from "@/db/columns";
+import { decides, type PartOutcome } from "@/db/columns";
 import { fieldCount, type RenderedChoice } from "@/features/catalog/choice";
 import type { PartLabel } from "@/features/catalog/parts";
 import { checkAnswer, saveSkip } from "@/features/practice/actions";
@@ -48,7 +48,12 @@ interface AnswerFormProps {
   afterCorrect?: ReactNode;
 }
 
-export function AnswerForm({
+export function AnswerForm(props: AnswerFormProps) {
+  const { round } = useTaskSession();
+  return <SittingForm key={round} {...props} />;
+}
+
+function SittingForm({
   taskId,
   parts,
   choice,
@@ -74,7 +79,7 @@ export function AnswerForm({
   );
   const edit = (next: string[]) => {
     answerId.current = null;
-    help.note({ typed: next.join("").length });
+    help.note({ typed: next.join("").length, verdictShown: false });
     setValues(next);
   };
   const [kept, setKept] = useState<string[]>();
@@ -151,7 +156,11 @@ export function AnswerForm({
               help.restore(data.sitting);
               return;
             }
-            help.note({ verdict: verdictOf(data.outcomes) });
+            help.note({
+              verdict: verdictOf(data.outcomes),
+              verdictShown:
+                decides(data.outcomes) && answerId.current === clientId,
+            });
             help.solve(data.outcomes, answers);
             return data.sessionId;
           })

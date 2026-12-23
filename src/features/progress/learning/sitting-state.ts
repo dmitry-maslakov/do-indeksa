@@ -8,6 +8,7 @@ import type {
 } from "./types";
 
 export interface SittingState {
+  current: boolean;
   hints: number;
   answer: boolean;
   solution: boolean;
@@ -16,6 +17,7 @@ export interface SittingState {
 }
 
 export const openSitting: SittingState = {
+  current: false,
   hints: 0,
   answer: false,
   solution: false,
@@ -48,6 +50,7 @@ export function sittingState(
   const opened = (part: StoredReveal) =>
     current.reveals.some((r) => r.part === part);
   return {
+    current: true,
     hints: hintsOf(current.reveals),
     answer: opened("answer"),
     solution: opened("solution"),
