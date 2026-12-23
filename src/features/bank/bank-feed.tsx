@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { noop } from "es-toolkit";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { type ReactNode, type Ref, useSyncExternalStore } from "react";
 import { LoadMore } from "@/components/load-more";
 import type { TaskStatuses } from "@/features/progress/status";
 import { useExamPath } from "@/i18n/navigation";
@@ -11,6 +11,7 @@ import { intentOf } from "@/lib/analytics-browser";
 import { type Page, useFeed } from "@/lib/use-feed";
 import type { BankCard } from "./feed";
 import { useBankFilters } from "./filters/use-bank-filters";
+import { useOpenedCard } from "./opened-card";
 import {
   bankPageHref,
   loadBankFilters,
@@ -28,13 +29,15 @@ interface BankFeedProps {
 }
 
 interface ListProps {
+  ref: Ref<HTMLDivElement>;
   busy: boolean;
   children: ReactNode;
 }
 
-function List({ busy, children }: ListProps) {
+function List({ ref, busy, children }: ListProps) {
   return (
     <div
+      ref={ref}
       aria-busy={busy}
       className={cn(
         "flex flex-col gap-3 transition-opacity",
@@ -46,16 +49,13 @@ function List({ busy, children }: ListProps) {
   );
 }
 
-interface UrlListProps {
+interface UrlListProps extends Omit<ListProps, "busy"> {
   search: string;
-  children: ReactNode;
 }
 
-function UrlList({ search, children }: UrlListProps) {
+function UrlList({ search, ...props }: UrlListProps) {
   const [filters] = useBankFilters();
-  return (
-    <List busy={serializeBankFilters(filters) !== search}>{children}</List>
-  );
+  return <List {...props} busy={serializeBankFilters(filters) !== search} />;
 }
 
 export function BankFeed({
@@ -80,6 +80,7 @@ export function BankFeed({
     () => true,
     () => false,
   );
+  const list = useOpenedCard(hydrated && statuses !== undefined);
   const via = q ? "search" : "list";
   const cards = (
     <>
@@ -104,8 +105,12 @@ export function BankFeed({
   );
 
   return hydrated ? (
-    <UrlList search={search}>{cards}</UrlList>
+    <UrlList ref={list} search={search}>
+      {cards}
+    </UrlList>
   ) : (
-    <List busy={false}>{cards}</List>
+    <List ref={list} busy={false}>
+      {cards}
+    </List>
   );
 }

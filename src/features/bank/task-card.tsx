@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { Suspense, use, useState } from "react";
+import { Suspense, use, useRef, useState } from "react";
 import { ExamMark } from "@/components/exam-mark";
 import { MathHtml } from "@/components/math-html";
 import { PersonalBoundary } from "@/components/personal-boundary";
@@ -11,6 +11,7 @@ import type { TaskStatuses } from "@/features/progress/status";
 import { StatusIcon, statusTones } from "@/features/progress/status-icon";
 import { Link } from "@/i18n/navigation";
 import type { BankCard } from "./feed";
+import { rememberCard } from "./opened-card";
 
 function StatusMark({
   id,
@@ -50,6 +51,7 @@ interface TaskCardProps {
 export function TaskCard({ card, statuses, intent }: TaskCardProps) {
   const t = useTranslations("Bank");
   const [intended, setIntended] = useState(false);
+  const link = useRef<HTMLAnchorElement>(null);
 
   return (
     <article className="relative flex flex-col gap-3 rounded-2xl bg-card px-4 pt-4 pb-4 [contain-intrinsic-size:auto_200px] [content-visibility:auto] lg:bg-muted lg:px-5 lg:pt-4 lg:pb-5">
@@ -71,10 +73,12 @@ export function TaskCard({ card, statuses, intent }: TaskCardProps) {
         </span>
       </div>
       <Link
+        ref={link}
         href={`/bank/${card.id}`}
         prefetch={intended ? null : false}
         onMouseEnter={() => setIntended(true)}
         onFocus={() => setIntended(true)}
+        onNavigate={() => link.current && rememberCard(link.current)}
         data-intent={intent}
         className="text-base leading-relaxed outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring lg:text-lg"
       >
