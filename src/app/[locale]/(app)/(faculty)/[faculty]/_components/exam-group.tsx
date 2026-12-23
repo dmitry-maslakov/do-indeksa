@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   currentAdmission,
   latestResults,
@@ -70,20 +70,14 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
       </p>
       {open && (
         <div className="mt-3 flex items-center gap-x-6">
-          <Button
-            variant="lime"
-            nativeButton={false}
-            render={
-              <Link
-                exam={exam.path}
-                href="/"
-                data-intent={intentOf({ via: "faculty" })}
-              />
-            }
-            className="px-4.5"
+          <Link
+            exam={exam.path}
+            href="/"
+            data-intent={intentOf({ via: "faculty" })}
+            className={cn(buttonVariants({ variant: "lime" }), "px-4.5")}
           >
             {t("practice", words)}
-          </Button>
+          </Link>
           {exam.about && (
             <Link
               exam={exam.path}

@@ -168,7 +168,7 @@ test("a test starts again right after it is finished", async ({
 }) => {
   await finishSet(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
-  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await page.getByRole("link", { name: "Reši ponovo" }).click();
   await expect(page).toHaveURL(
     /\/(v\/[2-9A-HJKMNP-Z]{5}|variants\/set-eks-001)$/,
   );
@@ -191,7 +191,7 @@ test("a test taken again in the same tab is saved as a new draft", async ({
   };
   await finishSet(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
-  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await page.getByRole("link", { name: "Reši ponovo" }).click();
   await expect(page).toHaveURL(
     /\/(v\/[2-9A-HJKMNP-Z]{5}|variants\/set-eks-001)$/,
   );

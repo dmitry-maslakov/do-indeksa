@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { examAt, examOf } from "@/features/catalog/exams";
 import { getTest } from "@/features/tests/finished-tests";
@@ -27,9 +27,9 @@ export async function ReviewView({
       {!found ? (
         <Card className="max-w-xl items-start gap-4">
           <p className="text-subtle">{t("empty")}</p>
-          <Button render={<Link href="/variants" />} nativeButton={false}>
+          <Link href="/variants" className={buttonVariants()}>
             {t("toVariants")}
-          </Button>
+          </Link>
         </Card>
       ) : (
         <ExamBase path={examOf(found.test.examId).path}>

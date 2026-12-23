@@ -69,7 +69,7 @@ test("the catalog leads to the solutions of an exam and they lead to the test", 
   await logarithms.click();
   await expect(page).toHaveURL(/#task-3$/);
   await expect(logarithms).toHaveAttribute("aria-current", "page");
-  await main.getByRole("button", { name: "Reši kao test" }).click();
+  await main.getByRole("link", { name: "Reši kao test" }).click();
   await expect(page).toHaveURL(/\/variants\/ftn-p1-2025$/);
 });
 
@@ -259,7 +259,7 @@ test("a test finished on another device opens its result and starts again empty"
   await rail.getByRole("button", { name: /Logaritmi/ }).click();
   await expect(page).toHaveURL(reviewed);
   expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
-  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await page.getByRole("link", { name: "Reši ponovo" }).click();
   await expect(page).toHaveURL(variant);
   await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
 });

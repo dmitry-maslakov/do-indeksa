@@ -1,7 +1,8 @@
+import { cn } from "cn";
 import { uniq } from "es-toolkit";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { SourceLine } from "@/features/admission/source-line";
 import { examWords } from "@/features/catalog/exam-words";
 import {
@@ -117,14 +118,16 @@ export async function AboutHead({ examId }: { examId: string }) {
         linkClassName={quietLink}
         className="mt-2"
       />
-      <Button
-        variant="lime"
-        nativeButton={false}
-        render={<Link href="/" data-intent={intentOf({ via: "about" })} />}
-        className="mt-6 h-12 w-full text-base lg:w-auto"
+      <Link
+        href="/"
+        data-intent={intentOf({ via: "about" })}
+        className={cn(
+          buttonVariants({ variant: "lime" }),
+          "mt-6 h-12 w-full text-base lg:w-auto",
+        )}
       >
         {t("practice", words)}
-      </Button>
+      </Link>
       <nav aria-label={t("onPage")} className="mt-3">
         <ul className="flex flex-wrap gap-x-5">
           {toc.map(([id, label]) => (

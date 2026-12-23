@@ -1,8 +1,9 @@
+import { cn } from "cn";
 import { ChevronRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { MathHtml } from "@/components/math-html";
 import { PageTitle } from "@/components/page-title";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { OtherExams } from "@/features/admission/other-exams";
 import { type Program, programExam } from "@/features/admission/programs";
 import { examCode, examHeading } from "@/features/catalog/exams";
@@ -42,20 +43,17 @@ async function ExamRow({ program }: { program: Program }) {
         )}
         <OtherExams program={program} />
       </div>
-      <Button
-        variant="lime"
-        nativeButton={false}
-        render={
-          <Link
-            exam={exam.path}
-            href="/"
-            data-intent={intentOf({ via: "program" })}
-          />
-        }
-        className="h-12 px-5 text-base lg:h-11 lg:px-6"
+      <Link
+        exam={exam.path}
+        href="/"
+        data-intent={intentOf({ via: "program" })}
+        className={cn(
+          buttonVariants({ variant: "lime" }),
+          "h-12 px-5 text-base lg:h-11 lg:px-6",
+        )}
       >
         {tf("practice", { exam: examCode(exam) })}
-      </Button>
+      </Link>
     </div>
   );
 }
