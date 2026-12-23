@@ -493,6 +493,7 @@ test("a composed test opens from its address when its code cannot be read", asyn
     await page.goto(link);
     await page.getByRole("timer").waitFor();
     await answer(page, "2");
+    await expect(field).toHaveValue("2");
     await page.reload();
     await expect(field).toHaveValue("2");
     await expect(navigation(page)).toBeVisible();
