@@ -119,9 +119,8 @@ export function kindProblem(
   if (kind === "interval") return intervalProblem(latex);
   if (kind === "sequence") return sequenceProblem(latex);
   const read = kind ?? inferKind(expected);
-  const tuples =
-    read === "point" ||
-    read === "points" ||
-    (read === null && !isEmptySet(latex));
-  if (tuples) return arityProblem(latex, variable);
+  if (!read)
+    return `expected "${expected}" needs a kind (fits: ${fits.join(", ")})`;
+  if (read === "point" || read === "points")
+    return arityProblem(latex, variable);
 }

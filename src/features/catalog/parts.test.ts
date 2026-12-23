@@ -303,15 +303,12 @@ describe("partProblem", () => {
     expect(
       partProblem(markup({ var: "(x, y)", expected: "(1,2,3)" }), letters),
     ).toBe('"(1,2,3)" does not have the 2 components of var "(x, y)"');
-    expect(
-      partProblem(markup({ var: "(x, y, z)", expected: "(3,2)" }), letters),
-    ).toBe('"(3,2)" does not have the 3 components of var "(x, y, z)"');
+  });
+
+  it("asks for the kind of a bare pair", () => {
     expect(
       partProblem(markup({ var: "(x, y)", expected: "(3,2)" }), letters),
-    ).toBeUndefined();
-    expect(
-      partProblem(markup({ var: "(x, y)", expected: "\\emptyset" }), letters),
-    ).toBeUndefined();
+    ).toBe('expected "(3,2)" needs a kind (fits: interval, point, points)');
   });
 });
 

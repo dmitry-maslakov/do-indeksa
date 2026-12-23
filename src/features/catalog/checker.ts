@@ -61,40 +61,8 @@ export function parseMath(latex: string): BoxedExpression {
     : expr;
 }
 
-const isOrdered = (latex: string) =>
-  /^\s*(\\left)?\(/.test(latex) && !latex.includes("\\cup");
-
 const isReadable = (latex: string) =>
   !latex.includes("\\placeholder") && parseMath(latex).isValid;
-
-const items = (expr: BoxedExpression) =>
-  isFunction(expr) && ["Tuple", "Set", "Union"].includes(expr.operator)
-    ? [...expr.ops]
-    : [expr];
-
-function sameItems(expected: BoxedExpression[], given: BoxedExpression[]) {
-  const left = [...given];
-  for (const e of expected) {
-    const i = left.findIndex((g) => equal(e, g));
-    if (i === -1) return false;
-    left.splice(i, 1);
-  }
-  return left.length === 0;
-}
-
-const readings = (latex: string) =>
-  latex.includes("{,}") ? [latex, latex.replaceAll("{,}", ",")] : [latex];
-
-function matches(input: string, expected: string, target: BoxedExpression) {
-  const given = parseMath(input);
-  if (!given.isValid) return false;
-  if (isOrdered(expected)) return equal(target, given);
-  const candidates =
-    expected.includes("\\circ") && !input.includes("\\circ")
-      ? [given, parseMath(`${input}^\\circ`)]
-      : [given];
-  return candidates.some((c) => sameItems(items(target), items(c)));
-}
 
 function reasonOf(box: string): Reason {
   if (/\\placeholder|\{\}/.test(box)) return "fraction";
@@ -104,19 +72,19 @@ function reasonOf(box: string): Reason {
 }
 
 function gradeSingle(input: string, expected: string): Graded {
-  const given = readings(input);
-  if (!given.some(isReadable))
+  if (!isReadable(input))
     return {
       outcome: "unreadable",
       problem: { box: 0, reason: reasonOf(input) },
     };
-  const target = parseMath(expected);
-  if (given.some((reading) => matches(reading, expected, target)))
+  const [target, given] = [parseMath(expected), parseMath(input)];
+  const lacksDegrees = expected.includes("\\circ") && !input.includes("\\circ");
+  if (
+    equal(target, given) ||
+    (lacksDegrees && equal(target, parseMath(`${input}^\\circ`)))
+  )
     return { outcome: "right" };
-  return {
-    outcome: "wrong",
-    close: given.some((reading) => sameNumbers([parseMath(reading)], [target])),
-  };
+  return { outcome: "wrong", close: sameNumbers([given], [target]) };
 }
 
 const sameSet = <T>(a: T[], b: T[], same: (x: T, y: T) => boolean) =>
@@ -281,14 +249,16 @@ function gradePart(part: GradedPart, answer: string): Graded {
   if (!isFilled(input)) return { outcome: "empty" };
   const kind = kindOf(part);
   if (kind === "yesno") return gradeYesNo(part, input);
-  if (kind === "value" && hasPlusMinus(part.expected))
-    return gradeBoxes(part, "values", input.replace(/\{,\}(?!\d)/g, ","));
-  return isBoxKind(kind)
-    ? gradeBoxes(part, kind, input)
-    : gradeSingle(input, part.expected);
+  if (isBoxKind(kind)) return gradeBoxes(part, kind, input);
+  const text = input
+    .replace(/\{,\}(?!\d)/g, ",")
+    .replace(/^[,\s]+|(?:,|\\[,;:]|\s)+$/g, "");
+  return hasPlusMinus(part.expected)
+    ? gradeBoxes(part, "values", text)
+    : gradeSingle(text, part.expected);
 }
 
-export const checkerVersion = 9;
+export const checkerVersion = 10;
 
 function gradeAlone(part: GradedPart, answer: string): Graded {
   try {
