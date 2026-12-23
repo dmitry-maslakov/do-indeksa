@@ -17,12 +17,6 @@ import type { PointsUnit } from "./penalty";
 import { rankedOf, topicsOf } from "./places";
 import { paperExam, pastPaper } from "./source";
 
-const withBankTopics = (topics: string[]) =>
-  union(
-    topics,
-    allTopics.map((t) => t.id),
-  );
-
 type Exam = (typeof allExams)[number];
 
 const tests = new Map(allTests.map((t) => [t.id, t]));
@@ -35,7 +29,7 @@ const buildExam = (exam: Exam) => {
     facultyShort: facultyOf(exam.faculty).short,
     placeTopics,
     rankedPlaces: rankedOf(exam.positions),
-    topics: exam.topics ?? withBankTopics(placeTopics),
+    topics: exam.topics ?? [],
     numberOf: (topic: string) => placeTopics.indexOf(topic) + 1 || null,
   };
 };
@@ -97,7 +91,10 @@ export function firstOpenExam() {
 }
 
 export const bankTopicsOf = (examId: string) =>
-  withBankTopics(examOf(examId).topics);
+  union(
+    examOf(examId).topics,
+    allTopics.map((t) => t.id),
+  );
 
 export const canonicalExam = (content: ExamContent) =>
   openExamIds.find((id) => isOwn(examOf(id), content));

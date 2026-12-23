@@ -55,6 +55,7 @@ const open: ExamRecord = {
   title: "M1",
   order: 1,
   test: "uni-math",
+  topics: ["algebra"],
   open: true,
   label: { ru: "Математика", en: "Mathematics" },
   sampleTasks: ["task-1", "task-1b", "task-1c"],
@@ -106,14 +107,6 @@ describe("examProblem", () => {
     ).toBeUndefined();
   });
 
-  it("wants topics listed when the places have none", () => {
-    const noPlaces = { ...context, placeTopics: [] };
-    expect(examProblem(open, noPlaces)).toMatch(/lists its topics/);
-    expect(
-      examProblem({ ...open, topics: ["algebra"] }, noPlaces),
-    ).toBeUndefined();
-  });
-
   it.each<[string, ExamRecord, RegExp]>([
     ["a reserved segment", { ...closed, segment: "about" }, /address/],
     ["a segment with a dash", { ...closed, segment: "m-2" }, /address/],
@@ -135,6 +128,11 @@ describe("examProblem", () => {
       "an exam without a test with an about page",
       { ...closed, about: open.about },
       /without a test is closed/,
+    ],
+    [
+      "a test without topics",
+      { ...open, topics: undefined },
+      /lists its topics/,
     ],
     [
       "a topic the bank lacks",
@@ -186,10 +184,7 @@ describe("examProblem", () => {
   });
 });
 
-const known = [
-  { ...open, topics: ["algebra"] },
-  { ...closed, test: "uni-logic" },
-];
+const known = [open, { ...closed, test: "uni-logic" }];
 
 describe("examsProblem", () => {
   it.each([
