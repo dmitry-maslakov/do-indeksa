@@ -89,7 +89,6 @@ vi.mock("@/server/db", () => {
   const tx = {
     insert: () => query,
     select: () => query,
-    update: () => query,
   };
   return { db: { transaction: (run: (t: typeof tx) => unknown) => run(tx) } };
 });

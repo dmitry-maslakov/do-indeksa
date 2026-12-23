@@ -337,16 +337,6 @@ export async function finishTest(
     const minutes = minutesOf(stored.examId, stored);
     const form = testForm(stored.examId);
     const { visits, answers } = test.draft;
-    const timing = { startedAt, minutes, visits };
-    await tx
-      .update(testSessions)
-      .set({ overtime: overtimeAt(timing, now) })
-      .where(
-        and(
-          eq(testSessions.id, test.id),
-          eq(testSessions.profileId, profileId),
-        ),
-      );
     const graded = gradeTest(
       stored.taskIds.map((taskId) => {
         const task = getTask(taskId, form);
@@ -380,7 +370,7 @@ export async function finishTest(
     return {
       state: "finished",
       stored,
-      timing,
+      timing: { startedAt, minutes, visits },
       graded,
       attempted,
     } as const;
