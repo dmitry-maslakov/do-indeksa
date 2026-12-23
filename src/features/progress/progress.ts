@@ -17,11 +17,7 @@ import { getLearning } from "./student-learning";
 import { decisiveAttempts } from "./task-stats";
 import { isStuck, suggest } from "./topic-progress";
 
-const latestAttemptsOf = async (
-  profileId: string,
-  taskIds?: string[],
-  since = 0,
-) =>
+const latestAttemptsOf = (profileId: string, taskIds?: string[], since = 0) =>
   db
     .selectDistinctOn([attempts.taskId], {
       taskId: attempts.taskId,
@@ -31,7 +27,7 @@ const latestAttemptsOf = async (
     .from(attempts)
     .where(
       and(
-        await decisiveAttempts(profileId, taskIds),
+        decisiveAttempts(profileId, taskIds),
         gte(attempts.createdAt, new Date(since)),
       ),
     )
@@ -114,7 +110,7 @@ export async function getOutcomes(
       })
       .from(attempts)
       .innerJoin(taskSessions, eq(taskSessions.id, attempts.sessionId))
-      .where(and(await decisiveAttempts(profileId, taskIds), inPractice)),
+      .where(and(decisiveAttempts(profileId, taskIds), inPractice)),
     db
       .select({
         taskId: reveals.taskId,

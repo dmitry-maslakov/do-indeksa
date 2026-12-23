@@ -1,7 +1,11 @@
+import { readFile } from "node:fs/promises";
+import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { decides, partOutcomes } from "@/db/columns";
+import { attempts } from "@/db/schema";
 import { seedProfile, seedVisit } from "@/db/seed.fixture";
 import { hourMs, minuteMs } from "@/lib/dates";
+import { db } from "@/server/db";
 import { getTaskLogs } from "./attempt-log";
 import {
   getOutcomes,
@@ -9,10 +13,13 @@ import {
   getTouches,
   getVisitStatuses,
 } from "./progress";
+import { getTaskOutcomes, getTaskStats } from "./task-stats";
 
 const tz = "Europe/Belgrade";
 
-const visits: Omit<Parameters<typeof seedVisit>[1], "at">[] = [
+type Visit = Omit<Parameters<typeof seedVisit>[1], "at">;
+
+const visits: Visit[] = [
   { taskId: "eks-001", outcomes: ["right"], tz },
   { taskId: "eks-002", outcomes: ["wrong"] },
   { taskId: "eks-003", reveal: "solution" },
@@ -133,4 +140,89 @@ it("logs every session of a task, a task only studied or skipped too", async () 
     tz,
   });
   expect(logs.get("eks-003")).toMatchObject({ tz: null });
+});
+
+describe("the migration of answers given after a shown solution", () => {
+  const right = { outcomes: ["right" as const] };
+
+  const histories: Record<string, [number, Omit<Visit, "taskId">][]> = {
+    "eks-001": [
+      [0, { outcomes: ["wrong"] }],
+      [3, { reveal: "answer" }],
+      [5, right],
+    ],
+    "eks-002": [
+      [0, { reveal: "solution" }],
+      [50, { skipped: true }],
+      [100, right],
+    ],
+    "eks-003": [[0, { ...right, reveal: "solution" }]],
+    "fun-002": [
+      [0, { reveal: "answer" }],
+      [61, right],
+    ],
+    "fun-003": [
+      [0, { reveal: "hint1" }],
+      [5, right],
+    ],
+    "log-001": [
+      [0, { kind: "mock", reveal: "solution" }],
+      [5, right],
+    ],
+    "log-002": [
+      [0, { reveal: "solution" }],
+      [5, { kind: "mock", ...right }],
+    ],
+    "log-003": [
+      [0, { reveal: "answer" }],
+      [5, { outcomes: ["empty"] }],
+    ],
+  };
+
+  const start = Date.now() - 3 * hourMs;
+
+  const migrate = async () => {
+    const file = await readFile("drizzle/0034_after_shown.sql", "utf8");
+    const update = file.split("--> statement-breakpoint").at(-1);
+    return db.execute(sql.raw(update ?? ""));
+  };
+
+  let profileId: string;
+
+  beforeEach(async () => {
+    profileId = await seedProfile();
+    for (const [taskId, history] of Object.entries(histories))
+      for (const [minutes, visit] of history) {
+        const at = new Date(start + minutes * minuteMs);
+        await seedVisit(profileId, { taskId, at, ...visit });
+      }
+    await migrate();
+  });
+
+  it("marks only those answers", async () => {
+    const marked = await db
+      .select({ taskId: attempts.taskId, at: attempts.createdAt })
+      .from(attempts)
+      .where(eq(attempts.afterShown, true))
+      .orderBy(attempts.taskId);
+    expect(marked).toEqual([
+      { taskId: "eks-001", at: new Date(start + 5 * minuteMs) },
+      { taskId: "eks-002", at: new Date(start + 100 * minuteMs) },
+    ]);
+  });
+
+  it("takes them out of the statuses and statistics", async () => {
+    const solved = ["eks-003", "fun-002", "fun-003", "log-001", "log-002"];
+    expect([...(await getTaskStatuses(profileId))]).toEqual([
+      ["eks-001", "wrong"],
+      ...solved.map((taskId) => [taskId, "solved"]),
+    ]);
+    const answered = ["eks-001", ...solved];
+    const ids = (rows: { taskId: string }[]) =>
+      rows.map((row) => row.taskId).toSorted();
+    expect(ids(await getTaskStats(profileId))).toEqual(answered);
+    expect(ids(await getTaskOutcomes(profileId, new Date(start)))).toEqual(
+      answered,
+    );
+  });
 });

@@ -1,11 +1,6 @@
 import { isRight, type StoredReveal } from "@/db/columns";
 import { attemptGapMs, firstShown, isHint, sittings } from "./sittings";
-import type {
-  LoggedReveal,
-  LoggedSubmit,
-  StoredSubmit,
-  TaskLog,
-} from "./types";
+import type { LoggedReveal, StoredSubmit, TaskLog } from "./types";
 
 export interface SittingState {
   current: boolean;
@@ -59,14 +54,4 @@ export function sittingState(
         isRight(outcome) ? done.answers[i] : undefined,
       ) ?? [],
   };
-}
-
-export function afterShown<S extends LoggedSubmit>(
-  log: TaskLog<S>,
-  now: number,
-) {
-  return sittings(log, now).flatMap(({ submits, reveals }) => {
-    const shownAt = firstShown(reveals);
-    return submits.filter((s) => s.at > shownAt);
-  });
 }
