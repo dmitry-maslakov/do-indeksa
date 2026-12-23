@@ -67,14 +67,20 @@ export function BankFeed({
 }: BankFeedProps) {
   const t = useTranslations("Bank");
   const exam = useExamPath();
-  const feed = useFeed("bank", first, { search, exam, keep: true, offset });
+  const { q, status } = loadBankFilters(search);
+  const feed = useFeed("bank", first, {
+    search,
+    exam,
+    keep: !status,
+    offset,
+  });
   const next = feed.data.pages.at(-1)?.next;
   const hydrated = useSyncExternalStore(
     () => noop,
     () => true,
     () => false,
   );
-  const via = loadBankFilters(search).q ? "search" : "list";
+  const via = q ? "search" : "list";
   const cards = (
     <>
       {feed.data.pages
