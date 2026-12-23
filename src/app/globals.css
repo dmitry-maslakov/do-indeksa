@@ -295,6 +295,10 @@
     content: attr(data-text);
   }
 
+  :is(.math-text, .theory) .katex-base:has(.mfrac):not(.katex-display *) {
+    margin-block: 0.15em;
+  }
+
   .math-text {
     @apply text-pretty leading-relaxed;
     &:where(div) {
