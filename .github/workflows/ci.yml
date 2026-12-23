@@ -101,7 +101,7 @@ jobs:
           docker pull -q mirror.gcr.io/moby/buildkit:buildx-stable-1 > /dev/null 2>&1 &
           docker run -d --name postgres -p 5432:5432 \
             -e POSTGRES_USER=ci -e POSTGRES_PASSWORD=ci -e POSTGRES_DB=ci \
-            mirror.gcr.io/library/postgres:17 > /dev/null 2>&1 &
+            mirror.gcr.io/library/postgres:18 > /dev/null 2>&1 &
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - if: github.event_name != 'pull_request'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
