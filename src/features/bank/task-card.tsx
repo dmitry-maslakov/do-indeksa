@@ -75,10 +75,7 @@ export function TaskCard({ card, statuses, intent }: TaskCardProps) {
         data-intent={intent}
         className="text-base leading-relaxed outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-ring lg:text-lg"
       >
-        <MathHtml
-          html={card.statement}
-          className="leading-relaxed [&_.katex-display]:my-2 [&_p+p]:mt-2"
-        />
+        <MathHtml html={card.statement} />
       </Link>
     </article>
   );

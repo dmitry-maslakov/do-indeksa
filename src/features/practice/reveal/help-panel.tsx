@@ -144,7 +144,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
           <MathHtml
             html={html}
             className={cn(
-              "text-base leading-relaxed [&_p+p]:mt-2",
+              "text-base leading-relaxed",
               part === "solution" &&
                 "[&>*+*]:mt-2 [&>*+*]:border-t [&>*+*]:border-dashed [&>*+*]:pt-2",
             )}

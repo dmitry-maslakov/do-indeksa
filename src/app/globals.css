@@ -22,7 +22,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -194,7 +193,6 @@
   --muted-foreground: #5f5f66;
   --accent: #f4f4f1;
   --accent-foreground: #111418;
-  --destructive: #e0383e;
   --border: #ecece8;
   --input: #dcdcd6;
   --ring: #111418;
@@ -297,6 +295,10 @@
     margin-block: 0.15em;
   }
 
+  :is(.math-text, .theory) .katex-display {
+    @apply overflow-x-auto overflow-y-hidden py-1;
+  }
+
   .math-text {
     @apply text-pretty leading-relaxed;
     &:where(div) {
@@ -305,17 +307,12 @@
     & p + p {
       @apply mt-2;
     }
-    & .katex-display {
-      @apply my-3 overflow-x-auto overflow-y-hidden py-1;
-    }
     & ol,
     & ul {
       @apply mt-2 flex flex-col gap-1.5 pl-1;
     }
   }
-}
 
-@layer components {
   .theory {
     @apply text-pretty leading-[1.65] md:text-[1.0625rem];
     counter-reset: section;
@@ -349,9 +346,6 @@
     }
     & > p:has(> img) {
       @apply w-fit rounded-[20px] p-2.5 ring-[1.5px] ring-border ring-inset md:float-right md:mb-4 md:ml-7;
-    }
-    & .katex-display {
-      @apply my-3 overflow-x-auto overflow-y-hidden py-1;
     }
   }
 

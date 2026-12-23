@@ -10,7 +10,7 @@ export const optionRow = cva(
   {
     variants: {
       size: {
-        lg: "min-h-15 gap-3.5 rounded-[14px] py-2.5 pr-4 pl-3 text-task",
+        lg: "min-h-15 gap-3.5 rounded-xl py-2.5 pr-4 pl-3 text-task",
         sm: "min-h-12 gap-3 rounded-xl py-1.5 pr-3.5 pl-2.5 text-base",
       },
       look: {
