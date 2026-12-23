@@ -18,7 +18,7 @@ import {
   seedVisit,
 } from "@/db/seed.fixture";
 import { db } from "@/server/db";
-import { tokenHashOf } from "@/server/profile";
+import { profileIdsOf, tokenHashOf } from "@/server/profile";
 import { mergeGuest } from "./adopt";
 
 async function seedGuest() {
@@ -82,6 +82,20 @@ it("moves the rows of the guest into the profile of the account", async () => {
   expect(await profileOf(id)).toEqual([]);
   expect(await rowsOf(own)).toEqual([2, 1, 1, 1, 1, 1]);
   expect(await rowsOf(bystander.id)).toEqual([1, 1, 1, 1, 1, 1]);
+});
+
+it("keeps the ids of all merged guests with the profile", async () => {
+  const userId = await seedUser();
+  const own = await seedProfile({ userId });
+  const guests = [await seedGuest(), await seedGuest()];
+  for (const { token } of guests) await mergeGuest(userId, token);
+  expect(await profileOf(own)).toMatchObject([
+    { guestIds: guests.map(({ id }) => id) },
+  ]);
+  expect(await profileIdsOf(userId)).toEqual([
+    own,
+    ...guests.map(({ id }) => id),
+  ]);
 });
 
 it("takes over neither an account profile nor an unknown token", async () => {

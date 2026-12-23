@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { dayMs, minuteMs } from "@/lib/dates";
 import { db } from "@/server/db";
@@ -94,24 +94,28 @@ it("deletes expired sign-in sessions only", async () => {
   ).toEqual([{ id: active }]);
 });
 
-it("erases the analytics of deleted profiles only", async () => {
+it("erases the analytics of deleted profiles and their guests only", async () => {
   const deleted = randomUUID();
-  const existing = await seedProfile();
-  const queued = inArray(analyticsErasures.profileId, [deleted, existing]);
+  const guest = randomUUID();
+  const account = await seedProfile({
+    userId: await seedUser(),
+    guestIds: [randomUUID(), guest],
+  });
+  const ids: string[] = [deleted, account, guest];
+  const queued = inArray(analyticsErasures.profileId, ids);
   onTestFinished(async () => {
     await db.delete(analyticsErasures).where(queued);
   });
+  const erasedNow = async () => {
+    await cleanUp();
+    return eraseAnalytics.mock.lastCall?.[1].filter((id) => ids.includes(id));
+  };
   await db
     .insert(analyticsErasures)
-    .values([{ profileId: deleted }, { profileId: existing }]);
-  await cleanUp();
-  const erased = eraseAnalytics.mock.lastCall?.[1];
-  expect(erased).toContain(deleted);
-  expect(erased).not.toContain(existing);
-  expect(
-    await db
-      .select({ profileId: analyticsErasures.profileId })
-      .from(analyticsErasures)
-      .where(queued),
-  ).toEqual([{ profileId: existing }]);
+    .values(ids.map((profileId) => ({ profileId })));
+  expect(await erasedNow()).toEqual([deleted]);
+  expect(await db.$count(analyticsErasures, queued)).toBe(2);
+  await db.delete(profiles).where(eq(profiles.id, account));
+  expect(new Set(await erasedNow())).toEqual(new Set([account, guest]));
+  expect(await db.$count(analyticsErasures, queued)).toBe(0);
 });

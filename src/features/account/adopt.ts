@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import {
   attempts,
   profiles,
@@ -63,6 +63,12 @@ export async function mergeGuest(userId: string, token: string) {
       .update(reports)
       .set({ profileId: own.id })
       .where(eq(reports.profileId, guest.id));
+    await tx
+      .update(profiles)
+      .set({
+        guestIds: sql`array_append(${profiles.guestIds}, ${guest.id}::uuid)`,
+      })
+      .where(eq(profiles.id, own.id));
     await tx.delete(profiles).where(eq(profiles.id, guest.id));
     return {
       outcome: "merged",

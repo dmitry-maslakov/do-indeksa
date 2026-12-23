@@ -1,5 +1,5 @@
 import { createClient } from "@clickhouse/client";
-import { eq, inArray, lt, notExists, sql } from "drizzle-orm";
+import { eq, inArray, lt, notExists, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { minuteMs } from "@/lib/dates";
 import { eraseAnalytics } from "./analytics-erasure";
@@ -53,7 +53,12 @@ if (analyticsUrl) {
           db
             .select({ id: profiles.id })
             .from(profiles)
-            .where(eq(profiles.id, analyticsErasures.profileId)),
+            .where(
+              or(
+                eq(profiles.id, analyticsErasures.profileId),
+                sql`${analyticsErasures.profileId} = any(${profiles.guestIds})`,
+              ),
+            ),
         ),
       )
   ).map(({ id }) => id);

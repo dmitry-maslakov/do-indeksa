@@ -37,6 +37,7 @@ export const profiles = pgTable("profiles", {
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),
   tokenHash: text().unique(),
+  guestIds: uuid().array().notNull().default([]),
   createdAt: stampNow(),
 });
 
