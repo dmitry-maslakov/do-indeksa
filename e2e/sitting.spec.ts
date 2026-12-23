@@ -1,10 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
 import type { Client } from "pg";
-import { secondMs } from "@/lib/dates";
+import { hourMs, secondMs } from "@/lib/dates";
 import {
   answer,
   at,
   expect,
+  failFirstReveal,
   holdActions,
   seedAttempt,
   seedReveal,
@@ -384,6 +385,64 @@ test("text typed before the server opens the next session stays", async ({
   await saved;
   await page.waitForTimeout(secondMs / 2);
   await expect(field(page)).toHaveJSProperty("value", "345");
+});
+
+async function openUnsavedSolution(page: Page) {
+  const reveals = await failFirstReveal(page);
+  await chip(page, "Rešenje").click();
+  await expect.poll(() => reveals.sent).toBe(1);
+  await expect(field(page)).toHaveJSProperty("readOnly", true);
+  await setVisibility(page, "hidden");
+  return reveals;
+}
+
+async function showAgain(page: Page) {
+  const saved = kept(page);
+  await setVisibility(page, "visible");
+  await saved;
+  await page.waitForTimeout(secondMs / 2);
+}
+
+test("a solution whose save failed stays in the sitting that opened it", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "3");
+  await chip(page, "Proveri").click();
+  await expect(page.getByText("Nije tačno")).toBeVisible();
+  const reveals = await openUnsavedSolution(page);
+  await backdate(auth.db, profileId, 120);
+  await page.clock.setSystemTime(Date.now() + 2 * hourMs);
+  await showAgain(page);
+  await expectOpen(page);
+
+  await field(page).click();
+  await field(page).pressSequentially("2");
+  await chip(page, "Proveri").click();
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(2);
+  expect(await recorded(auth.db, "reveals", profileId, "eks-001")).toBe(0);
+  expect(reveals.sent).toBe(1);
+});
+
+test("a solution whose save failed is stored when the page is shown in the same sitting", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(at("/bank/eks-001"));
+  await page.waitForLoadState("networkidle");
+  await openUnsavedSolution(page);
+  await backdate(auth.db, profileId, 2);
+  await showAgain(page);
+  await expect
+    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .toBe(1);
+  await expect(field(page)).toHaveJSProperty("value", "2");
+  await expect(field(page)).toHaveJSProperty("readOnly", true);
+  await expect(chip(page, "Rešenje")).toBeHidden();
 });
 
 test("a task solved two hours ago opens anew after Back over four tasks", async ({

@@ -6,9 +6,7 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useRef } from "react";
 import { flushSync } from "react-dom";
 import { MathHtml } from "@/components/math-html";
-import { saveReveal } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
-import { useExamPath } from "@/i18n/navigation";
 import { focusInView } from "@/lib/focus-in-view";
 import { useExposure } from "@/lib/use-exposure";
 import { blocksOf, cardsOf, type HelpHtml, isHint, offered } from "./help";
@@ -102,16 +100,10 @@ function Chip({
 
 export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const t = useTranslations("Solve");
-  const exam = useExamPath();
-  const { track, note, opened, correct, open, stuck } = useTaskSession();
+  const { note, opened, correct, open, stuck } = useTaskSession();
   const panel = useRef<HTMLDivElement>(null);
   const choose = (part: RevealPart) => {
     if (!isHint(part)) note({ revealed: true });
-    track(
-      async (sessionId) =>
-        (await saveReveal({ taskId, part, owner: { sessionId }, exam }))
-          ?.data ?? undefined,
-    );
     flushSync(() => open(part));
     const heading = `[data-part="${part}"] > h2`;
     focusInView(

@@ -140,6 +140,18 @@ export const fromOldRelease = (page: Page) =>
       : route.fallback(),
   );
 
+export async function failFirstReveal(page: Page) {
+  const reveals = { sent: 0 };
+  await page.route("**", (route, request) => {
+    if (!request.postData()?.includes('"part":')) return route.fallback();
+    reveals.sent += 1;
+    return reveals.sent === 1
+      ? route.fulfill({ status: 500 })
+      : route.fallback();
+  });
+  return reveals;
+}
+
 const taskOf = new Map(allTasks.map((t) => [t.id, t]));
 
 export function seedAttempt(

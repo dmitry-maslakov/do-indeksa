@@ -78,7 +78,7 @@ Nothing checks these automatically.
 
 ### Answers stay on the server
 
-A task page gets the statement and the part labels. A server action checks answers with Compute Engine. The page fetches hints, the key and the solution one at a time from `/api/tasks/[id]/reveal` when the student opens them, and an action saves each opening as a reveal. For the key and the solution the endpoint also returns the expected LaTeX of every checked part, written the way its boxes send it, which the page puts into the answer fields. The fields then lock, as they do for a correct part; a hint leaves them open.
+A task page gets the statement and the part labels. A server action checks answers with Compute Engine. The page fetches hints, the key and the solution one at a time from `/api/tasks/[id]/reveal` when the student opens them, and an action saves each opening as a reveal. An opening whose save failed is kept in the page until its sitting ends and sent before the next answer or skip, so a hint is stored before the answer it helped. For the key and the solution the endpoint also returns the expected LaTeX of every checked part, written the way its boxes send it, which the page puts into the answer fields. The fields then lock, as they do for a correct part; a hint leaves them open.
 
 ### Everything belongs to a profile
 
