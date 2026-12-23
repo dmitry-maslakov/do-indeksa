@@ -8,6 +8,7 @@ import { adoptGuestCookie, profileCookie } from "@/lib/cookies";
 import { daySeconds } from "@/lib/dates";
 import { getSession } from "./auth";
 import { db } from "./db";
+import { requireThisRelease } from "./release";
 
 export const noId = "00000000-0000-0000-0000-000000000000";
 const profileCookieAge = 400 * daySeconds;
@@ -55,6 +56,7 @@ async function guestProfileOf(token: string) {
 }
 
 async function createGuestProfile(): Promise<EnsuredProfile> {
+  await requireThisRelease();
   const token = randomBytes(32).toString("base64url");
   const [profile] = await db
     .insert(profiles)

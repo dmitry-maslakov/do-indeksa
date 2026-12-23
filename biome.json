@@ -9,7 +9,7 @@
     "ignoreUnknown": true,
     "includes": ["**", "!node_modules", "!.next", "!dist", "!build", "!drizzle"]
   },
-  "plugins": ["./navigation.grit"],
+  "plugins": ["./navigation.grit", "./refresh.grit"],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",

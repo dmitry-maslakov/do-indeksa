@@ -6,6 +6,7 @@ import {
   answer,
   at,
   expect,
+  fromOldRelease,
   guestProfileId,
   guestToken,
   holdActions,
@@ -241,6 +242,32 @@ test("a failed merge runs again on the next page load", async ({
   await expect.poll(() => hasGuestCookie(page)).toBe(false);
   expect(await hasAdoptionMark(page)).toBe(false);
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
+});
+
+test("a page of an old release merges the guest without a refresh", async ({
+  page,
+  auth,
+}) => {
+  await solveAsGuest(page);
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "fun-002", true);
+  await fromOldRelease(page);
+  const merged = page.waitForResponse((response) =>
+    isAction(response.request()),
+  );
+  await page.goto(at("/bank?status=solved"));
+  expect((await merged).headers()).not.toHaveProperty("x-action-revalidated");
+  await expect(
+    page.getByText("Napredak sa ovog uređaja je spojen sa nalogom."),
+  ).toBeVisible();
+  expect(await hasAdoptionMark(page)).toBe(true);
+
+  await page.unrouteAll();
+  await page.reload();
+  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  expect(await hasAdoptionMark(page)).toBe(false);
+  await expect(solvedTask(page, "eks-001").first()).toBeVisible();
+  await expect(solvedTask(page, "fun-002").first()).toBeVisible();
 });
 
 test("an action merges the guest when the page could not", async ({

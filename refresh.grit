@@ -1,0 +1,12 @@
+language js
+
+or {
+  JsImportNamedClause(source=$s, named_specifiers=$names),
+  JsImportCombinedClause(source=$s, specifier=$names),
+  JsExportNamedFromClause(source=$s, specifiers=$names)
+} as $import where {
+  $s <: r"['\"]next/cache['\"]",
+  $names <: contains r"refresh",
+  $filename <: not r".*src/server/release(?:\.test)?\.ts",
+  register_diagnostic(span=$import, message="Call refreshPage from @/server/release, which leaves a page of an earlier release as it is.")
+}

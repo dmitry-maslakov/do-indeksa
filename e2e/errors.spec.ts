@@ -1,5 +1,14 @@
 import type { Page, Response } from "@playwright/test";
-import { answer, at, expect, finish, hydrated, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  finish,
+  fromOldRelease,
+  guestToken,
+  hydrated,
+  test,
+} from "./fixtures";
 
 const offline = "Nema internet veze.";
 const updated = "Sajt je ažuriran. Osveži stranicu.";
@@ -18,15 +27,6 @@ test("checking an answer offline says why it failed", async ({
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
   await expect(page.getByText(offline)).toBeHidden();
 });
-
-const fromOldRelease = (page: Page) =>
-  page.route("**", (route, request) =>
-    request.headers()["next-action"]
-      ? route.continue({
-          headers: { ...request.headers(), "x-deployment-id": "old" },
-        })
-      : route.fallback(),
-  );
 
 const withoutActions = (page: Page) =>
   page.route("**", (route, request) =>
@@ -189,4 +189,92 @@ test("a test that needs a reload keeps its answers", async ({ page }) => {
   await expect(page.locator("input[name=answer]").first()).toHaveValue("2");
   await finish(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+});
+
+test("a page of an old release gets no new guest profile", async ({
+  page,
+  context,
+}) => {
+  await fromOldRelease(page);
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  const saved = page.waitForResponse(isAction);
+  await answer(page, "2");
+  expect((await saved).headers()).not.toHaveProperty("x-action-revalidated");
+  await finish(page);
+  await expect(page.getByText(updated)).toBeVisible();
+  expect(await guestToken(context)).toBeUndefined();
+
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Osveži", exact: true }).click();
+  await expect(page.getByText(updated)).toBeHidden();
+  await expect(page.locator("input[name=answer]").first()).toHaveValue("2");
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+});
+
+test("a page of an old release keeps the cookies of an expired session", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const check = page.getByRole("button", { name: "Proveri" });
+  const sessionToken = async () =>
+    (await context.cookies()).find(
+      ({ name }) => name === "better-auth.session_token",
+    )?.value;
+  const { userId } = await auth.signIn();
+  const token = await sessionToken();
+  const opened = page.waitForResponse(isAction);
+  await page.goto(at("/bank/eks-001"));
+  await opened;
+  await fromOldRelease(page);
+  await answer(page, "3");
+  await auth.db.query(
+    "update session set expires_at = now() - interval '1 day' where user_id = $1",
+    [userId],
+  );
+  await context.clearCookies({ name: "better-auth.session_data" });
+  const checked = page.waitForResponse(isAction);
+  await check.click();
+  expect((await checked).headers()).not.toHaveProperty("x-action-revalidated");
+  await expect(page.getByText(updated)).toBeVisible();
+  expect(await sessionToken()).toBe(token);
+
+  await page.unrouteAll();
+  await page.reload();
+  await expect.poll(sessionToken).toBeUndefined();
+  await expect(page.locator("input[name=answer]")).toHaveValue("3");
+  await check.click();
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+});
+
+test("a report from a page of an old release asks for a reload", async ({
+  page,
+}) => {
+  await fromOldRelease(page);
+  await page.goto(at("/bank/eks-001"));
+  await hydrated(page);
+  await page.getByText("Prijavi grešku u zadatku").click();
+  await page.getByRole("button", { name: "Pošalji" }).click();
+  await expect(page.getByText(updated)).toBeVisible();
+});
+
+test("analytics cannot be turned off on a page of an old release", async ({
+  page,
+}) => {
+  const turnOff = page.getByRole("button", { name: "Isključi analitiku" });
+  await fromOldRelease(page);
+  await page.goto("/privacy");
+  await turnOff.click();
+  await expect(page.getByText(updated)).toBeVisible();
+  await expect(turnOff).toBeVisible();
+
+  await page.unrouteAll();
+  await page.reload();
+  await turnOff.click();
+  await expect(
+    page.getByRole("button", { name: "Uključi analitiku" }),
+  ).toBeVisible();
+  await expect(page.getByText(updated)).toBeHidden();
 });

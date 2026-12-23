@@ -19,6 +19,7 @@ import {
   isAdoptionMarked,
   tokenHashOf,
 } from "./profile";
+import { isFromThisRelease } from "./release";
 
 const hasProgress = async (tx: Tx, profileId: string) =>
   (await tx.$count(attempts, eq(attempts.profileId, profileId))) > 0;
@@ -91,13 +92,17 @@ export async function mergeGuest(userId: string, token: string) {
 
 export async function adoptMarkedGuest() {
   if (!(await isAdoptionMarked())) return;
-  const [session, token] = await Promise.all([getSession(), guestToken()]);
+  const [session, token, canSetCookies] = await Promise.all([
+    getSession(),
+    guestToken(),
+    isFromThisRelease(),
+  ]);
   if (!session || !token) {
-    await forgetAdoptionMark();
+    if (canSetCookies) await forgetAdoptionMark();
     return;
   }
   const adopted = await mergeGuest(session.user.id, token);
-  await forgetGuest();
+  if (canSetCookies) await forgetGuest();
   if (!adopted) return;
   const { outcome, from, to, guestProgress, ownProgress, guestAgeDays } =
     adopted;
