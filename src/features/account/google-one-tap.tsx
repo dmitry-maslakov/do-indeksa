@@ -5,6 +5,12 @@ import { oneTapClient } from "better-auth/client/plugins";
 import { useEffect } from "react";
 import { type BrowserEvents, flush, queueEvent } from "@/lib/analytics-browser";
 
+declare global {
+  interface Window {
+    google?: { accounts: { id: { cancel: () => void } } };
+  }
+}
+
 const prompted = "one-tap-prompted";
 
 type PromptClosed = BrowserEvents["sign_in_prompt_closed"];
@@ -25,7 +31,6 @@ export function GoogleOneTap({ clientId, solved }: GoogleOneTapProps) {
     sessionStorage.setItem(prompted, "1");
     queueEvent("sign_in_prompt_shown", { from: "one_tap", solved });
     createAuthClient({ plugins: [oneTapClient({ clientId })] }).oneTap({
-      callbackURL: location.pathname + location.search,
       onPromptNotification: (moment?: PromptMoment) => {
         const reason = moment?.getDismissedReason?.() ?? undefined;
         if (reason === "credential_returned") return;
@@ -39,8 +44,10 @@ export function GoogleOneTap({ clientId, solved }: GoogleOneTapProps) {
         onRequest: () => {
           flush();
         },
+        onSuccess: () => location.reload(),
       },
     });
+    return () => window.google?.accounts.id.cancel();
   }, [clientId, solved]);
   return null;
 }
