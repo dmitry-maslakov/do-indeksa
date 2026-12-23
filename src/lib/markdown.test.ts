@@ -10,6 +10,17 @@ describe("rendered formulas", () => {
     expect(html.replace(/<[^>]+>/g, "")).toBe("Neka je log\u20612x.");
   });
 
+  it.each([
+    ["\\frac{x}{2}", "\\frac{x}{2}"],
+    ["x<y", "x&lt;y"],
+    ["f'(x)", "f&#x27;(x)"],
+    ['\\text{"a"}', "\\text{&quot;a&quot;}"],
+  ])("keep the source %s in an attribute", async (tex, attribute) => {
+    expect(await renderMarkdown(`$${tex}$`, "test")).toContain(
+      `<span class="katex-mathml" data-tex="${attribute}">`,
+    );
+  });
+
   it("draw the visible glyphs from attributes", async () => {
     const glyphs = [...(await rendered).matchAll(/data-text="([^"]*)"/g)];
     expect(glyphs.map(([, text]) => text).join("")).toBe("log2\u200bx");
