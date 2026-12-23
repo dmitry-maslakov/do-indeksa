@@ -119,7 +119,6 @@ test("the sign-in strip is recorded once per visit to the page", async ({
   page,
 }) => {
   await page.goto(at("/variants/set-eks-001"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await answer(page, "0");
   await finish(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);

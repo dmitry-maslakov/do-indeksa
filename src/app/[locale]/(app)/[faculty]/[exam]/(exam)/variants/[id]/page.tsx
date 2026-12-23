@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { examAt, inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
-import { findSetCode, saveSet } from "@/features/variants/custom/sets";
+import { findSetCode } from "@/features/variants/custom/sets";
 import { variantMetadata } from "@/features/variants/variant-title";
 import { getVariant, listedVariants } from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
@@ -34,9 +34,12 @@ export default async function VariantPage({
   const variant = getVariant(examId, id);
   if (!variant) notFound();
   if (variant.kind === "custom") {
-    const code =
-      (await findSetCode(variant.taskIds)) ?? (await saveSet(variant.taskIds));
-    redirect({ href: inExam(examId, `/v/${code}`), locale: await getLocale() });
+    const code = await findSetCode(variant.taskIds);
+    if (code)
+      redirect({
+        href: inExam(examId, `/v/${code}`),
+        locale: await getLocale(),
+      });
   }
   return <TestScreen examId={examId} variant={variant} />;
 }

@@ -72,7 +72,6 @@ test("a test scores options in proportion and shows them in the review", async (
   page,
 }) => {
   await page.goto(at("/variants/set-log-002.fun-003"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await option(page, "radio", "A").click();
   await page.getByRole("button", { name: "Sledeći zadatak" }).click();
   for (const letter of ["a", "b", "d", "e"]) await page.keyboard.press(letter);
@@ -104,7 +103,6 @@ test("a task with an answer and options is written in a written test", async ({
   page,
 }) => {
   await page.goto(at("/variants/set-eks-002"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
   await answer(page, "1");
   await expect(page.getByRole("radio")).toHaveCount(0);
   await finish(page);

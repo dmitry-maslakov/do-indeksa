@@ -86,9 +86,8 @@ test("a composed test swaps an unanswered task and keeps the answers", async ({
   page,
 }) => {
   await page.goto(at("/variants/set-kb-003.eks-001"));
-  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
-  const before = page.url();
   await answer(page, "5");
+  const before = page.url();
   await page.getByRole("button", { name: "Sledeći" }).click();
   await page.getByRole("button", { name: "Zameni zadatak 2" }).click();
   await expect(page).not.toHaveURL(before);
