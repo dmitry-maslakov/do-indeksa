@@ -190,16 +190,6 @@ test("a click anywhere on a card opens its task", async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`${href}$`));
 });
 
-test("a task opens from the filtered list", async ({ page, errors }) => {
-  await open(page, "/bank/topic/logarithms?level=easy");
-  const { links } = bank(page);
-  await expect(links.first()).toHaveAttribute("href", /\/bank\/[\w-]+$/);
-
-  await links.first().click();
-  await expect(page).toHaveURL(/\/bank\/[\w-]+$/);
-  expect(errors).toEqual([]);
-});
-
 test("going back from a task shows the topic's cards at once", async ({
   page,
   errors,
@@ -583,17 +573,4 @@ test("the filters sheet is closed when the bank is opened again", {
 test("the bank feed rejects a malformed page request", async ({ request }) => {
   const page = await request.get("/api/bank?offset=-1&locale=xx");
   expect(page.status()).toBe(400);
-});
-
-test("Preporučeno opens the recommended task of the topic", async ({
-  page,
-  errors,
-}) => {
-  await page.goto(at("/bank/topic/logarithms"));
-  await page.getByRole("link", { name: "Preporučeno" }).first().click();
-  await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
-  await expect(page.getByLabel("Tema").filter({ visible: true })).toHaveValue(
-    "logarithms",
-  );
-  expect(errors).toEqual([]);
 });

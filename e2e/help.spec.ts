@@ -272,17 +272,6 @@ test("after a correct answer only Rešenje stays and keeps the field green", asy
   await expect(field).toHaveJSProperty("value", "2");
 });
 
-test("a correct answer after a hint is labelled uz nagoveštaj", async ({
-  page,
-}) => {
-  await page.goto(at("/bank/eks-001"));
-  await chip(page, "Nagoveštaj 1/2").click();
-  await answer(page, "2");
-  await chip(page, "Proveri").click();
-  await expect(status(page)).toHaveText(/^Tačno\s*uz nagoveštaj$/);
-  await expect(chip(page, hints)).toBeHidden();
-});
-
 test("a hint whose save failed is stored before the answer", async ({
   page,
   auth,

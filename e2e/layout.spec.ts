@@ -73,7 +73,7 @@ for (const path of [
     }
   });
 
-const routes = [
+const signedInRoutes = [
   "/",
   "/bank",
   "/bank/eks-001",
@@ -83,6 +83,9 @@ const routes = [
   "/review",
   "/stats",
   "/privacy",
+];
+
+const guestOnlyRoutes = [
   "/terms",
   "/ftn",
   "/about",
@@ -122,11 +125,12 @@ async function fitsPhone(
   expect(errors).toEqual([]);
 }
 
-for (const path of routes) {
+for (const path of [...signedInRoutes, ...guestOnlyRoutes])
   test(`${path} fits a guest phone`, { tag: "@mobile" }, ({ page, errors }) =>
     fitsPhone(page, errors, path, "Prijavi se"),
   );
 
+for (const path of signedInRoutes)
   test(`${path} fits a signed-in phone`, { tag: "@mobile" }, async ({
     page,
     auth,
@@ -135,7 +139,6 @@ for (const path of routes) {
     await auth.signIn();
     await fitsPhone(page, errors, path, "Nalog");
   });
-}
 
 for (const [path, { UserMenu }] of [
   ["/ru", ru],

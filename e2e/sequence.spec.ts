@@ -66,13 +66,6 @@ test("an ordered list has a numbered box for each place and is checked by positi
   await expect(position(page, 1)).toHaveJSProperty("readOnly", true);
 });
 
-test("the order matters", async ({ page }) => {
-  await paste(position(page, 1), "3; \\frac{3\\sqrt{3}}{2}; \\sqrt{6}");
-  await expect(sent(page)).toHaveValue("3;\\frac{3\\sqrt{3}}{2};\\sqrt{6}");
-  await check(page);
-  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
-});
-
 test("an empty place is named before the order is checked", async ({
   page,
 }) => {

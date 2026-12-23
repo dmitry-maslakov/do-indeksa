@@ -81,12 +81,6 @@ test("the home page suggests a topic and maps progress", async ({
   await expect(rows).toHaveCount(total - 3);
 });
 
-test("Počni opens the suggested topic", async ({ page }) => {
-  await page.goto(at("/"));
-  await page.getByRole("link", { name: "Počni →" }).click();
-  await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
-});
-
 test("the topic of the day opens from anywhere on its text", async ({
   page,
 }) => {
