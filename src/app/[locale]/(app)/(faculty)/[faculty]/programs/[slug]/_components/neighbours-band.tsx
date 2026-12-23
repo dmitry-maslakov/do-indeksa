@@ -3,7 +3,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { neighbours, type Program } from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import { Band, wideBand } from "./band";
 import { NeighbourLinks } from "./neighbour-links";
 
@@ -23,12 +22,11 @@ export async function NeighboursBand({ program }: { program: Program }) {
   return (
     <Band name="neighbours" title={t("neighboursTitle", words)}>
       <ul className="border-t [&>li]:border-b">
-        {list.map((neighbour, i) => (
+        {list.map((neighbour) => (
           <li key={neighbour.slug}>
             {neighbour.linked ? (
               <Link
                 href={`/${neighbour.faculty}/programs/${neighbour.slug}`}
-                data-intent={intentOf({ via: "program_neighbours", rank: i })}
                 className={cn(
                   row,
                   "text-data underline-offset-3 hover:underline",

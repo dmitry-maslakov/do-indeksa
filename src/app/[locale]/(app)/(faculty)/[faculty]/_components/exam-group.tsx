@@ -15,7 +15,6 @@ import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { intentOf } from "@/lib/analytics-browser";
 import { ProgramRow } from "./program-row";
 
 export type Group = ReturnType<typeof programGroups>[number] & {
@@ -73,7 +72,6 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
           <Link
             exam={exam.path}
             href="/"
-            data-intent={intentOf({ via: "faculty" })}
             className={cn(buttonVariants({ variant: "lime" }), "px-4.5")}
           >
             {t("practice", words)}
@@ -82,7 +80,6 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
             <Link
               exam={exam.path}
               href="/about"
-              data-intent={intentOf({ via: "faculty_about" })}
               className="-my-1 py-1 font-medium text-[15px] text-data underline-offset-3 hover:underline"
             >
               {t("aboutExam", words)}
@@ -167,7 +164,6 @@ export async function ExamGroup({
                   faculty={id}
                   short={short}
                   searchKey={keys[i] ?? ""}
-                  rank={i + 1}
                   program={program}
                   places={current.programs[program.slug]}
                   cutoff={results?.programs[program.slug]?.cutoff}

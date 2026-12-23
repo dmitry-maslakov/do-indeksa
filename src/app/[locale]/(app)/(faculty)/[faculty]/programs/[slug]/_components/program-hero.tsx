@@ -10,7 +10,6 @@ import { examCode, examHeading } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { intentOf } from "@/lib/analytics-browser";
 import { renderMarkdown } from "@/lib/markdown";
 import { ModuleMap } from "./module-map";
 import { NowTable } from "./now-table";
@@ -46,7 +45,6 @@ async function ExamRow({ program }: { program: Program }) {
       <Link
         exam={exam.path}
         href="/"
-        data-intent={intentOf({ via: "program" })}
         className={cn(
           buttonVariants({ variant: "lime" }),
           "h-12 px-5 text-base lg:h-11 lg:px-6",

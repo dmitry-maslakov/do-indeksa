@@ -11,7 +11,6 @@ import {
 } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 
 const whole = (chunks: ReactNode) => (
   <span className="whitespace-nowrap">{chunks}</span>
@@ -20,10 +19,9 @@ const whole = (chunks: ReactNode) => (
 interface ExamButtonProps {
   exam: ExamGroup["exams"][number];
   faculty: ExamGroup;
-  rank: number;
 }
 
-function ExamButton({ exam, faculty, rank }: ExamButtonProps) {
+function ExamButton({ exam, faculty }: ExamButtonProps) {
   const t = useTranslations("Landing");
   const years = officialYears(exam.id);
   const record = examRecord(exam.id);
@@ -33,7 +31,6 @@ function ExamButton({ exam, faculty, rank }: ExamButtonProps) {
     <Link
       exam={exam.path}
       href="/"
-      data-intent={intentOf({ via: "landing_exam", rank })}
       className="group flex min-h-19 items-center gap-3 rounded-3xl bg-muted py-3 pr-3 pl-2.5 outline-none transition-colors hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring md:min-h-21 md:w-min md:min-w-115 md:gap-3.5 md:px-3.5 md:text-left"
     >
       <ExamBadge exam={exam} size="md" />
@@ -76,13 +73,8 @@ export function ExamChoice() {
         {t("choose")}
       </p>
       <div className="mt-3 flex flex-col gap-2 md:mt-4 md:w-full md:max-w-250 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
-        {exams.map(({ exam, faculty }, i) => (
-          <ExamButton
-            key={exam.id}
-            exam={exam}
-            faculty={faculty}
-            rank={i + 1}
-          />
+        {exams.map(({ exam, faculty }) => (
+          <ExamButton key={exam.id} exam={exam} faculty={faculty} />
         ))}
       </div>
       <p className="mt-4 font-medium text-[15px] md:mt-5 md:text-base">
@@ -94,7 +86,6 @@ export function ExamChoice() {
               <Link
                 serbian
                 href={`/${id}`}
-                data-intent={intentOf({ via: "landing_programs", rank: i + 1 })}
                 className="rounded-sm text-data outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {several

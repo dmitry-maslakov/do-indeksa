@@ -24,7 +24,6 @@ export function ExamTests({ examId }: { examId: string }) {
           {exam.about && (
             <Link
               href="/about"
-              data-intent={intentOf({ via: "exam_about" })}
               className="whitespace-nowrap font-medium text-subtle text-xs hover:text-foreground"
             >
               {t("aboutExam", { exam: examCode(exam) })}

@@ -9,7 +9,6 @@ import { topicName } from "@/features/catalog/topics";
 import { placeNotes } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import { actionClass, listClass, nameClass } from "./about-section";
 
 async function TopicSheet({
@@ -60,11 +59,7 @@ async function TopicSheet({
           >
             {t("taskLink", { place: String(number) })}
           </Link>
-          <Link
-            href={bankHref({ topic })}
-            data-intent={intentOf({ via: "about_topics", rank: number })}
-            className={actionClass}
-          >
+          <Link href={bankHref({ topic })} className={actionClass}>
             {t("topicLink")}
           </Link>
         </p>
@@ -146,7 +141,6 @@ export async function PlaceList({ examId }: { examId: string }) {
             ) : (
               <Link
                 href={bankHref({ topic })}
-                data-intent={intentOf({ via: "about_topics", rank: number })}
                 className="group flex min-h-11 items-start py-3.5"
               >
                 <Place value={number} />

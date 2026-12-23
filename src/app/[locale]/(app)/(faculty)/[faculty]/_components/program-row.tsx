@@ -5,7 +5,6 @@ import { Figure, figureNote, PairCell } from "@/features/admission/figure";
 import { OtherExams } from "@/features/admission/other-exams";
 import { FilterRow } from "@/features/admission/program-search";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 
 export const tracks =
   "grid grid-cols-[minmax(0,--spacing(25))_minmax(0,1fr)_minmax(0,--spacing(29))] gap-x-3 lg:grid-cols-[--spacing(80)_--spacing(32)_--spacing(40)_--spacing(44)] lg:gap-x-8";
@@ -18,7 +17,6 @@ interface ProgramRowProps {
   faculty: string;
   short: string;
   searchKey: string;
-  rank: number;
   program: Program;
   places?: Places;
   cutoff?: Places["cutoff"];
@@ -28,7 +26,6 @@ export async function ProgramRow({
   faculty,
   short,
   searchKey,
-  rank,
   program,
   places,
   cutoff,
@@ -52,7 +49,6 @@ export async function ProgramRow({
         {program.checked ? (
           <Link
             href={`/${faculty}/programs/${program.slug}`}
-            data-intent={intentOf({ via: "faculty_row", rank })}
             className="py-1 text-data underline-offset-3 hover:underline"
           >
             {program.name}

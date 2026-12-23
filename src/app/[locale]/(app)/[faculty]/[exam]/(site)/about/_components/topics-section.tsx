@@ -8,7 +8,6 @@ import { topicName } from "@/features/catalog/topics";
 import { layoutSince, topicsSeen } from "@/features/variants/exam-layout";
 import { examPapers } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import {
   AboutSection,
   linkClass,
@@ -26,13 +25,9 @@ async function TopicList({ topics }: { topics: string[] }) {
 
   return (
     <ul className={listClass}>
-      {topics.map((topic, i) => (
+      {topics.map((topic) => (
         <li key={topic}>
-          <Link
-            href={bankHref({ topic })}
-            data-intent={intentOf({ via: "about_topics", rank: i + 1 })}
-            className={cn(rowClass, linkClass)}
-          >
+          <Link href={bankHref({ topic })} className={cn(rowClass, linkClass)}>
             {topicName(topic, locale)}
           </Link>
         </li>

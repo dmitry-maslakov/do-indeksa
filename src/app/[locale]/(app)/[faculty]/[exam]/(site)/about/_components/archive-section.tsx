@@ -103,7 +103,6 @@ export async function ArchiveSection({
             >
               <Link
                 href={`/variants/${paper.id}/solutions`}
-                data-intent={intentOf({ via: "about_archive", rank: i + 1 })}
                 className="group flex min-h-11 items-center gap-6"
               >
                 <span className="whitespace-nowrap font-medium tabular-nums">
@@ -116,7 +115,7 @@ export async function ArchiveSection({
               <Link
                 href={`/variants/${paper.id}`}
                 aria-label={t("timedLabel", { year })}
-                data-intent={intentOf({ via: "about_archive", rank: i + 1 })}
+                data-intent={intentOf({ via: "about_archive" })}
                 className={actionClass}
               >
                 {t("timed")}

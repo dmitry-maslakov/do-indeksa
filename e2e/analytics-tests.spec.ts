@@ -365,6 +365,31 @@ test("tests started from home record the year or the weekly card", async ({
     ]);
 });
 
+test("a test started from the past papers list records about_archive", async ({
+  page,
+}) => {
+  await page.goto(at("/about"));
+  await hydrated(page);
+  const timed = page
+    .locator("#arhiva")
+    .getByRole("link", { name: /^Reši na vreme/ })
+    .first();
+  const href = await timed.getAttribute("href");
+  await timed.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await expect(shown(page, /^Zadatak 1 · /)).toBeVisible();
+  await flush(page);
+
+  await expect
+    .poll(async () =>
+      (await propsOf(page, "test_started")).map(({ variant_id, via }) => [
+        variant_id,
+        via,
+      ]),
+    )
+    .toEqual([[href?.split("/").at(-1), "about_archive"]]);
+});
+
 test("the solutions of an exam record their links and the starts they lead to", async ({
   page,
 }) => {
