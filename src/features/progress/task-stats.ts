@@ -13,7 +13,7 @@ import {
 import { attempts, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
-import { dayMs, timeZone } from "@/lib/dates";
+import { dayMs } from "@/lib/dates";
 import { db } from "@/server/db";
 import { getAfterShown } from "./sitting";
 import { accuracyDays, type TaskStat } from "./stats";
@@ -65,7 +65,7 @@ export async function getTaskStats(profileId: string) {
   return taskStats(rows);
 }
 
-export async function getPracticeSpans(profileId: string, since: Date) {
+export async function getPracticeSpans(profileId: string) {
   return db
     .select({
       at: epochMs(taskSessions.startedAt),
@@ -73,12 +73,7 @@ export async function getPracticeSpans(profileId: string, since: Date) {
       ms: sql<number>`${sessionMs}`.mapWith(Number),
     })
     .from(taskSessions)
-    .where(
-      and(
-        eq(taskSessions.profileId, profileId),
-        gte(taskSessions.startedAt, since),
-      ),
-    );
+    .where(eq(taskSessions.profileId, profileId));
 }
 
 export async function getTaskOutcomes(
@@ -117,13 +112,4 @@ export async function getTaskOutcomes(
       ? { ...row, topic: task.topic, ms: ms.get(row.taskId) ?? 0 }
       : [];
   });
-}
-
-export async function getPracticeDays(profileId: string) {
-  const day = sql<string>`to_char(${taskSessions.startedAt} at time zone coalesce(${taskSessions.tz}, ${timeZone}), 'YYYY-MM-DD')`;
-  const rows = await db
-    .selectDistinct({ day })
-    .from(taskSessions)
-    .where(eq(taskSessions.profileId, profileId));
-  return new Set(rows.map((row) => row.day));
 }

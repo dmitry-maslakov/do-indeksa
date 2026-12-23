@@ -4,12 +4,12 @@ import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import {
   gridWeeks,
+  practiceDays,
   regularity,
   streakOf,
 } from "@/features/progress/practice-days";
 import { getZone } from "@/features/progress/progress";
 import {
-  getPracticeDays,
   getPracticeSpans,
   getTaskOutcomes,
 } from "@/features/progress/task-stats";
@@ -28,20 +28,20 @@ const listedTests = 6;
 async function loadStats(examId: string) {
   const [profileId, locale] = await Promise.all([getProfileId(), getLocale()]);
   const now = Date.now();
-  const [recent, spans, days, zone, outcomes] = await Promise.all([
+  const [recent, spans, zone, outcomes] = await Promise.all([
     getTests(profileId, examId, listedTests),
-    getPracticeSpans(profileId, new Date(now - (gridWeeks + 1) * 7 * dayMs)),
-    getPracticeDays(profileId),
+    getPracticeSpans(profileId),
     getZone(profileId),
     getTaskOutcomes(profileId, new Date(now - mistakeDays * dayMs)),
   ]);
   const tests = await summarizeTests(profileId, recent, locale);
   const since = now - practiceWeeks * 7 * dayMs;
   const today = dateIn(now, zone);
+  const days = practiceDays(spans);
   return {
     tests: tests.filter((test) => test.finishedAt >= since),
-    regularity: regularity(spans, today, gridWeeks),
-    streak: streakOf(days, today),
+    regularity: regularity(days, today, gridWeeks),
+    streak: streakOf(new Set(days.keys()), today),
     today,
     mistakes: topicMistakes(outcomes).map((row) => ({
       topic: row.topic,

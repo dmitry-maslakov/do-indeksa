@@ -60,6 +60,23 @@ test("a guest sees a finished test, today's practice and the mistakes", {
   expect(errors).toEqual([]);
 });
 
+test.describe("in a time zone with a legacy name", () => {
+  test.use({ timezoneId: "Europe/Kiev" });
+
+  test("statistics show the streak", async ({ page, errors }) => {
+    await page.goto(at("/bank/eks-001"));
+    await answer(page, "3");
+    await page.getByRole("button", { name: "Proveri" }).click();
+    await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+
+    await page.goto(at("/stats"));
+    await expect(page.getByRole("region", { name: "Redovnost" })).toContainText(
+      "1 dan zaredom",
+    );
+    expect(errors).toEqual([]);
+  });
+});
+
 test("a signed-in student opens statistics from the account menu", async ({
   page,
   auth,
