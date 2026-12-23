@@ -87,7 +87,6 @@ export const attemptFacts = async (
   profileId: string,
   examId: string,
   attempt: typeof attempts.$inferSelect,
-  form?: AnswerForm,
 ) => ({
   ...(await factsAt(
     profileId,
@@ -95,7 +94,6 @@ export const attemptFacts = async (
     attempt.taskId,
     attempt.sessionId,
     attempt.createdAt,
-    form,
   )),
   answer_client_id: attempt.clientId,
   correct: attempt.correct,

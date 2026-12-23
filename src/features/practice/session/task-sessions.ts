@@ -1,7 +1,6 @@
 import "server-only";
 import { and, desc, eq, gt, inArray, lt, type SQL, sql } from "drizzle-orm";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
-import type { AnswerForm } from "@/features/catalog/forms";
 import { taskFacts } from "@/features/catalog/tasks";
 import { verdictOf } from "@/features/practice/answer/verdicts";
 import { defaultPolicy } from "@/features/progress/learning/policy";
@@ -192,8 +191,7 @@ export const factsAt = async (
   taskId: string,
   sessionId: string,
   at: Date,
-  form?: AnswerForm,
 ) => ({
-  ...taskFacts(examId, taskId, form),
+  ...taskFacts(examId, taskId),
   ...(await sessionFacts(profileId, sessionId, at)),
 });

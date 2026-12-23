@@ -7,7 +7,7 @@ interface TestProgress {
   answers: string[][];
 }
 
-interface TestTiming {
+export interface TestTiming {
   startedAt: number;
   minutes: number;
   visits: Visit[];

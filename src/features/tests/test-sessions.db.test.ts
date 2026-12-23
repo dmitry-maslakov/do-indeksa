@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { Client } from "pg";
+import { describe, expect, it, vi } from "vitest";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { attemptsOf, seedProfile, seedTest } from "@/db/seed.fixture";
 import { db } from "@/server/db";
@@ -39,6 +40,47 @@ it("gives two tests with the same visits their own task sessions", async () => {
     await finishTest(profileId, examId, test, undefined);
     expect(await answersIn(test.id)).toEqual([["2"], ["7"]]);
   }
+});
+
+it("stores all answers of a test with one insert per table", async () => {
+  const profileId = await seedProfile();
+  const query = vi.spyOn(Client.prototype, "query");
+  const finished = await finishTest(
+    profileId,
+    examId,
+    taken(randomUUID()),
+    undefined,
+  );
+  const statements = query.mock.calls.map(([sent]) => JSON.stringify(sent));
+  query.mockRestore();
+  const inserts = statements.flatMap(
+    (sent) => /insert into \\"(\w+)/.exec(sent)?.[1] ?? [],
+  );
+  expect(inserts).toEqual(["test_sessions", "task_sessions", "attempts"]);
+  expect(finished).toMatchObject({
+    attempted: [
+      { task_id: "log-001", position: 1, visits: 1, reasons: ["value"] },
+      { task_id: "eks-001", position: 2, visits: 0, duration_ms: 0 },
+    ],
+  });
+  const rows = await db
+    .select({
+      task_id: attempts.taskId,
+      answer_client_id: attempts.clientId,
+      task_session_id: attempts.sessionId,
+      answers: attempts.answers,
+      outcomes: attempts.outcomes,
+      correct: attempts.correct,
+      checker: attempts.checker,
+    })
+    .from(attempts)
+    .where(eq(attempts.profileId, profileId));
+  expect(finished).toMatchObject({
+    attempted: expect.arrayContaining(
+      rows.map((row) => expect.objectContaining(row)),
+    ),
+  });
+  expect(rows).toHaveLength(2);
 });
 
 it("stores the answers of a test finished twice once", async () => {
