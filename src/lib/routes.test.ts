@@ -28,13 +28,7 @@ describe("routeOf", () => {
     ["/SR-LATN/privacy", "sr-Latn", null, "/privacy"],
     ["/a/b/c/d/e/f", "sr-Latn", "/a/b", "/[...rest]"],
   ])("maps %s", (pathname, locale, exam, route) => {
-    expect(routeOf(pathname)).toMatchObject({ locale, exam, route });
-  });
-
-  it("returns the params of a dynamic route", () => {
-    expect(
-      routeOf("/ftn/p1/theory/logarithms/methods/substitution").params,
-    ).toEqual(["logarithms", "substitution"]);
+    expect(routeOf(pathname)).toEqual({ locale, exam, route });
   });
 
   it("knows every page of the app", () => {

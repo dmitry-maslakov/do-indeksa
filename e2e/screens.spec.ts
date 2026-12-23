@@ -251,6 +251,9 @@ const missing = [
   "/bank/topic/logarithms/999",
   "/exams/ftn-p3",
   "/no-such-faculty",
+  "/ftn/programs/nema-smera",
+  "/ftn/p1/bank/%5Bid%5D",
+  "/ftn/p1/bank/%E0%A4%A",
 ];
 
 for (const path of missing) {
@@ -313,6 +316,7 @@ test("keeps missing pages out of search before scripts run", async ({
     "/ru/theory/nema-teme",
     "/en/variants/nema-varijante",
     "/ru/exams/ftn-p7",
+    "/ru/no-such-faculty",
   ]) {
     const res = await request.get(path);
     expect(res.status(), path).toBe(404);

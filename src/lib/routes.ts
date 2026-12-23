@@ -46,23 +46,14 @@ const examPath = /^(\/[^/]+\/[^/]+)(\/.*)?$/;
 const patternsOf = (templates: readonly RouteTemplate[]) =>
   templates.map(
     (route) =>
-      [route, new RegExp(`^${route.replace(/\[\w+\]/g, "([^/]+)")}$`)] as const,
+      [route, new RegExp(`^${route.replace(/\[\w+\]/g, "[^/]+")}$`)] as const,
   );
 
 const sitePatterns = patternsOf(siteTemplates);
 const examPatterns = patternsOf(examTemplates);
 
-function match(
-  patterns: ReturnType<typeof patternsOf>,
-  path: string,
-): { route: RouteTemplate; params: string[] } | undefined {
-  for (const [route, pattern] of patterns) {
-    const params = pattern.exec(path);
-    if (params) return { route, params: params.slice(1) };
-  }
-}
-
-const rest = { route: "/[...rest]" as const, params: [] };
+const match = (patterns: ReturnType<typeof patternsOf>, path: string) =>
+  patterns.find(([, pattern]) => pattern.test(path))?.[0];
 
 export function routeOf(pathname: string) {
   const [, prefix = routing.defaultLocale, path = "/"] =
@@ -71,11 +62,9 @@ export function routeOf(pathname: string) {
     routing.locales.find((l) => l.toLowerCase() === prefix.toLowerCase()) ??
     routing.defaultLocale;
   const site = match(sitePatterns, path);
-  if (site) return { locale, exam: null, ...site };
+  if (site) return { locale, exam: null, route: site };
   const [, exam = null, within = "/"] = examPath.exec(path) ?? [];
-  return {
-    locale,
-    exam,
-    ...((exam && match(examPatterns, within)) || rest),
-  };
+  const route: RouteTemplate =
+    (exam && match(examPatterns, within)) || "/[...rest]";
+  return { locale, exam, route };
 }
