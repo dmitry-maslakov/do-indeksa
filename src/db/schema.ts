@@ -66,7 +66,6 @@ export const testSessions = pgTable(
     startedAt: stamp().notNull(),
     updatedAt: stampNow(),
     finishedAt: stamp(),
-    overtime: boolean(),
     draft: jsonb().$type<TestDraft>(),
     revision: integer().notNull().default(0),
   },

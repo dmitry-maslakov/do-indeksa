@@ -1,0 +1,1 @@
+ALTER TABLE "test_sessions" ALTER COLUMN "exam_id" DROP DEFAULT;
