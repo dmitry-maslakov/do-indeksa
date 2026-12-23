@@ -13,15 +13,14 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useTestStore } from "@/features/tests/runner/test-store";
 import { Link } from "@/i18n/navigation";
 import { authClient, signOut } from "./auth-client";
 import { GoogleLogo } from "./google-logo";
 import { GoogleSignInButton } from "./sign-in-button";
-import { useSignedOut } from "./use-signed-out";
 
 export function UserMenu({ inExam }: { inExam: boolean }) {
   const t = useTranslations("UserMenu");
-  const signedOut = useSignedOut();
   const { data, isPending } = authClient.useSession();
 
   if (isPending)
@@ -77,7 +76,14 @@ export function UserMenu({ inExam }: { inExam: boolean }) {
           <ShieldIcon />
           {t("privacy")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => signOut(signedOut)}>
+        <DropdownMenuItem
+          onClick={() =>
+            signOut(() => {
+              useTestStore.setState({ tests: {} });
+              location.reload();
+            })
+          }
+        >
           <LogOutIcon />
           {t("signOut")}
         </DropdownMenuItem>

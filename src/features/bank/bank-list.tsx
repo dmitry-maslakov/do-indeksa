@@ -22,7 +22,7 @@ export async function BankList({
   const first = await bankPage(tasks, offset, await getLocale());
   return (
     <BankFeed
-      key={search}
+      key={[search, ...first.items.map((card) => card.id)].join()}
       search={search}
       first={first}
       offset={offset}

@@ -1,9 +1,16 @@
-import { createHash } from "node:crypto";
 import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import { adoptGuestCookie } from "../src/lib/cookies";
 import { dayMs } from "../src/lib/dates";
-import { answer, at, expect, seedAttempt, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  guestProfileId,
+  guestToken,
+  seedAttempt,
+  test,
+} from "./fixtures";
 
 const count = async (db: Client, table: string, column: string, id: string) =>
   (
@@ -90,6 +97,33 @@ test("signing out hides the account's progress", async ({ page, auth }) => {
   await expect(solvedTask(page, "eks-001")).toHaveCount(0);
 });
 
+test("signing out clears the pages opened before", async ({ page, auth }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-002", true, 30);
+  await page.goto(at("/bank/eks-001"));
+  const rail = page.getByRole("complementary", { name: "Preporučeno" });
+  const earlier = rail.getByRole("heading").getByRole("button");
+  const field = page.locator("math-field").first();
+  await expect(earlier).toHaveCount(1);
+  await answer(page, "7");
+  await rail.locator('a[data-id="eks-003"]').click();
+  await expect(page).toHaveURL(/eks-003$/);
+
+  await page.getByRole("button", { name: "Nalog" }).click();
+  await page.getByRole("menuitem", { name: "Odjavi se" }).click();
+  await expect(
+    page.getByRole("banner").getByRole("button", { name: "Prijavi se" }),
+  ).toBeVisible();
+  await expect(rail.locator('a[data-id="eks-003"]')).toBeVisible();
+  await expect(earlier).toHaveCount(0);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/eks-001$/);
+  await expect(field).toHaveJSProperty("value", "");
+  await expect(earlier).toHaveCount(0);
+});
+
 const solveAsGuest = async (page: Page) => {
   await page.goto(at("/bank/eks-001"));
   await answer(page, "2");
@@ -97,12 +131,8 @@ const solveAsGuest = async (page: Page) => {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 };
 
-const guestCookie = async (page: Page) =>
-  (await page.context().cookies()).find((c) => c.name === "__Host-profile")
-    ?.value;
-
 const hasGuestCookie = async (page: Page) =>
-  (await guestCookie(page)) !== undefined;
+  (await guestToken(page.context())) !== undefined;
 
 const hasAdoptionMark = async (page: Page) =>
   (await page.context().cookies()).some((c) => c.name === adoptGuestCookie);
@@ -116,13 +146,7 @@ test("deleting the account queues every profile of the student for erasure", asy
     .context()
     .addCookies([{ name: "analytics", value: "off", url: baseURL }]);
   await solveAsGuest(page);
-  const tokenHash = createHash("sha256")
-    .update((await guestCookie(page)) ?? "")
-    .digest("base64url");
-  const guest = await auth.db.query(
-    `select id from profiles where token_hash = $1`,
-    [tokenHash],
-  );
+  const guest = await guestProfileId(page.context(), auth.db);
   const { profileId } = await auth.signIn();
   await page.goto("/privacy");
   await expect.poll(() => hasGuestCookie(page)).toBe(false);
@@ -130,7 +154,7 @@ test("deleting the account queues every profile of the student for erasure", asy
 
   const queued = await auth.db.query(
     `delete from analytics_erasures where profile_id = any($1)`,
-    [[profileId, guest.rows[0].id]],
+    [[profileId, guest]],
   );
   expect(queued.rowCount).toBe(2);
 });
@@ -140,7 +164,6 @@ test("signing in keeps what a guest solved", async ({ page, auth }) => {
   await auth.signIn();
   await page.goto(at("/bank?status=solved"));
   await expect.poll(() => hasGuestCookie(page)).toBe(false);
-  await page.reload();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(page.getByText("spojen sa nalogom")).toHaveCount(0);
 });
@@ -157,7 +180,6 @@ test("signing in to an account with history merges both", async ({
     page.getByText("Napredak sa ovog uređaja je spojen sa nalogom."),
   ).toBeVisible();
   expect(await hasGuestCookie(page)).toBe(false);
-  await page.reload();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
 });
@@ -182,7 +204,6 @@ test("a failed merge runs again on the next page load", async ({
   await page.reload();
   await expect.poll(() => hasGuestCookie(page)).toBe(false);
   expect(await hasAdoptionMark(page)).toBe(false);
-  await page.reload();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
 });
 

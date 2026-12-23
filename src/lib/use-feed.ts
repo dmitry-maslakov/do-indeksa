@@ -16,7 +16,7 @@ interface FeedOptions {
   offset?: number;
 }
 
-export function useFeed<T>(
+export function useFeed<T extends { id: string }>(
   list: List,
   first: Page<T>,
   { search = "", exam, keep = false, offset = 0 }: FeedOptions = {},
@@ -24,7 +24,14 @@ export function useFeed<T>(
   const locale = useLocale();
   const path = `/api/${list}`;
   return useInfiniteQuery({
-    queryKey: [path, locale, exam, search, offset],
+    queryKey: [
+      path,
+      locale,
+      exam,
+      search,
+      offset,
+      first.items.map((item) => item.id),
+    ],
     queryFn: async ({ pageParam, signal }): Promise<Page<T>> => {
       const params = new URLSearchParams(search);
       params.set("offset", String(pageParam));
