@@ -21,9 +21,8 @@ import type {
 } from "@/features/variants/variants";
 import { useExamPath, useRouter } from "@/i18n/navigation";
 import { navigationStarted, queueEvent } from "@/lib/analytics-browser";
-import { secondMs } from "@/lib/dates";
+import { localTimeZone, secondMs } from "@/lib/dates";
 import { focusInView, scrollToView } from "@/lib/focus-in-view";
-import { localTimeZone } from "@/lib/time-zone";
 import { useErrorText } from "@/lib/use-error-text";
 import { LeftDialog } from "./left-dialog";
 import { TestBar } from "./test-bar";

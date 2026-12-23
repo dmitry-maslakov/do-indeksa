@@ -15,6 +15,3 @@ export const timeZoneSchema = z
   .max(64)
   .optional()
   .transform(knownTimeZone);
-
-export const localTimeZone = () =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone;

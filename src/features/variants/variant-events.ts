@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
-import { readingProps } from "@/lib/reading";
+import { readingProps } from "@/lib/reading-schema";
 import { isVariant } from "./variants";
 
 const solutionsRead = defineEvent("solutions_read", {

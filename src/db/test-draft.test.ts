@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { testDraft } from "./columns";
+import { testDraft } from "./test-draft";
 
 const visit = (task: number) => ({
   task,

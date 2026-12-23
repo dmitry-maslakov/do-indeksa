@@ -11,7 +11,7 @@ import {
 import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { TestDraft, Visit } from "@/db/columns";
+import type { TestDraft, Visit } from "@/db/test-draft";
 import {
   arrange,
   isAnswered,

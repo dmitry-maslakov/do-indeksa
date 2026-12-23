@@ -12,6 +12,9 @@ export const toMinutes = (ms: number) => Math.round(ms / minuteMs);
 
 export const timeZone = "Europe/Belgrade";
 
+export const localTimeZone = () =>
+  Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 export function dateIn(at: Date | number, zone?: string | null) {

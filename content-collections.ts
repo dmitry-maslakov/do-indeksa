@@ -43,7 +43,7 @@ import {
 } from "./src/features/catalog/parts";
 import { topicsOf } from "./src/features/catalog/places";
 import { symbolNames } from "./src/features/catalog/symbols";
-import { tones, topicIconSchema } from "./src/features/catalog/topic-look";
+import { iconNames, tones } from "./src/features/catalog/topic-look";
 import { images, sections, theoryMarkdown } from "./src/features/theory/blocks";
 import { routing } from "./src/i18n/routing";
 import { renderMarkdown } from "./src/lib/markdown";
@@ -145,7 +145,10 @@ const topics = defineCollection({
   parser: "yaml",
   schema: z.object({
     name: localized,
-    icon: topicIconSchema,
+    icon: z.union([
+      z.object({ text: z.string().min(1).max(3) }),
+      z.object({ name: z.enum(iconNames) }),
+    ]),
     tone: z.enum(tones),
     keys: z.array(z.enum(symbolNames)).min(1),
     types: z.array(z.string().regex(/^[a-z]+(-[a-z]+)*$/)).min(1),

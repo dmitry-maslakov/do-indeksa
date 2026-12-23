@@ -26,7 +26,7 @@ import {
   takeIntent,
 } from "@/lib/analytics-browser";
 import { watchAttention } from "@/lib/attention";
-import { localTimeZone } from "@/lib/time-zone";
+import { localTimeZone } from "@/lib/dates";
 import { keepAliveMs } from "./session-kind";
 
 type Send = (sessionId?: string) => Promise<string | undefined>;
