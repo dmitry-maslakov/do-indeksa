@@ -12,7 +12,7 @@ export function ReviewTally({ tally }: { tally: Tally[] }) {
       {tally.map((group) => (
         <li key={group.segment}>
           <span className="text-muted-foreground">
-            {t("tally", { ...group })}
+            {group.count} {t("status", { segment: group.segment })}
           </span>{" "}
           <span
             className={cn(

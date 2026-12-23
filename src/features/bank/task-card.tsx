@@ -18,7 +18,7 @@ function StatusMark({
   id: string;
   statuses: Promise<TaskStatuses>;
 }) {
-  const t = useTranslations("Bank");
+  const t = useTranslations("Solve");
   const status = use(statuses).get(id) ?? "new";
   if (status === "new") return null;
   return (
@@ -29,7 +29,7 @@ function StatusMark({
       )}
     >
       <StatusIcon status={status} decorative className="size-3" />
-      {t("mark", { status })}
+      {t("status", { status })}
     </span>
   );
 }

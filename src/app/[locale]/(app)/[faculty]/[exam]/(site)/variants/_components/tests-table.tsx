@@ -23,6 +23,7 @@ export function TestsTable({
   children,
 }: TestsTableProps) {
   const t = useTranslations("Variants");
+  const review = useTranslations("Review");
 
   return (
     <>
@@ -46,7 +47,7 @@ export function TestsTable({
             <i
               className={cn("size-3 rounded-xs", chipOf(segment, penalized))}
             />
-            {t(`result.${segment}`)}
+            {review("status", { segment })}
           </span>
         ))}
       </div>

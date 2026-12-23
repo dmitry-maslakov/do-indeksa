@@ -106,7 +106,6 @@
     "filters": "{count, plural, =0 {Filteri} other {Filteri · #}}",
     "show": "Prikaži {count, plural, one {# zadatak} few {# zadatka} other {# zadataka}}",
     "exam": "{faculty, select, own {Prijemni} other {{faculty} prijemni}} {year} · {position, number}. zadatak",
-    "mark": "{status, select, solved {tačno} wrong {netačno} other {}}",
     "labelSource": "{source, select, exam {prijemni {faculty}} ours {Do indeksa} other {}}",
     "labelStatus": "{status, select, new {nerešeni} solved {tačni} wrong {greške} other {}}",
     "labelQuery": "„{query}”"
@@ -214,13 +213,6 @@
     "solvedOn": "rešeno {date}",
     "go": "Počni →",
     "cellsLabel": "{ok, number} od {total, number} tačno",
-    "result": {
-      "done": "tačno",
-      "partial": "delimično",
-      "error": "netačno",
-      "dontKnow": "ne znam",
-      "none": "bez odgovora"
-    },
     "weeklyReview": "Pregled →",
     "weeklyNext": "Nova varijanta za {days, plural, one {# dan} few {# dana} other {# dana}}",
     "testTitle": "{kind, select, weekly {Varijanta nedelje} custom {Svoj test} other {{title}}}",
@@ -264,7 +256,6 @@
     "retry": "Reši ponovo",
     "estimate": "Proveravamo samo konačan odgovor svakog dela i zato je ovo procena, a ne zvaničan rezultat.{faculty, select, none {} other { {faculty} na prijemnom boduje i postupak i može dati delimične bodove.}}",
     "tasks": "Zadaci",
-    "skipped": "bez odgovora",
     "minutes": "{minutes, plural, =0 {manje od minuta} other {# min}}",
     "task": "Zadatak {number, number}",
     "earned": "{earned} od {points, number}",
@@ -280,7 +271,6 @@
     "toBank": "Otvori u banci",
     "similar": "Reši sličan",
     "estimateLink": "Ovo je procena — kako bodujemo?",
-    "tally": "{count, number} {segment, select, done {tačno} error {netačno} dontKnow {ne znam} other {bez odgovora}}",
     "rulesLink": "Kako bodujemo?",
     "rules": "Tačan odgovor donosi sve {unit, select, test {poene} other {bodove}} zadatka. Netačan oduzima {by, select, share {{share, number, ::percent} {unit, select, test {poena} other {bodova}} zadatka} other {{points}}}, zadatak bez odgovora {blank}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
   },
