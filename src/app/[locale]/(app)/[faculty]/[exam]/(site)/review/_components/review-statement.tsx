@@ -13,8 +13,14 @@ export function Statement({ html }: { html: string }) {
 
   useLayoutEffect(() => {
     const el = box.current;
-    if (el) setLong(el.scrollHeight > el.clientHeight + 1);
-  }, []);
+    const text = el?.firstElementChild;
+    if (open || !el || !text) return;
+    const measure = () => setLong(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [open]);
 
   return (
     <div className="flex flex-col items-start gap-1">

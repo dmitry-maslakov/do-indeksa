@@ -309,6 +309,30 @@ for (const viewport of [
     }
   });
 
+test("a statement cut by a narrower screen can be opened", async ({ page }) => {
+  test.skip(
+    process.env.CONTENT_DIR === "bank",
+    "the statement is measured on the public sample task",
+  );
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(at("/variants/set-plan-001"));
+  await finish(page);
+  const task = shownTask(page);
+  await expect(task).toBeVisible();
+  const showAll = task.getByRole("button", { name: "Prikaži celo" });
+  const showLess = task.getByRole("button", { name: "Prikaži manje" });
+  await expect(showAll).toBeHidden();
+
+  await page.setViewportSize({ width: 280, height: 844 });
+  await showAll.click();
+  await expect(showLess).toBeVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.setViewportSize({ width: 280, height: 844 });
+  await expect(showLess).toBeVisible();
+  await showLess.click();
+  await expect(showAll).toBeVisible();
+});
+
 test("a missing task has no similar one", async ({ page }) => {
   const response = await page.request.get(at("/bank/similar/nema-zadatka"), {
     maxRedirects: 0,
