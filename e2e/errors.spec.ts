@@ -594,3 +594,50 @@ test.describe("without JavaScript", () => {
     await expect(page.getByText(incomplete)).toBeHidden();
   });
 });
+
+const translate = (page: Page) =>
+  page.locator("main").evaluate((main) => {
+    const texts: Text[] = [];
+    const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) texts.push(walker.currentNode as Text);
+    for (const text of texts) {
+      if (!text.data.trim()) continue;
+      if (text.parentElement?.closest("math-field, script, style")) continue;
+      const font = document.createElement("font");
+      text.replaceWith(font);
+      font.append(text);
+    }
+  });
+
+for (const [name, status] of [
+  ["Rezultat", "Prikazan rezultat"],
+  ["Rešenje", "Rešenje otvoreno"],
+] as const)
+  test(`${name} opens on a translated page after a wrong answer`, async ({
+    page,
+    errors,
+  }) => {
+    await page.goto(at("/bank/eks-001"));
+    await answer(page, "3");
+    await page.getByRole("button", { name: "Proveri" }).click();
+    await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+    await translate(page);
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("form > [role=status]")).toHaveText(status);
+    expect(errors).toEqual([]);
+  });
+
+test("a translated test names the open task above its statement", async ({
+  page,
+  errors,
+}) => {
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  const line = page.locator("main article").getByRole("heading", { level: 2 });
+  await expect(line).toHaveText(/^Zadatak 1/);
+  await translate(page);
+  await page.getByRole("button", { name: "Sledeći zadatak" }).click();
+  await expect(line).toHaveText(/^Zadatak 2/);
+  expect(errors).toEqual([]);
+});

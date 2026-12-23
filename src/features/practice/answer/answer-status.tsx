@@ -48,7 +48,7 @@ function Content({ outcomes, solved, total, note }: AnswerStatusProps) {
       <>
         <span className="flex items-center gap-2 text-success-text">
           <StatusIcon status="solved" className="size-5" />
-          {t("correct")}
+          <span>{t("correct")}</span>
         </span>
         {hints > 0 && (
           <Tag>
@@ -63,7 +63,7 @@ function Content({ outcomes, solved, total, note }: AnswerStatusProps) {
       <>
         <span className="flex items-center gap-2 text-data">
           <EyeIcon aria-hidden className="size-5" />
-          {t(solution ? "solutionOpened" : "answerShown")}
+          <span>{t(solution ? "solutionOpened" : "answerShown")}</span>
         </span>
         {total > 1 && solved > 0 && (
           <Note>{t("ownParts", { own: solved, total })}</Note>
@@ -77,7 +77,7 @@ function Content({ outcomes, solved, total, note }: AnswerStatusProps) {
     <>
       <span className={cn("flex items-center gap-2", look)}>
         {status && <StatusIcon status={status} className="size-5" />}
-        {t(verdict)}
+        <span>{t(verdict)}</span>
       </span>
       {note && <Note>{note}</Note>}
     </>
