@@ -20,7 +20,7 @@ export async function NeighboursBand({ program }: { program: Program }) {
   const words = await examWords(program.exam, await getLocale());
 
   return (
-    <Band name="neighbours" title={t("neighboursTitle", words)}>
+    <Band id="neighbours" title={t("neighboursTitle", words)}>
       <ul className="border-t [&>li]:border-b">
         {list.map((neighbour) => (
           <li key={neighbour.slug}>

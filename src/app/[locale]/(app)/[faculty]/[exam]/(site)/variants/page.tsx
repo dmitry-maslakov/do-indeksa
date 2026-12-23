@@ -69,7 +69,6 @@ export default async function VariantsPage({
         <section className="flex min-w-0 flex-col gap-3">
           <SearchTabs
             label={t("title")}
-            variant="pill"
             param="tab"
             items={tabs.map(({ value, label }, i) =>
               i === 0

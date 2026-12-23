@@ -144,18 +144,11 @@ function AlertDialogAction({
   );
 }
 
-function AlertDialogCancel({
-  className,
-  variant = "ghost",
-  size = "default",
-  ...props
-}: AlertDialogPrimitive.Close.Props &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+function AlertDialogCancel({ ...props }: AlertDialogPrimitive.Close.Props) {
   return (
     <AlertDialogPrimitive.Close
       data-slot="alert-dialog-cancel"
-      className={cn(className)}
-      render={<Button variant={variant} size={size} />}
+      render={<Button variant="ghost" />}
       {...props}
     />
   );

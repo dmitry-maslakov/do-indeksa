@@ -4,8 +4,7 @@ import type { ReactNode } from "react";
 export const wideBand = "lg:mx-[calc(50%-(--spacing(100)))]";
 
 interface BandProps {
-  name: string;
-  id?: string;
+  id: string;
   title: string;
   meta?: ReactNode;
   wide?: boolean;
@@ -14,7 +13,6 @@ interface BandProps {
 }
 
 export function Band({
-  name,
   id,
   title,
   meta,
@@ -23,9 +21,9 @@ export function Band({
   children,
 }: BandProps) {
   return (
-    <section id={id} aria-labelledby={`h-${name}`} className="mt-12 lg:mt-16">
+    <section id={id} aria-labelledby={`h-${id}`} className="mt-12 lg:mt-16">
       <h2
-        id={`h-${name}`}
+        id={`h-${id}`}
         className="text-balance font-semibold text-lg lg:text-[22px] lg:leading-7.5"
       >
         {title}

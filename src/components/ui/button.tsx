@@ -14,7 +14,6 @@ const buttonVariants = cva(
         destructive: "bg-error-tint text-error-text",
         danger: "bg-error text-primary-foreground",
         ghost: "bg-muted text-foreground",
-        link: "text-primary underline-offset-4 hover:underline hover:brightness-100",
       },
       size: {
         default: "h-11 gap-2 px-6 text-[15px]",

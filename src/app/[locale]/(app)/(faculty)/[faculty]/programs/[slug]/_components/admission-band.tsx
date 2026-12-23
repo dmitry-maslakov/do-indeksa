@@ -20,7 +20,6 @@ export async function AdmissionBand({
 
   return (
     <Band
-      name="upis"
       id="upis"
       title={t("admissionTitle", {
         results: results.length > 0 ? "yes" : "no",

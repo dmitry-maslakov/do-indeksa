@@ -150,7 +150,7 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
             render={
               <Link exam={link.exam} serbian={link.serbian} href={link.href} />
             }
-            className="h-10 justify-between rounded-md px-2.5 font-medium text-data focus:text-data not-data-[variant=destructive]:focus:**:text-data"
+            className="h-10 justify-between rounded-md px-2.5 font-medium text-data focus:text-data focus:**:text-data"
           >
             {link.label}
             <span aria-hidden="true">→</span>
