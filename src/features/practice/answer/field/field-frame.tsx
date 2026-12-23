@@ -89,7 +89,7 @@ function Prefix({ part, variant, shown, wrap }: AffixProps) {
     <span
       className={cn(
         affix({ variant, shown }),
-        "max-w-1/2",
+        wrap ? "max-w-full" : "max-w-1/2",
         variant === "solve" ? !wrap && "pl-4" : "pr-2",
       )}
     >
