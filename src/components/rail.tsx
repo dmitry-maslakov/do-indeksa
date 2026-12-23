@@ -24,15 +24,17 @@ export function RailPanel({
 
 export function RailContent({
   variant = "rail",
+  className,
   children,
 }: {
   variant?: RailVariant;
+  className?: string;
   children: ReactNode;
 }) {
   return (
     <div
       data-variant={variant}
-      className="group/rail flex min-h-0 flex-1 flex-col"
+      className={cn("group/rail flex min-h-0 flex-1 flex-col", className)}
     >
       {children}
     </div>
