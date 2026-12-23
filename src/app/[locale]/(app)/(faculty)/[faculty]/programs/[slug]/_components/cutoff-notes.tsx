@@ -2,6 +2,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import {
   currentAdmission,
+  missingStatistics,
   type ResultYear,
   ruleGroups,
 } from "@/features/admission/admissions";
@@ -80,15 +81,15 @@ async function Sources({ program, results }: CutoffNotesProps) {
   const { short, links, cutoffs } = facultyOf(program.faculty);
   const source = cutoffs?.source ?? "none";
   const table = cutoffs && links[cutoffs.table];
-  const current = currentAdmission(program.faculty);
+  const missing = missingStatistics(program.faculty, program.checked);
 
   return (
     <>
-      {!current.statistics && (
+      {missing && (
         <p>
           {t("statisticsMissing", {
             table: table?.title ?? "none",
-            year: String(current.year),
+            year: String(missing),
             short,
             date: facts.date(program.checked),
           })}

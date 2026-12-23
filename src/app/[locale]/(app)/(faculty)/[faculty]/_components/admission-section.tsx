@@ -43,6 +43,30 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
       ]).join(" "),
       id,
     ));
+  const dates = compact([
+    faculty.checked &&
+      t("nextCycle", {
+        short,
+        year: facts.schoolYear(year + 1),
+        date: facts.date(faculty.checked),
+      }),
+    schedule &&
+      t("schedule", {
+        year: facts.schoolYear(year),
+        application: facts.span(
+          schedule.application.from,
+          schedule.application.to,
+        ),
+        exams: facts.days(
+          uniq(
+            Object.values(schedule.exams)
+              .flat()
+              .map((slot) => slot.date),
+          ).toSorted(),
+        ),
+        lists: facts.date(schedule.finalRankLists),
+      }),
+  ]).join(" ");
   const list = compact([
     {
       title: t("konkursLink", {
@@ -59,25 +83,7 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
 
   return (
     <InfoSection id="upis" title={t("admissionTitle", { short })}>
-      <p>
-        {t("nextCycle", { year: facts.schoolYear(year + 1) })}
-        {schedule &&
-          ` ${t("schedule", {
-            year: facts.schoolYear(year),
-            application: facts.span(
-              schedule.application.from,
-              schedule.application.to,
-            ),
-            exams: facts.days(
-              uniq(
-                Object.values(schedule.exams)
-                  .flat()
-                  .map((slot) => slot.date),
-              ).toSorted(),
-            ),
-            lists: facts.date(schedule.finalRankLists),
-          })}`}
-      </p>
+      {dates && <p>{dates}</p>}
       {wishesHtml && (
         <div id="zelje" className="mt-3">
           <MathHtml html={wishesHtml} className="leading-normal [&_p+p]:mt-3" />
