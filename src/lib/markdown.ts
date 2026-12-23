@@ -32,7 +32,7 @@ const drawGlyphs = (html: Element) =>
     parent.children = [];
   });
 
-export const mathTextOnce: Plugin<[], Root> = () => (tree) => {
+const mathTextOnce: Plugin<[], Root> = () => (tree) => {
   visit(tree, "element", (node, index, parent) => {
     if (node.tagName === "annotation" && parent && index !== undefined) {
       parent.children.splice(index, 1);
@@ -78,15 +78,19 @@ const keepPunctuation: Plugin<[], Root> = () => (tree) => {
   });
 };
 
+export const mathPlugins: PluggableList = [
+  [rehypeKatex, { strict: "error" }],
+  mathTextOnce,
+  keepPunctuation,
+];
+
 export const markdown = (plugins: PluggableList = []) =>
   unified()
     .use(remarkParse)
     .use(remarkMath)
     .use(plugins)
     .use(remarkRehype)
-    .use(rehypeKatex, { strict: "error" })
-    .use(mathTextOnce)
-    .use(keepPunctuation)
+    .use(mathPlugins)
     .use(rehypeStringify);
 
 const processor = markdown();

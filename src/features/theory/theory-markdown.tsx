@@ -2,12 +2,11 @@ import "katex/dist/katex.min.css";
 import type { Root } from "hast";
 import { toHtml } from "hast-util-to-html";
 import Markdown, { type Components } from "react-markdown";
-import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import type { Plugin } from "unified";
 import { SKIP, visit } from "unist-util-visit";
 import { KatexHtml } from "@/components/math-html";
-import { mathTextOnce } from "@/lib/markdown";
+import { mathPlugins } from "@/lib/markdown";
 import { Block } from "./block";
 import { theoryPlugins } from "./blocks";
 
@@ -27,7 +26,7 @@ const collapseMath: Plugin<[], Root> = () => (tree) => {
 };
 
 const remarkPlugins = [remarkMath, ...theoryPlugins];
-const rehypePlugins = [rehypeKatex, mathTextOnce, collapseMath];
+const rehypePlugins = [...mathPlugins, collapseMath];
 
 interface Figure {
   src: string;
