@@ -46,7 +46,8 @@ import { symbolNames } from "./src/features/catalog/symbols";
 import { tones, topicIconSchema } from "./src/features/catalog/topic-look";
 import { images, sections, theoryMarkdown } from "./src/features/theory/blocks";
 import { routing } from "./src/i18n/routing";
-import { excerpt, headline, preview, renderMarkdown } from "./src/lib/markdown";
+import { renderMarkdown } from "./src/lib/markdown";
+import { excerpt, headline, preview } from "./src/lib/plain-text";
 
 const keyRevOf = (expected: string[]) =>
   createHash("sha256")
@@ -225,7 +226,7 @@ const tasks = defineCollection({
       throw new Error(`${origin}: cannot parse expected "${invalid.expected}"`);
     }
     const title = headline(content);
-    if (!title) throw new Error(`${origin}: statement must start with words`);
+    if (!title) throw new Error(`${origin}: the statement gives no title`);
     const rendered = (sources: string[], where: string) =>
       cache(sources, (list) =>
         Promise.all(list.map((source) => renderMarkdown(source, where))).then(
@@ -890,7 +891,13 @@ const methods = defineCollection({
     await cache(method.content, (source) =>
       renderMarkdown(source, origin, theoryMarkdown).then(() => true),
     );
-    return { ...method, topic, slug, exams: method.exams ?? theory.exams };
+    return {
+      ...method,
+      plainName: headline(method.name),
+      topic,
+      slug,
+      exams: method.exams ?? theory.exams,
+    };
   },
 });
 

@@ -7,7 +7,6 @@ import { getTheory, methodsOf, theories } from "@/features/theory/theory";
 import { InlineMarkdown } from "@/features/theory/theory-markdown";
 import { untranslated } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
-import { headline } from "@/lib/markdown";
 import { TopicHero } from "../_components/hero";
 import { BackBar, PhoneTabs } from "../_components/phone-nav";
 import { TheoryArticle } from "../_components/theory-article";
@@ -33,7 +32,7 @@ export async function generateMetadata({
     description: meta("theoryMethodsDescription", {
       topic: name,
       methods: methodsOf(examId, topic)
-        .map((m) => headline(m.name))
+        .map((m) => m.plainName)
         .join(", "),
     }),
     ...untranslated(canonicalHref(theory, `/theory/${topic}/methods`), locale),

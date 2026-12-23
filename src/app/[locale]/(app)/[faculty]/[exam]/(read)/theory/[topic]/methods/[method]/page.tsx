@@ -11,7 +11,6 @@ import {
 } from "@/features/theory/theory-markdown";
 import { untranslated } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
-import { headline } from "@/lib/markdown";
 import { Hero } from "../../_components/hero";
 import { BackBar } from "../../_components/phone-nav";
 import { TheoryArticle } from "../../_components/theory-article";
@@ -31,7 +30,7 @@ export async function generateMetadata({
     getLocale(),
   ]);
   const names = {
-    method: headline(method.name),
+    method: method.plainName,
     topic: topicName(topic, locale),
   };
   return {
