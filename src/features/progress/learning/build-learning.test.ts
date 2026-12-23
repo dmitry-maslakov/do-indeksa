@@ -41,6 +41,7 @@ describe("learningAsOf", () => {
     expect(present.tasks.get("log-001")).toMatchObject({
       lastResult: "clean",
       tries: 2,
+      dueAt: at(days(2)) + 30 * dayMs,
     });
     expect(chance(now)).toBeGreaterThan(chance(logStart + dayMs) ?? 1);
   });
