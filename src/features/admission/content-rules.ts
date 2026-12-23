@@ -281,7 +281,7 @@ function newestProblem(admission: AdmissionRecord, context: AdmissionContext) {
   if (missing) return `the newest year needs ${missing}`;
   const unfilled = context.programs.find((slug) => {
     const row = admission.programs[slug];
-    return row?.budget == null || row.self == null || row.tuition == null;
+    return [row?.budget, row?.self, row?.tuition].includes(undefined);
   });
   if (unfilled)
     return `the newest year needs places and tuition of ${unfilled}`;

@@ -306,6 +306,14 @@ describe("admissionProblem", () => {
     expect(admissionProblem(newest, latest)).toBeUndefined();
   });
 
+  it.each([
+    ["tuition", { budget: 10, self: 5, tuition: null }],
+    ["places", { budget: null, self: null, tuition: 1000 }],
+  ])("accepts a newest year with unpublished %s", (_, ra) => {
+    const programs = { ...newest.programs, ra };
+    expect(admissionProblem({ ...newest, programs }, latest)).toBeUndefined();
+  });
+
   it("multiplies the points of a test by the factor", () => {
     const scoring = {
       ...newest.scoring,
