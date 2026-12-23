@@ -5,10 +5,10 @@ import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
 import { groupsOf, startOf } from "@/features/catalog/boxes";
-import type { BoxKeys } from "./box-keys";
-import { type FieldProps, Frame } from "./field-frame";
-import { comma, glyph, MathBox, NoSolution, slot } from "./math-box";
-import { SymbolTray, TrayButton } from "./symbol-tray";
+import { BoxShell, LayoutBox } from "./box-shell";
+import type { FieldProps } from "./field-frame";
+import { comma, glyph } from "./math-box";
+import { TrayButton } from "./symbol-tray";
 import { useBoxLayout } from "./use-box-layout";
 
 interface SlotsFieldProps extends FieldProps {
@@ -46,133 +46,67 @@ const hintOf = {
   sequence: "hintSequence",
 } as const;
 
-export function SlotsField({
-  kind,
-  id,
-  label,
-  labelledBy,
-  part,
-  variant,
-  state,
-  locked,
-  fill,
-  defaultValue,
-  invalid,
-  reason,
-  active,
-  stats,
-  onEdit,
-}: SlotsFieldProps) {
+export function SlotsField({ kind, ...field }: SlotsFieldProps) {
   const t = useTranslations("Field");
-  const {
-    root,
-    shown,
-    readOnly,
-    commit,
-    go,
-    grows,
-    next,
-    back,
-    clear,
-    add,
-    paste,
-    edit,
-    enclose,
-  } = useBoxLayout(kind, { part, defaultValue, fill, locked, onEdit });
+  const layout = useBoxLayout(kind, field);
+  const { shown, readOnly, grows, add, none } = layout;
   const rows = groupsOf(shown);
   const tupled = kind === "point" || kind === "points";
-
-  const keysOf = (index: number): BoxKeys => ({
-    next: (carry) => next(index, carry),
-    back: () => back(index),
-    step: (direction) => go(index + direction),
-    bracket: tupled ? (...typed) => enclose(index, ...typed) : undefined,
-    none: kind === "values" ? () => commit({ kind: "none" }) : undefined,
-    paste,
-  });
-
   const addLabel = t(kind === "values" ? "addValue" : "addPoint");
 
   return (
-    <>
-      <Frame
-        id={id}
-        part={part}
-        variant={variant}
-        state={state}
-        reason={reason}
-        wrap
-      >
-        <fieldset
-          ref={root}
-          aria-label={label}
-          aria-labelledby={labelledBy}
-          className="contents"
-        >
-          {shown.kind === "none" && (
-            <NoSolution locked={readOnly} onClear={clear} />
-          )}
-          {rows.map((cells, group) => (
-            <span
-              key={startOf(shown, group)}
-              className={cn(unit, kind === "sequence" && "pb-4")}
-            >
-              {group > 0 && <span className={comma}>,</span>}
-              {tupled && <span className={glyph}>(</span>}
-              {cells.map((text, column) => {
-                const index = startOf(shown, group) + column;
-                return (
-                  <Fragment key={index}>
-                    {column > 0 && <span className={comma}>,</span>}
-                    <Numbered at={kind === "sequence" ? column + 1 : undefined}>
-                      <MathBox
-                        id={index === 0 ? id : undefined}
-                        active={active}
-                        value={text}
-                        label={t(boxLabel[kind], {
-                          number: (kind === "values" ? index : column) + 1,
-                        })}
-                        keyboard={kind}
-                        symbols={part.symbols}
-                        keys={keysOf(index)}
-                        locked={readOnly}
-                        invalid={invalid === index}
-                        className={slot({ shown: state === "shown" })}
-                        stats={stats}
-                        onEdit={(latex) => edit(index, latex)}
-                      />
-                    </Numbered>
-                  </Fragment>
-                );
-              })}
-              {tupled && <span className={glyph}>)</span>}
-            </span>
-          ))}
-          {grows && !readOnly && shown.kind !== "none" && (
-            <TrayButton round label={addLabel} onPress={() => add()}>
-              <PlusIcon aria-hidden className="size-4" />
+    <BoxShell
+      field={field}
+      layout={layout}
+      hint={t(hintOf[kind])}
+      tray={
+        <>
+          {grows && (
+            <TrayButton onPress={() => add()}>
+              <PlusIcon aria-hidden className="size-3.5" />
+              {addLabel}
             </TrayButton>
           )}
-        </fieldset>
-      </Frame>
-      <SymbolTray
-        symbols={part.symbols}
-        active={active}
-        locked={readOnly}
-        hint={t(hintOf[kind])}
-      >
-        {grows && (
-          <TrayButton onPress={() => add()}>
-            <PlusIcon aria-hidden className="size-3.5" />
-            {addLabel}
-          </TrayButton>
-        )}
-        {kind === "values" && (
-          <TrayButton onPress={() => commit({ kind: "none" })}>
-            {t("noSolutionShort")}
-          </TrayButton>
-        )}
-      </SymbolTray>
-    </>
+          {kind === "values" && (
+            <TrayButton onPress={none}>{t("noSolutionShort")}</TrayButton>
+          )}
+        </>
+      }
+    >
+      {rows.map((cells, group) => (
+        <span
+          key={startOf(shown, group)}
+          className={cn(unit, kind === "sequence" && "pb-4")}
+        >
+          {group > 0 && <span className={comma}>,</span>}
+          {tupled && <span className={glyph}>(</span>}
+          {cells.map((text, column) => {
+            const index = startOf(shown, group) + column;
+            return (
+              <Fragment key={index}>
+                {column > 0 && <span className={comma}>,</span>}
+                <Numbered at={kind === "sequence" ? column + 1 : undefined}>
+                  <LayoutBox
+                    field={field}
+                    layout={layout}
+                    index={index}
+                    value={text}
+                    label={t(boxLabel[kind], {
+                      number: (kind === "values" ? index : column) + 1,
+                    })}
+                  />
+                </Numbered>
+              </Fragment>
+            );
+          })}
+          {tupled && <span className={glyph}>)</span>}
+        </span>
+      ))}
+      {grows && !readOnly && shown.kind !== "none" && (
+        <TrayButton round label={addLabel} onPress={() => add()}>
+          <PlusIcon aria-hidden className="size-4" />
+        </TrayButton>
+      )}
+    </BoxShell>
   );
 }

@@ -23,7 +23,7 @@ import {
   withBox,
   withBracket,
 } from "@/features/catalog/boxes";
-import { closing, focusBox, typeInto } from "./box-keys";
+import { type BoxKeys, closing, focusBox, typeInto } from "./box-keys";
 import type { FieldProps } from "./field-frame";
 
 export function useBoxLayout(
@@ -46,6 +46,8 @@ export function useBoxLayout(
   const shown = fill === undefined ? layout : (layoutOf(kind, fill) ?? layout);
 
   const grows = kind === "values" || kind === "points";
+  const emptiable = kind === "values" || kind === "interval";
+  const bracketed = kind !== "values" && kind !== "sequence";
 
   const current = () => live.current;
   const commit = (next: Layout) => {
@@ -53,6 +55,7 @@ export function useBoxLayout(
     setLayout(next);
     onEdit(sentOf(next));
   };
+  const none = () => commit({ kind: "none" });
   const boxAt = (index: number) =>
     root.current?.querySelectorAll<MathfieldElement>("math-field")[index];
   const go = (index: number, carry?: string) => {
@@ -98,9 +101,8 @@ export function useBoxLayout(
   };
   const edit = (index: number, text: string) => {
     const latex = trimComma(text);
-    const none =
-      (kind === "values" || kind === "interval") && latex.trim() === noSolution;
-    commit(none ? { kind: "none" } : withBox(live.current, index, latex));
+    if (emptiable && latex.trim() === noSolution) none();
+    else commit(withBox(live.current, index, latex));
   };
   const enclose = (index: number, bracket: Bracket, again: boolean) => {
     const target = boxAt(index);
@@ -132,21 +134,30 @@ export function useBoxLayout(
     commit(withBracket(split, group, bracket));
     return true;
   };
+  const keysAt = (index: number): BoxKeys => ({
+    next: (carry) => next(index, carry),
+    back: () => back(index),
+    step: (direction) => go(index + direction),
+    bracket: bracketed ? (...typed) => enclose(index, ...typed) : undefined,
+    union: kind === "interval" ? () => add() : undefined,
+    none: emptiable ? none : undefined,
+    paste,
+  });
 
   return {
+    kind,
     root,
     current,
     shown,
     readOnly: locked || fill !== undefined,
     commit,
-    go,
     grows,
-    next,
-    back,
     clear,
     add,
-    paste,
+    none,
     edit,
-    enclose,
+    keysAt,
   };
 }
+
+export type BoxLayout = ReturnType<typeof useBoxLayout>;
