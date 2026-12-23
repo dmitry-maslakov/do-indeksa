@@ -1,11 +1,25 @@
 import "server-only";
 import katex from "katex";
 import { isBoxKind } from "@/features/catalog/boxes";
-import { pickedOf } from "@/features/catalog/choice";
+import { type OptionLetter, pickedOf } from "@/features/catalog/choice";
 import { type AnswerForm, answerForms } from "@/features/catalog/forms";
-import { isYesNo, type Kind, kindOf } from "@/features/catalog/kinds";
+import {
+  isYesNo,
+  type Kind,
+  kindOf,
+  type YesNo,
+} from "@/features/catalog/kinds";
 import { getTask } from "@/features/catalog/tasks";
-import type { PartAnswer, TaskAnswers } from "./review";
+
+export type Shown =
+  | { html: string }
+  | { yesno: YesNo }
+  | { letters: OptionLetter[] };
+
+export interface PartAnswer {
+  key: Shown;
+  given?: Shown;
+}
 
 const macros = {
   "\\tg": "\\operatorname{tg}",
@@ -74,7 +88,7 @@ export function answersOf(
   formOf: (taskId: string) => AnswerForm,
   taskIds: string[],
   attempts: { taskId: string; answers: string[] }[],
-): TaskAnswers {
+) {
   const given = new Map(attempts.map((a) => [a.taskId, a.answers]));
   return Object.fromEntries(
     taskIds.map((taskId) => [

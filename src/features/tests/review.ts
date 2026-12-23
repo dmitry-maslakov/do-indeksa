@@ -1,7 +1,5 @@
 import { round, sumBy } from "es-toolkit";
 import { isRight, type PartOutcome } from "@/db/columns";
-import type { OptionLetter } from "@/features/catalog/choice";
-import type { YesNo } from "@/features/catalog/kinds";
 import { type Costs, costDigits } from "@/features/catalog/penalty";
 import type { Slot } from "@/features/variants/variants";
 import { minuteMs } from "@/lib/dates";
@@ -14,23 +12,8 @@ export interface ReviewAttempt {
   durationMs?: number;
 }
 
-export type Shown =
-  | { html: string }
-  | { yesno: YesNo }
-  | { letters: OptionLetter[] };
-
-export interface PartAnswer {
-  key: Shown;
-  given?: Shown;
-}
-
-export type TaskAnswers = Record<string, PartAnswer[]>;
-
-export type ReviewRow<
-  T extends Slot = Slot,
-  A extends ReviewAttempt = ReviewAttempt,
-> = T & {
-  attempt?: A;
+export type ReviewRow<T extends Slot = Slot> = T & {
+  attempt?: ReviewAttempt;
   earned: number;
   segment: Segment;
 };
@@ -41,11 +24,8 @@ export interface Tally {
   points: number;
 }
 
-export interface Review<
-  T extends Slot = Slot,
-  A extends ReviewAttempt = ReviewAttempt,
-> {
-  rows: ReviewRow<T, A>[];
+export interface Review<T extends Slot = Slot> {
+  rows: ReviewRow<T>[];
   tally: Tally[];
   score: number;
   max: number;
@@ -76,7 +56,7 @@ export function creditOf(
 ) {
   const right = outcomes.filter(isRight).length;
   if (right === 0 || (scoring === "whole" && right < outcomes.length)) return 0;
-  return Math.round((points * right * 10) / outcomes.length) / 10;
+  return round((points * right) / outcomes.length, creditDigits);
 }
 
 type Scored = Pick<ReviewRow, "segment" | "earned">;
@@ -116,10 +96,10 @@ const tallyOf = (rows: ReviewRow[]): Tally[] =>
       : [];
   });
 
-export function review<T extends Slot, A extends ReviewAttempt>(
+export function review<T extends Slot>(
   tasks: T[],
-  attempts: A[],
-): Review<T, A> {
+  attempts: ReviewAttempt[],
+): Review<T> {
   const byTask = new Map(attempts.map((a) => [a.taskId, a]));
   const rows = tasks.map((task) => {
     const attempt = byTask.get(task.taskId);

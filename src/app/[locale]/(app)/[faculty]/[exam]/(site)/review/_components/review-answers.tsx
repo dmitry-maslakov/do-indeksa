@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { MathHtml } from "@/components/math-html";
 import type { PartOutcome } from "@/db/columns";
 import type { PartLabel } from "@/features/catalog/parts";
-import type { PartAnswer, Shown } from "@/features/tests/review";
+import type { PartAnswer, Shown } from "@/features/tests/comparisons";
 import type { ReviewEntry } from "./review-entry";
 
 function Value({ shown, part }: { shown: Shown; part?: PartLabel }) {
