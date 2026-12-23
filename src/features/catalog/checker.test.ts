@@ -30,6 +30,12 @@ describe("a part without a kind", () => {
     ["\\left\\lbrack0{,}2\\right\\rbrack", "[0,2]"],
     ["\\left(1{,}2\\right\\rbrack", "(1,2]"],
     ["0{,}5", "\\frac{1}{2}"],
+    ["\\{4\\}", "4"],
+    ["x\\in\\left\\lbrace4\\right\\rbrace", "4"],
+    ["4{,}", "4"],
+    ["4{,}{,}\\,", "4"],
+    ["{,}x-2", "x-2"],
+    ["{,}5", "\\frac{1}{2}"],
   ])("accepts %s for %s", (input, expected) => {
     expect(isEquivalent(input, expected)).toBe(true);
   });
@@ -46,6 +52,9 @@ describe("a part without a kind", () => {
     ["\\left\\lbrack0{,}3\\right\\rbrack", "[0,2]"],
     ["0{,}2", "[0,2]"],
     ["-1{,}1", "-1, 1"],
+    ["4, 4", "4"],
+    ["\\{4,4\\}", "4"],
+    ["\\{4\\}\\cup\\{1\\}", "4"],
     ["\\frac{1", "1"],
     ["", "1"],
   ])("rejects %s for %s", (input, expected) => {
@@ -72,7 +81,6 @@ describe("an answer with a variable", () => {
     ["\\frac{\\ln b}{\\ln a}", "\\log_a b"],
     ["\\sqrt a\\sqrt b", "\\sqrt{ab}"],
     ["\\sqrt{x-3}\\sqrt{x+3}", "\\sqrt{x^2-9}"],
-    ["(a,a+a)", "(a,2a)"],
   ])("accepts %s for %s in another form", (input, expected) => {
     expect(isEquivalent(input, expected)).toBe(true);
   });
@@ -95,7 +103,6 @@ describe("an answer with a variable", () => {
     ["x^2+y^2=5", "x^2+y^2=4"],
     ["\\ln x", "\\ln|x|"],
     ["x-3", "|x-3|"],
-    ["(a,a)", "(a,2a)"],
   ])("rejects %s for %s", (input, expected) => {
     expect(isEquivalent(input, expected)).toBe(false);
   });
@@ -309,6 +316,7 @@ describe("point and points", () => {
     ["(3,2)", "(3,2)"],
     ["(3{,}5;2)", "(\\frac{7}{2},2)"],
     ["(\\frac12;\\sqrt{4};0)", "(0.5,2,0)"],
+    ["(a;a+a)", "(a,2a)"],
   ])("accepts %s for %s", (input, expected) => {
     expect(grade(expected, input, "point")).toBe("right");
   });
@@ -317,6 +325,7 @@ describe("point and points", () => {
     ["(2;3)", "(3,2)"],
     ["(3;2;1)", "(3,2)"],
     ["(3)", "(3,2)"],
+    ["(a;a)", "(a,2a)"],
   ])("rejects %s for %s", (input, expected) => {
     expect(grade(expected, input, "point")).toBe("wrong");
   });
@@ -530,7 +539,6 @@ describe("a part that is not accepted", () => {
     ["(2,1,0)", "(0,1,2)"],
     ["(-1,3)", "[-1,3]"],
     ["(-\\infty,0]\\cup(2,\\infty)", "(-\\infty,0)\\cup(2,\\infty)"],
-    ["(3;2)", "(2;3)"],
     ["3+2i", "2+3i"],
   ])(
     "has the numbers of the answer in another form: %s for %s",
@@ -771,7 +779,7 @@ describe("answerProblem", () => {
     [{ expected: "(2,\\frac{1}{2}), (1,1)", kind: "points" as const }],
     [{ expected: "(-\\infty,0)\\cup\\{1\\}", kind: "interval" as const }],
     [{ expected: "0.3010275" }],
-    [{ expected: "(3,2)" }],
+    [{ expected: "(3,2)", kind: "point" as const }],
     [{ expected: "\\emptyset", kind: "interval" as const }],
   ])("is satisfied by %j sent the way its boxes send it", (part) => {
     expect(answerProblem(part)).toBeUndefined();

@@ -96,6 +96,12 @@ function withoutName(latex: string) {
   return isList || !value.trim() ? latex : value;
 }
 
+const withoutBraces = (latex: string) =>
+  latex.replace(
+    /^\s*(?:\\left)?\\(?:\{|lbrace)((?:(?!\\cup).)+?)(?:\\right)?\\(?:\}|rbrace)\s*$/,
+    "$1",
+  );
+
 export function plainAnswer(part: GradedPart, answer: string) {
   const { expected, unit } = part;
   let latex = unit ? withoutUnit(answer, unit) : answer;
@@ -103,5 +109,5 @@ export function plainAnswer(part: GradedPart, answer: string) {
   if (!hasAngle(expected)) latex = withoutDegrees(latex);
   const keepsNames =
     isBoxKind(kindOf(part)) || hasPlusMinus(expected) || expected.includes("=");
-  return keepsNames ? latex : withoutName(latex);
+  return keepsNames ? latex : withoutBraces(withoutName(latex));
 }

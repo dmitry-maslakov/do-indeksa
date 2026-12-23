@@ -68,12 +68,8 @@ describe("kindProblem", () => {
     ["points", "(0,1,2), (1,1,1)", "(a, b, c)"],
     ["sequence", "24, 10", "d_1, d_2"],
     ["sequence", "\\log_5 8, \\log_3 5, \\log_2 3", null],
-    [null, "(3,2)", "(x, y)"],
     [null, "(0,1,2)", "(x, y, z)"],
     [null, "(1,1), (2,3)", "(x, y)"],
-    [null, "(-2,2)", "m"],
-    [null, "(-2,2)", null],
-    [null, "\\emptyset", "(x, y)"],
     [null, "2", "(x, y)"],
     [null, "(1,2)\\cup[3,4]", "D"],
   ] as const)("accepts %s for %s with var %s", (kind, expected, variable) => {
@@ -107,7 +103,10 @@ describe("kindProblem", () => {
     ["sequence", "\\emptyset", null],
     ["sequence", "(1,2,3)", null],
     [null, "(1,2,3)", "(x, y)"],
-    [null, "(3,2)", "(x, y, z)"],
+    [null, "(3,2)", "(x, y)"],
+    [null, "(-2,2)", "m"],
+    [null, "(-2,2)", null],
+    [null, "\\emptyset", "(x, y)"],
     [null, "(1,1), (2,3,4)", "(x, y)"],
   ] as const)("rejects %s for %s with var %s", (kind, expected, variable) => {
     expect(kindProblem(kind, expected, variable)).toEqual(expect.any(String));

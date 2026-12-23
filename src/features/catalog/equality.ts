@@ -25,8 +25,6 @@ function fixedPoints(exprs: BoxedExpression[]) {
 
 const hasUnknowns = (expr: BoxedExpression) => expr.unknowns.length > 0;
 
-const isTuple = (expr: BoxedExpression) => isFunction(expr, "Tuple");
-
 const oneSide = (expr: BoxedExpression) =>
   isFunction(expr) && expr.operator === "Equal"
     ? expr.op1.sub(expr.op2)
@@ -87,8 +85,6 @@ function sameLarge(key: BoxedExpression, given: BoxedExpression) {
 
 export function equal(key: BoxedExpression, given: BoxedExpression): boolean {
   if (key.isEqual(given) === true) return true;
-  if (isTuple(key) && isTuple(given))
-    return sameTuple([...key.ops], [...given.ops]);
   if (!hasUnknowns(key) && !hasUnknowns(given)) return sameLarge(key, given);
   const [keySide, givenSide] = [oneSide(key), oneSide(given)];
   if (keySide && givenSide) return proportional(keySide, givenSide);
