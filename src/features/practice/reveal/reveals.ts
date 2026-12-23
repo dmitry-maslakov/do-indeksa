@@ -1,7 +1,9 @@
 import "server-only";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { reveals } from "@/db/schema";
 import { getTask } from "@/features/catalog/tasks";
+import { findRepeat } from "@/features/practice/session/repeats";
 import {
   liveSession,
   testTaskSession,
@@ -20,7 +22,12 @@ export const revealOwner = z.union([
   z.object({ sessionId: z.uuid().optional() }),
 ]);
 
-type RevealOwner = z.infer<typeof revealOwner>;
+interface Opening {
+  id?: string;
+  taskId: string;
+  part: RevealPart;
+  owner: z.infer<typeof revealOwner>;
+}
 
 const hintParts = ["hint1", "hint2", "hint3"] as const;
 
@@ -33,13 +40,12 @@ function storedPart(taskId: string, part: RevealPart) {
 
 export async function recordReveal(
   profileId: string,
-  taskId: string,
-  part: RevealPart,
-  owner: RevealOwner,
+  { id, taskId, part, owner }: Opening,
 ) {
   const stored = storedPart(taskId, part);
   if (!stored) return;
   return db.transaction(async (tx) => {
+    const { newId, repeat } = await findRepeat(tx, reveals, profileId, id);
     const session =
       "testSessionId" in owner
         ? {
@@ -52,12 +58,29 @@ export async function recordReveal(
             kind: "mock" as const,
             created: false,
           }
-        : await liveSession(tx, profileId, taskId, owner.sessionId);
+        : await liveSession(
+            tx,
+            profileId,
+            taskId,
+            owner.sessionId ?? repeat?.sessionId,
+          );
+    if (repeat) {
+      await tx
+        .update(reveals)
+        .set({ sessionId: session.id })
+        .where(eq(reveals.id, repeat.id));
+      return { session };
+    }
     const [reveal] = await tx
       .insert(reveals)
-      .values({ profileId, taskId, part: stored, sessionId: session.id })
+      .values({
+        id: newId,
+        profileId,
+        taskId,
+        part: stored,
+        sessionId: session.id,
+      })
       .returning({ part: reveals.part, createdAt: reveals.createdAt });
-    if (!reveal) throw new Error("reveal was not saved");
-    return { session, ...reveal };
+    return { session, reveal };
   });
 }
