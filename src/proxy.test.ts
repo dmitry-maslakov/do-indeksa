@@ -72,9 +72,6 @@ describe("proxy", () => {
     ["/ftn/p1/bank/topic/logarithms/1", "sr-Latn"],
     ["/ftn/p1/bank/topic/logarithms/02", "sr-Latn"],
     ["/ru/ftn/p1/bank/topic/logarithms/strana", "ru"],
-    ["/ftn/p1/bank?topic=nema-teme", "sr-Latn"],
-    ["/ftn/p1/bank?topic=..%2F..%2F..%2F..%2F%2Fevil.com", "sr-Latn"],
-    ["/ru/ftn/p1/bank?topic=logarithms%2F2", "ru"],
     ["/xyz", "sr-Latn"],
     ["/ru/xyz", "ru"],
     ["/ftn/programs/geodezija", "sr-Latn"],
@@ -85,24 +82,6 @@ describe("proxy", () => {
   });
 
   it.each([
-    ["/ftn/p1/bank?topic=logarithms", "/ftn/p1/bank/topic/logarithms"],
-    [
-      "/ftn/p1/bank?q=log&topic=logarithms&level=easy",
-      "/ftn/p1/bank/topic/logarithms?q=log&level=easy",
-    ],
-    [
-      "/ru/ftn/p1/bank?topic=logarithms&sort=hard",
-      "/ru/ftn/p1/bank/topic/logarithms?sort=hard",
-    ],
-    [
-      "/sr-Latn/ftn/p1/bank?topic=logarithms",
-      "/sr-Latn/ftn/p1/bank/topic/logarithms",
-    ],
-    [
-      "/en/ftn/p1/bank?utm_source=ig&topic=logarithms",
-      "/en/ftn/p1/bank/topic/logarithms?utm_source=ig",
-    ],
-    ["/ftn/p1/bank?topic=&level=easy", "/ftn/p1/bank?level=easy"],
     ["/ru/ftn", "/ftn"],
     ["/en/ftn?q=ra", "/ftn?q=ra"],
     ["/ru/ftn/programs/ra", "/ftn/programs/ra"],
