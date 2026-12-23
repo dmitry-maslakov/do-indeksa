@@ -6,9 +6,10 @@ import { actionFailed } from "@/lib/site-events";
 import { track } from "./analytics";
 import { profileCreated } from "./identity-events";
 import { ensureProfile, findProfileId } from "./profile";
+import { isFromThisRelease } from "./release";
 import { reportServerError } from "./report";
 
-export type ServerError = "unexpected" | "bot";
+export type ServerError = "unexpected" | "bot" | "outdated";
 
 export const baseClient = createSafeActionClient({
   handleServerError: async (error, { ctx }): Promise<ServerError> => {
@@ -16,13 +17,22 @@ export const baseClient = createSafeActionClient({
     await track(actionFailed, { reason: "unexpected", error: error.name }, ctx);
     return "unexpected";
   },
-}).use(async ({ next }) => {
-  if (isbot((await headers()).get("user-agent"))) {
-    await track(actionFailed, { reason: "bot" });
-    returnServerError("bot");
-  }
-  return next();
-});
+})
+  .use(async ({ next }) => {
+    const result = await next();
+    if (result.validationErrors && !(await isFromThisRelease())) {
+      result.validationErrors = undefined;
+      result.serverError = "outdated";
+    }
+    return result;
+  })
+  .use(async ({ next }) => {
+    if (isbot((await headers()).get("user-agent"))) {
+      await track(actionFailed, { reason: "bot" });
+      returnServerError("bot");
+    }
+    return next();
+  });
 
 export const actionClient = baseClient.use(async ({ next }) => {
   const { id, created } = await ensureProfile();

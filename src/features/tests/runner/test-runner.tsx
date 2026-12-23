@@ -23,7 +23,11 @@ import { useExamPath, useRouter } from "@/i18n/navigation";
 import { navigationStarted, queueEvent } from "@/lib/analytics-browser";
 import { localTimeZone, secondMs } from "@/lib/dates";
 import { focusInView, scrollToView } from "@/lib/focus-in-view";
-import { useErrorText } from "@/lib/use-error-text";
+import {
+  type ActionError,
+  isOutdated,
+  useErrorText,
+} from "@/lib/use-error-text";
 import { LeftDialog } from "./left-dialog";
 import { TestBar } from "./test-bar";
 import { TestGhost } from "./test-ghost";
@@ -77,12 +81,14 @@ const payload = (variantId: string, test: LocalTest) => ({
 
 const failed = (
   kind: "test_save" | "test_finish" | "test_discard",
-  thrown?: unknown,
-) =>
+  error?: ActionError,
+) => {
+  const isReceived = !error?.thrownError || isOutdated(error);
   queueEvent("request_failed", {
     kind,
-    reason: !thrown ? "server" : navigator.onLine ? "network" : "offline",
+    reason: isReceived ? "server" : navigator.onLine ? "network" : "offline",
   });
+};
 
 const draftSaveMs = 1.5 * secondMs;
 
@@ -107,26 +113,32 @@ export function TestRunner({
   const test = kept && inOrder(kept, taskIds);
   const placed = test === kept;
   const t = useTranslations("Exam");
+  const errors = useTranslations("Errors");
   const locale = useLocale();
   const errorText = useErrorText();
   const router = useRouter();
   const finishing = useRef<string>(undefined);
   const [waiting, setWaiting] = useState(false);
-  const onFinishFailed = (thrown?: unknown) => {
+  const onFinishFailed = (error?: ActionError) => {
     finishing.current = undefined;
-    failed("test_finish", thrown);
+    failed("test_finish", error);
     toast.error(t("finishFailed"), {
-      description: errorText(),
+      description: errorText(error),
+      ...(isOutdated(error) && {
+        id: "outdated",
+        duration: Number.POSITIVE_INFINITY,
+        action: { label: errors("reload"), onClick: () => location.reload() },
+      }),
     });
   };
   const { executeAsync: submit, isPending: pending } = useAction(submitTest, {
-    onError: ({ error }) => onFinishFailed(error.thrownError),
+    onError: ({ error }) => onFinishFailed(error),
   });
   const { execute: discard } = useAction(discardTest, {
-    onError: ({ error }) => failed("test_discard", error.thrownError),
+    onError: ({ error }) => failed("test_discard", error),
   });
   const { executeAsync: swapTasks } = useAction(swapTask, {
-    onError: () => toast.error(errorText()),
+    onError: ({ error }) => toast.error(errorText(error)),
   });
   const meta = {
     title,
@@ -218,7 +230,7 @@ export function TestRunner({
     const id = setTimeout(() => {
       saves.current = saves.current
         .then(() => save())
-        .catch((error) => failed("test_save", error));
+        .catch((thrownError) => failed("test_save", { thrownError }));
     }, draftSaveMs);
     return () => clearTimeout(id);
   }, [test, left]);

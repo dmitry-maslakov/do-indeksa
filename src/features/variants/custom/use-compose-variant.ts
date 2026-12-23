@@ -12,7 +12,7 @@ export function useComposeVariant() {
   const exam = useExamPath();
   const errorText = useErrorText();
   const { execute, isPending } = useAction(composeVariant, {
-    onError: () => toast.error(errorText()),
+    onError: ({ error }) => toast.error(errorText(error)),
   });
   const compose = (input: {
     mode: ComposeMode;

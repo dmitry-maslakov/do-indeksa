@@ -38,7 +38,9 @@
     "text": "Stranica se nije učitala. Pokušaj ponovo ili se vrati na početnu.",
     "retry": "Pokušaj ponovo",
     "unexpected": "Nešto nije uspelo. Pokušaj ponovo.",
-    "offline": "Nema internet veze. Proveri vezu i pokušaj ponovo."
+    "offline": "Nema internet veze. Proveri vezu i pokušaj ponovo.",
+    "updated": "Sajt je ažuriran. Osveži stranicu.",
+    "reload": "Osveži"
   },
   "Nav": {
     "home": "Početna",
@@ -356,7 +358,7 @@
     "retentionTitle": "Koliko dugo",
     "retention": "Nalog i napredak do brisanja naloga. Sesija najduže 30 dana od poslednjeg korišćenja. Profil bez naloga 400 dana od poslednje aktivnosti, a prazan profil 30 dana. Analitika najduže 400 dana. Rezervne kopije baze podataka i analitike najduže 16 dana. Greške u radu sajta najduže 90 dana. Prijave grešaka u zadacima ostaju i posle brisanja naloga, bez veze sa korisnikom.",
     "cookiesTitle": "Kolačići",
-    "cookies": "Za rad sajta: profil bez naloga, prijava, prenos napretka na nalog posle prijave, poslednji otvoreni ispit i izabrani jezik. Google prozor za prijavu u kolačiću g_state čuva svoje stanje, na primer da je zatvoren. Za analitiku: aid, nasumični identifikator pregledača, analytics, koji pamti da je analitika isključena, i automated, oznaka automatizovanog pregledača. Nedovršeni test čuva se i u pregledaču. Do zatvaranja kartice pregledač pamti i poslednju listu zadataka, prikazane pozive za prijavu, zamenu zadatka u testu, početak posete i verziju sajta. Kolačići za oglašavanje se ne koriste.",
+    "cookies": "Za rad sajta: profil bez naloga, prijava, prenos napretka na nalog posle prijave, poslednji otvoreni ispit i izabrani jezik. Google prozor za prijavu u kolačiću g_state čuva svoje stanje, na primer da je zatvoren. Za analitiku: aid, nasumični identifikator pregledača, analytics, koji pamti da je analitika isključena, i automated, oznaka automatizovanog pregledača. Nedovršeni test čuva se i u pregledaču. Do zatvaranja kartice pregledač pamti i poslednju listu zadataka, prikazane pozive za prijavu, zamenu zadatka u testu, uneti odgovor koji čeka osvežavanje stranice, početak posete i verziju sajta. Kolačići za oglašavanje se ne koriste.",
     "analyticsTitle": "Analitika",
     "analytics": "Da bismo videli šta na sajtu pomaže, a šta smeta, beležimo koje se stranice otvaraju, koliko brzo se učitavaju, greške i rad na zadacima i testovima. Uz to idu zemlja, region i grad sa približnim koordinatama, određeni po IP adresi, koja se ne čuva, vrsta uređaja, sistem i pregledač, jezik i vremenska zona, domen sa kog je poseta došla i oznake kampanje iz linka. Svaki zapis nosi nasumični identifikator iz kolačića aid i identifikator profila, a nikad ime, e-adresu, tekst prijave ili pretrage. Podaci su na našem serveru u Nemačkoj, a rezervne kopije kod Cloudflare-a. Ne dele se ni sa kim drugim i brišu se posle 400 dana. Brisanjem naloga briše se i analitika vezana za njega.",
     "analyticsTurnOff": "Isključi analitiku",
