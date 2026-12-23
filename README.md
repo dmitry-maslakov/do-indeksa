@@ -22,6 +22,7 @@ Google sign-in needs real `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in place
 
 ```sh
 pnpm lint && pnpm typecheck && pnpm knip && pnpm i18n && pnpm test
+pnpm db:migrate && pnpm test:db  # needs DATABASE_URL exported; runs the cleanup job on that database
 pnpm build && pnpm start  # e2e run against a production build, as in CI
 pnpm e2e  # BASE_URL defaults to http://localhost:3000
 k6 run load/visit.js  # BASE_URL, USERS (20)
