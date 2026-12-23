@@ -152,6 +152,16 @@ export async function failFirstReveal(page: Page) {
   return reveals;
 }
 
+export async function loseFirstReply(page: Page, field: string) {
+  let isLost = false;
+  await page.route("**", async (route, request) => {
+    if (isLost || !request.postData()?.includes(`"${field}":`))
+      return route.fallback();
+    isLost = true;
+    await route.fetch({ maxRedirects: 0 });
+  });
+}
+
 const taskOf = new Map(allTasks.map((t) => [t.id, t]));
 
 export function seedAttempt(

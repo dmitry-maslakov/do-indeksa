@@ -1,4 +1,5 @@
 import { navigationStarted, startAnalytics } from "@/lib/analytics-browser";
+import { limitActions } from "@/lib/request-limit";
 import {
   keepEarlyError,
   routerTransitionStart,
@@ -14,6 +15,7 @@ if (location.host === siteUrl.host) {
   addEventListener("load", startSentry);
 }
 
+limitActions();
 startAnalytics();
 
 export function onRouterTransitionStart(

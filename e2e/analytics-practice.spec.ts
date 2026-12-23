@@ -337,7 +337,12 @@ test("the time on a task starts over when its session does", async ({
   await page.clock.install();
   await page.goto(at("/bank/eks-001"));
   await expect.poll(() => propsOf(page, "task_opened")).toHaveLength(1);
+  await page.waitForLoadState("networkidle");
+  const pinged = page.waitForResponse(
+    (response) => "next-action" in response.request().headers(),
+  );
   await page.clock.fastForward("05:00");
+  await pinged;
   await auth.db.query(
     "update task_sessions set last_seen_at = now() - interval '1 minute' where profile_id = $1",
     [profileId],

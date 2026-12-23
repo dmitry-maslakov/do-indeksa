@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { partition } from "es-toolkit";
 import type { Client } from "pg";
+import { minuteMs, secondMs } from "@/lib/dates";
 import {
   answer,
   at,
@@ -10,13 +11,14 @@ import {
   fromOldRelease,
   guestToken,
   hydrated,
+  loseFirstReply,
   seedAttempt,
   test,
 } from "./fixtures";
 
 const offline = "Nema internet veze.";
-const updated = "Sajt je ažuriran. Osveži stranicu.";
 const unexpected = "Nešto nije uspelo. Pokušaj ponovo.";
+const updated = "Sajt je ažuriran. Osveži stranicu.";
 const incomplete =
   "Nešto se nije učitalo. Osveži stranicu ili ažuriraj pregledač.";
 const chunks = "**/_next/static/chunks/*.js*";
@@ -34,6 +36,51 @@ test("checking an answer offline says why it failed", async ({
   await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
   await expect(page.getByText(offline)).toBeHidden();
+});
+
+test("a hint and an answer that get no reply are stored once", async ({
+  page,
+  auth,
+}) => {
+  test.setTimeout(minuteMs);
+  const { profileId } = await auth.signIn();
+  const check = page.getByRole("button", { name: "Proveri" });
+  await page.goto(at("/bank/eks-001"));
+  await page.waitForLoadState("networkidle");
+  await loseFirstReply(page, "part");
+  await loseFirstReply(page, "clientId");
+  await page.getByRole("button", { name: "Nagoveštaj" }).click();
+  await answer(page, "2");
+  await check.click();
+  await expect(page.getByText(unexpected)).toBeVisible({
+    timeout: 35 * secondMs,
+  });
+  await check.click();
+  await expect(page.getByText("uz nagoveštaj")).toBeVisible();
+  const { rows } = await auth.db.query(
+    `select (select count(*)::int from reveals where profile_id = $1) as reveals,
+       (select count(*)::int from attempts where profile_id = $1) as attempts`,
+    [profileId],
+  );
+  expect(rows).toEqual([{ reveals: 1, attempts: 1 }]);
+});
+
+test("a test is submitted after a save that gets no reply", async ({
+  page,
+}) => {
+  test.setTimeout(minuteMs);
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await loseFirstReply(page, "draft");
+  const saved = page.waitForRequest((request) =>
+    Boolean(request.postData()?.includes('"draft":')),
+  );
+  await answer(page, "2");
+  await saved;
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/, {
+    timeout: 25 * secondMs,
+  });
 });
 
 const withoutActions = (page: Page) =>
