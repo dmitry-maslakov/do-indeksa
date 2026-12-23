@@ -54,6 +54,7 @@ describe("bank events", () => {
     ["an unknown reason", { ...picked, reason: "random" }],
     ["no reason", { ...picked, reason: undefined }],
     ["an unknown headline", { ...picked, headline: "random" }],
+    ["a headline the home page never shows", { ...picked, headline: "done" }],
     ["a chance above one", { ...picked, chance: 1.2 }],
   ])("rejects a recommendation with %s", (_, props) => {
     expect(schemaOf("recommendation_made")?.safeParse(props).success).toBe(
