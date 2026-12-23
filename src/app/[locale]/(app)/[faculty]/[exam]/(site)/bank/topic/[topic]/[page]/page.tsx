@@ -10,15 +10,14 @@ import {
 } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
 import { examAt, examNames, inExam } from "@/features/catalog/exams";
-import { topicName, topics } from "@/features/catalog/topics";
+import { bankOf } from "@/features/catalog/tasks";
+import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
 import { Bank, BankResults } from "../../../_components/bank-results";
 
 const pagesOf = (examId: string, topic: string) =>
-  topics.some((t) => t.id === topic)
-    ? pageCount(findTasks(examId, { topic }).length)
-    : 0;
+  pageCount(bankOf(examId).idsByTopic.get(topic)?.length ?? 0);
 
 function pageIn(examId: string, topic: string, value: string) {
   const page = pageOf(value);
@@ -28,9 +27,13 @@ function pageIn(examId: string, topic: string, value: string) {
 export function generateStaticParams({
   params,
 }: {
-  params: { locale: string };
+  params: { locale: string; faculty: string; exam: string };
 }) {
-  const shells = topics.map(({ id }) => ({ topic: id, page: "2" }));
+  const { idsByTopic } = bankOf(examAt(params));
+  const shells = Array.from(idsByTopic.keys(), (topic) => ({
+    topic,
+    page: "2",
+  }));
   return params.locale === routing.defaultLocale ? shells : shells.slice(0, 1);
 }
 

@@ -26,6 +26,12 @@ import { tasksFor } from "@/features/variants/variants";
 import proxy from "@/proxy";
 import { noId } from "@/server/profile";
 import messages from "../../messages/sr-Latn.json";
+import TopicPageOf, {
+  generateStaticParams as topicPagesOf,
+} from "./[locale]/(app)/[faculty]/[exam]/(site)/bank/topic/[topic]/[page]/page";
+import TopicPage, {
+  generateStaticParams as topicsOf,
+} from "./[locale]/(app)/[faculty]/[exam]/(site)/bank/topic/[topic]/page";
 import sitemap, { generateSitemaps } from "./sitemap";
 
 const first = "ftn-p1";
@@ -91,6 +97,11 @@ vi.mock("content-collections", async (importOriginal) => {
 vi.mock("@/features/progress/attempt-log", () => ({
   getTaskLogs: async () => [],
   getActivity: async () => [],
+}));
+
+vi.mock("next-intl/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next-intl/server")>()),
+  getLocale: async () => "sr-Latn",
 }));
 
 vi.mock("@/server/db", () => ({ db: {} }));
@@ -172,6 +183,42 @@ describe("a task that names its exams", () => {
     expect(await found("/ftn/p1/bank/topic/logarithms/2")).toBe(false);
     expect(await found("/ftn/p1/bank?topic=logarithms")).toBe(false);
     expect(await found("/ftn/p2/bank/topic/logarithms")).toBe(true);
+  });
+
+  it("answers 404 for a topic list without tasks, also without the proxy", async () => {
+    const at = (exam: string, topic: string) => ({
+      locale: "sr-Latn",
+      faculty: "ftn",
+      exam,
+      topic,
+    });
+    const props = <T>(params: T) => ({
+      params: Promise.resolve(params),
+      searchParams: Promise.resolve({}),
+    });
+    const list = (exam: string, topic: string) =>
+      TopicPage(props(at(exam, topic)));
+    const missing = { digest: expect.stringContaining("404") };
+    await expect(list("p1", "logarithms")).rejects.toMatchObject(missing);
+    await expect(list("p2", "logarithms")).resolves.toBeDefined();
+    await expect(
+      TopicPageOf(props({ ...at("p1", "logarithms"), page: "2" })),
+    ).rejects.toMatchObject(missing);
+  });
+
+  it("prerenders topic lists only where the exam has a task of the topic", () => {
+    const topicsIn = (
+      pagesOf: typeof topicsOf | typeof topicPagesOf,
+      exam: string,
+    ) =>
+      pagesOf({ params: { locale: "sr-Latn", faculty: "ftn", exam } }).map(
+        (page) => page.topic,
+      );
+    for (const pagesOf of [topicsOf, topicPagesOf]) {
+      expect(topicsIn(pagesOf, "p1")).toContain(topic);
+      expect(topicsIn(pagesOf, "p1")).not.toContain("logarithms");
+      expect(topicsIn(pagesOf, "p2")).toContain("logarithms");
+    }
   });
 
   it("is numbered among the tasks of the exam", () => {
