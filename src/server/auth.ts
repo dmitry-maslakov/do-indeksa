@@ -24,6 +24,16 @@ import { isOneTap, signInSource, signUpSource } from "./sign-up-source";
 
 const signUps = new Set<string>();
 
+const withoutTokens = async () => ({
+  data: {
+    accessToken: null,
+    refreshToken: null,
+    idToken: null,
+    accessTokenExpiresAt: null,
+    refreshTokenExpiresAt: null,
+  },
+});
+
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
   secret: env.BETTER_AUTH_SECRET,
@@ -62,6 +72,10 @@ export const auth = betterAuth({
     },
   },
   databaseHooks: {
+    account: {
+      create: { before: withoutTokens },
+      update: { before: withoutTokens },
+    },
     user: {
       create: {
         before: async (user, ctx) => ({
