@@ -24,9 +24,15 @@ import {
   sentOf,
 } from "./boxes";
 import { type Choice, gradeChoice } from "./choice";
+import { isTooLarge } from "./formula-size";
 import { isYesNo, type Kind, kindOf } from "./kinds";
 
+const variables = [..."abcfghjklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"];
+const gradingLimitMs = 2000;
+
 const ce = new ComputeEngine();
+for (const name of variables) ce.declare(name, "number");
+const untouched = ce.checkpoint();
 
 export interface GradedPart {
   expected: string;
@@ -58,7 +64,10 @@ const fromTextbook = (latex: string) =>
   );
 
 export function parseMath(latex: string): BoxedExpression {
-  const expr = ce.parse(fromTextbook(latex).replaceAll("{,}", "."));
+  const tex = fromTextbook(latex).replaceAll("{,}", ".");
+  if (isTooLarge(ce.parse(tex, { form: "raw" })))
+    throw new RangeError("The formula is too large to evaluate");
+  const expr = ce.parse(tex);
   return isFunction(expr) &&
     ["Equal", "Element"].includes(expr.operator) &&
     isSymbol(expr.op1)
@@ -361,10 +370,23 @@ function gradePart(part: GradedPart, answer: string): Graded {
     : gradeSingle(input, part.expected);
 }
 
-export const checkerVersion = 7;
+export const checkerVersion = 8;
+
+function gradeAlone(part: GradedPart, answer: string): Graded {
+  try {
+    return ce.withTimeLimit(gradingLimitMs, () => gradePart(part, answer));
+  } catch {
+    return {
+      outcome: "unreadable",
+      problem: { box: 0, reason: "expression" },
+    };
+  } finally {
+    ce.restore(untouched);
+  }
+}
 
 export const gradeParts = (parts: GradedPart[], answers: string[]) =>
-  parts.map((part, i) => gradePart(part, answers[i] ?? ""));
+  parts.map((part, i) => gradeAlone(part, answers[i] ?? ""));
 
 export interface GradedTask {
   check: GradedPart[];
@@ -390,7 +412,7 @@ export function answerProblem(part: GradedPart) {
   const sent = sentForm(part);
   const kind = kindOf(part);
   if (sent === null) return `cannot be laid out as kind "${kind}"`;
-  const { outcome } = gradePart(part, sent);
+  const { outcome } = gradeAlone(part, sent);
   if (outcome !== "right")
     return `is graded "${outcome}" when sent as "${sent}"`;
   const layout = isBoxKind(kind) && layoutOf(kind, sent);

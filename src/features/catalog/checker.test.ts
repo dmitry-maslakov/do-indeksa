@@ -599,3 +599,51 @@ describe("answerProblem", () => {
     ).toContain("is graded");
   });
 });
+
+describe("answers graded one after another", () => {
+  it.each(["b(c+1)", "a:=7", "f(x)=2", "e=3", "\\pi=4"])(
+    "grades the next answer the same after %s",
+    (earlier) => {
+      isEquivalent(earlier, "2");
+      expect(isEquivalent("\\frac{bc}{b+c}", "\\frac{bc}{b+c}")).toBe(true);
+      expect(isEquivalent("\\pi+\\pi", "2\\pi")).toBe(true);
+      expect(isEquivalent("a+a", "2a")).toBe(true);
+    },
+  );
+
+  it.each([
+    ["\\frac{2\\pi R(a^2-R^2)}{3}", "\\frac{2\\pi(a^2-R^2)R}{3}"],
+    ["c(p-b)(p-c)", "(p-b)(p-c)c"],
+  ])("reads %s as a product", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(true);
+  });
+});
+
+describe("an answer too large to evaluate", () => {
+  it.each([
+    "100000!",
+    "((((10!)!)!)!)",
+    "9^{9^{9^9}}",
+    "0{,}1^{9^{9^9}}",
+    "9^{9^{\\frac{1}{0.000000001}}}",
+    "\\sqrt[99999]{99999^{99999}}",
+    "\\binom{1000000}{500000}",
+    "C_{1000000}^{500000}",
+    "\\sum_{n=1}^{10000000} n",
+    "\\prod_{n=1}^{10000000} n",
+  ])("is refused at once: %s", (input) => {
+    const start = performance.now();
+    expect(gradeParts([{ expected: "2" }], [input])[0]?.outcome).toBe(
+      "unreadable",
+    );
+    expect(performance.now() - start).toBeLessThan(500);
+  });
+
+  it.each([
+    ["2^{2013}\\cdot x", "x\\cdot 2^{2013}"],
+    ["52!", "52\\cdot 51!"],
+    ["e^{x^2}\\cdot e^{x^2}", "e^{2x^2}"],
+  ])("does not cover %s", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(true);
+  });
+});
