@@ -118,16 +118,26 @@ test("a skipped task is named in words", async ({ page }) => {
 test("a task skipped before its opening is saved is skipped on the next page", async ({
   page,
 }) => {
-  await slowActions(page);
+  const about = (body: string) => body.includes('"taskId":"eks-001"');
+  const opens = (body: string) => about(body) && body.includes('"tz"');
+  const skips = (body: string) => about(body) && !opens(body);
+  const saveOpening = await holdActions(page, opens);
+  const saveSkip = await holdActions(page, skips);
+  await holdActions(page, (body) => !about(body));
   await page.goto(at("/bank/eks-001"));
   const { rows } = rail(page);
   await hydrated(page);
   const from = page.url();
+  const skipped = page.waitForRequest((r) => skips(r.postData() ?? ""));
+
   await page.getByRole("link", { name: "Preskoči" }).click();
+  saveOpening();
+  await skipped;
+  expect(page.url()).toBe(from);
+  saveSkip();
   await expect(page).not.toHaveURL(from);
   await expect(rows.and(page.locator('[data-id="eks-001"]'))).toContainText(
     "preskočen",
-    { timeout: secondMs / 2 },
   );
 });
 

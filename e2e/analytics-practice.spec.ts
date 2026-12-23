@@ -279,6 +279,7 @@ test("an answer changed after going back is still recorded", async ({
 
 test("leaving a task records how it was left", async ({ page }) => {
   await page.goto(at("/bank/eks-001"));
+  await expect.poll(() => opens(page)).toEqual([["direct", undefined]]);
   await answer(page, "1");
   await page.getByRole("link", { name: "Preskoči" }).click();
   await expect(page).toHaveURL(/\/bank\/(?!eks-001$)[\w-]+$/);
@@ -363,34 +364,44 @@ test("the time on a task starts over when its session does", async ({
 test("opens from the hero, the next link and a reload are told apart", async ({
   page,
 }) => {
+  const expectOpens = (all: (string | undefined)[][]) =>
+    expect.poll(() => opens(page)).toEqual(all);
+  const hero = ["picker", "home_hero"];
+  const direct = ["direct", undefined];
+  const next = ["picker", "next"];
+  const again = ["history", undefined];
+
   await page.goto(at("/"));
+  await hydrated(page);
   await page.getByRole("link", { name: "Počni →" }).click();
   await expect(page).toHaveURL(/\/bank\/(?!start\/)[\w-]+$/);
+  await expectOpens([hero]);
   await page.goto(at("/bank/eks-001"));
+  await expectOpens([hero, direct]);
   await page.getByRole("button", { name: "Rešenje" }).click();
-  await page.getByRole("link", { name: "Sledeći zadatak" }).click();
+  const onward = page.getByRole("link", { name: "Sledeći zadatak" });
+  await expect(onward).toHaveAttribute("href", /\/bank\/[\w-]+$/);
+  await onward.click();
   await expect(page).toHaveURL(/\/bank\/(?!eks-001$)[\w-]+$/);
+  await expectOpens([hero, direct, next]);
+  const nextId = new URL(page.url()).pathname.split("/").at(-1);
   await page.reload();
+  await expectOpens([hero, direct, next, again]);
   await page.getByRole("link", { name: "Svi zadaci" }).click();
   await expect(page).toHaveURL(/\/bank\/topic\//);
   await flush(page);
   await expect
-    .poll(() => opens(page))
-    .toEqual([
-      ["picker", "home_hero"],
-      ["direct", undefined],
-      ["picker", "next"],
-      ["history", undefined],
-    ]);
-  await expect
     .poll(async () =>
       (await recorded(page, "task_left"))
         .filter(({ props }) => props.exit === "navigate")
-        .map(({ route, props }) => [route, props.state]),
+        .map(({ route, props }) => [route, props.task_id, props.state])
+        .toSorted(
+          ([, a], [, b]) => Number(b === "eks-001") - Number(a === "eks-001"),
+        ),
     )
     .toEqual([
-      ["/bank/[id]", "revealed"],
-      ["/bank/[id]", "untouched"],
+      ["/bank/[id]", "eks-001", "revealed"],
+      ["/bank/[id]", nextId, "untouched"],
     ]);
 });
 

@@ -122,10 +122,15 @@ export async function guestProfileId(context: BrowserContext, db: Client) {
   return rows[0]?.id;
 }
 
-export async function holdActions(page: Page) {
+export async function holdActions(
+  page: Page,
+  matches: (body: string) => boolean = () => true,
+) {
   const { promise, resolve } = Promise.withResolvers<void>();
   await page.route("**", async (route) => {
-    if ("next-action" in route.request().headers()) await promise;
+    const request = route.request();
+    if ("next-action" in request.headers() && matches(request.postData() ?? ""))
+      await promise;
     return route.fallback();
   });
   return resolve;
