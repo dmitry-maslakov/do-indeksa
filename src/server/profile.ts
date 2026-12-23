@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { profiles } from "@/db/schema";
 import { adoptGuestCookie, profileCookie } from "@/lib/cookies";
-import { daySeconds, hourSeconds } from "@/lib/dates";
+import { daySeconds } from "@/lib/dates";
 import { getSession } from "./auth";
 import { db } from "./db";
 
@@ -76,14 +76,20 @@ export async function markGuestToAdopt() {
   (await cookies()).set(adoptGuestCookie, "1", {
     secure: true,
     sameSite: "lax",
-    maxAge: hourSeconds,
+    maxAge: profileCookieAge,
   });
 }
 
+export async function forgetAdoptionMark() {
+  (await cookies()).delete(adoptGuestCookie);
+}
+
 export async function forgetGuest() {
-  const jar = await cookies();
-  jar.set(profileCookie, "", { ...profileCookieOptions, maxAge: 0 });
-  jar.delete(adoptGuestCookie);
+  (await cookies()).set(profileCookie, "", {
+    ...profileCookieOptions,
+    maxAge: 0,
+  });
+  await forgetAdoptionMark();
 }
 
 export async function profileIdOf(userId?: string, token?: string) {
