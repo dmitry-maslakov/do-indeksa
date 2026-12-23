@@ -196,7 +196,7 @@ test("a review keeps the rules the test was finished under", async ({
   await expect(page.getByText("Netačan oduzima 2 boda")).toBeVisible();
   await page.goto(at("/variants?tab=history"));
   await expect(
-    page.getByRole("main").getByText("Varijanta nedelje"),
+    page.getByRole("main").getByRole("link", { name: "Varijanta nedelje" }),
   ).toBeVisible();
 });
 
