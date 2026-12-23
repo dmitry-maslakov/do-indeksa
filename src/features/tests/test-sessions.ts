@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { clamp, isEqual, sumBy } from "es-toolkit";
 import { cache } from "react";
 import { z } from "zod";
@@ -23,6 +23,7 @@ import { review } from "./review";
 import {
   answeredCount,
   elapsedMs,
+  hasNewAnswers,
   isAnswered,
   isLeft,
   overtimeAt,
@@ -85,6 +86,33 @@ const upsert = (
     });
 };
 
+async function refusalOf(
+  executor: Pick<typeof db, "select">,
+  profileId: string,
+  { id, draft }: TestInput,
+) {
+  const rows = await executor
+    .select({
+      taskIds: testSessions.taskIds,
+      taskId: attempts.taskId,
+      answers: attempts.answers,
+    })
+    .from(testSessions)
+    .leftJoin(taskSessions, eq(taskSessions.testSessionId, testSessions.id))
+    .leftJoin(attempts, eq(attempts.sessionId, taskSessions.id))
+    .where(
+      and(
+        eq(testSessions.id, id),
+        eq(testSessions.profileId, profileId),
+        isNotNull(testSessions.finishedAt),
+      ),
+    );
+  const answersOf = new Map(rows.map((row) => [row.taskId, row.answers]));
+  const finished = rows[0]?.taskIds.map((taskId) => answersOf.get(taskId));
+  const renew = finished && hasNewAnswers(draft.answers, finished);
+  return { state: renew ? "renew" : "reviewed" } as const;
+}
+
 export async function saveDraft(
   profileId: string,
   examId: string,
@@ -97,7 +125,7 @@ export async function saveDraft(
       and(eq(testSessions.id, test.id), eq(testSessions.profileId, profileId)),
     );
   const [stored] = await upsert(db, profileId, examId, test, {});
-  if (!stored) return;
+  if (!stored) return refusalOf(db, profileId, test);
   const answered = test.draft.answers.flatMap((answers, index) => {
     const taskId = stored.taskIds[index];
     const changed = !isEqual(answers, before?.draft?.answers[index]);
@@ -105,8 +133,15 @@ export async function saveDraft(
       ? [{ taskId, position: index + 1, answers }]
       : [];
   });
-  return { examId: stored.examId, kind: stored.kind, answered };
+  return {
+    state: "saved",
+    examId: stored.examId,
+    kind: stored.kind,
+    answered,
+  } as const;
 }
+
+export type SaveState = Awaited<ReturnType<typeof saveDraft>>["state"];
 
 function sessionsOf(
   visits: Visit[],
@@ -186,12 +221,12 @@ export async function finishTest(
   tz: string | undefined,
 ) {
   const now = Date.now();
-  const finished = await db.transaction(async (tx) => {
+  const result = await db.transaction(async (tx) => {
     const [stored] = await upsert(tx, profileId, examId, test, {
       draft: null,
       finishedAt: new Date(now),
     });
-    if (!stored) return;
+    if (!stored) return refusalOf(tx, profileId, test);
     const startedAt = stored.startedAt.getTime();
     const minutes = minutesOf(stored.examId, stored);
     const form = testForm(stored.examId);
@@ -247,10 +282,17 @@ export async function finishTest(
       now,
       tz,
     );
-    return { stored, timing, overtime, graded, attempted };
+    return {
+      state: "finished",
+      stored,
+      timing,
+      overtime,
+      graded,
+      attempted,
+    } as const;
   });
-  if (!finished) return;
-  const { stored, timing, overtime, graded, attempted } = finished;
+  if (result.state !== "finished") return result;
+  const { state, stored, timing, overtime, graded, attempted } = result;
   const answered = graded.filter((g) => g.answered);
   const { score, max, correct } = review(
     slotsOf(
@@ -277,7 +319,7 @@ export async function finishTest(
     visits: test.draft.visits.length,
     positions_visited: new Set(test.draft.visits.map((v) => v.task)).size,
   };
-  return { examId: stored.examId, facts, attempted };
+  return { state, examId: stored.examId, facts, attempted };
 }
 
 export const getUnfinishedTest = cache(

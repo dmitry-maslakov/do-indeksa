@@ -193,7 +193,10 @@ describe("a test", () => {
       },
       undefined,
     );
-    expect(finished?.examId).toBe(first);
-    expect(finished?.facts).toMatchObject({ minutes: 48, max_points: 12 });
+    expect(finished).toMatchObject({
+      state: "finished",
+      examId: first,
+      facts: { minutes: 48, max_points: 12 },
+    });
   });
 });

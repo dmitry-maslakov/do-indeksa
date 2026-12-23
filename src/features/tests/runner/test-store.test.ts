@@ -137,6 +137,31 @@ describe("exam store", () => {
     expect(store().tests.w?.answers[0]).toEqual(["", "", "z"]);
   });
 
+  it("gives a test a new id and keeps its answers and visits", () => {
+    vi.useFakeTimers({ now: 0 });
+    store().start("v", meta);
+    store().answer("v", 0, "x");
+    vi.setSystemTime(minuteMs);
+    store().go("v", 1);
+    const before = test();
+    vi.setSystemTime(2 * minuteMs);
+    store().renew("v", before?.testId ?? "");
+    const renewed = test();
+    expect(renewed?.testId).not.toBe(before?.testId);
+    expect(renewed).toEqual({
+      ...before,
+      testId: renewed?.testId,
+      updatedAt: 2 * minuteMs,
+    });
+  });
+
+  it("gives a new id only to the test that was refused", () => {
+    store().start("v", meta);
+    const before = test();
+    store().renew("v", saved.testId);
+    expect(test()).toEqual(before);
+  });
+
   it("clears a test", () => {
     store().start("v", meta);
     store().clear("v");

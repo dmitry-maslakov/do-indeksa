@@ -8,13 +8,14 @@ import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
 import { dontKnow, fieldCount } from "@/features/catalog/choice";
 import { discardTest, saveTest, submitTest } from "@/features/tests/actions";
+import { reviewHref } from "@/features/tests/review";
 import {
   answeredCount,
   isAnswered,
   isLeft,
   nextIndex,
 } from "@/features/tests/state";
-import type { UnfinishedTest } from "@/features/tests/test-sessions";
+import type { SaveState, UnfinishedTest } from "@/features/tests/test-sessions";
 import { swapTask } from "@/features/variants/actions";
 import type { ComposeMode } from "@/features/variants/custom/compose";
 import { setId } from "@/features/variants/variant-id";
@@ -22,7 +23,7 @@ import type {
   ExamVariant,
   VariantTask as Task,
 } from "@/features/variants/variants";
-import { useExamPath } from "@/i18n/navigation";
+import { useExamPath, useRouter } from "@/i18n/navigation";
 import { navigationStarted, queueEvent } from "@/lib/analytics-browser";
 import { secondMs } from "@/lib/dates";
 import { localTimeZone } from "@/lib/time-zone";
@@ -41,7 +42,7 @@ import {
 import { TestTask } from "./test-task";
 import { recordSwap, useTestViews } from "./use-test-views";
 
-const { start, answer, fill, restore, hold, resume, seen, swap, clear } =
+const { start, answer, fill, restore, hold, resume, seen, swap, renew, clear } =
   useTestStore.getState();
 
 interface TestRunnerProps {
@@ -92,15 +93,17 @@ export function TestRunner({
   const t = useTranslations("Exam");
   const locale = useLocale();
   const errorText = useErrorText();
+  const router = useRouter();
   const finishing = useRef<string>(undefined);
+  const onFinishFailed = (thrown?: unknown) => {
+    finishing.current = undefined;
+    failed("test_finish", thrown);
+    toast.error(t("finishFailed"), {
+      description: errorText(),
+    });
+  };
   const { executeAsync: submit, isPending: pending } = useAction(submitTest, {
-    onError: ({ error }) => {
-      finishing.current = undefined;
-      failed("test_finish", error.thrownError);
-      toast.error(t("finishFailed"), {
-        description: errorText(),
-      });
-    },
+    onError: ({ error }) => onFinishFailed(error.thrownError),
   });
   const { execute: discard } = useAction(discardTest, {
     onError: ({ error }) => failed("test_discard", error.thrownError),
@@ -155,6 +158,14 @@ export function TestRunner({
   useEffect(() => {
     if (hydrated) open(resumed);
   }, [hydrated, resumed]);
+  const onSaved = useEffectEvent((sent: LocalTest, state?: SaveState) => {
+    if (state === "renew") renew(key, sent.testId);
+    if (state !== "reviewed" || savedId.current !== sent.testId) return;
+    const latest = useTestStore.getState().tests[key];
+    if (latest?.updatedAt !== sent.updatedAt) return;
+    clear(key);
+    router.replace(reviewHref(sent.testId));
+  });
   useEffect(
     () => () => {
       savedId.current = undefined;
@@ -196,9 +207,11 @@ export function TestRunner({
       if (finishing.current === test.testId || settle(test)) return;
       savedId.current = test.testId;
       saveTest({ ...payload(variantId, test), exam }).then(
-        (result) =>
-          (result?.serverError || result?.validationErrors) &&
-          failed("test_save"),
+        (result) => {
+          if (result?.serverError || result?.validationErrors)
+            failed("test_save");
+          onSaved(test, result?.data);
+        },
         (error) => failed("test_save", error),
       );
     }, draftSaveMs);
@@ -257,6 +270,15 @@ export function TestRunner({
         });
       }
     : undefined;
+  const send = (sent: LocalTest) => {
+    finishing.current = sent.testId;
+    return submit({
+      ...payload(variantId, sent),
+      tz: localTimeZone(),
+      locale,
+      exam,
+    });
+  };
   const rail = {
     test,
     tasks,
@@ -265,15 +287,19 @@ export function TestRunner({
     onFinish: () => {
       recordInput();
       navigationStarted("push");
-      finishing.current = test.testId;
-      submit({
-        ...payload(variantId, test),
-        tz: localTimeZone(),
-        locale,
-        exam,
-      }).catch((error) => {
-        if (isNavigationError(error)) clear(key);
-      });
+      send(test)
+        .then((result) => {
+          if (result.data !== "renew") return;
+          renew(key, test.testId);
+          const renewed = useTestStore.getState().tests[key];
+          return renewed && send(renewed);
+        })
+        .then((result) => {
+          if (result?.data === "renew") onFinishFailed();
+        })
+        .catch((error) => {
+          if (isNavigationError(error)) clear(key);
+        });
     },
   };
 

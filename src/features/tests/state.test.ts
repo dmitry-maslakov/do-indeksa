@@ -3,6 +3,7 @@ import { dayMs, hourMs, minuteMs } from "@/lib/dates";
 import {
   answeredCount,
   elapsedMs,
+  hasNewAnswers,
   isLeft,
   lastActiveAt,
   nextIndex,
@@ -20,6 +21,22 @@ const run = { current: 1, answers: [["2", ""], [""], ["", ""], ["x"]] };
 describe("run progress", () => {
   it("counts tasks with any answered part", () => {
     expect(answeredCount(run)).toBe(2);
+  });
+});
+
+describe("answers given after a test was finished", () => {
+  const finished = [["2", ""], undefined, ["x"]];
+
+  it("are new when the finished test lacks them", () => {
+    expect(hasNewAnswers([["2", ""], ["5"], ["x"]], finished)).toBe(true);
+    expect(hasNewAnswers([["2", "3"], [""], ["x"]], finished)).toBe(true);
+    expect(hasNewAnswers([["2", ""], [""], ["y"]], finished)).toBe(true);
+  });
+
+  it("are not new when they are the same or fewer", () => {
+    expect(hasNewAnswers([["2", ""], [""], ["x"]], finished)).toBe(false);
+    expect(hasNewAnswers([["", ""], [""], ["x"]], finished)).toBe(false);
+    expect(hasNewAnswers([], finished)).toBe(false);
   });
 });
 

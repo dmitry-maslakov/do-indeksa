@@ -57,6 +57,7 @@ interface TestState {
   resume: (key: string) => void;
   seen: (key: string) => void;
   swap: (from: string, to: string) => void;
+  renew: (key: string, testId: string) => void;
   clear: (key: string) => void;
 }
 
@@ -163,6 +164,16 @@ export const useTestStore = create<TestState>()(
             };
             return { tests: { ...tests, [to]: swapped } };
           }),
+        renew: (key, testId) =>
+          update(key, (test) =>
+            test.testId === testId
+              ? {
+                  ...test,
+                  testId: crypto.randomUUID(),
+                  updatedAt: Date.now(),
+                }
+              : test,
+          ),
         clear: (key) =>
           set((s) => {
             const { [key]: _, ...tests } = s.tests;

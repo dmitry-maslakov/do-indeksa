@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import type { TestDraft } from "../src/db/columns";
 import { answer, at, expect, finish, test } from "./fixtures";
@@ -104,6 +104,8 @@ test("a composed test swaps an unanswered task and keeps the answers", async ({
   ).toHaveCount(0);
 });
 
+const reviewed = /\/review\/[0-9a-f]{8}$/;
+
 const draftAnswers = async (db: Client, profileId: string) => {
   const { rows } = await db.query<{ draft: TestDraft }>(
     `select draft from test_sessions
@@ -137,7 +139,7 @@ async function finishOnOtherDevice(page: Page) {
   await device.goto(page.url());
   await expect(device.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
   await finish(device);
-  await expect(device).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await expect(device).toHaveURL(reviewed);
   await other.close();
 }
 
@@ -157,9 +159,81 @@ test("a swapped test finished after the first one has its own task sessions", as
   await expect(page.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
   await answer(page, "1");
   await finish(page);
-  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await expect(page).toHaveURL(reviewed);
   expect(await finishedAnswers(auth.db, profileId)).toEqual([
     ["5"],
     ["5", "1"],
   ]);
+});
+
+const variant = at("/variants/ftn-p1-2025");
+
+test("an answer given after another device finished the test is in a second test", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await finishOnOtherDevice(page);
+  await page.getByRole("button", { name: "Sledeći" }).click();
+  await expect(page.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
+  await answer(page, "9");
+  await expect
+    .poll(() => draftAnswers(auth.db, profileId))
+    .toEqual([["2", "9"]]);
+  await finish(page);
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([
+    ["2"],
+    ["2", "9"],
+  ]);
+});
+
+test("a test finished on another device opens its result and starts again empty", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await page.reload();
+  const rail = page.getByRole("complementary", { name: "Zadaci" });
+  await expect(rail.getByText("Odgovoreno 1 od 10")).toBeVisible();
+  await finishOnOtherDevice(page);
+  await rail.getByRole("button", { name: /Logaritmi/ }).click();
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await page.getByRole("button", { name: "Reši ponovo" }).click();
+  await expect(page).toHaveURL(variant);
+  await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
+});
+
+const isSubmit = (request: Request) =>
+  request.method() === "POST" && !!request.postData()?.includes('"tz":');
+
+test("a test sent again after a lost response is finished once", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  let lost = 0;
+  await page.route(`**${variant}`, async (route) => {
+    if (!isSubmit(route.request()) || lost++ > 0) return route.fallback();
+    await route.fetch({ maxRedirects: 0 });
+    await route.abort();
+  });
+  await finish(page);
+  await expect(page.getByText("Test nije predat.")).toBeVisible();
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Završi test" })
+    .click();
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
 });
