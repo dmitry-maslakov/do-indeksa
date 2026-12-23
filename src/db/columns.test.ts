@@ -32,4 +32,19 @@ describe("testDraft", () => {
   it("rejects a visit to a task the exam does not have", () => {
     expect(accepts({ answers: [], visits: [visit(3)] })).toBe(false);
   });
+
+  it("keeps the 500 longest visits in their order", () => {
+    const visits = Array.from({ length: 501 }, (_, i) => ({
+      ...visit(i % 3),
+      endedAt: i === 100 ? 0 : i + 1,
+    }));
+    const answers = [["1"], ["2"], ["3"]];
+    expect(draft.parse({ answers, visits })).toEqual({
+      answers,
+      visits: visits.toSpliced(100, 1),
+    });
+    expect(draft.parse({ answers, visits: visits.slice(1) }).visits).toEqual(
+      visits.slice(1),
+    );
+  });
 });
