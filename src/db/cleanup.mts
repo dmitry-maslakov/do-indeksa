@@ -1,8 +1,8 @@
 import { createClient } from "@clickhouse/client";
-import { and, eq, inArray, lt, notExists, or, sql } from "drizzle-orm";
+import { eq, inArray, lt, notExists, or, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { minuteMs } from "@/lib/dates";
-import { eraseAnalytics, mergedGuestsByProfile } from "./analytics-erasure";
+import { eraseAnalytics } from "./analytics-erasure";
 import { analyticsErasures, profiles, session } from "./schema";
 
 const db = drizzle({
@@ -44,24 +44,6 @@ console.log(`removed ${expired} expired sessions`);
 
 const analyticsUrl = process.env.ANALYTICS_CLEANUP_URL;
 if (analyticsUrl) {
-  const client = createClient({
-    url: analyticsUrl,
-    request_timeout: 10 * minuteMs,
-  });
-  let filled = 0;
-  for (const { id, guests } of await mergedGuestsByProfile(client)) {
-    const merged = sql`${sql.param(guests)}::uuid[]`;
-    const { rowCount } = await db
-      .update(profiles)
-      .set({
-        guestIds: sql`${profiles.guestIds} || array(select g from unnest(${merged}) g where g <> all(${profiles.guestIds}))`,
-      })
-      .where(
-        and(eq(profiles.id, id), sql`not ${profiles.guestIds} @> ${merged}`),
-      );
-    filled += rowCount ?? 0;
-  }
-  console.log(`added merged guest ids to ${filled} profiles`);
   const ids = (
     await db
       .select({ id: analyticsErasures.profileId })
@@ -81,7 +63,12 @@ if (analyticsUrl) {
       )
   ).map(({ id }) => id);
   if (ids.length) {
+    const client = createClient({
+      url: analyticsUrl,
+      request_timeout: 10 * minuteMs,
+    });
     const erased = await eraseAnalytics(client, ids);
+    await client.close();
     await db
       .delete(analyticsErasures)
       .where(inArray(analyticsErasures.profileId, ids));
@@ -89,6 +76,5 @@ if (analyticsUrl) {
       `erased analytics of ${erased.profiles} profiles and ${erased.devices} devices`,
     );
   }
-  await client.close();
 }
 await db.$client.end();

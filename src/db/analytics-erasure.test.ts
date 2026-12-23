@@ -23,7 +23,6 @@ describe("openPanelDelete", () => {
 
 describe("eraseAnalytics", () => {
   const answers = [
-    [{ id: "guest" }],
     [{ aid: "a1" }],
     [
       { table: "profiles", columns: ["id"] },
@@ -37,16 +36,12 @@ describe("eraseAnalytics", () => {
   const params = ({ mock }: typeof client.query | typeof client.command) =>
     mock.calls.map(([request]) => request.query_params);
 
-  it("deletes the profiles, the guests merged into them and their devices", async () => {
-    expect(await eraseAnalytics(client as never, ["p1"])).toEqual({
+  it("deletes the listed profiles and their devices", async () => {
+    expect(await eraseAnalytics(client as never, ["p1", "guest"])).toEqual({
       profiles: 2,
       devices: 1,
     });
-    expect(params(client.query)).toEqual([
-      { ids: ["p1"] },
-      { ids: ["p1", "guest"] },
-      undefined,
-    ]);
+    expect(params(client.query)).toEqual([{ ids: ["p1", "guest"] }, undefined]);
     expect(params(client.command)).toEqual([
       { ids: ["p1", "guest"], aids: ["a1"] },
       { table: "profiles", ids: ["p1", "guest", "a1"] },
