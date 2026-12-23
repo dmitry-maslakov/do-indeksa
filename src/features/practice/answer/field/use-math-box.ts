@@ -60,7 +60,6 @@ function submitForm(el: HTMLElement) {
 export function loadMathlive() {
   setup ??= import("mathlive")
     .then(({ MathfieldElement }) => {
-      MathfieldElement.fontsDirectory = "/mathlive-fonts";
       MathfieldElement.soundsDirectory = null;
       MathfieldElement.decimalSeparator = ",";
       for (const event of ["virtual-keyboard-toggle", "geometrychange"])
