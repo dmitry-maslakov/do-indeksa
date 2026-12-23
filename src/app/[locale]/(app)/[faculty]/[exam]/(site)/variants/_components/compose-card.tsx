@@ -92,7 +92,7 @@ export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
         </button>
       </div>
       <div className="mt-1 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-1 text-sm text-subtle">
+        <div className="flex min-w-0 items-center gap-1 text-sm text-subtle">
           {counts.map((n) => (
             <button
               key={n}

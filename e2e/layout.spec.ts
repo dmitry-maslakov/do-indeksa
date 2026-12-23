@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import en from "../messages/en.json";
 import ru from "../messages/ru.json";
 import { at, expect, test } from "./fixtures";
 
@@ -106,7 +107,7 @@ async function fitsPhone(
     () => !document.querySelector("math-field:not(:defined)"),
   );
 
-  for (const width of [390, 375, 360]) {
+  for (const width of [390, 375, 360, 320]) {
     await page.setViewportSize({ width, height: 844 });
     expect(
       await page.evaluate(
@@ -135,9 +136,13 @@ for (const path of routes) {
   });
 }
 
-test("/ru fits a guest phone", { tag: "@mobile" }, ({ page, errors }) =>
-  fitsPhone(page, errors, "/ru", ru.UserMenu.signIn),
-);
+for (const [path, { UserMenu }] of [
+  ["/ru", ru],
+  ["/en", en],
+] as const)
+  test(`${path} fits a guest phone`, { tag: "@mobile" }, ({ page, errors }) =>
+    fitsPhone(page, errors, path, UserMenu.signIn),
+  );
 
 test("the nav comes back after leaving a task on a phone", {
   tag: "@mobile",

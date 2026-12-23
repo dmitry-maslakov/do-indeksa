@@ -184,7 +184,7 @@ for (const signedIn of [false, true])
       await expect(account).toBeVisible();
       if (!signedIn) await expect(account).toHaveText(UserMenu.signIn);
 
-      for (const width of [360, 375, 390, 430]) {
+      for (const width of [320, 360, 375, 390, 430]) {
         await page.setViewportSize({ width, height: 844 });
         const where = `${locale || "/sr-Latn"} ${width}px`;
         await expect(switcher, where).toHaveText(
