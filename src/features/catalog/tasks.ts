@@ -5,7 +5,7 @@ import { LRUCache } from "lru-cache";
 import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { cut } from "@/lib/cut";
-import { renderMarkdown } from "@/lib/markdown";
+import { labelledMarkdown, renderMarkdown } from "@/lib/markdown";
 import { sentForm } from "./boxes";
 import {
   answerCount,
@@ -249,7 +249,9 @@ export async function renderChoice({ id, choice }: Task) {
   const rendered = {
     many: choice.many,
     options: await Promise.all(
-      choice.options.map((option) => renderMarkdown(option, id)),
+      choice.options.map((option) =>
+        renderMarkdown(option, id, labelledMarkdown),
+      ),
     ),
     short: choice.options.every(isShort),
   };

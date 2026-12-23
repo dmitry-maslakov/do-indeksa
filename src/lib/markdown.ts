@@ -1,3 +1,4 @@
+import { escape as escapeHtml } from "es-toolkit";
 import type { Element } from "hast";
 import type { Root, RootContent } from "mdast";
 import rehypeStringify from "rehype-stringify";
@@ -7,6 +8,7 @@ import remarkRehype from "remark-rehype";
 import { type PluggableList, type Plugin, unified } from "unified";
 import { visit } from "unist-util-visit";
 import { type FormulaSource, formulaHtml } from "./formula-html";
+import { formulaLabel } from "./formula-label";
 
 function takeMark(next?: RootContent) {
   if (next?.type !== "text") return;
@@ -40,13 +42,19 @@ const span = (className: string, children: Element["children"]): Element => ({
   children,
 });
 
-function drawnFormula(source: FormulaSource) {
+function drawnFormula(source: FormulaSource, label?: string) {
   const { className, html } = formulaHtml(source);
-  const formula = span(className, [{ type: "raw", value: html }]);
+  const value = label
+    ? html.replace("<math", (tag) => `${tag} aria-label="${escapeHtml(label)}"`)
+    : html;
+  const formula = span(className, [{ type: "raw", value }]);
   return source.mark
     ? span("whitespace-nowrap", [formula, { type: "text", value: source.mark }])
     : formula;
 }
+
+const labelledFormula = (source: FormulaSource) =>
+  drawnFormula(source, formulaLabel(source.tex));
 
 const sourceOf = ({ tex, block, mark }: FormulaSource): Element => ({
   type: "element",
@@ -63,14 +71,19 @@ const mathWith = (
 export const mathSources = (plugins: PluggableList = []) =>
   mathWith(sourceOf, plugins);
 
-export const markdown = (plugins: PluggableList = []) =>
+export const markdown = (
+  plugins: PluggableList = [],
+  draw: (source: FormulaSource) => Element = drawnFormula,
+) =>
   unified()
     .use(remarkParse)
-    .use(mathWith(drawnFormula, plugins))
+    .use(mathWith(draw, plugins))
     .use(remarkRehype)
     .use(rehypeStringify, { allowDangerousHtml: true });
 
 const processor = markdown();
+
+export const labelledMarkdown = markdown([], labelledFormula);
 
 export async function renderMarkdown(
   source: string,

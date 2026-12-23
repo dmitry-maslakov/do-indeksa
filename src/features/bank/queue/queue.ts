@@ -18,13 +18,11 @@ import { earlierGroups, type Period } from "./earlier";
 import { type Pick, planQueue, startSize, upcomingSize } from "./picks";
 import type { PickReason } from "./recommendation";
 import { similarPool } from "./similar";
-import { previewHtml } from "./task-preview";
+import { type Preview, previewOf } from "./task-preview";
 import { earlierRuns, visitOf } from "./visit";
 
-export interface QueueRow {
+export interface QueueRow extends Preview {
   id: string;
-  html: string;
-  label: string;
   exam: ExamSource | null;
   level: Level;
   status?: TouchStatus;
@@ -106,8 +104,7 @@ const rowOf = (
   return [
     {
       id,
-      html: previewHtml(id),
-      label: task.preview.replaceAll("$", ""),
+      ...previewOf(id),
       exam: sourceIn(examId, task),
       level: levelOf(task.difficulty),
       status,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderMarkdown } from "./markdown";
+import { labelledMarkdown, renderMarkdown } from "./markdown";
 
 describe("rendered formulas", () => {
   const rendered = renderMarkdown("Neka je $\\log_2 x$.", "test");
@@ -51,6 +51,14 @@ describe("punctuation after a formula", () => {
       "whitespace",
     );
   });
+});
+
+it("names a formula only in labelled markdown", async () => {
+  const source = "$x<15^\\circ$";
+  expect(await renderMarkdown(source, "test", labelledMarkdown)).toContain(
+    '<math aria-label="x&lt;15°" ',
+  );
+  expect(await renderMarkdown(source, "test")).not.toContain("aria-label");
 });
 
 describe("display formulas", () => {
