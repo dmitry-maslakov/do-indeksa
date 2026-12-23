@@ -1,5 +1,5 @@
 import { isEqual } from "es-toolkit";
-import type { Visit } from "@/db/columns";
+import type { TestDraft, Visit } from "@/db/columns";
 import { dayMs, minuteMs } from "@/lib/dates";
 
 interface TestProgress {
@@ -30,6 +30,21 @@ export const hasNewAnswers = (
   finished: (string[] | null | undefined)[],
 ) =>
   answers.some((parts, i) => isAnswered(parts) && !isEqual(parts, finished[i]));
+
+export function arrange(
+  { answers, visits }: TestDraft,
+  from: string[],
+  to: string[],
+): TestDraft {
+  if (isEqual(from, to)) return { answers, visits };
+  return {
+    answers: to.map((id) => answers[from.indexOf(id)] ?? []),
+    visits: visits.flatMap((visit) => {
+      const task = to.indexOf(from[visit.task] ?? "");
+      return task < 0 ? [] : [{ ...visit, task }];
+    }),
+  };
+}
 
 export function nextIndex(test: TestProgress) {
   return [test.current, ...test.answers.keys()].find(

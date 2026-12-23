@@ -20,6 +20,7 @@ const storageKey = "do-indeksa-exam";
 const meta = {
   title: "2026",
   minutes: 48,
+  taskIds: ["a", "b"],
   parts: [2, 1],
 };
 
@@ -35,6 +36,7 @@ const saved: LocalTest = {
   revision: 1,
   unsaved: false,
   edited: [],
+  taskIds: ["a", "b"],
 };
 
 const server: UnfinishedTest = {
@@ -43,6 +45,7 @@ const server: UnfinishedTest = {
   startedAt: 0,
   updatedAt: 0,
   revision: 1,
+  taskIds: ["a", "b"],
   draft: { answers: saved.answers, visits: saved.visits },
 };
 
@@ -181,7 +184,7 @@ describe("exam store", () => {
     vi.setSystemTime(minuteMs);
     store().go("v", 1);
     const before = test();
-    store().swap("v", "w");
+    store().swap("v", "w", ["a", "c"]);
     const swapped = store().tests.w;
     expect(test()).toBeUndefined();
     expect(swapped?.testId).not.toBe(before?.testId);
@@ -192,7 +195,7 @@ describe("exam store", () => {
 
   it("answers every part of a swapped task", () => {
     store().start("v", meta);
-    store().swap("v", "w");
+    store().swap("v", "w", ["c", "b"]);
     store().answer("w", 2, "z");
     expect(store().tests.w?.answers[0]).toEqual(["", "", "z"]);
   });
@@ -330,6 +333,69 @@ describe("saves of a test", () => {
   });
 });
 
+describe("a test whose tasks changed places", () => {
+  const swapped = { ...meta, taskIds: ["b", "a"] };
+  const both: LocalTest = {
+    ...saved,
+    answers: [["1"], ["4"]],
+    edited: [1],
+    unsaved: true,
+  };
+
+  it("keeps its answers, visits and open task with their tasks", () => {
+    put(both);
+    store().start("v", swapped);
+    expect(test()).toMatchObject({
+      taskIds: ["b", "a"],
+      answers: [["4"], ["1"]],
+      edited: [0],
+      current: 1,
+      visits: [{ task: 1 }],
+    });
+  });
+
+  it("restores a draft saved in the old order", () => {
+    const updatedAt = Date.now();
+    const draft = { ...server.draft, answers: [["1"], [""]] };
+    store().restore("v", swapped, { ...server, updatedAt, draft });
+    expect(test()).toMatchObject({ answers: [[""], ["1"]], current: 0 });
+  });
+
+  it("combines drafts saved in different orders", () => {
+    put({ ...both, answers: [["1"], ["5"]] });
+    store().merge("v", both, {
+      ...server,
+      revision: 2,
+      taskIds: ["b", "a"],
+      draft: { ...server.draft, answers: [["4"], ["2"]] },
+    });
+    expect(test()?.answers).toEqual([["2"], ["5"]]);
+  });
+
+  it("keeps the other answers when the new task has another place", () => {
+    put(both);
+    store().swap("v", "w", ["c", "b"]);
+    store().start("w", { ...meta, taskIds: ["b", "c"] });
+    expect(store().tests.w).toMatchObject({
+      answers: [["4"], []],
+      current: 1,
+      edited: [0],
+    });
+  });
+
+  it("keeps the order of this tab when another tab has a new one", () => {
+    put(both);
+    const other = { ...both, taskIds: ["b", "a"], answers: [["9"], ["1"]] };
+    const state = { tests: { v: { ...other, updatedAt: 5 } } };
+    items.set(storageKey, JSON.stringify({ state, version: 6 }));
+    useTestStore.persist.rehydrate();
+    expect(test()).toMatchObject({
+      taskIds: ["a", "b"],
+      answers: [["1"], ["9"]],
+    });
+  });
+});
+
 describe("a test open in two tabs", () => {
   const otherTab = (tests: Record<string, LocalTest>) =>
     items.set(storageKey, JSON.stringify({ state: { tests }, version: 6 }));
@@ -364,10 +430,16 @@ describe("a test open in two tabs", () => {
 
 describe("persisted tests", () => {
   const old = {
-    ...omit(saved, ["revision", "unsaved", "edited"]),
+    ...omit(saved, ["revision", "unsaved", "edited", "taskIds"]),
     updatedAt: 5,
   };
-  const upgraded = { ...old, revision: -1, unsaved: true, edited: [0] };
+  const upgraded = {
+    ...old,
+    revision: -1,
+    unsaved: true,
+    edited: [0],
+    taskIds: [],
+  };
 
   const rehydrated = async (version: number) => {
     const state = { tests: { v: old } };
@@ -390,7 +462,12 @@ describe("persisted tests", () => {
     expect(await rehydrated(5)).toEqual({ v: upgraded });
     const draft = { ...server.draft, answers: [["y"]] };
     store().restore("v", meta, { ...server, revision: 0, draft });
-    expect(test()).toMatchObject({ revision: 0, unsaved: false, edited: [] });
+    expect(test()).toMatchObject({
+      revision: 0,
+      unsaved: false,
+      edited: [],
+      taskIds: meta.taskIds,
+    });
   });
 
   it("takes newer answers of the saved draft and keeps its own to the other tasks", async () => {

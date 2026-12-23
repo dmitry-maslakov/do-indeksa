@@ -11,8 +11,9 @@ import {
 import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Visit } from "@/db/columns";
+import type { TestDraft, Visit } from "@/db/columns";
 import {
+  arrange,
   isAnswered,
   isLeft,
   lastActiveAt,
@@ -24,6 +25,7 @@ import { legacyExam } from "@/lib/legacy-addresses";
 interface TestMeta {
   title: string;
   minutes: number;
+  taskIds: string[];
   parts: number[];
 }
 
@@ -78,11 +80,27 @@ const underNewId = (test: LocalTest): LocalTest => ({
   edited: answeredTasks(test.answers),
 });
 
+export function inOrder(test: LocalTest, taskIds: string[]): LocalTest {
+  if (!taskIds.length || isEqual(test.taskIds, taskIds)) return test;
+  if (!test.taskIds.length) return { ...test, taskIds };
+  const place = (task: number) => taskIds.indexOf(test.taskIds[task] ?? "");
+  return {
+    ...test,
+    ...arrange(test, test.taskIds, taskIds),
+    taskIds,
+    current: Math.max(0, place(test.current)),
+    edited: test.edited.map(place).filter((task) => task >= 0),
+  };
+}
+
 const isBasedOn = (test: LocalTest, base: LocalTest) =>
   test.testId === base.testId && test.revision === base.revision;
 
 const isTouched = (test: Pick<LocalTest, "startedAt" | "updatedAt">) =>
   test.updatedAt !== test.startedAt;
+
+const stillEdited = (test: LocalTest, saved: TestDraft) =>
+  test.edited.filter((i) => !isEqual(test.answers[i], saved.answers[i]));
 
 const reopened = (test: LocalTest, now: number): LocalTest =>
   isLeft(test, now)
@@ -90,34 +108,38 @@ const reopened = (test: LocalTest, now: number): LocalTest =>
     : { ...test, visits: [...test.visits, visit(test.current, now)] };
 
 const fromServer = (
-  { title, minutes }: TestMeta,
-  { id, startedAt, updatedAt, revision, draft }: UnfinishedTest,
-): LocalTest => ({
-  title,
-  minutes,
-  testId: id,
-  startedAt,
-  updatedAt,
-  current: nextIndex({ current: 0, answers: draft.answers }) ?? 0,
-  ...draft,
-  revision,
-  unsaved: false,
-  edited: [],
-});
+  { title, minutes, taskIds }: TestMeta,
+  { id, startedAt, updatedAt, revision, ...server }: UnfinishedTest,
+): LocalTest => {
+  const draft = arrange(server.draft, server.taskIds, taskIds);
+  return {
+    title,
+    minutes,
+    taskIds,
+    testId: id,
+    startedAt,
+    updatedAt,
+    current: nextIndex({ current: 0, answers: draft.answers }) ?? 0,
+    ...draft,
+    revision,
+    unsaved: false,
+    edited: [],
+  };
+};
 
 function merged(test: LocalTest, server: UnfinishedTest): LocalTest {
-  const { answers: stored, visits: storedVisits } = server.draft;
+  const saved = arrange(server.draft, server.taskIds, test.taskIds);
   const isOlder =
     test.revision === unknownRevision && test.updatedAt < server.updatedAt;
   const kept = test.edited.filter(
-    (i) => !isOlder || !isAnswered(stored[i] ?? []),
+    (i) => !isOlder || !isAnswered(saved.answers[i] ?? []),
   );
   const answers = test.answers.map((own, i) =>
-    kept.includes(i) ? own : (stored[i] ?? own),
+    kept.includes(i) ? own : (saved.answers[i] ?? own),
   );
-  const edited = kept.filter((i) => !isEqual(answers[i], stored[i]));
+  const edited = stillEdited({ ...test, edited: kept }, saved);
   const longestFirst = orderBy(
-    [...test.visits, ...storedVisits],
+    [...test.visits, ...saved.visits],
     ["endedAt"],
     ["desc"],
   );
@@ -133,7 +155,7 @@ function merged(test: LocalTest, server: UnfinishedTest): LocalTest {
     edited,
     updatedAt: Math.max(test.updatedAt, server.updatedAt),
     revision: server.revision,
-    unsaved: edited.length > 0 || visits.length > storedVisits.length,
+    unsaved: edited.length > 0 || visits.length > saved.visits.length,
   };
   return visits.at(-1)?.task === test.current
     ? next
@@ -155,6 +177,7 @@ function migrate(state: unknown, version: number) {
   const { tests } = state as { tests: Tests };
   const upgraded = mapValues(tests, (test) => ({
     ...test,
+    taskIds: [],
     revision: unknownRevision,
     unsaved: isTouched(test),
     edited: answeredTasks(test.answers),
@@ -175,9 +198,10 @@ const isSameEdit = (a: LocalTest | undefined, b: LocalTest) =>
 const newest = (stored: Tests, own: Tests) =>
   mapValues(stored, (test, key) => {
     const mine = own[key];
-    return mine?.testId === test.testId && mine.updatedAt > test.updatedAt
+    if (!mine) return test;
+    return mine.testId === test.testId && mine.updatedAt > test.updatedAt
       ? mine
-      : test;
+      : inOrder(test, mine.taskIds);
   });
 
 interface TestState {
@@ -192,7 +216,7 @@ interface TestState {
   seen: (key: string) => void;
   accept: (key: string, sent: LocalTest, revision: number) => void;
   merge: (key: string, base: LocalTest, server: UnfinishedTest) => void;
-  swap: (from: string, to: string) => void;
+  swap: (from: string, to: string, taskIds: string[]) => void;
   renew: (key: string, testId: string) => void;
   clear: (key: string, test: LocalTest) => void;
 }
@@ -212,14 +236,16 @@ export const useTestStore = create<TestState>()(
 
       return {
         tests: {},
-        start: (key, { title, minutes, parts }) =>
+        start: (key, { title, minutes, taskIds, parts }) =>
           change((tests) => {
-            if (tests[key]) return tests;
+            const open = tests[key];
+            if (open) return { ...tests, [key]: inOrder(open, taskIds) };
             const now = Date.now();
             const test: LocalTest = {
               testId: crypto.randomUUID(),
               title,
               minutes,
+              taskIds,
               startedAt: now,
               updatedAt: now,
               current: 0,
@@ -252,7 +278,8 @@ export const useTestStore = create<TestState>()(
           }),
         restore: (key, meta, server) =>
           change((tests) => {
-            const test = tests[key];
+            const open = tests[key];
+            const test = open && inOrder(open, meta.taskIds);
             if (test?.testId === server.id)
               return server.revision > test.revision
                 ? { ...tests, [key]: merged(test, server) }
@@ -288,8 +315,9 @@ export const useTestStore = create<TestState>()(
                   ...test,
                   revision,
                   unsaved: !isSameEdit(test, sent),
-                  edited: test.edited.filter(
-                    (i) => !isEqual(test.answers[i], sent.answers[i]),
+                  edited: stillEdited(
+                    test,
+                    arrange(sent, sent.taskIds, test.taskIds),
                   ),
                 }
               : test,
@@ -300,21 +328,14 @@ export const useTestStore = create<TestState>()(
               ? merged({ ...test, visits: visitsAt(test, Date.now()) }, server)
               : test,
           ),
-        swap: (from, to) =>
+        swap: (from, to, taskIds) =>
           change(({ [from]: test, ...tests }) => {
             if (!test) return tests;
-            const { current } = test;
-            const answers = test.answers.with(current, []);
-            return {
-              ...tests,
-              [to]: {
-                ...underNewId({ ...test, answers }),
-                visits: [
-                  ...test.visits.filter((v) => v.task !== current),
-                  visit(current, Date.now()),
-                ],
-              },
-            };
+            const isNew = (id: string) => !test.taskIds.includes(id);
+            const current = Math.max(0, taskIds.findIndex(isNew));
+            const moved = underNewId(inOrder(test, taskIds));
+            const visits = [...moved.visits, visit(current, Date.now())];
+            return { ...tests, [to]: { ...moved, current, visits } };
           }),
         renew: (key, testId) =>
           update(key, (test) =>

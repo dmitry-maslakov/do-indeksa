@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dayMs, hourMs, minuteMs } from "@/lib/dates";
 import {
   answeredCount,
+  arrange,
   elapsedMs,
   hasNewAnswers,
   isLeft,
@@ -37,6 +38,28 @@ describe("answers given after a test was finished", () => {
     expect(hasNewAnswers([["2", ""], [""], ["x"]], finished)).toBe(false);
     expect(hasNewAnswers([["", ""], [""], ["x"]], finished)).toBe(false);
     expect(hasNewAnswers([], finished)).toBe(false);
+  });
+});
+
+describe("a draft arranged by task", () => {
+  const draft = { answers: [["1"], ["2"]], visits: [visit(0, 0, 1)] };
+
+  it("moves answers and visits with their tasks", () => {
+    expect(arrange(draft, ["a", "b"], ["b", "a"])).toEqual({
+      answers: [["2"], ["1"]],
+      visits: [visit(1, 0, 1)],
+    });
+  });
+
+  it("drops an absent task and leaves a new one empty", () => {
+    expect(arrange(draft, ["a", "b"], ["b", "c"])).toEqual({
+      answers: [["2"], []],
+      visits: [],
+    });
+  });
+
+  it("stays as it is when the order is the same", () => {
+    expect(arrange(draft, ["a", "b"], ["a", "b"])).toEqual(draft);
   });
 });
 
