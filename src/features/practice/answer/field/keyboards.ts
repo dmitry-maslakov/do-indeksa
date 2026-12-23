@@ -93,6 +93,7 @@ const brackets: Row = [
   { label: "−∞", latex: "-\\infty" },
   { label: "+∞", latex: "+\\infty" },
   { label: "∪", insert: "\\cup" },
+  { label: "∅", latex: noSolution },
 ];
 
 const nextEnd: Key = {
