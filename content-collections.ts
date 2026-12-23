@@ -8,10 +8,8 @@ import {
 } from "@content-collections/core";
 import { compact, sumBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
-import {
-  admissionProblem,
-  programProblem,
-} from "./src/features/admission/content-rules";
+import { admissionProblem } from "./src/features/admission/admission-rules";
+import { programProblem } from "./src/features/admission/program-rules";
 import { answerProblem, parseMath } from "./src/features/catalog/checker";
 import { choiceResult, optionLetters } from "./src/features/catalog/choice";
 import {
