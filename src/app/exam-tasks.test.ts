@@ -168,7 +168,6 @@ describe("a task that names its exams", () => {
     expect(await found("/ftn/p1/bank/topic/exponential-equations")).toBe(true);
     expect(await found("/ftn/p1/bank/topic/logarithms")).toBe(false);
     expect(await found("/ftn/p1/bank/topic/logarithms/2")).toBe(false);
-    expect(await found("/ftn/p1/bank?topic=logarithms")).toBe(false);
     expect(await found("/ftn/p2/bank/topic/logarithms")).toBe(true);
   });
 

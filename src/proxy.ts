@@ -9,7 +9,7 @@ import {
 import { memoize } from "es-toolkit";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { bankHref, pageOf } from "@/features/bank/params";
+import { pageOf } from "@/features/bank/params";
 import { servesExam } from "@/features/catalog/exam-content";
 import {
   aboutPaths,
@@ -124,15 +124,6 @@ async function respond(request: NextRequest) {
   if (exam && !examId) return notFound(request, locale);
   if (route === "/about" && !(exam && aboutExams.has(exam)))
     return notFound(request, locale);
-  const topic = request.nextUrl.searchParams.get("topic");
-  if (route === "/bank" && topic !== null) {
-    if (topic && !(examId && hasTopic(examId, topic)))
-      return notFound(request, locale);
-    const url = request.nextUrl.clone();
-    url.pathname = url.pathname.replace(/\/bank$/, bankHref({ topic }));
-    url.searchParams.delete("topic");
-    return NextResponse.redirect(url, 308);
-  }
   if (
     contentPages[route]?.(...params) === false ||
     (examId && examPages[route]?.(examId, ...params) === false)
