@@ -86,10 +86,10 @@ const letters: Row[] = [
 ];
 
 const brackets: Row = [
-  { label: "(", insert: "(" },
-  { label: "[", insert: "[" },
-  { label: "]", insert: "]" },
-  { label: ")", insert: ")" },
+  { label: "(" },
+  { label: "[" },
+  { label: "]" },
+  { label: ")" },
   { label: "−∞", latex: "-\\infty" },
   { label: "+∞", latex: "+\\infty" },
   { label: "∪", insert: "\\cup" },
