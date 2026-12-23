@@ -83,10 +83,8 @@ export function AnswerForm({
     edit(values);
   });
 
-  const checked =
-    checkedValues === values && result.data && !result.data.sitting
-      ? result.data
-      : undefined;
+  const graded = result.data && !result.data.sitting ? result.data : undefined;
+  const checked = checkedValues === values ? graded : undefined;
   const fields = parts.map((part, i) => ({
     part,
     id: `answer-${taskId}-${i}`,
@@ -240,7 +238,7 @@ export function AnswerForm({
           </span>
         )}
       </div>
-      {checked?.correct && afterCorrect}
+      {graded?.correct && afterCorrect}
     </form>
   );
 }

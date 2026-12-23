@@ -88,6 +88,31 @@ test("a guest with five solved tasks is offered to save them once a visit", asyn
   ).toBeVisible();
 });
 
+test("a guest who edits a right answer during its check is offered to save it", async ({
+  page,
+  context,
+  auth,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await expect.poll(() => profileCookie(context)).toBe(true);
+  const profileId = await guestProfileId(context, auth.db);
+  for (const taskId of ["eks-002", "kb-003", "log-001", "trig-001"])
+    await seedAttempt(auth.db, profileId, taskId, true);
+  await page.reload();
+  await answer(page, "2");
+  await page.route(/\/bank\/eks-001/, async (route) => {
+    if (route.request().headers()["next-action"])
+      await new Promise((resolve) => setTimeout(resolve, secondMs));
+    return route.continue();
+  });
+  await page.getByRole("button", { name: "Proveri" }).click();
+  await page.locator("math-field").first().pressSequentially("3");
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Sačuvaj napredak" }),
+  ).toBeVisible();
+});
+
 const oneTapScript = `
   window.oneTap = {};
   window.google = {
