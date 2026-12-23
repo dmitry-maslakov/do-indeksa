@@ -37,13 +37,15 @@ function eventsOfLog(log: TaskLog, gapMs: number): LearningEvent[] {
       step: { kind: "skip" } as const,
     })),
   ].toSorted((a, b) => a.at - b.at);
+  let inTest = false;
   return steps.flatMap(({ at, test, step }, i) => {
     const before = steps[i - 1];
+    const testBegins = step.kind === "submit" && test && !inTest;
+    const opens = !before || at - before.at >= gapMs || testBegins;
+    inTest = test && (opens || inTest);
     const base = { taskId: log.taskId, at, day: dateIn(at, log.tz) };
     const event = { ...step, ...base };
-    return !before || at - before.at >= gapMs || test !== before.test
-      ? [{ kind: "open", test, ...base }, event]
-      : [event];
+    return opens ? [{ kind: "open", test, ...base }, event] : [event];
   });
 }
 
