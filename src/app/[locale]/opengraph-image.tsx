@@ -1,5 +1,5 @@
 import type { Locale } from "next-intl";
-import { siteNames } from "@/features/catalog/exams";
+import { siteWords } from "@/features/catalog/exam-words";
 import { routing } from "@/i18n/routing";
 import { previewImage, previewSize } from "./_components/preview-image";
 
@@ -17,5 +17,5 @@ export default async function Image({
   params: Promise<{ locale: Locale }>;
 }) {
   const { locale } = await params;
-  return previewImage(locale, siteNames(locale).faculty);
+  return previewImage(locale, await siteWords(locale));
 }

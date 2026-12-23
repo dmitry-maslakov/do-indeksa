@@ -3,8 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { SourceLine } from "@/features/admission/source-line";
+import { examWords } from "@/features/catalog/exam-words";
 import {
-  examCode,
   examHeading,
   examHours,
   examRecord,
@@ -25,6 +25,7 @@ export async function AboutHead({ examId }: { examId: string }) {
   ]);
   const exam = examRecord(examId);
   const faculty = facultyOf(exam.faculty);
+  const words = await examWords(examId, locale);
   const tests = examTests(examId);
   const [test] = tests;
   const points = uniq(exam.positions.map((p) => p.points));
@@ -83,11 +84,7 @@ export async function AboutHead({ examId }: { examId: string }) {
         </ol>
       </nav>
       <PageTitle size="lg" className="mt-2">
-        {t("title", {
-          exam: examCode(exam),
-          short: faculty.short,
-          subject: test?.subject ?? "",
-        })}
+        {t("title", { ...words, short: faculty.short })}
       </PageTitle>
       <p className="mt-1 text-[15px] text-muted-foreground">
         {t("faculty", {
@@ -125,7 +122,7 @@ export async function AboutHead({ examId }: { examId: string }) {
         render={<Link href="/" data-intent={intentOf({ via: "about" })} />}
         className="mt-6 h-12 w-full text-base lg:w-auto"
       >
-        {t("practice", { exam: examCode(exam) })}
+        {t("practice", words)}
       </Button>
       <nav aria-label={t("onPage")} className="mt-3">
         <ul className="flex flex-wrap gap-x-5">

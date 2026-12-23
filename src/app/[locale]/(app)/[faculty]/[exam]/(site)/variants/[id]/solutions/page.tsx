@@ -23,7 +23,7 @@ export async function generateMetadata({
   if (!variant) return {};
   const href = inExam(examId, `/variants/${id}/solutions`);
   return {
-    ...(await solutionsMetadata(variant)),
+    ...(await solutionsMetadata(examId, variant)),
     ...untranslated(href, await getLocale()),
   };
 }

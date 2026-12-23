@@ -63,14 +63,20 @@ function entriesOf(groups: ExamGroup[], current: string) {
 
 export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
   const t = useTranslations("ExamSwitcher");
+  const subjects = useTranslations("Subjects");
   const group = groups.find((g) => g.exams.some((e) => e.id === current));
   const exam = group?.exams.find((e) => e.id === current);
   if (!group || !exam) return null;
   const pill = t("title", { faculty: group.short, exam: exam.title });
+  const uncoded = group.exams.filter((e) => e.code === "none");
+  const alone = exam.code === "none" && uncoded.length === 1;
   const entries = entriesOf(groups, current);
   const links: ExamLink[] = compact([
     exam.about && {
-      label: t("about", { exam: exam.code }),
+      label: t("about", {
+        exam: exam.code,
+        subject: subjects("name", { subject: exam.subject }),
+      }),
       exam: exam.path,
       href: "/about",
       intent: intentOf({ via: "switcher_about" }),
@@ -91,8 +97,8 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
         entries={entries}
         links={links}
         pill={pill}
-        label={exam.code === "none" ? group.short : pill}
-        short={exam.code === "none" ? group.short : exam.title}
+        label={alone ? group.short : pill}
+        short={alone ? group.short : exam.title}
       />
     </>
   );

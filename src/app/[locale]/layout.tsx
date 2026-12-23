@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { siteNames } from "@/features/catalog/exams";
+import { siteWords } from "@/features/catalog/exam-words";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/site";
 import { PageAnalytics } from "./_components/page-analytics";
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Metadata");
   return {
     title: { default: t("title"), template: `%s · ${t("title")}` },
-    description: t("description", siteNames(await getLocale())),
+    description: t("description", await siteWords(await getLocale())),
     metadataBase: siteUrl,
     openGraph: { type: "website", siteName: t("title") },
     twitter: { card: "summary_large_image" },

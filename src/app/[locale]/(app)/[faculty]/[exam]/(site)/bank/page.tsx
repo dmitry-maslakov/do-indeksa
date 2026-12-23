@@ -1,12 +1,15 @@
+import { lowerFirst } from "es-toolkit";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { findTasks } from "@/features/bank/search";
-import { examAt, examNames, inExam } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examAt, examOf, inExam } from "@/features/catalog/exams";
+import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { Bank, BankResults } from "./_components/bank-results";
 
-const integral = { q: "\\int" };
+const namedTopics = 3;
 
 export async function generateMetadata({
   params,
@@ -16,12 +19,15 @@ export async function generateMetadata({
     getLocale(),
   ]);
   const examId = examAt(await params);
-  const names = examNames(examId, locale);
+  const words = await examWords(examId, locale);
   return {
-    title: t("bankTitle", names),
+    title: t("bankTitle", words),
     description: t("bankDescription", {
-      ...names,
-      integrals: findTasks(examId, integral).length > 0 ? "yes" : "no",
+      ...words,
+      topics: examOf(examId)
+        .topics.slice(0, namedTopics)
+        .map((topic) => lowerFirst(topicName(topic, locale)))
+        .join(", "),
     }),
     alternates: alternates(inExam(examId, "/bank"), locale),
   };

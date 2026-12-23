@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/json-ld";
+import { siteWords } from "@/features/catalog/exam-words";
 import { examGroups, firstOpenExam } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import { currentWeekly } from "@/features/variants/weekly";
@@ -15,6 +16,7 @@ async function describe() {
     getFormatter(),
     getLocale(),
   ]);
+  const { subject } = await siteWords(locale);
   const groups = examGroups(locale);
   const faculties = format.list(groups.map((g) => g.short));
   const idsOf = (group: (typeof groups)[number]) =>
@@ -23,12 +25,14 @@ async function describe() {
   const years = officialYears(...groups.flatMap(idsOf));
   return {
     title: t("metaTitle", {
+      subject,
       count: String(groups.length),
       faculties,
     }),
     description:
       years &&
       t("metaDescription", {
+        subject,
         faculties,
         years: t("years", {
           faculties:

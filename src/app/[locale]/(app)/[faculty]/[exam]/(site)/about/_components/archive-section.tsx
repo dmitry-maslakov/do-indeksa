@@ -1,13 +1,9 @@
 import { cn } from "cn";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
-import {
-  examCode,
-  examHours,
-  examOf,
-  examRecord,
-} from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examHours, examOf, examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers, variantsOf } from "@/features/variants/variants";
@@ -72,6 +68,7 @@ export async function ArchiveSection({
     getFacts(),
   ]);
   const exam = examRecord(examId);
+  const words = await examWords(examId, await getLocale());
   const { short } = facultyOf(exam.faculty);
   const papers = examPapers(examId);
   const tests = variantsOf(examId).curated.length;
@@ -159,7 +156,7 @@ export async function ArchiveSection({
           })}
         {sitting &&
           ` ${t("sitting", {
-            exam: examCode(exam),
+            ...words,
             year: String(admission.year),
             day: facts.day(sitting.date),
             from: facts.clock(sitting.from),

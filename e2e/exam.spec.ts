@@ -49,7 +49,7 @@ test("the catalog leads to the solutions of an exam and they lead to the test", 
     .click();
   await expect(page).toHaveURL(/\/variants\/ftn-p1-2025\/solutions$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "FTN prijemni 2025: zadaci sa rešenjima",
+    "FTN P1 prijemni 2025: zadaci sa rešenjima",
   );
   const main = page.getByRole("main");
   await expect(main.getByRole("heading", { level: 2 })).toHaveCount(10);

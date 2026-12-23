@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { breadcrumbList, JsonLd } from "@/components/json-ld";
+import { examWords } from "@/features/catalog/exam-words";
 import {
   examAt,
-  examCode,
   examHeading,
   examHours,
   examOf,
   examRecord,
-  examTests,
 } from "@/features/catalog/exams";
-import { facultyNames, facultyOf } from "@/features/catalog/faculties";
+import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
@@ -34,21 +33,19 @@ export async function generateMetadata({
     getTranslations("ExamAbout"),
     getLocale(),
   ]);
-  const { faculty: short, inCity } = facultyNames(exam.faculty, locale);
-  const [test] = examTests(exam.id);
+  const words = await examWords(exam.id, locale);
   return {
     title: {
       absolute: t("metaTitle", {
-        short,
-        exam: examCode(exam),
-        subject: test?.subject ?? "",
+        ...words,
+        short: words.faculty,
         papers: years ? "yes" : "no",
       }),
     },
     description: t("metaDescription", {
-      exam: examCode(exam),
-      short,
-      city: inCity,
+      ...words,
+      short: words.faculty,
+      city: words.inCity,
       tasks: exam.positions.length,
       hours: examHours(exam),
       points: String(exam.points),

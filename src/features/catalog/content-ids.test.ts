@@ -21,7 +21,7 @@ const legacyTable = path.join("lib", "legacy-addresses.ts");
 
 it("keeps faculty, exam, test and programme ids and exam paths out of the code", async () => {
   const files = (await readdir("src", { recursive: true })).filter(
-    (file) => /\.tsx?$/.test(file) && !file.endsWith(".test.ts"),
+    (file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file),
   );
   const found = await Promise.all(
     files.map(async (file) => {

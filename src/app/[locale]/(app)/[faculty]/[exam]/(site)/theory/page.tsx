@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
-import { examAt, examNames, inExam } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examAt, inExam } from "@/features/catalog/exams";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import { toneStyle } from "@/features/catalog/topic-look";
 import { topicLook, topicName } from "@/features/catalog/topics";
@@ -17,10 +18,10 @@ export async function generateMetadata({
     getLocale(),
   ]);
   const examId = examAt(await params);
-  const names = examNames(examId, locale);
+  const words = await examWords(examId, locale);
   return {
-    title: t("theoryTitle", names),
-    description: t("theoryDescription", names),
+    title: t("theoryTitle", words),
+    description: t("theoryDescription", words),
     alternates: alternates(inExam(examId, "/theory"), locale),
   };
 }

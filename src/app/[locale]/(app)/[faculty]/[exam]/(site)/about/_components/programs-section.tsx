@@ -1,9 +1,10 @@
 import { cn } from "cn";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
 import { programsWith } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
-import { examCode, examRecord } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -24,6 +25,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
     getFormatter(),
   ]);
   const exam = examRecord(examId);
+  const words = await examWords(examId, await getLocale());
   const faculty = facultyOf(exam.faculty);
   const programs = programsWith(examId);
   const { year, scoring } = currentAdmission(faculty.id);
@@ -31,9 +33,9 @@ export async function ProgramsSection({ examId }: { examId: string }) {
   return (
     <AboutSection
       id="smerovi"
-      title={t("programsTitle", { exam: examCode(exam) })}
+      title={t("programsTitle", words)}
       caption={t("programsCaption", {
-        exam: examCode(exam),
+        ...words,
         count: programs.length,
         schoolYear: facts.schoolYear(year),
         pages: programs.some((p) => p.checked) ? "yes" : "no",

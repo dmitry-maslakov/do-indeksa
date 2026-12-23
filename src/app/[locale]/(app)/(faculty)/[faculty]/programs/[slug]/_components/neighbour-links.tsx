@@ -1,12 +1,12 @@
 import { cn } from "cn";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
 import {
   facultyPrograms,
   type Program,
   programExam,
 } from "@/features/admission/programs";
-import { examCode } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
 import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
@@ -21,9 +21,10 @@ export async function NeighbourLinks({
   program: Program;
   className: string;
 }) {
-  const [t, facts] = await Promise.all([
+  const [t, facts, words] = await Promise.all([
     getTranslations("Program"),
     getFacts(),
+    examWords(program.exam, await getLocale()),
   ]);
   const { faculty } = program;
   const { short } = facultyOf(faculty);
@@ -51,7 +52,7 @@ export async function NeighbourLinks({
         {papers && (
           <Link exam={exam.path} href="/about#arhiva" className={action}>
             {t("archive", {
-              exam: examCode(exam),
+              ...words,
               first: String(papers.first),
               last: String(papers.last),
             })}

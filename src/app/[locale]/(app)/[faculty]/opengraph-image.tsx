@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
+import { subjectWords } from "@/features/catalog/exam-words";
+import { facultyExams } from "@/features/catalog/exams";
 import { faculties, getFaculty } from "@/features/catalog/faculties";
 import { routing } from "@/i18n/routing";
 import { previewImage, previewSize } from "../../_components/preview-image";
@@ -21,5 +23,10 @@ export default async function Image({
 }) {
   const { locale, faculty } = await params;
   const { short } = getFaculty(faculty) ?? notFound();
-  return previewImage(locale, short);
+  const open = facultyExams(faculty).filter((e) => e.open);
+  const subject = await subjectWords(
+    open.map((e) => e.id),
+    locale,
+  );
+  return previewImage(locale, { faculty: short, subject });
 }

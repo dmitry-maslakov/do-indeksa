@@ -1,11 +1,7 @@
 import { cn } from "cn";
-import { getTranslations } from "next-intl/server";
-import {
-  neighbours,
-  type Program,
-  programExam,
-} from "@/features/admission/programs";
-import { examCode } from "@/features/catalog/exams";
+import { getLocale, getTranslations } from "next-intl/server";
+import { neighbours, type Program } from "@/features/admission/programs";
+import { examWords } from "@/features/catalog/exam-words";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { Band, wideBand } from "./band";
@@ -22,12 +18,10 @@ export async function NeighboursBand({ program }: { program: Program }) {
       <NeighbourLinks program={program} className={cn("mt-6", wideBand)} />
     );
   const t = await getTranslations("Program");
+  const words = await examWords(program.exam, await getLocale());
 
   return (
-    <Band
-      name="neighbours"
-      title={t("neighboursTitle", { exam: examCode(programExam(program)) })}
-    >
+    <Band name="neighbours" title={t("neighboursTitle", words)}>
       <ul className="border-t [&>li]:border-b">
         {list.map((neighbour, i) => (
           <li key={neighbour.slug}>

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { MathHtml } from "@/components/math-html";
 import { TaskSignInStrip } from "@/features/account/sign-in-strip";
 import { bankHref } from "@/features/bank/params";
+import { examWords } from "@/features/catalog/exam-words";
 import { canonicalHref, examAt, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
 import {
@@ -54,9 +55,10 @@ export async function generateMetadata({
   if (!task) return {};
   const meta = await getTranslations("Metadata");
   const locale = await getLocale();
+  const { subject } = await examWords(examId, locale);
   return {
     title: taskTitle(examId, task, locale, meta),
-    description: taskDescription(examId, task, locale, meta),
+    description: taskDescription(examId, task, subject, locale, meta),
     ...untranslated(canonicalHref(task, `/bank/${task.id}`), locale),
   };
 }
