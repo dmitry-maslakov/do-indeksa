@@ -36,6 +36,7 @@ const testColumns = {
   examId: testSessions.examId,
   variantId: testSessions.variantId,
   taskIds: testSessions.taskIds,
+  rules: testSessions.rules,
   finishedAt: sql<Date>`${testSessions.finishedAt}`.mapWith(
     testSessions.finishedAt,
   ),

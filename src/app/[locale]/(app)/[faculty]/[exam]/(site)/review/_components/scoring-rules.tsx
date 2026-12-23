@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
+import type { Penalty } from "@/db/columns";
 import {
   amountOf,
-  type Penalty,
   type PointsUnit,
   penaltyFacts,
 } from "@/features/catalog/penalty";

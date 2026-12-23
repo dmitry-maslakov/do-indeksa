@@ -1,9 +1,5 @@
 import { round } from "es-toolkit";
-
-export interface Penalty {
-  wrong: { share: number } | { points: number };
-  blank: number;
-}
+import type { Penalty } from "@/db/columns";
 
 export type PointsUnit = "test" | "admission";
 

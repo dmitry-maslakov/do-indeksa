@@ -160,6 +160,34 @@ test("a signed-in user reviews a finished test", {
   expect(await storedTest(auth.db, profileId)).toEqual([{ visits: 1 }]);
 });
 
+test("a review keeps the rules the test was finished under", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await finishSet(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  await expect(page.getByText("od 6 bodova")).toBeVisible();
+  const rules = {
+    weekly: true,
+    penalty: { wrong: { points: 2 }, blank: 1 },
+    places: { "eks-001": { points: 9, minutes: 20 } },
+  };
+  await auth.db.query(
+    "update test_sessions set rules = $2 where profile_id = $1",
+    [profileId, rules],
+  );
+  await page.reload();
+  await expect(page.getByText("od 9 bodova")).toBeVisible();
+  await expect(shownTask(page)).toContainText("−2 od 9");
+  await page.getByText("Kako bodujemo?", { exact: true }).click();
+  await expect(page.getByText("Netačan oduzima 2 boda")).toBeVisible();
+  await page.goto(at("/variants?tab=history"));
+  await expect(
+    page.getByRole("main").getByText("Varijanta nedelje"),
+  ).toBeVisible();
+});
+
 test("a test starts again right after it is finished", async ({
   page,
   errors,

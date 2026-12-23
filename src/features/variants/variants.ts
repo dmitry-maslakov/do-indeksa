@@ -1,7 +1,8 @@
 import "server-only";
 import { allVariants, type Task, type Variant } from "content-collections";
-import { memoize, minBy, sumBy } from "es-toolkit";
+import { memoize, minBy, pick, sumBy } from "es-toolkit";
 import type { Locale } from "next-intl";
+import type { TestRules } from "@/db/columns";
 import type { RenderedChoice } from "@/features/catalog/choice";
 import {
   bankTopicsOf,
@@ -115,13 +116,33 @@ function placesFor(examId: string, tasks: Task[]) {
   );
 }
 
-export function slotsOf(examId: string, taskIds: string[]): Slot[] {
-  const tasks = taskIds.flatMap((id) => getTask(id) ?? []);
+const tasksOf = (taskIds: string[]) =>
+  taskIds.flatMap((id) => getTask(id) ?? []);
+
+type SlotRules = Pick<TestRules, "penalty" | "places">;
+
+export function slotRules(examId: string, taskIds: string[]): SlotRules {
+  const tasks = tasksOf(taskIds);
   const places = placesFor(examId, tasks);
-  const penalty = testPenalty(examId);
+  return {
+    penalty: testPenalty(examId),
+    places: Object.fromEntries(
+      tasks.flatMap(({ id }, index) => {
+        const place = places[index];
+        return place ? [[id, pick(place, ["points", "minutes"])]] : [];
+      }),
+    ),
+  };
+}
+
+export function slotsOf(
+  examId: string,
+  taskIds: string[],
+  { penalty, places } = slotRules(examId, taskIds),
+): Slot[] {
   const unit = pointsUnit(examId);
-  return tasks.flatMap((task, index) => {
-    const place = places[index];
+  return tasksOf(taskIds).flatMap((task, index) => {
+    const place = places[task.id];
     if (!place) return [];
     return {
       taskId: task.id,
@@ -155,10 +176,13 @@ export async function tasksFor(
   examId: string,
   taskIds: string[],
   locale: Locale,
-  formOf: (taskId: string) => AnswerForm = () => testForm(examId),
+  {
+    formOf = () => testForm(examId),
+    rules,
+  }: { formOf?: (taskId: string) => AnswerForm; rules?: SlotRules } = {},
 ): Promise<VariantTask[]> {
   const tasks = await Promise.all(
-    slotsOf(examId, taskIds).map(async (slot) => {
+    slotsOf(examId, taskIds, rules).map(async (slot) => {
       const task = getTask(slot.taskId, formOf(slot.taskId));
       if (!task) return [];
       return {
