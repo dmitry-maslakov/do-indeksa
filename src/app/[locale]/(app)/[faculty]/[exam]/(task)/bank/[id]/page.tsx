@@ -10,7 +10,6 @@ import { examWords } from "@/features/catalog/exam-words";
 import { canonicalHref, examAt, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
 import {
-  bankOf,
   renderTask,
   sourceIn,
   taskDescription,
@@ -26,24 +25,16 @@ import { SittingFeed } from "@/features/practice/session/sitting-feed";
 import { TaskSessionProvider } from "@/features/practice/session/task-session";
 import { TaskFigure } from "@/features/practice/task-figure";
 import { untranslated } from "@/i18n/alternates";
-import { routing } from "@/i18n/routing";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { LiveNextTask, QueueFeed } from "../_components/queue-store";
 import { firstTasks } from "./_components/first-tasks";
 import { loadPersonal, loadSitting } from "./_components/personal";
 import { PhoneBar } from "./_components/phone-bar";
 import { TaskMeta } from "./_components/task-meta";
 
-export function generateStaticParams({
-  params,
-}: {
-  params: { locale: string; faculty: string; exam: string };
-}) {
-  const examId = examAt(params);
-  const shells =
-    params.locale === routing.defaultLocale
-      ? firstTasks(examId)
-      : bankOf(examId).tasks.slice(0, 1);
-  return shells.map((t) => ({ id: t.id }));
+export function generateStaticParams({ params }: ExamStaticParams) {
+  const tasks = firstTasks(examAt(params));
+  return prerendered(params.locale, tasks).map((t) => ({ id: t.id }));
 }
 
 export async function generateMetadata({

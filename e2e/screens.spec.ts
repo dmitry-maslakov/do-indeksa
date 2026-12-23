@@ -19,8 +19,12 @@ test("serves pages with nothing personal whole from the cache", async ({
     "/theory",
     "/ru/theory/exponential-equations",
     "/theory/exponential-equations/methods",
+    "/en/theory/exponential-equations/methods/substitution",
+    "/ru/variants/ftn-p1-2025/solutions",
   ]) {
-    const headers = (await request.get(at(path))).headers();
+    const response = await request.get(at(path));
+    expect(response.status(), path).toBe(200);
+    const headers = response.headers();
     expect(headers["x-nextjs-postponed"], path).toBeUndefined();
     expect(headers["cache-control"], path).toContain("s-maxage");
   }

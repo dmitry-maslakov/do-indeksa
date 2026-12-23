@@ -11,6 +11,7 @@ import { faculties, getFaculty } from "@/features/catalog/faculties";
 import { untranslated } from "@/i18n/alternates";
 import { getFacts } from "@/i18n/facts";
 import { routing } from "@/i18n/routing";
+import { prerendered } from "@/lib/prerender";
 import { FacultyView } from "./_components/faculty-view";
 
 export function generateStaticParams({
@@ -19,7 +20,7 @@ export function generateStaticParams({
   params: { locale: string };
 }) {
   const pages = faculties.map((f) => ({ faculty: f.id }));
-  return locale === routing.defaultLocale ? pages : pages.slice(0, 1);
+  return prerendered(locale, pages);
 }
 
 async function facultyAt(params: Promise<{ faculty: string }>) {
