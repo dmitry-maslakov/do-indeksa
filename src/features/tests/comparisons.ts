@@ -21,18 +21,8 @@ export interface PartAnswer {
   given?: Shown;
 }
 
-const macros = {
-  "\\tg": "\\operatorname{tg}",
-  "\\ctg": "\\operatorname{ctg}",
-  "\\arctg": "\\operatorname{arctg}",
-};
-
 const latexToHtml = (latex: string) =>
-  katex.renderToString(latex, {
-    throwOnError: false,
-    output: "html",
-    macros,
-  });
+  katex.renderToString(latex, { throwOnError: false, output: "html" });
 
 function partAnswer(
   check: { expected: string; kind?: Kind | null },
