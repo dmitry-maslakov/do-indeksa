@@ -10,6 +10,7 @@ import {
   expect,
   finish,
   fromOldRelease,
+  guestProfileId,
   guestToken,
   hydrated,
   loseFirstReply,
@@ -169,7 +170,11 @@ test("an answer that needs a reload is still typed after it", async ({
   await expect(field).toHaveValue("");
 });
 
-test("a report that was not sent keeps its text", async ({ page }) => {
+test("a report that was not sent keeps its text and is stored when sent again", async ({
+  page,
+  context,
+  auth,
+}) => {
   await page.goto(at("/bank/eks-001"));
   await hydrated(page);
   await page.getByText("Prijavi grešku u zadatku").click();
@@ -189,10 +194,15 @@ test("a report that was not sent keeps its text", async ({ page }) => {
   await expect(kind).toHaveValue("answer");
   await expect(message).toHaveValue("Rezultat je 3.");
   await page.unrouteAll();
-  const sent = page.waitForRequest((request) => request.method() === "POST");
   await send.click();
-  expect((await sent).postData()).toContain("Rezultat je 3.");
   await expect(page.getByText("Hvala! Pogledaćemo zadatak.")).toBeVisible();
+  const { rows } = await auth.db.query(
+    "delete from reports where profile_id = $1 returning task_id, kind::text, message",
+    [await guestProfileId(context, auth.db)],
+  );
+  expect(rows).toEqual([
+    { task_id: "eks-001", kind: "answer", message: "Rezultat je 3." },
+  ]);
 });
 
 for (const [device, hasTouch] of [

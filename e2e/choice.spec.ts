@@ -186,6 +186,28 @@ test("a test scores options in proportion and shows them in the review", async (
   await expect(task.getByText("označeno, tačno")).toHaveCount(3);
 });
 
+test("blank answers of an etf test are marked as unknown before the finish", async ({
+  page,
+}) => {
+  await page.goto("/etf/math/variants/etf-math-mix-1");
+  await option(page, "radio", "C").click();
+  await page.getByRole("button", { name: "Sledeći zadatak" }).click();
+  await option(page, "radio", "A").click();
+  await page.getByRole("button", { name: "Završi test" }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Bez odgovora su 2 zadatka");
+  await dialog
+    .getByRole("button", { name: "Označi ta 2 kao „Ne znam“" })
+    .click();
+  await expect(dialog).not.toContainText("Bez odgovora");
+  await dialog.getByRole("button", { name: "Završi test" }).click();
+
+  await expect(page).toHaveURL(/\/etf\/math\/review\/[0-9a-f]{8}$/);
+  await expect(page.getByText(/^2\s*od 20 poena$/)).toBeVisible();
+  for (const count of ["1 tačno", "1 netačno", "2 ne znam"])
+    await expect(page.getByText(count, { exact: true })).toBeVisible();
+});
+
 test("a task with an answer and options is written in practice", async ({
   page,
 }) => {
