@@ -11,6 +11,7 @@ import {
   boxesOfPiece,
   groupsOf,
   hasDecimalComma,
+  hasPlusMinus,
   isBoxKind,
   isFilled,
   isRange,
@@ -26,6 +27,7 @@ import {
 import { type Choice, gradeChoice } from "./choice";
 import { isTooLarge } from "./formula-size";
 import { isYesNo, type Kind, kindOf } from "./kinds";
+import { fromTextbook, plainAnswer } from "./notation";
 
 const variables = [..."abcfghjklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"];
 const gradingLimitMs = 2000;
@@ -45,23 +47,6 @@ interface Graded {
   problem?: Problem;
   close?: boolean;
 }
-
-const script = String.raw`(\{[^{}]*\}|[^{}\\\s])`;
-
-const textbook: [RegExp, string][] = [
-  [
-    new RegExp(`V_${script}\\^${script}`, "g"),
-    String.raw`\frac{($1)!}{($1-($2))!}`,
-  ],
-  [new RegExp(`C_${script}\\^${script}`, "g"), String.raw`\binom{$1}{$2}`],
-  [new RegExp(`P_${script}`, "g"), "($1)!"],
-];
-
-const fromTextbook = (latex: string) =>
-  textbook.reduce(
-    (tex, [pattern, plain]) => tex.replace(pattern, plain),
-    latex,
-  );
 
 export function parseMath(latex: string): BoxedExpression {
   const tex = fromTextbook(latex).replaceAll("{,}", ".");
@@ -331,9 +316,6 @@ function problemOf(layout: Layout): Problem | undefined {
   }
 }
 
-const withoutUnit = (input: string, unit?: string | null) =>
-  unit ? input.replaceAll(unit, "") : input;
-
 function gradeBoxes(part: GradedPart, kind: BoxKind, text: string): Graded {
   const layout = layoutOf(kind, text);
   if (!layout)
@@ -361,16 +343,18 @@ function gradeYesNo(part: GradedPart, input: string): Graded {
 }
 
 function gradePart(part: GradedPart, answer: string): Graded {
-  const input = withoutUnit(answer, part.unit);
+  const input = plainAnswer(part, answer);
   if (!isFilled(input)) return { outcome: "empty" };
   const kind = kindOf(part);
   if (kind === "yesno") return gradeYesNo(part, input);
+  if (kind === "value" && hasPlusMinus(part.expected))
+    return gradeBoxes(part, "values", input.replace(/\{,\}(?!\d)/g, ","));
   return isBoxKind(kind)
     ? gradeBoxes(part, kind, input)
     : gradeSingle(input, part.expected);
 }
 
-export const checkerVersion = 8;
+export const checkerVersion = 9;
 
 function gradeAlone(part: GradedPart, answer: string): Graded {
   try {

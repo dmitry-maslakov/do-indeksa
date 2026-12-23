@@ -557,21 +557,160 @@ describe("a part that is not accepted", () => {
   });
 });
 
+const gradeWithUnit = (
+  part: Omit<GradedPart, "unit">,
+  unit: string,
+  input: string,
+) => outcomes([{ ...part, unit }], [input])[0];
+
 describe("the unit", () => {
-  it("is not needed and is dropped when typed", () => {
-    const part = {
-      expected: "(3,2)",
-      kind: "point" as const,
-      unit: "\\text{cm}",
-    };
-    expect(gradeParts([part], ["(3;2)\\text{cm}"])[0]?.outcome).toBe("right");
+  it.each([
+    ["\\text{cm}^2", "120\\text{cm}^2"],
+    ["\\text{cm}^2", "120\\operatorname{\\mathrm{cm}}^2"],
+    ["\\text{cm}^2", "120\\mathrm{cm}^{2}"],
+    ["\\text{cm}", "120cm"],
+    ["\\text{m}", "120m"],
+    ["\\text{min}", "120\\min"],
+    ["\\text{din}", "120d\\in"],
+    ["\\text{\\%}", "120\\%"],
+    ["\\text{km/h}", "120\\text{km/h}"],
+    ["\\text{km/h}", "\\frac{120\\operatorname{\\mathrm{km}}}{h}"],
+    ["\\text{m/s}", "\\frac{\\frac{240}{2}m}{s}"],
+  ])("%s is dropped from %s", (unit, input) => {
+    expect(gradeWithUnit({ expected: "120" }, unit, input)).toBe("right");
   });
 
-  it("is dropped from a single value too", () => {
-    const part = { expected: "120", unit: "\\text{cm}^2" };
-    expect(gradeParts([part], ["120\\text{cm}^2"])[0]?.outcome).toBe("right");
-    expect(gradeParts([part], ["121\\text{cm}^2"])[0]?.outcome).toBe("wrong");
+  it.each([
+    ["\\text{cm}^2", "121\\text{cm}^2"],
+    ["\\text{cm}^2", "120\\operatorname{\\mathrm{cm}}"],
+    ["\\text{cm}", "120\\operatorname{\\mathrm{cm}}^2"],
+    ["\\text{cm}", "120m"],
+    ["\\text{m}", "120\\operatorname{\\mathrm{cm}}"],
+    ["\\text{km/h}", "\\frac{120m}{s}"],
+  ])("%s does not cover %s", (unit, input) => {
+    expect(gradeWithUnit({ expected: "120" }, unit, input)).toBe("wrong");
   });
+
+  it.each([
+    ["values", "3, 5", "3\\operatorname{\\mathrm{cm}};5cm"],
+    ["point", "(3,2)", "(3;2)\\text{cm}"],
+    ["point", "(3,2)", "(3cm;2cm)"],
+    ["interval", "[0,2]", "[0;2\\operatorname{\\mathrm{cm}}]"],
+  ] as const)("is dropped from the boxes of %s", (kind, expected, input) => {
+    expect(gradeWithUnit({ expected, kind }, "\\text{cm}", input)).toBe(
+      "right",
+    );
+  });
+});
+
+describe("another notation of a right answer", () => {
+  it.each([
+    ["2:5", "\\frac{2}{5}"],
+    ["1:3\\sqrt2", "\\frac{1}{3\\sqrt{2}}"],
+    ["\\frac23", "2:3"],
+    ["4:6", "2:3"],
+    ["bc:ca:ab", "bc:ca:ab"],
+    ["7.225", "7225"],
+    ["1.000.000", "1000000"],
+    ["2.560\\pi", "2560\\pi"],
+    ["153.875", "\\frac{1231}{8}"],
+    ["60\\degree", "60"],
+    ["60^{\\circ}", "60"],
+    ["60\\degree", "60^\\circ"],
+    ["30\\degree", "\\frac{\\pi}{6}"],
+    ["\\sin60\\degree", "\\frac{\\sqrt{3}}{2}"],
+    ["f^{\\prime}\\left(x\\right)=2x", "2x"],
+    ["f'(x)=2x", "2x"],
+    ["y'=2x", "2x"],
+    ["f^{-1}\\left(x\\right)=\\frac{x-1}{2}", "\\frac{x-1}{2}"],
+    ["S_{ABC}=\\frac{24}{2}=12", "12"],
+    ["\\left|z\\right|=5", "5"],
+    ["\\operatorname{\\mathrm{tg}}x", "\\tan x"],
+    ["\\operatorname{\\mathrm{tg}}^2x", "\\tan^2 x"],
+    ["\\operatorname{\\mathrm{ctg}}x", "\\cot x"],
+    ["\\operatorname{\\mathrm{cotg}}x", "\\cot x"],
+    ["\\operatorname{\\mathrm{arctg}}2", "\\arctan 2"],
+    ["arc\\operatorname{\\mathrm{ctg}}2", "\\frac{\\pi}{2}-\\arctan 2"],
+    ["-1\\pm i\\sqrt3", "-1\\pm i\\sqrt{3}"],
+    ["-1\\mp i\\sqrt3", "-1\\pm i\\sqrt{3}"],
+    ["-1+i\\sqrt3;-1-i\\sqrt3", "-1\\pm i\\sqrt{3}"],
+    ["x_1=-1+i\\sqrt3;x_2=-1-i\\sqrt3", "-1\\pm i\\sqrt{3}"],
+    ["x=\\pm6", "\\pm6"],
+    ["x=6;x=-6", "\\pm6"],
+    ["x_1=6{,}x_2=-6", "\\pm6"],
+    ["S=2{,}4\\cdot5=12", "12"],
+    ["S=\\frac{ab}{2}=12", "12"],
+  ])("is accepted: %s for %s", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(true);
+  });
+
+  it.each([
+    ["5:2", "\\frac{2}{5}"],
+    ["3:2", "2:3"],
+    ["1:6", "1:2:3"],
+    ["7.226", "7225"],
+    ["7.2250", "7225"],
+    ["7{,}225", "7225"],
+    ["1500", "1.5"],
+    ["61\\degree", "60"],
+    ["30", "\\frac{\\pi}{6}"],
+    ["f^{\\prime}\\left(x\\right)=3x", "2x"],
+    ["2x=5", "5"],
+    ["\\operatorname{\\mathrm{tg}}x", "\\cot x"],
+    ["-1+i\\sqrt3", "-1\\pm i\\sqrt{3}"],
+    ["\\pm\\sqrt[11]{x}", "\\pm\\sqrt[10]{x}"],
+    ["\\pm2", "2"],
+    ["x=1,x=3", "3"],
+    ["x=1;x=3", "3"],
+    ["x=1x=3", "3"],
+    ["x=1\\lor x=3", "3"],
+    ["x=1\\text{ ili }x=3", "3"],
+    ["x_1=1{,}x_2=3", "3"],
+    ["a=1{,}b=3", "3"],
+    ["x\\in\\{1\\},x=3", "3"],
+    ["x_1=2,x_2=-2", "-2"],
+    ["x=2\\vee x=-2", "-2"],
+    ["f(x)=x^2,f'(x)=2x", "2x"],
+    ["x=5;x=\\pm6", "\\pm6"],
+    ["x=6", "\\pm6"],
+  ])("does not cover another value: %s for %s", (input, expected) => {
+    expect(isEquivalent(input, expected)).toBe(false);
+  });
+
+  it.each([
+    ["values", "\\frac{1}{2}, 3", "1:2;3"],
+    ["values", "10, 100000", "10;100.000"],
+    ["values", "30, 60", "30\\degree;60\\degree"],
+    ["values", "\\tan 1, 3", "\\operatorname{\\mathrm{tg}}1;3"],
+    ["interval", "(2017,2018)", "(2.017;2.018)"],
+    [
+      "values",
+      "\\frac{1+\\sqrt{5}}{2}, \\frac{1-\\sqrt{5}}{2}",
+      "x_{1,2}=\\frac{\\left(1\\pm\\sqrt5\\right)}{2}",
+    ],
+  ] as const)(
+    "is accepted in the boxes of %s %s: %s",
+    (kind, expected, input) => {
+      expect(grade(expected, input, kind)).toBe("right");
+    },
+  );
+
+  it.each([
+    ["values", "\\frac{1}{2}, 3", "2:1;3"],
+    ["values", "10, 100000", "10;10.000"],
+    ["values", "\\frac{1}{2}, 1500", "\\frac12;1.5"],
+    ["values", "30, 60", "30\\degree;50\\degree"],
+    [
+      "values",
+      "\\frac{1+\\sqrt{5}}{2}, \\frac{1-\\sqrt{5}}{2}",
+      "\\frac{2\\pm\\sqrt5}{2}",
+    ],
+  ] as const)(
+    "does not cover another value in the boxes of %s %s: %s",
+    (kind, expected, input) => {
+      expect(grade(expected, input, kind)).toBe("wrong");
+    },
+  );
 });
 
 describe("answerProblem", () => {

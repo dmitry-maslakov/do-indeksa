@@ -52,8 +52,13 @@ interface Shape {
 export const noSolution = "\\emptyset";
 const pairArity = 2;
 const separators = ";,";
-const relation =
-  /^\s*(?:\([^()=]*\)|(?:\\[A-Za-z]+|[A-Za-z])(?:_\{[^}]*\}|_\w)?)\s*(?:=|\\in(?![a-z]))\s*/;
+const argument = String.raw`(?:\\left)?\([^()=]*\)`;
+const letter = String.raw`(?:\\[A-Za-z]+|[A-Za-z])(?:_\{[^}]*\}|_\w)?`;
+const superscript = String.raw`'+|\^\{?(?:\\prime)+\}?|\^\{-1\}(?=${argument})`;
+
+export const relation = new RegExp(
+  String.raw`^\s*(?:${argument}|(?:\\left)?\|${letter}(?:\\right)?\||${letter}(?:${superscript})?(?:${argument})?)\s*(?:=|\\in(?![a-z]))\s*`,
+);
 
 export const isBoxKind = (kind: Kind | null): kind is BoxKind =>
   kind !== null && kind !== "value" && kind !== "yesno";
@@ -265,10 +270,22 @@ const trimmed = (items: string[]) => items.map((item) => item.trim());
 const spread = (items: string[]) =>
   items.length === 1 ? commaParts(items[0] ?? "") : trimmed(items);
 
-function plusMinus(item: string) {
-  const rest = /^\\pm\s*(.+)$/.exec(item)?.[1];
-  return rest ? [rest, `-(${rest})`] : [item];
-}
+const plusMinusSign = /\\(pm|mp)(?![a-z])\s*/g;
+
+export const hasPlusMinus = (latex: string) =>
+  latex.search(plusMinusSign) !== -1;
+
+const signed = (item: string, plusMinus: string, minusPlus: string) =>
+  item
+    .replace(plusMinusSign, (_, sign) =>
+      sign === "pm" ? plusMinus : minusPlus,
+    )
+    .replace(/^\+/, "");
+
+const bothSigns = (item: string) =>
+  hasPlusMinus(item)
+    ? [signed(item, "+", "-"), signed(item, "-", "+")]
+    : [item];
 
 function tupleOf(latex: string) {
   const group = groupOf(latex, separators);
@@ -307,7 +324,7 @@ export function layoutOf(kind: BoxKind, text: string): Layout | null {
     case "values":
       return {
         kind,
-        boxes: trimmed(topLevel(unbrace(latex), separators)).flatMap(plusMinus),
+        boxes: trimmed(topLevel(unbrace(latex), separators)).flatMap(bothSigns),
       };
     case "point":
       return { kind, boxes: tupleOf(latex) };

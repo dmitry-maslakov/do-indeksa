@@ -427,6 +427,22 @@ test("an answer typed in textbook notation is right", async ({ page }) => {
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 });
 
+test("a name, a unit, a ratio and a function typed as text are right", async ({
+  page,
+}) => {
+  const right = page.getByText("Tačno", { exact: true });
+  await open(page, "/bank/plan-001");
+  await enter(page, fields(page).first(), "S=120cm^2");
+  await enter(page, fields(page).nth(1), "60:13cm");
+  await check(page);
+  await expect(right).toBeVisible();
+  await open(page, "/bank/trig-001");
+  await enter(page, fields(page).first(), "45°;arctg2");
+  await enter(page, fields(page).last(), "arctg2");
+  await check(page);
+  await expect(right).toBeVisible();
+});
+
 test("a test restores the boxes of its draft", async ({ page }) => {
   await open(page, "/variants/ftn-p1-2025");
   const rail = page.getByRole("complementary", { name: "Zadaci" });

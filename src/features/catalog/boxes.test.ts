@@ -119,6 +119,18 @@ describe("layoutOf and sentOf", () => {
     });
   });
 
+  it.each([
+    ["\\pm2", ["2", "-2"]],
+    ["\\pm1+\\sqrt2;3", ["1+\\sqrt2", "-1+\\sqrt2", "3"]],
+    [
+      "\\frac{1\\pm\\sqrt5}{2}",
+      ["\\frac{1+\\sqrt5}{2}", "\\frac{1-\\sqrt5}{2}"],
+    ],
+    ["1\\pm a\\mp b", ["1+a-b", "1-a+b"]],
+  ])("reads ± in %s as two values", (text, boxes) => {
+    expect(layoutOf("values", text)).toEqual({ kind: "values", boxes });
+  });
+
   it("splits a lone decimal of an old tuple or interval, which cannot be one number", () => {
     expect(layoutOf("point", "(1{,}2)")).toEqual({
       kind: "point",
