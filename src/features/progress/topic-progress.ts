@@ -4,7 +4,11 @@ import { type Knowledge, ongoing } from "./learning/knowledge/knowledge";
 import { freshTasks, taskValue } from "./learning/knowledge/task-value";
 import { isDue } from "./learning/repeats/history";
 import type { Learning } from "./learning/state";
-import { type TopicStatus, topicStatus } from "./learning/status/topic-status";
+import {
+  isMastered,
+  type TopicStatus,
+  topicStatus,
+} from "./learning/status/topic-status";
 
 export interface Suggestion {
   topic: string;
@@ -76,7 +80,7 @@ function nextTopic(
 
 function reasonOf({ state, almost }: TopicStatus, fresh: boolean) {
   if (state === "notStarted") return fresh ? "first" : "next";
-  if (state === "review") return "review";
+  if (isMastered(state)) return "review";
   return almost ? "almost" : "started";
 }
 

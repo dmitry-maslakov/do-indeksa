@@ -41,8 +41,8 @@ const practised = (knowledge: Knowledge, topic: string, over = {}) => {
   });
 };
 
-const visited = (knowledge: Knowledge, topic: string) => {
-  practised(knowledge, topic, { practicedAt: now - hourMs });
+const visited = (knowledge: Knowledge, topic: string, over = {}) => {
+  practised(knowledge, topic, { practicedAt: now - hourMs, ...over });
   knowledge.visit = { topic, at: now - hourMs };
 };
 
@@ -98,6 +98,17 @@ describe("suggest", () => {
     });
     expect(suggest(learningOf(knowledge), now)).toEqual({
       topic: "c",
+      reason: "review",
+    });
+  });
+
+  it("calls a mastered topic practised an hour ago a review", () => {
+    const knowledge = initialKnowledge(profile());
+    visited(knowledge, "a", { mastered: true });
+    knowledge.alpha.value = 3;
+    expect(topicStatus(knowledge, "a", now).state).toBe("mastered");
+    expect(suggest(learningOf(knowledge), now)).toEqual({
+      topic: "a",
       reason: "review",
     });
   });

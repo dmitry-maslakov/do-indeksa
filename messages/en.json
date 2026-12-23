@@ -300,11 +300,11 @@
       "first": "Start here.",
       "stuck": "This is where it got stuck — better now, while it's fresh.",
       "change": "The last topic got stuck — switch for a while and come back.",
-      "next": "The previous topic is done — this is the next one.",
+      "next": "You haven't started this topic yet.",
       "almost": "A little more and the topic is done.",
       "started": "The topic is started — worth finishing before the next one.",
       "done": "Every topic is mastered — a quick repeat keeps it fresh.",
-      "review": "Mastered a while ago — a short repeat keeps it."
+      "review": "Mastered — a short repeat keeps it."
     },
     "continueTopic": "Continue →",
     "startTopic": "Start →",
