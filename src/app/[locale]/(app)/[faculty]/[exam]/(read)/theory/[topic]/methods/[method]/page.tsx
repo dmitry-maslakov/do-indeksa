@@ -2,7 +2,7 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { canonicalHref, examAt } from "@/features/catalog/exams";
+import { canonicalHref } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { getMethod, methodsOf, theoryMethods } from "@/features/theory/theory";
 import {
@@ -12,6 +12,7 @@ import {
 import { untranslated } from "@/i18n/alternates";
 import { Link } from "@/i18n/navigation";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
+import { examAt } from "../../../../../_components/exam-at";
 import { Hero } from "../../_components/hero";
 import { BackBar } from "../../_components/phone-nav";
 import { TheoryArticle } from "../../_components/theory-article";

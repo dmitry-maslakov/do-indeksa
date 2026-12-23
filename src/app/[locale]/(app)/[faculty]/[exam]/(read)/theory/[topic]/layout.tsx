@@ -2,11 +2,11 @@ import { union } from "es-toolkit";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { RailPanel } from "@/components/rail";
-import { examAt } from "@/features/catalog/exams";
 import { toneStyle } from "@/features/catalog/topic-look";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { getTheory, methodsOf, theoriesOf } from "@/features/theory/theory";
 import { InlineMarkdown } from "@/features/theory/theory-markdown";
+import { examAt } from "../../../_components/exam-at";
 import { TheoryRail } from "./_components/theory-rail";
 
 export default async function TopicLayout({

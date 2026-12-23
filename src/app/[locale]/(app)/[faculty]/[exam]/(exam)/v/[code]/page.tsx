@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
 import { composeModes } from "@/features/variants/custom/compose";
 import { findSet } from "@/features/variants/custom/sets";
@@ -8,6 +8,7 @@ import { setId } from "@/features/variants/variant-id";
 import { variantMetadata } from "@/features/variants/variant-title";
 import { getVariant } from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
+import { examAt } from "../../../_components/exam-at";
 
 export const instant = false;
 

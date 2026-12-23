@@ -4,7 +4,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { breadcrumbList, JsonLd } from "@/components/json-ld";
 import { examWords } from "@/features/catalog/exam-words";
 import {
-  examAt,
   examHeading,
   examHours,
   examOf,
@@ -14,6 +13,7 @@ import { facultyOf } from "@/features/catalog/faculties";
 import { officialYears } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
 import { routing } from "@/i18n/routing";
+import { examAt } from "../../_components/exam-at";
 import { AboutView } from "./_components/about-view";
 
 async function aboutOf(params: Promise<{ faculty: string; exam: string }>) {

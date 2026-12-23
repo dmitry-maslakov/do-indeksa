@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { inExam } from "@/features/catalog/exams";
 import { TestScreen } from "@/features/tests/runner/test-screen";
 import { findSetCode } from "@/features/variants/custom/sets";
 import { variantMetadata } from "@/features/variants/variant-title";
@@ -11,6 +11,7 @@ import {
 } from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
+import { examAt } from "../../../_components/exam-at";
 
 export const instant = false;
 

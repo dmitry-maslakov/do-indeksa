@@ -7,7 +7,7 @@ import { MathHtml } from "@/components/math-html";
 import { TaskSignInStrip } from "@/features/account/sign-in-strip";
 import { bankHref } from "@/features/bank/params";
 import { examWords } from "@/features/catalog/exam-words";
-import { canonicalHref, examAt, examOf } from "@/features/catalog/exams";
+import { canonicalHref, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
 import {
   renderTask,
@@ -26,6 +26,7 @@ import { TaskSessionProvider } from "@/features/practice/session/task-session";
 import { TaskFigure } from "@/features/practice/task-figure";
 import { untranslated } from "@/i18n/alternates";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
+import { examAt } from "../../../_components/exam-at";
 import { LiveNextTask, QueueFeed } from "../_components/queue-store";
 import { firstTasks } from "./_components/first-tasks";
 import { loadPersonal, loadSitting } from "./_components/personal";

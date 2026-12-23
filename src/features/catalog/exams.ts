@@ -7,7 +7,6 @@ import {
   allVariants,
 } from "content-collections";
 import { maxBy, pick, sortBy, union, uniq } from "es-toolkit";
-import { notFound } from "next/navigation";
 import type { Locale } from "next-intl";
 import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
@@ -69,22 +68,19 @@ interface ExamParams {
   exam: string;
 }
 
-const pathOf = ({ faculty, exam }: ExamParams) => `/${faculty}/${exam}`;
-
-export const examByParams = (params: ExamParams) => examByPath(pathOf(params));
+export const examByParams = ({ faculty, exam }: ExamParams) =>
+  examByPath(`/${faculty}/${exam}`);
 
 const openPathOf = new Map(openExams.map((e) => [e.id, e.path]));
 
 export const openExamPath = (id: string) => openPathOf.get(id);
 
-const openExamAt = (path: string) => openByPath.get(path) ?? notFound();
-
-export const examAt = (params: ExamParams) => openExamAt(pathOf(params));
-
-export const examPathSchema = z
-  .string()
-  .refine((path) => openByPath.has(path))
-  .transform(openExamAt);
+export const examPathSchema = z.string().transform((path, context) => {
+  const id = examByPath(path);
+  if (id) return id;
+  context.addIssue({ code: "custom" });
+  return z.NEVER;
+});
 
 export const requestExamSchema = examPathSchema.default(firstOpenExam);
 
