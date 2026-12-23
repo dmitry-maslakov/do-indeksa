@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import en from "../messages/en.json";
 import ru from "../messages/ru.json";
-import { at, expect, test } from "./fixtures";
+import { at, expect, scrollToEnd, test } from "./fixtures";
 
 test(
   "the main navigation follows the breakpoint",
@@ -143,6 +143,35 @@ for (const [path, { UserMenu }] of [
   test(`${path} fits a guest phone`, { tag: "@mobile" }, ({ page, errors }) =>
     fitsPhone(page, errors, path, UserMenu.signIn),
   );
+
+test("the answer bar and the interval field fit a phone with large text", {
+  tag: "@mobile",
+}, async ({ page }) => {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Page.enable");
+  await session.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(at("/bank/eks-003"));
+  await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+  const bar = page.locator("[data-phone-bar]").filter({ visible: true });
+  for (const action of [
+    bar.getByRole("button", { name: "Proveri" }),
+    bar.getByRole("link", { name: "Preskoči" }),
+  ])
+    await expect(action).toBeInViewport({ ratio: 1 });
+
+  const field = page.locator("[data-field=interval]").filter({ visible: true });
+  await expect(field.getByRole("button")).toHaveCount(3);
+  expect(
+    await field.evaluate((frame) => frame.scrollWidth - frame.clientWidth),
+  ).toBe(0);
+
+  await scrollToEnd(page);
+  const last = await page.getByText("Prijavi grešku u zadatku").boundingBox();
+  const over = await bar.boundingBox();
+  if (!last || !over) throw new Error("an element has no box");
+  expect(last.y + last.height).toBeLessThanOrEqual(over.y);
+});
 
 test("the nav comes back after leaving a task on a phone", {
   tag: "@mobile",

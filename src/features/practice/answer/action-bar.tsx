@@ -29,7 +29,7 @@ export function PhoneBar({ children }: { children: ReactNode }) {
   return (
     <div
       data-phone-bar
-      className="fixed inset-x-0 bottom-[max(var(--keyboard-height,0px),calc(var(--nav-bottom)+env(safe-area-inset-bottom)))] z-30 flex gap-2 border-t bg-card p-3 md:contents print:hidden"
+      className="fixed inset-x-0 bottom-[max(var(--keyboard-height,0px),calc(var(--nav-bottom)+env(safe-area-inset-bottom)))] z-30 flex flex-wrap gap-2 border-t bg-card p-3 md:contents print:hidden"
     >
       {children}
     </div>
