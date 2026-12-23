@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { ChevronLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { isAnswered } from "@/features/tests/state";
+import { isAnswered, type TestTiming } from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { FinishDialog } from "./finish-dialog";
@@ -12,7 +12,9 @@ import type { LocalTest } from "./test-store";
 import { TimeUp, useClock } from "./test-timer";
 
 interface TestBarProps {
+  title: string;
   test: LocalTest;
+  timing: TestTiming;
   tasks: VariantTask[];
   pending: boolean;
   onGo: (index: number) => void;
@@ -48,7 +50,9 @@ export function TestTitle({ title }: { title: string }) {
 }
 
 export function TestBar({
+  title,
   test,
+  timing,
   tasks,
   pending,
   onGo,
@@ -56,13 +60,13 @@ export function TestBar({
   onFinish,
 }: TestBarProps) {
   const t = useTranslations("Exam");
-  const { over, text } = useClock(test);
+  const { over, text } = useClock(timing);
   const long = tasks.length > fitting;
 
   return (
     <div className="md:hidden">
       <div className="-mx-2 flex min-h-14 flex-wrap items-center gap-2 py-1">
-        <TestTitle title={test.title} />
+        <TestTitle title={title} />
         <span
           role="timer"
           className={cn(
@@ -74,6 +78,7 @@ export function TestBar({
         </span>
         <FinishDialog
           test={test}
+          timing={timing}
           tasks={tasks}
           pending={pending}
           onSkip={onSkip}

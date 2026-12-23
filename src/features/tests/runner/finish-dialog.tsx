@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { isDontKnow } from "@/features/catalog/choice";
 import { nounCount } from "@/features/catalog/penalty";
-import { isAnswered } from "@/features/tests/state";
+import { isAnswered, type TestTiming } from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";
 import { controlOf, queueEvent } from "@/lib/analytics-browser";
 import { useOpen } from "@/lib/use-open";
@@ -27,6 +27,7 @@ import { useClock } from "./test-timer";
 
 interface FinishDialogProps {
   test: LocalTest;
+  timing: TestTiming;
   tasks: VariantTask[];
   pending: boolean;
   onSkip: (blanks: number[]) => void;
@@ -47,9 +48,9 @@ function lookOf(answers: string[], penalized: boolean) {
     : "bg-lime text-foreground";
 }
 
-function TimeChip({ test }: { test: LocalTest }) {
+function TimeChip({ timing }: { timing: TestTiming }) {
   const t = useTranslations("Exam");
-  const { over, text } = useClock(test);
+  const { over, text } = useClock(timing);
   return (
     <span
       className={cn(
@@ -68,6 +69,7 @@ function TimeChip({ test }: { test: LocalTest }) {
 
 export function FinishDialog({
   test,
+  timing,
   tasks,
   pending,
   onSkip,
@@ -104,7 +106,7 @@ export function FinishDialog({
         <AlertDialogHeader>
           <div className="flex w-full items-center gap-3">
             <AlertDialogTitle>{t("finishTitle")}</AlertDialogTitle>
-            <TimeChip test={test} />
+            <TimeChip timing={timing} />
           </div>
           <AlertDialogDescription>
             {first?.costs && blanks.length > 0

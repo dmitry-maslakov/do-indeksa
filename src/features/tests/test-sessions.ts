@@ -1,7 +1,6 @@
 import "server-only";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { clamp, isEqual, sumBy } from "es-toolkit";
-import { cache } from "react";
 import { z } from "zod";
 import type { TestRules } from "@/db/columns";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
@@ -45,7 +44,9 @@ export const testInput = z.object({
 
 export type TestInput = z.infer<typeof testInput>;
 
-export type UnfinishedTest = Required<TestInput> & { updatedAt: number };
+export type UnfinishedTest = Required<Omit<TestInput, "variantId">> & {
+  updatedAt: number;
+};
 
 const nextRevision = sql`${testSessions.revision} + 1`;
 
@@ -160,7 +161,6 @@ const unfinished = ({
   draft
     ? {
         id: row.id,
-        variantId: row.variantId,
         startedAt: startedAt.getTime(),
         updatedAt: updatedAt.getTime(),
         revision: row.revision,
@@ -405,32 +405,30 @@ export async function finishTest(
   };
 }
 
-export const getUnfinishedTest = cache(
-  async (
-    profileId: string,
-    examId: string,
-    variantId: string,
-  ): Promise<UnfinishedTest | undefined> => {
-    const [row] = await db
-      .select()
-      .from(testSessions)
-      .where(
-        and(
-          eq(testSessions.profileId, profileId),
-          isNull(testSessions.finishedAt),
-          eq(testSessions.examId, examId),
-          eq(testSessions.variantId, variantId),
-        ),
-      )
-      .orderBy(desc(testSessions.updatedAt))
-      .limit(1);
-    const test = row && unfinished(row);
-    if (!test) return undefined;
-    const activity = { updatedAt: test.updatedAt, visits: test.draft.visits };
-    const empty = answeredCount(test.draft) === 0;
-    return empty && isLeft(activity, Date.now()) ? undefined : test;
-  },
-);
+export async function getUnfinishedTest(
+  profileId: string,
+  examId: string,
+  variantId: string,
+): Promise<UnfinishedTest | undefined> {
+  const [row] = await db
+    .select()
+    .from(testSessions)
+    .where(
+      and(
+        eq(testSessions.profileId, profileId),
+        isNull(testSessions.finishedAt),
+        eq(testSessions.examId, examId),
+        eq(testSessions.variantId, variantId),
+      ),
+    )
+    .orderBy(desc(testSessions.updatedAt))
+    .limit(1);
+  const test = row && unfinished(row);
+  if (!test) return undefined;
+  const activity = { updatedAt: test.updatedAt, visits: test.draft.visits };
+  const empty = answeredCount(test.draft) === 0;
+  return empty && isLeft(activity, Date.now()) ? undefined : test;
+}
 
 export async function dropDraft(profileId: string, id: string) {
   await db

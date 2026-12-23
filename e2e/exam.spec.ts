@@ -519,6 +519,18 @@ test("a reload after a save keeps the open task", async ({
   await expect(page.getByText("Zadatak 1 · 6 bodova")).toBeVisible();
 });
 
+test("a test opened in another language shows its title in that language", async ({
+  page,
+}) => {
+  const rail = page.getByRole("complementary");
+  await page.goto(variant);
+  await expect(rail.getByText("Prijemni 2025")).toBeVisible();
+  const testId = await openedTestId(page);
+  await page.goto(at("/ru/variants/ftn-p1-2025"));
+  await expect(rail.getByText("Экзамен 2025")).toBeVisible();
+  expect(await openedTestId(page)).toBe(testId);
+});
+
 test("two tabs of one browser share a test", async ({
   page,
   context,

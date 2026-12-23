@@ -27,6 +27,7 @@ interface ViewedTest {
   variantId: string;
   kind: Started["variant_kind"];
   tasks: VariantTask[];
+  minutes: number;
   saved?: UnfinishedTest;
   fallback?: Started["fallback"];
 }
@@ -44,7 +45,7 @@ export function recordSwap(swapped: BrowserEvents["test_task_swapped"]) {
 }
 
 export function useTestViews(
-  { testKey, variantId, kind, tasks, saved, fallback }: ViewedTest,
+  { testKey, variantId, kind, tasks, minutes, saved, fallback }: ViewedTest,
   testId: string | undefined,
 ) {
   const stats = useRef(freshInput());
@@ -95,7 +96,7 @@ export function useTestViews(
       variant_id: variantId,
       variant_kind: kind,
       tasks: tasks.length,
-      minutes: test.minutes,
+      minutes,
     };
     const left = leftAt.get(id);
     const [, swapped] = attempt(() => sessionStorage.getItem(swapKey));
@@ -135,7 +136,7 @@ export function useTestViews(
           position: test.current + 1,
           answered: answeredCount(test),
           elapsed_ms: elapsedMs(test, now),
-          over: overtimeAt(test, now),
+          over: overtimeAt({ ...test, minutes }, now),
           exit,
           seq: now,
         },
@@ -157,7 +158,7 @@ export function useTestViews(
       removeEventListener("pagehide", onPageHide);
       leave("navigate");
     };
-  }, [testId, testKey]);
+  }, [testId, testKey, minutes]);
 
   return {
     goTo: (index: number, nav: Nav) => {

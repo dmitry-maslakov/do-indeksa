@@ -22,15 +22,14 @@ import {
 import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import { legacyExam } from "@/lib/legacy-addresses";
 
-interface TestMeta {
-  title: string;
-  minutes: number;
+interface TestTasks {
   taskIds: string[];
   parts: number[];
 }
 
-export interface LocalTest extends Omit<TestMeta, "parts"> {
+export interface LocalTest {
   testId: string;
+  taskIds: string[];
   startedAt: number;
   updatedAt: number;
   current: number;
@@ -108,13 +107,11 @@ const reopened = (test: LocalTest, now: number): LocalTest =>
     : { ...test, visits: [...test.visits, visit(test.current, now)] };
 
 const fromServer = (
-  { title, minutes, taskIds }: TestMeta,
+  taskIds: string[],
   { id, startedAt, updatedAt, revision, ...server }: UnfinishedTest,
 ): LocalTest => {
   const draft = arrange(server.draft, server.taskIds, taskIds);
   return {
-    title,
-    minutes,
     taskIds,
     testId: id,
     startedAt,
@@ -206,11 +203,11 @@ const newest = (stored: Tests, own: Tests) =>
 
 interface TestState {
   tests: Tests;
-  start: (key: string, meta: TestMeta) => void;
+  start: (key: string, tasks: TestTasks) => void;
   answer: (key: string, part: number, value: string) => void;
   fill: (key: string, tasks: number[], answers: string[]) => void;
   go: (key: string, index: number) => void;
-  restore: (key: string, meta: TestMeta, server: UnfinishedTest) => void;
+  restore: (key: string, taskIds: string[], server: UnfinishedTest) => void;
   recheck: (key: string, savedId: string | undefined) => void;
   resume: (key: string) => void;
   seen: (key: string) => void;
@@ -236,15 +233,13 @@ export const useTestStore = create<TestState>()(
 
       return {
         tests: {},
-        start: (key, { title, minutes, taskIds, parts }) =>
+        start: (key, { taskIds, parts }) =>
           change((tests) => {
             const open = tests[key];
             if (open) return { ...tests, [key]: inOrder(open, taskIds) };
             const now = Date.now();
             const test: LocalTest = {
               testId: crypto.randomUUID(),
-              title,
-              minutes,
               taskIds,
               startedAt: now,
               updatedAt: now,
@@ -276,17 +271,17 @@ export const useTestStore = create<TestState>()(
               visits: [...visitsAt(test, now), visit(index, now)],
             };
           }),
-        restore: (key, meta, server) =>
+        restore: (key, taskIds, server) =>
           change((tests) => {
             const open = tests[key];
-            const test = open && inOrder(open, meta.taskIds);
+            const test = open && inOrder(open, taskIds);
             if (test?.testId === server.id)
               return server.revision > test.revision
                 ? { ...tests, [key]: merged(test, server) }
                 : tests;
             if (test?.edited.length) return tests;
             if (test && test.updatedAt >= server.updatedAt) return tests;
-            const restored = reopened(fromServer(meta, server), Date.now());
+            const restored = reopened(fromServer(taskIds, server), Date.now());
             return { ...tests, [key]: restored };
           }),
         recheck: (key, savedId) =>
