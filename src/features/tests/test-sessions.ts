@@ -274,6 +274,7 @@ async function storeAttempts(
     if (attempt)
       stored.push({
         attempt,
+        reasons: g.reasons,
         position: index + 1,
         visits: seen.length,
         duration_ms: sumBy(seen, (s) => s.end - s.start),

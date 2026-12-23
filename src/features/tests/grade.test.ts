@@ -21,6 +21,7 @@ describe("gradeTest", () => {
     expect(a).toMatchObject({ outcomes: ["right"], correct: true });
     expect(b).toMatchObject({
       outcomes: ["right", "wrong"],
+      reasons: [null, "value"],
       correct: false,
     });
   });
@@ -32,6 +33,7 @@ describe("gradeTest", () => {
     );
     expect(d).toMatchObject({
       outcomes: ["right", "unreadable", "empty"],
+      reasons: [null, "expression", null],
       correct: false,
     });
   });
