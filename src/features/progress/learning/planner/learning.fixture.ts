@@ -47,10 +47,13 @@ export const knowledgeFor = (pool: Candidate[], alpha = 0) => {
   return knowledge;
 };
 
-export const alphaAt = (level: Difficulty) => {
-  const target = targetOf(knowledgeFor([])) / (1 - slip);
-  return labelDeltas[level] + Math.log(target / (1 - target));
+export const alphaFor = (chance: number, level: Difficulty) => {
+  const sure = chance / (1 - slip);
+  return labelDeltas[level] + Math.log(sure / (1 - sure));
 };
+
+export const alphaAt = (level: Difficulty) =>
+  alphaFor(targetOf(knowledgeFor([])), level);
 
 export function learningAt(
   alpha: number,
