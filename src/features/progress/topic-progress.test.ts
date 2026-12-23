@@ -41,6 +41,11 @@ const practised = (knowledge: Knowledge, topic: string, over = {}) => {
   });
 };
 
+const visited = (knowledge: Knowledge, topic: string) => {
+  practised(knowledge, topic, { practicedAt: now - hourMs });
+  knowledge.visit = { topic, at: now - hourMs };
+};
+
 const learningOf = (
   knowledge: Knowledge,
   today: Record<string, number> = {},
@@ -125,16 +130,23 @@ describe("suggest", () => {
 
   it("keeps the topic of the ongoing visit", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
-    practised(knowledge, "a", { practicedAt: now - hourMs });
+    visited(knowledge, "a");
     expect(suggest(learningOf(knowledge), now)).toEqual({
       topic: "a",
       reason: "started",
     });
   });
 
+  it("suggests the topic with the best tasks after a test", () => {
+    const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
+    for (const topic of topics)
+      practised(knowledge, topic, { practicedAt: now - hourMs });
+    expect(suggest(learningOf(knowledge), now)?.topic).toBe("b");
+  });
+
   it("leaves the topic of the visit after five misses in a row in it", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
-    practised(knowledge, "b", { practicedAt: now - hourMs });
+    visited(knowledge, "b");
     knowledge.run = { topic: "b", fails: 4 };
     expect(suggest(learningOf(knowledge), now)?.topic).toBe("b");
     knowledge.run = { topic: "b", fails: 5 };
@@ -146,7 +158,7 @@ describe("suggest", () => {
 
   it("doesn't count misses in the topic the student left", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
-    practised(knowledge, "b", { practicedAt: now - hourMs });
+    visited(knowledge, "b");
     knowledge.failStreak = 8;
     knowledge.run = { topic: "b", fails: 1 };
     expect(suggest(learningOf(knowledge), now)).toEqual({
@@ -157,7 +169,7 @@ describe("suggest", () => {
 
   it("leaves the topic of the visit once its tasks are worth little", () => {
     const knowledge = initialKnowledge(profile([["b3"], ["b2"]]));
-    practised(knowledge, "a", { practicedAt: now - hourMs });
+    visited(knowledge, "a");
     for (const id of ["a1", "a2", "a3"]) knowledge.opened.add(id);
     expect(suggest(learningOf(knowledge), now)?.topic).toBe("b");
   });

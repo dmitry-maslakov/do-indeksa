@@ -1,3 +1,4 @@
+import { sortBy } from "es-toolkit";
 import { decides, type PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
 import { isHint } from "../sittings";
@@ -50,6 +51,7 @@ function eventsOfLog(log: TaskLog, gapMs: number): LearningEvent[] {
 }
 
 export const eventsOf = (logs: TaskLog[], gapMs: number) =>
-  logs
-    .flatMap((log) => eventsOfLog(log, gapMs))
-    .toSorted((a, b) => a.at - b.at);
+  sortBy(
+    logs.flatMap((log) => eventsOfLog(log, gapMs)),
+    ["at", "taskId"],
+  );

@@ -14,6 +14,7 @@ import {
 import type { ExamProfile } from "./profile";
 
 interface Attempt {
+  test: boolean;
   hints: number;
   revealed: boolean;
   submitted: boolean;
@@ -47,6 +48,15 @@ function calibrate(
   );
 }
 
+function practise(
+  knowledge: Knowledge,
+  { task, topic, at }: Moment,
+  { test }: Attempt,
+) {
+  topic.practicedAt = at;
+  knowledge.visit = test ? undefined : { topic: task.topic, at };
+}
+
 function answer(
   knowledge: Knowledge,
   moment: Moment,
@@ -61,7 +71,7 @@ function answer(
     return;
   }
   attempt.submitted = true;
-  topic.practicedAt = moment.at;
+  practise(knowledge, moment, attempt);
   topic.answers += 1;
   if (outcomes.includes("dontKnow")) {
     knowledge.dontKnows += 1;
@@ -105,6 +115,7 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
       knowledge.opened.add(event.taskId);
       const chance = chanceOf(knowledge, event.taskId, event.at);
       attempts.set(event.taskId, {
+        test: event.test,
         hints: 0,
         revealed: false,
         submitted: false,
@@ -113,6 +124,7 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
       continue;
     }
     const attempt = attempts.get(event.taskId) ?? {
+      test: false,
       hints: 0,
       revealed: false,
       submitted: false,
@@ -132,7 +144,7 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
       if (fresh) {
         learn(knowledge, moment, 0, weights.reveal, false);
         count(moment, 0, fails.reveal);
-        topic.practicedAt = event.at;
+        practise(knowledge, moment, attempt);
         recordFirst(knowledge, moment, 0, false);
       }
       attempt.revealed = true;

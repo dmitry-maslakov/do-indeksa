@@ -1,9 +1,8 @@
 import { maxBy } from "es-toolkit";
 import type { SuggestionReason } from "@/db/columns";
-import type { Knowledge } from "./learning/knowledge/knowledge";
+import { type Knowledge, ongoing } from "./learning/knowledge/knowledge";
 import { freshTasks, taskValue } from "./learning/knowledge/task-value";
 import { isDue } from "./learning/repeats/history";
-import { visitGapMs } from "./learning/rhythm";
 import type { Learning } from "./learning/state";
 import { type TopicStatus, topicStatus } from "./learning/status/topic-status";
 
@@ -59,11 +58,6 @@ const bestOf = (scores: Map<string, number>, skip?: string) =>
     [...scores].filter(([topic]) => topic !== skip),
     ([, score]) => score,
   )?.[0];
-
-function ongoing({ topics }: Knowledge, now: number) {
-  const last = maxBy([...topics], ([, topic]) => topic.practicedAt);
-  return last && now - last[1].practicedAt < visitGapMs ? last[0] : undefined;
-}
 
 function nextTopic(
   knowledge: Knowledge,
