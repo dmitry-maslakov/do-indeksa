@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./fixtures";
+import { expect, overflow, test } from "./fixtures";
 
 const figures = async (page: Page, cells: string) =>
   (await page.locator(cells).allInnerTexts()).flatMap(
@@ -63,13 +63,7 @@ test("points every in-page link at a part of the page", async ({ page }) => {
 test("fits a phone", { tag: "@responsive" }, async ({ page, errors }) => {
   const program = await firstProgram(page);
   await page.goto(program.href);
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    ),
-  ).toBe(0);
+  expect(await overflow(page)).toBe(0);
   expect(errors).toEqual([]);
 });
 
@@ -124,12 +118,6 @@ test("compares the programme with similar ones", {
   await expect(
     other.getByRole("link", { name: /^Plan smera/ }),
   ).toHaveAttribute("href", /^https?:\/\//);
-  expect(
-    await page.evaluate(
-      () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
-    ),
-  ).toBe(0);
+  expect(await overflow(page)).toBe(0);
   expect(errors).toEqual([]);
 });

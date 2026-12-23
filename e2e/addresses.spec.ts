@@ -1,6 +1,6 @@
-import type { Page } from "@playwright/test";
 import { allTasks, allTopics } from "content-collections";
-import { expect, test } from "./fixtures";
+import { examCookie } from "../src/lib/cookies";
+import { cookieOf, expect, test } from "./fixtures";
 
 const moves: [from: string, to: string, then?: number][] = [
   ["/bank?topic=logarithms", "/ftn/p1/bank/topic/logarithms?topic=logarithms"],
@@ -98,22 +98,18 @@ test("sends a returning visitor from the landing to the exam", async ({
 }) => {
   const res = await request.get("/", {
     maxRedirects: 0,
-    headers: { cookie: "__Host-exam=ftn-p1" },
+    headers: { cookie: `${examCookie}=ftn-p1` },
   });
   expect(res.status()).toBe(307);
   expect(res.headers().location).toBe("/ftn/p1");
   expect(res.headers()["cache-control"]).toContain("no-store");
 });
 
-const examCookie = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === "__Host-exam")
-    ?.value;
-
 test("remembers the exam of a shown page", async ({ page }) => {
   await page.goto("/privacy");
-  expect(await examCookie(page)).toBeUndefined();
+  expect(await cookieOf(page.context(), examCookie)).toBeUndefined();
   await page.goto("/ru/ftn/p1/bank");
-  await expect.poll(() => examCookie(page)).toBe("ftn-p1");
+  await expect.poll(() => cookieOf(page.context(), examCookie)).toBe("ftn-p1");
 });
 
 test("points search engines at the exam address", async ({ page }) => {

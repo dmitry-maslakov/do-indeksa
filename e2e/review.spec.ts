@@ -8,6 +8,8 @@ import {
   finish,
   overflow,
   scrollToEnd,
+  solveTask,
+  taskSaved,
   test,
 } from "./fixtures";
 
@@ -149,18 +151,11 @@ test("a solution viewed in the review leaves the task open in the bank", async (
   errors,
 }) => {
   await finishSet(page);
-  const saved = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      (response.request().postData() ?? "").includes('"taskId":"eks-001"'),
-  );
+  const revealed = taskSaved(page, "eks-001");
   await shownTask(page).getByRole("button", { name: "Rešenje" }).click();
-  await saved;
+  await revealed;
 
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await solveTask(page);
   expect(errors).toEqual([]);
 });
 

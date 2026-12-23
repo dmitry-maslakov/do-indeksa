@@ -6,6 +6,7 @@ import {
   flush,
   hydrated,
   mathKeys,
+  mathReady,
   needsRecorder,
   propsOf,
   type Row,
@@ -235,7 +236,7 @@ test.describe("on a phone", () => {
     tag: "@mobile",
   }, async ({ page }) => {
     await page.goto(at("/bank/eks-001"));
-    await page.waitForFunction(() => customElements.get("math-field"));
+    await mathReady(page);
     const keys = mathKeys(page);
     await page.locator("math-field").first().tap();
     await keys.locator('[data-keycap-value="2"]').tap();

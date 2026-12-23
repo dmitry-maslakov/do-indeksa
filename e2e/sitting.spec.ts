@@ -1,29 +1,22 @@
-import type { Locator, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { hourMs, secondMs } from "@/lib/dates";
+import { box, chip, expectLocked, fields, hints, status } from "./answer-field";
 import {
   answer,
   at,
   expect,
   failFirstReveal,
   holdActions,
+  mathReady,
   seedAttempt,
   seedReveal,
+  solveTask,
+  taskSaved,
   test,
 } from "./fixtures";
 
-const chip = (page: Page, name: string | RegExp) =>
-  page.getByRole("button", { name });
-
-const hints = /^Nagoveštaj/;
-
-const status = (page: Page) => page.locator("form > [role=status]");
-
-const fields = (page: Page) => page.locator("math-field");
-
-const box = (field: Locator) => field.locator("..");
-
-const recorded = async (
+const stored = async (
   db: Client,
   table: "attempts" | "reveals",
   profileId: string,
@@ -36,21 +29,6 @@ const recorded = async (
     )
   ).rows[0].n;
 
-async function typeInto(page: Page, index: number, value: string) {
-  await page.waitForFunction(() => customElements.get("math-field"));
-  const field = fields(page).nth(index);
-  await field.click();
-  await field.pressSequentially(value);
-}
-
-async function expectLocked(page: Page) {
-  await expect(chip(page, "Proveri")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Preskoči" })).toBeHidden();
-  await expect(
-    page.getByRole("link", { name: "Sledeći zadatak" }),
-  ).toBeVisible();
-}
-
 test("Rezultat keeps the field locked and filled after a reload", async ({
   page,
   auth,
@@ -61,7 +39,7 @@ test("Rezultat keeps the field locked and filled after a reload", async ({
   await chip(page, "Rezultat").click();
   await expect(status(page)).toHaveText("Prikazan rezultat");
   await expect
-    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
     .toBe(1);
 
   await page.reload();
@@ -86,7 +64,7 @@ test("the solution keeps its card, the hints and the lock after a reload", async
   await chip(page, "Rešenje").click();
   await expect(status(page)).toHaveText("Rešenje otvoreno");
   await expect
-    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
     .toBe(2);
 
   await page.reload();
@@ -111,7 +89,7 @@ test("a hint opened alone is still open after a reload", async ({
   await page.goto(at("/bank/eks-001"));
   await chip(page, "Nagoveštaj 1/2").click();
   await expect
-    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
     .toBe(1);
 
   await page.reload();
@@ -133,7 +111,7 @@ test("a right answer stays green and locked after a reload", async ({
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText(/^Tačno\s*uz nagoveštaj$/);
   await expect
-    .poll(() => recorded(auth.db, "attempts", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "attempts", profileId, "eks-001"))
     .toBe(1);
 
   await page.reload();
@@ -154,12 +132,12 @@ test("a part solved alone stays locked after a reload and is sent with the other
 }) => {
   const { profileId } = await auth.signIn();
   await page.goto(at("/bank/kv-002"));
-  await typeInto(page, 0, "5");
-  await typeInto(page, 1, "1");
+  await answer(page, "5");
+  await answer(page, "1", 1);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Nije tačno");
   await expect
-    .poll(() => recorded(auth.db, "attempts", profileId, "kv-002"))
+    .poll(() => stored(auth.db, "attempts", profileId, "kv-002"))
     .toBe(1);
 
   await page.reload();
@@ -170,8 +148,8 @@ test("a part solved alone stays locked after a reload and is sent with the other
   await expect(fields(page).nth(2)).toHaveJSProperty("readOnly", false);
   await expect(chip(page, "Proveri")).toBeVisible();
 
-  await typeInto(page, 1, "4");
-  await typeInto(page, 2, "6");
+  await answer(page, "4", 1);
+  await answer(page, "6", 2);
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Tačno");
   await expectLocked(page);
@@ -183,12 +161,12 @@ test("an answer sent after Rezultat was opened elsewhere is not recorded", async
 }) => {
   const { profileId } = await auth.signIn();
   await page.goto(at("/bank/eks-001"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   const other = await page.context().newPage();
   await other.goto(at("/bank/eks-001"));
   await chip(other, "Rezultat").click();
   await expect
-    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
     .toBe(1);
 
   await answer(page, "2");
@@ -198,7 +176,7 @@ test("an answer sent after Rezultat was opened elsewhere is not recorded", async
   await expect(box(field)).toHaveClass(/bg-data-tint/);
   await expect(status(page)).toHaveText("Prikazan rezultat");
   await expectLocked(page);
-  expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(0);
+  expect(await stored(auth.db, "attempts", profileId, "eks-001")).toBe(0);
 });
 
 test("a second right answer sent from another page is not recorded", async ({
@@ -207,14 +185,14 @@ test("a second right answer sent from another page is not recorded", async ({
 }) => {
   const { profileId } = await auth.signIn();
   await page.goto(at("/bank/eks-001"));
-  await page.waitForFunction(() => customElements.get("math-field"));
+  await mathReady(page);
   const other = await page.context().newPage();
   await other.goto(at("/bank/eks-001"));
   await answer(other, "2");
   await chip(other, "Proveri").click();
   await expect(status(other)).toHaveText("Tačno");
   await expect
-    .poll(() => recorded(auth.db, "attempts", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "attempts", profileId, "eks-001"))
     .toBe(1);
 
   await answer(page, "2");
@@ -222,18 +200,13 @@ test("a second right answer sent from another page is not recorded", async ({
   await expect(status(page)).toHaveText("Tačno");
   await expect(box(fields(page).first())).toHaveClass(/bg-success-tint/);
   await expectLocked(page);
-  expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(1);
+  expect(await stored(auth.db, "attempts", profileId, "eks-001")).toBe(1);
 });
 
 const field = (page: Page) => page.locator("math-field:visible");
 
 const row = (page: Page) =>
   page.getByRole("complementary").locator('a[data-id="eks-001"]');
-
-const kept = (page: Page) =>
-  page.waitForResponse((response) =>
-    (response.request().postData() ?? "").includes(`"taskId":"eks-001"`),
-  );
 
 async function openOther(page: Page) {
   await page
@@ -303,7 +276,7 @@ for (const { way, leave, comeBack } of returns) {
   ) => {
     await leave(page);
     await backdate(db, profileId, minutes);
-    const saved = kept(page);
+    const saved = taskSaved(page, "eks-001");
     await comeBack(page);
     await saved;
     await page.waitForTimeout(secondMs / 2);
@@ -314,17 +287,14 @@ for (const { way, leave, comeBack } of returns) {
     auth,
   }) => {
     const { profileId } = await auth.signIn();
-    await page.goto(at("/bank/eks-001"));
-    await answer(page, "2");
-    await chip(page, "Proveri").click();
-    await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+    await solveTask(page);
     await expect(row(page)).toContainText("tačno");
     await away(page, auth.db, profileId, 120);
     await expectOpen(page);
 
     await chip(page, "Rešenje").click();
     await expect
-      .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+      .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
       .toBe(1);
     await expect(field(page)).toHaveJSProperty("readOnly", true);
     await away(page, auth.db, profileId, 120);
@@ -334,7 +304,7 @@ for (const { way, leave, comeBack } of returns) {
     await field(page).pressSequentially("2");
     await chip(page, "Proveri").click();
     await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-    expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(2);
+    expect(await stored(auth.db, "attempts", profileId, "eks-001")).toBe(2);
   });
 
   test(`typed text and a recent verdict stay through ${way}`, async ({
@@ -376,7 +346,7 @@ test("text typed before the server opens the next session stays", async ({
   await setVisibility(page, "hidden");
   await backdate(auth.db, profileId, 120);
   const release = await holdActions(page);
-  const saved = kept(page);
+  const saved = taskSaved(page, "eks-001");
   await setVisibility(page, "visible");
   await field(page).click();
   await page.keyboard.press("End");
@@ -397,7 +367,7 @@ async function openUnsavedSolution(page: Page) {
 }
 
 async function showAgain(page: Page) {
-  const saved = kept(page);
+  const saved = taskSaved(page, "eks-001");
   await setVisibility(page, "visible");
   await saved;
   await page.waitForTimeout(secondMs / 2);
@@ -422,8 +392,8 @@ test("a solution whose save failed stays in the sitting that opened it", async (
   await field(page).pressSequentially("2");
   await chip(page, "Proveri").click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-  expect(await recorded(auth.db, "attempts", profileId, "eks-001")).toBe(2);
-  expect(await recorded(auth.db, "reveals", profileId, "eks-001")).toBe(0);
+  expect(await stored(auth.db, "attempts", profileId, "eks-001")).toBe(2);
+  expect(await stored(auth.db, "reveals", profileId, "eks-001")).toBe(0);
   expect(reveals.sent).toBe(1);
 });
 
@@ -438,7 +408,7 @@ test("a solution whose save failed is stored when the page is shown in the same 
   await backdate(auth.db, profileId, 2);
   await showAgain(page);
   await expect
-    .poll(() => recorded(auth.db, "reveals", profileId, "eks-001"))
+    .poll(() => stored(auth.db, "reveals", profileId, "eks-001"))
     .toBe(1);
   await expect(field(page)).toHaveJSProperty("value", "2");
   await expect(field(page)).toHaveJSProperty("readOnly", true);
@@ -450,10 +420,7 @@ test("a task solved two hours ago opens anew after Back over four tasks", async 
   auth,
 }) => {
   const { profileId } = await auth.signIn();
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await chip(page, "Proveri").click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+  await solveTask(page);
   await expect(row(page)).toContainText("tačno");
   const passed = [page.url()];
   for (const label of [
@@ -468,7 +435,7 @@ test("a task solved two hours ago opens anew after Back over four tasks", async 
     passed.push(page.url());
   }
   await backdate(auth.db, profileId, 120);
-  const saved = kept(page);
+  const saved = taskSaved(page, "eks-001");
   for (const url of passed.slice(0, -1).reverse()) {
     await page.goBack();
     await expect(page).toHaveURL(url);
@@ -491,7 +458,7 @@ test("a state restored from another tab stays after Back", async ({
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
 
   await openOther(page);
-  const saved = kept(page);
+  const saved = taskSaved(page, "eks-001");
   await page.goBack();
   await saved;
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();

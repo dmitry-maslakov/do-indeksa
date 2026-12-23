@@ -1,9 +1,15 @@
 import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
-import { type BrowserContext, test as base, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  test as base,
+  expect,
+  type Page,
+} from "@playwright/test";
 import { allTasks } from "content-collections";
 import { retry } from "es-toolkit";
 import { Client, DatabaseError } from "pg";
-import { adoptGuestCookie } from "../src/lib/cookies";
+import { adoptGuestCookie, profileCookie } from "../src/lib/cookies";
+import { check } from "./answer-field";
 
 export { expect } from "@playwright/test";
 
@@ -86,9 +92,7 @@ export const test = base.extend<{ auth: Auth; errors: string[] }>({
           .update(token)
           .digest("base64");
         const url = test.info().project.use.baseURL;
-        const guest = (await context.cookies()).some(
-          (c) => c.name === "__Host-profile",
-        );
+        const guest = await guestToken(context);
         await context.addCookies([
           {
             name: "better-auth.session_token",
@@ -110,8 +114,11 @@ export const test = base.extend<{ auth: Auth; errors: string[] }>({
   },
 });
 
-export const guestToken = async (context: BrowserContext) =>
-  (await context.cookies()).find((c) => c.name === "__Host-profile")?.value;
+export const cookieOf = async (context: BrowserContext, name: string) =>
+  (await context.cookies()).find((cookie) => cookie.name === name)?.value;
+
+export const guestToken = (context: BrowserContext) =>
+  cookieOf(context, profileCookie);
 
 export async function guestProfileId(context: BrowserContext, db: Client) {
   const token = await guestToken(context);
@@ -244,12 +251,27 @@ export function seedSkip(
   );
 }
 
-export async function answer(page: Page, value: string) {
-  await page.waitForFunction(() => customElements.get("math-field"));
-  const field = page.locator("math-field").first();
+export const mathReady = (page: Page) =>
+  page.waitForFunction(() => customElements.get("math-field"));
+
+export async function answer(page: Page, value: string, index = 0) {
+  await mathReady(page);
+  const field = page.locator("math-field").nth(index);
   await field.click();
   await field.pressSequentially(value);
 }
+
+export async function solveTask(page: Page) {
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "2");
+  await check(page);
+  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+}
+
+export const taskSaved = (page: Page, taskId: string) =>
+  page.waitForResponse((response) =>
+    (response.request().postData() ?? "").includes(`"taskId":"${taskId}"`),
+  );
 
 export const overflow = (page: Page) =>
   page.evaluate(() => {
@@ -286,8 +308,7 @@ export const needsRecorder = () =>
 export const rows = async (match: (row: Row) => boolean) =>
   ((await (await fetch(`${recorder}/rows`)).json()) as Row[]).filter(match);
 
-export const aidOf = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === "aid")?.value;
+export const aidOf = (page: Page) => cookieOf(page.context(), "aid");
 
 export async function recorded(page: Page, name: string) {
   const aid = await aidOf(page);
@@ -302,8 +323,9 @@ export const flush = (page: Page) =>
 
 export const hydrated = (page: Page) =>
   page.waitForFunction(() =>
-    Array.from(document.querySelectorAll("main select, main a")).every(
-      (field) =>
-        Object.keys(field).some((key) => key.startsWith("__reactProps")),
+    Array.from(
+      document.querySelectorAll("main select, main input, main a"),
+    ).every((field) =>
+      Object.keys(field).some((key) => key.startsWith("__reactProps")),
     ),
   );

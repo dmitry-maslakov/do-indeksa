@@ -5,6 +5,7 @@ import { dayMs } from "../src/lib/dates";
 import {
   answer,
   at,
+  cookieOf,
   expect,
   fromOldRelease,
   guestProfileId,
@@ -12,6 +13,7 @@ import {
   holdActions,
   hydrated,
   seedAttempt,
+  solveTask,
   test,
 } from "./fixtures";
 
@@ -159,20 +161,7 @@ test("signing out clears the pages opened before", async ({ page, auth }) => {
   await expect(earlier).toHaveCount(0);
 });
 
-const solveAsGuest = async (page: Page) => {
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-};
-
 const isAction = (request: Request) => "next-action" in request.headers();
-
-const hasGuestCookie = async (page: Page) =>
-  (await guestToken(page.context())) !== undefined;
-
-const hasAdoptionMark = async (page: Page) =>
-  (await page.context().cookies()).some((c) => c.name === adoptGuestCookie);
 
 test("deleting the account queues every profile of the student for erasure", async ({
   page,
@@ -182,11 +171,11 @@ test("deleting the account queues every profile of the student for erasure", asy
   await page
     .context()
     .addCookies([{ name: "analytics", value: "off", url: baseURL }]);
-  await solveAsGuest(page);
+  await solveTask(page);
   const guest = await guestProfileId(page.context(), auth.db);
   const { profileId } = await auth.signIn();
   await page.goto("/privacy");
-  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  await expect.poll(() => guestToken(page.context())).toBeUndefined();
   await deleteAccount(page);
 
   const queued = await auth.db.query(
@@ -197,10 +186,10 @@ test("deleting the account queues every profile of the student for erasure", asy
 });
 
 test("signing in keeps what a guest solved", async ({ page, auth }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   await auth.signIn();
   await page.goto(at("/bank?status=solved"));
-  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  await expect.poll(() => guestToken(page.context())).toBeUndefined();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(page.getByText("spojen sa nalogom")).toHaveCount(0);
 });
@@ -209,14 +198,14 @@ test("signing in to an account with history merges both", async ({
   page,
   auth,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   const { profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "fun-002", true);
   await page.goto(at("/bank?status=solved"), { waitUntil: "commit" });
   await expect(
     page.getByText("Napredak sa ovog uređaja je spojen sa nalogom."),
   ).toBeVisible();
-  expect(await hasGuestCookie(page)).toBe(false);
+  expect(await guestToken(page.context())).toBeUndefined();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
 });
@@ -225,7 +214,7 @@ test("the page reacts while the guest progress is merged", async ({
   page,
   auth,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   const { profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "fun-002", true);
   const release = await holdActions(page);
@@ -256,7 +245,7 @@ test("a failed merge runs again on the next page load", async ({
   page,
   auth,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   await auth.signIn();
   await page.route("**", (route) =>
     isAction(route.request())
@@ -268,13 +257,13 @@ test("a failed merge runs again on the next page load", async ({
   );
   await page.goto(at("/bank?status=solved"));
   await failed;
-  expect(await hasGuestCookie(page)).toBe(true);
-  expect(await hasAdoptionMark(page)).toBe(true);
+  expect(await guestToken(page.context())).toBeDefined();
+  expect(await cookieOf(page.context(), adoptGuestCookie)).toBeDefined();
 
   await page.unrouteAll();
   await page.reload();
-  await expect.poll(() => hasGuestCookie(page)).toBe(false);
-  expect(await hasAdoptionMark(page)).toBe(false);
+  await expect.poll(() => guestToken(page.context())).toBeUndefined();
+  expect(await cookieOf(page.context(), adoptGuestCookie)).toBeUndefined();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
 });
 
@@ -282,7 +271,7 @@ test("a page of an old release merges the guest without a refresh", async ({
   page,
   auth,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   const { profileId } = await auth.signIn();
   await seedAttempt(auth.db, profileId, "fun-002", true);
   await fromOldRelease(page);
@@ -294,12 +283,12 @@ test("a page of an old release merges the guest without a refresh", async ({
   await expect(
     page.getByText("Napredak sa ovog uređaja je spojen sa nalogom."),
   ).toBeVisible();
-  expect(await hasAdoptionMark(page)).toBe(true);
+  expect(await cookieOf(page.context(), adoptGuestCookie)).toBeDefined();
 
   await page.unrouteAll();
   await page.reload();
-  await expect.poll(() => hasGuestCookie(page)).toBe(false);
-  expect(await hasAdoptionMark(page)).toBe(false);
+  await expect.poll(() => guestToken(page.context())).toBeUndefined();
+  expect(await cookieOf(page.context(), adoptGuestCookie)).toBeUndefined();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
 });
@@ -308,7 +297,7 @@ test("an action merges the guest when the page could not", async ({
   page,
   auth,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   const guest = await guestProfileId(page.context(), auth.db);
   await seedAttempt(auth.db, guest, "fun-002", true, 2);
   const { profileId } = await auth.signIn();
@@ -319,7 +308,7 @@ test("an action merges the guest when the page could not", async ({
       : route.fallback();
   });
   await page.goto(at("/bank/fun-002"));
-  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  await expect.poll(() => guestToken(page.context())).toBeUndefined();
   const sessions = await auth.db.query(
     `select kind from task_sessions
      where profile_id = $1 and task_id = 'fun-002' order by started_at`,
@@ -332,13 +321,15 @@ test("a merge without a session removes only the mark", async ({
   page,
   baseURL,
 }) => {
-  await solveAsGuest(page);
+  await solveTask(page);
   await page
     .context()
     .addCookies([{ name: adoptGuestCookie, value: "1", url: baseURL }]);
   await page.goto(at("/bank"));
-  await expect.poll(() => hasAdoptionMark(page)).toBe(false);
-  expect(await hasGuestCookie(page)).toBe(true);
+  await expect
+    .poll(() => cookieOf(page.context(), adoptGuestCookie))
+    .toBeUndefined();
+  expect(await guestToken(page.context())).toBeDefined();
 });
 
 test("the account menu links to the statistics only inside an exam", async ({

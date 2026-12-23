@@ -6,7 +6,7 @@ import en from "../messages/en.json";
 import ru from "../messages/ru.json";
 import sr from "../messages/sr-Latn.json";
 import { examCookie } from "../src/lib/cookies";
-import { at, expect, hydrated, test } from "./fixtures";
+import { at, cookieOf, expect, hydrated, test } from "./fixtures";
 
 const [exam] = sortBy(
   allExams.filter((e) => e.open),
@@ -15,10 +15,6 @@ const [exam] = sortBy(
 const faculty = allFaculties.find((f) => f.id === exam?.faculty);
 if (!exam || !faculty) throw new Error("no open exam");
 const pill = `${faculty.short} · ${exam.title}`;
-
-const cookieOf = async (page: Page) =>
-  (await page.context().cookies()).find(({ name }) => name === examCookie)
-    ?.value;
 
 const openList = async (page: Page, phone: boolean, name: string) => {
   await page.getByRole("banner").getByRole("button", { name: pill }).click();
@@ -31,12 +27,12 @@ test(
   async ({ page, errors }, { project }) => {
     const phone = project.name === "mobile";
     await page.goto(at("/bank"));
-    await expect.poll(() => cookieOf(page)).toBe(exam.id);
+    await expect.poll(() => cookieOf(page.context(), examCookie)).toBe(exam.id);
     await page.evaluate(
       (name) => cookieStore.set({ name, value: "stale", path: "/" }),
       examCookie,
     );
-    expect(await cookieOf(page)).toBe("stale");
+    expect(await cookieOf(page.context(), examCookie)).toBe("stale");
 
     const list = await openList(page, phone, "Ispit");
     await expect(list).toBeVisible();
@@ -60,7 +56,7 @@ test(
 
     await expect(page).toHaveURL(new RegExp(`${exam.path}$`));
     await expect(list).toBeHidden();
-    expect(await cookieOf(page)).toBe(exam.id);
+    expect(await cookieOf(page.context(), examCookie)).toBe(exam.id);
     expect(errors).toEqual([]);
   },
 );

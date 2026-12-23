@@ -1,19 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
 import { minuteMs, secondMs } from "@/lib/dates";
-import { answer, at, expect, scrollToEnd, test } from "./fixtures";
+import { answer, at, expect, hydrated, scrollToEnd, test } from "./fixtures";
 
 const urlOf = (page: Page) => {
   const { pathname, searchParams } = new URL(page.url());
   return { path: pathname, ...Object.fromEntries(searchParams) };
 };
-
-const hydrated = (page: Page) =>
-  page.waitForFunction(() =>
-    Array.from(document.querySelectorAll("main select, main input")).every(
-      (field) =>
-        Object.keys(field).some((key) => key.startsWith("__reactProps")),
-    ),
-  );
 
 async function open(page: Page, path = "/bank") {
   await page.goto(at(path));

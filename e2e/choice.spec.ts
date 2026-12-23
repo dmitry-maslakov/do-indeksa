@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { dayMs, secondMs } from "@/lib/dates";
+import { check } from "./answer-field";
 import {
   answer,
   at,
@@ -18,15 +19,12 @@ test.skip(
 const option = (page: Page, role: "radio" | "checkbox", letter: string) =>
   page.getByRole(role, { name: new RegExp(`^${letter}`) });
 
-const sent = (page: Page) =>
+const picked = (page: Page) =>
   page
     .locator("input[name=answer]")
     .evaluateAll((inputs) =>
       inputs.map((input) => (input as HTMLInputElement).value),
     );
-
-const check = (page: Page) =>
-  page.getByRole("button", { name: "Proveri" }).click();
 
 test("one option is picked by click or letter and checked with Enter", async ({
   page,
@@ -40,7 +38,7 @@ test("one option is picked by click or letter and checked with Enter", async ({
   );
 
   await option(page, "radio", "B").click();
-  expect(await sent(page)).toEqual(["B"]);
+  expect(await picked(page)).toEqual(["B"]);
   await check(page);
   await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
   await expect(
@@ -156,7 +154,7 @@ test("several options are marked and the marks are counted", async ({
 
   for (const letter of ["A", "C", "D"])
     await option(page, "checkbox", letter).click();
-  expect(await sent(page)).toEqual(["A", "", "C", "D", ""]);
+  expect(await picked(page)).toEqual(["A", "", "C", "D", ""]);
   await check(page);
   await expect(
     page.getByText("Označeno tačnih: 2 od 3, netačnih: 1."),

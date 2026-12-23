@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import type { BrowserContext } from "@playwright/test";
 import {
+  aidOf,
   answer,
   at,
+  cookieOf,
   expect,
   flush,
   needsRecorder,
@@ -18,9 +19,6 @@ const visitOf = async (campaign: string) =>
     .map(({ name }) => name)
     .filter((name) => name !== "web_vital")
     .toSorted();
-
-const cookie = async (context: BrowserContext, name: string) =>
-  (await context.cookies()).find((c) => c.name === name)?.value;
 
 const anonymousOnPrivacy = async (name: string) =>
   (
@@ -38,7 +36,7 @@ test("a first visit records the visit and the page", async ({ page }) => {
   await expect
     .poll(() => visitOf(campaign))
     .toEqual(["page_view", "visit_started"]);
-  const aid = await cookie(page.context(), "aid");
+  const aid = await aidOf(page);
   const [visit] = await rows(
     (row) => row.utm_campaign === campaign && row.name === "visit_started",
   );
@@ -111,7 +109,7 @@ for (const { app, userAgent, global } of builtIn)
 test("a missing page records error_shown", async ({ page }) => {
   await page.goto(at("/bank/nema-zadatka"));
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const aid = await cookie(page.context(), "aid");
+  const aid = await aidOf(page);
   await expect
     .poll(async () => {
       await flush(page);
@@ -146,7 +144,7 @@ test("an automated browser is a bot on browser and server events", async ({
   await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
   await flush(page);
-  const aid = await cookie(page.context(), "aid");
+  const aid = await aidOf(page);
   await expect
     .poll(async () =>
       (await rows((row) => row.aid === aid)).map(({ source }) => source),
@@ -162,8 +160,8 @@ test("after opting out nothing is recorded", async ({ page, browser }) => {
   await expect(
     page.getByRole("button", { name: "Uključi analitiku" }),
   ).toBeVisible();
-  await expect.poll(() => cookie(page.context(), "analytics")).toBe("off");
-  expect(await cookie(page.context(), "aid")).toBeUndefined();
+  await expect.poll(() => cookieOf(page.context(), "analytics")).toBe("off");
+  expect(await aidOf(page)).toBeUndefined();
   await expect
     .poll(() => anonymousOnPrivacy("analytics_opted_out"))
     .toBeGreaterThan(0);
@@ -179,7 +177,7 @@ test("after opting out nothing is recorded", async ({ page, browser }) => {
     .poll(() => visitOf(`${campaign}-control`))
     .toEqual(["page_view", "visit_started"]);
   expect(await rows((row) => row.utm_campaign === campaign)).toEqual([]);
-  expect(await cookie(page.context(), "aid")).toBeUndefined();
+  expect(await aidOf(page)).toBeUndefined();
   await control.close();
 
   await page.goto("/privacy");
@@ -187,7 +185,7 @@ test("after opting out nothing is recorded", async ({ page, browser }) => {
   await expect(
     page.getByRole("button", { name: "Isključi analitiku" }),
   ).toBeVisible();
-  await expect.poll(() => cookie(page.context(), "aid")).toBeDefined();
+  await expect.poll(() => aidOf(page)).toBeDefined();
   await expect
     .poll(() => anonymousOnPrivacy("analytics_opted_in"))
     .toBeGreaterThan(0);

@@ -12,6 +12,7 @@ import {
   type Row,
   recorded,
   rows,
+  solveTask,
   test,
 } from "./fixtures";
 
@@ -24,11 +25,8 @@ const accountProfile = async (db: Client, userId: string) =>
   (await db.query(`select id from profiles where user_id = $1`, [userId]))
     .rows[0]?.id;
 
-async function solveAsGuest(page: Page) {
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+async function recordedGuest(page: Page) {
+  await solveTask(page);
   const created = () => recorded(page, "profile_created");
   await expect.poll(created).toHaveLength(1);
   const [guest] = await created();
@@ -51,7 +49,7 @@ test("an account gets and records its profile on its first action", async ({
 });
 
 test("a new account takes over the guest profile", async ({ page, auth }) => {
-  const guest = await solveAsGuest(page);
+  const guest = await recordedGuest(page);
   const { userId, profileId } = await auth.signIn();
   await auth.db.query(`delete from profiles where id = $1`, [profileId]);
   await page.goto(at("/bank"));
@@ -76,7 +74,7 @@ test("signing in on a task page takes over the guest profile", async ({
   page,
   auth,
 }) => {
-  const guest = await solveAsGuest(page);
+  const guest = await recordedGuest(page);
   const { userId, profileId } = await auth.signIn();
   await auth.db.query(`delete from profiles where id = $1`, [profileId]);
   await page.goto(at("/bank/eks-002"));
@@ -96,7 +94,7 @@ test("signing in on a task page takes over the guest profile", async ({
 });
 
 test("an account with a profile takes in the guest", async ({ page, auth }) => {
-  const guest = await solveAsGuest(page);
+  const guest = await recordedGuest(page);
   const { profileId } = await auth.signIn();
   await page.goto(at("/bank"));
   await expect
