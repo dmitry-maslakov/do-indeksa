@@ -11,12 +11,12 @@ import { useBankFilters } from "./use-bank-filters";
 type FilterSearchProps = Omit<
   ComponentProps<typeof Input>,
   "name" | "type" | "value" | "defaultValue" | "onChange"
-> & { variant?: "muted" | "card" };
+>;
 
 const field =
-  "h-10 pl-10 font-medium placeholder:font-normal [&::-webkit-search-cancel-button]:hidden";
+  "h-10 bg-card pl-10 font-medium placeholder:font-normal [&::-webkit-search-cancel-button]:hidden";
 
-function UrlSearch({ variant, ...props }: FilterSearchProps) {
+function UrlSearch(props: FilterSearchProps) {
   const [{ q }, setFilters] = useBankFilters();
 
   return (
@@ -27,7 +27,7 @@ function UrlSearch({ variant, ...props }: FilterSearchProps) {
       value={q ?? ""}
       maxLength={maxQueryLength}
       enterKeyHint="search"
-      className={cn(field, variant === "card" && "bg-card")}
+      className={field}
       onChange={(e) => {
         const { value } = e.currentTarget;
         const query = value.trim();
@@ -44,11 +44,7 @@ function UrlSearch({ variant, ...props }: FilterSearchProps) {
   );
 }
 
-export function FilterSearch({
-  className,
-  variant,
-  ...props
-}: FilterSearchProps) {
+export function FilterSearch({ className, ...props }: FilterSearchProps) {
   return (
     <div className={cn("relative", className)}>
       <SearchIcon
@@ -62,11 +58,11 @@ export function FilterSearch({
             type="search"
             name="q"
             maxLength={maxQueryLength}
-            className={cn(field, variant === "card" && "bg-card")}
+            className={field}
           />
         }
       >
-        <UrlSearch {...props} variant={variant} />
+        <UrlSearch {...props} />
       </Suspense>
     </div>
   );

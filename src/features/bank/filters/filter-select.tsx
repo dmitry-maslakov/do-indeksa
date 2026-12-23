@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { type ComponentProps, Suspense, startTransition } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { bankHref, bankParsers } from "@/features/bank/params";
@@ -9,7 +8,10 @@ import { useBankState } from "./bank-state";
 import { FilterLabel } from "./filter-label";
 import { useBankFilters } from "./use-bank-filters";
 
-type FilterSelectProps = ComponentProps<typeof NativeSelect> & {
+type FilterSelectProps = Omit<
+  ComponentProps<typeof NativeSelect>,
+  "className"
+> & {
   name: Exclude<keyof typeof bankParsers, "q">;
 };
 
@@ -53,16 +55,12 @@ function ShellSelect({ name, ...props }: FilterSelectProps) {
   );
 }
 
-export function FilterSelect({
-  label,
-  className,
-  ...props
-}: LabeledSelectProps) {
+export function FilterSelect({ label, ...props }: LabeledSelectProps) {
   const styled = {
     ...props,
     "aria-label": label,
     size: "md" as const,
-    className: cn("w-full", className),
+    className: "w-full",
   };
   return (
     <FilterLabel text={label}>

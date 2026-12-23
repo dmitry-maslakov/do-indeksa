@@ -1,7 +1,9 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ComponentProps, ReactNode } from "react";
-import type { NativeSelect } from "@/components/ui/native-select";
-import { NativeSelectOption } from "@/components/ui/native-select";
+import {
+  type NativeSelect,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { sources, statusFilters } from "@/features/bank/params";
 import { hasPapers } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
