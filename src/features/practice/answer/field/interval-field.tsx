@@ -72,6 +72,7 @@ export function IntervalField({
     readOnly,
     commit,
     go,
+    next,
     back,
     clear,
     add,
@@ -82,7 +83,7 @@ export function IntervalField({
   const pieces = shown.kind === "interval" ? shown.pieces : [];
 
   const keysOf = (index: number): BoxKeys => ({
-    next: (carry) => go(index + 1, carry),
+    next: (carry) => next(index, carry),
     back: () => back(index),
     step: (direction) => go(index + direction),
     bracket: (...typed) => enclose(index, ...typed),
