@@ -1,15 +1,10 @@
-import { skipToken, useQuery } from "@tanstack/react-query";
-import type { Reveal, RevealPart } from "./reveals";
+import { useQuery } from "@tanstack/react-query";
 
-async function fetchPart(
+async function fetchSolution(
   taskId: string,
-  part: RevealPart,
   signal: AbortSignal,
-): Promise<Reveal> {
-  const params = new URLSearchParams({ part: String(part) });
-  const response = await fetch(`/api/tasks/${taskId}/reveal?${params}`, {
-    signal,
-  });
+): Promise<{ html: string }> {
+  const response = await fetch(`/api/tasks/${taskId}/reveal`, { signal });
   if (!response.ok)
     throw new Error(`reveal failed: ${response.status}`, {
       cause: response.status,
@@ -17,12 +12,9 @@ async function fetchPart(
   return response.json();
 }
 
-export const useReveal = (taskId: string, part?: RevealPart) =>
+export const useReveal = (taskId: string) =>
   useQuery({
-    queryKey: ["reveal", taskId, part],
-    queryFn:
-      part === undefined
-        ? skipToken
-        : ({ signal }) => fetchPart(taskId, part, signal),
+    queryKey: ["reveal", taskId],
+    queryFn: ({ signal }) => fetchSolution(taskId, signal),
     staleTime: Number.POSITIVE_INFINITY,
   });

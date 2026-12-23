@@ -10,13 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { saveReveal } from "@/features/practice/actions";
 import { useExamPath } from "@/i18n/navigation";
 import { useErrorText } from "@/lib/use-error-text";
-import type { RevealPart } from "./reveals";
 import { useReveal } from "./use-reveal";
-
-interface RevealContentProps {
-  taskId: string;
-  part: RevealPart;
-}
 
 function RevealError({ onRetry }: { onRetry: () => void }) {
   const t = useTranslations("Errors");
@@ -33,8 +27,8 @@ function RevealError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function RevealContent({ taskId, part }: RevealContentProps) {
-  const { data, isFetching, isError, refetch } = useReveal(taskId, part);
+function RevealContent({ taskId }: { taskId: string }) {
+  const { data, isFetching, isError, refetch } = useReveal(taskId);
 
   if (isFetching) return <Skeleton className="my-1 h-4 w-2/3" />;
   if (isError) return <RevealError onRetry={() => refetch()} />;
@@ -90,7 +84,7 @@ export function RevealSolution({
       </Button>
       {open && (
         <div className="rounded-xl bg-muted px-4 py-3 2xl:bg-transparent 2xl:p-0">
-          <RevealContent taskId={taskId} part="solution" />
+          <RevealContent taskId={taskId} />
         </div>
       )}
     </div>

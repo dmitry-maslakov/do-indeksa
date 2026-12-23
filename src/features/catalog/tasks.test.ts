@@ -90,6 +90,11 @@ describe("rendered tasks", () => {
       "(-\\infty;0)\\cup(2;+\\infty)",
     ]);
   });
+
+  it("build the result from the checks when the task has no answer text", async () => {
+    const result = (await renderTask("eks-003"))?.answer ?? "";
+    expect(result.replace(/<[^>]+>/g, "")).toContain("(−∞,0)∪(2,+∞)");
+  });
 });
 
 describe("part symbols", () => {
