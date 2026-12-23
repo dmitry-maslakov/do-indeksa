@@ -10,7 +10,9 @@ import { SolutionsView } from "./_components/solutions-view";
 
 export function generateStaticParams({ params }: ExamStaticParams) {
   const { listed } = variantsOf(examAt(params));
-  return prerendered(listed, listedVariants).map((v) => ({ id: v.id }));
+  return prerendered(params.locale, listed, listedVariants).map((v) => ({
+    id: v.id,
+  }));
 }
 
 const variantOf = (examId: string, id: string) =>

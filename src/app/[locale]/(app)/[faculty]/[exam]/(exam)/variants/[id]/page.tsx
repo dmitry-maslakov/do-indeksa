@@ -16,7 +16,9 @@ export const instant = false;
 
 export function generateStaticParams({ params }: ExamStaticParams) {
   const { listed } = variantsOf(examAt(params));
-  return prerendered(listed, listedVariants).map((v) => ({ id: v.id }));
+  return prerendered(params.locale, listed, listedVariants).map((v) => ({
+    id: v.id,
+  }));
 }
 
 export async function generateMetadata({

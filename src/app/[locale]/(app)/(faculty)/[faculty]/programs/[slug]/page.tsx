@@ -16,6 +16,7 @@ import { facultyOf } from "@/features/catalog/faculties";
 import { untranslated } from "@/i18n/alternates";
 import { getFacts } from "@/i18n/facts";
 import { routing } from "@/i18n/routing";
+import { prerendered } from "@/lib/prerender";
 import { ProgramView } from "./_components/program-view";
 
 export function generateStaticParams({
@@ -24,7 +25,7 @@ export function generateStaticParams({
   params: { locale: string };
 }) {
   const pages = checkedPrograms.map(({ faculty, slug }) => ({ faculty, slug }));
-  return locale === routing.defaultLocale ? pages : pages.slice(0, 1);
+  return prerendered(locale, pages);
 }
 
 async function programOf(params: Promise<{ faculty: string; slug: string }>) {

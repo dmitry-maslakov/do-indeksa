@@ -14,7 +14,7 @@ import { examAt, inExam } from "@/features/catalog/exams";
 import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
-import { routing } from "@/i18n/routing";
+import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { Bank, BankResults } from "../../../_components/bank-results";
 
 const pagesOf = (examId: string, topic: string) =>
@@ -25,17 +25,13 @@ function pageIn(examId: string, topic: string, value: string) {
   return page && page <= pagesOf(examId, topic) ? page : undefined;
 }
 
-export function generateStaticParams({
-  params,
-}: {
-  params: { locale: string; faculty: string; exam: string };
-}) {
+export function generateStaticParams({ params }: ExamStaticParams) {
   const { idsByTopic } = bankOf(examAt(params));
   const shells = Array.from(idsByTopic.keys(), (topic) => ({
     topic,
     page: "2",
   }));
-  return params.locale === routing.defaultLocale ? shells : shells.slice(0, 1);
+  return prerendered(params.locale, shells);
 }
 
 export async function generateMetadata({

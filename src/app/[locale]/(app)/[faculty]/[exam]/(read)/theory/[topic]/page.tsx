@@ -15,7 +15,9 @@ import { TheoryArticle } from "./_components/theory-article";
 export function generateStaticParams({ params }: ExamStaticParams) {
   const examId = examAt(params);
   const own = theories.filter((t) => getTheory(examId, t.topic));
-  return prerendered(own, theories).map((t) => ({ topic: t.topic }));
+  return prerendered(params.locale, own, theories).map((t) => ({
+    topic: t.topic,
+  }));
 }
 
 export async function generateMetadata({
