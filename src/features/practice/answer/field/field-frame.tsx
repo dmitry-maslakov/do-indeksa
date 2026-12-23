@@ -5,7 +5,7 @@ import { cn } from "cn";
 import type { MathfieldElement } from "mathlive";
 import { useTranslations } from "next-intl";
 import type { PointerEvent, ReactNode, RefObject } from "react";
-import { MathHtml } from "@/components/math-html";
+import { MathHtml, preloadItalic } from "@/components/math-html";
 import type { PartOutcome } from "@/db/columns";
 import type { Reason } from "@/features/catalog/boxes";
 import type { PartLabel } from "@/features/catalog/parts";
@@ -193,6 +193,7 @@ export function Frame({
   wrap = false,
   children,
 }: FrameProps) {
+  if (part.prefix || part.suffix) preloadItalic();
   const shown = state === "shown";
   const bare = !letterOf({ part, variant }) && !part.prefix;
   const solve = variant === "solve";
