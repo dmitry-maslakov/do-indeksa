@@ -1,9 +1,9 @@
 import { createClient } from "@clickhouse/client";
-import { inArray, lt, sql } from "drizzle-orm";
+import { eq, inArray, lt, notExists, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { minuteMs } from "@/lib/dates";
 import { eraseAnalytics } from "./analytics-erasure";
-import { analyticsErasures, session } from "./schema";
+import { analyticsErasures, profiles, session } from "./schema";
 
 const db = drizzle({
   connection: process.env.DATABASE_URL_DIRECT ?? process.env.DATABASE_URL ?? "",
@@ -43,7 +43,17 @@ console.log(`removed ${expired} expired sessions`);
 const analyticsUrl = process.env.ANALYTICS_CLEANUP_URL;
 if (analyticsUrl) {
   const ids = (
-    await db.select({ id: analyticsErasures.profileId }).from(analyticsErasures)
+    await db
+      .select({ id: analyticsErasures.profileId })
+      .from(analyticsErasures)
+      .where(
+        notExists(
+          db
+            .select({ id: profiles.id })
+            .from(profiles)
+            .where(eq(profiles.id, analyticsErasures.profileId)),
+        ),
+      )
   ).map(({ id }) => id);
   if (ids.length) {
     const client = createClient({
