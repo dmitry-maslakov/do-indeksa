@@ -35,6 +35,9 @@ test("one option is picked by click or letter and checked with Enter", async ({
   await page.goto(at("/bank/log-002"));
   const group = page.getByRole("radiogroup", { name: "Odgovor" });
   await expect(group).toHaveAccessibleDescription("Jedan odgovor je tačan.");
+  await expect(option(page, "radio", "A")).toHaveAccessibleName(
+    "A (1+2a)/(2+a)",
+  );
 
   await option(page, "radio", "B").click();
   expect(await sent(page)).toEqual(["B"]);

@@ -9,6 +9,7 @@ import sr from "../../../messages/sr-Latn.json";
 import {
   bankOf,
   getTask,
+  renderChoice,
   renderParts,
   renderStatement,
   renderTask,
@@ -94,6 +95,24 @@ describe("rendered tasks", () => {
   it("build the result from the checks when the task has no answer text", async () => {
     const result = (await renderTask("eks-003"))?.answer ?? "";
     expect(result.replace(/<[^>]+>/g, "")).toContain("(−∞,0)∪(2,+∞)");
+  });
+});
+
+describe("rendered options", () => {
+  it("name every formula and differ from each other", async () => {
+    for (const task of tasks) {
+      const { options = [] } = (await renderChoice(task)) ?? {};
+      const texts = options.map((html) =>
+        html
+          .replace(/<math aria-label="([^"]+)".*?<\/math>/gs, "$1")
+          .replace(/<[^>]+>/g, ""),
+      );
+      expect(new Set(texts).size, task.id).toBe(options.length);
+      for (const [i, text] of texts.entries()) {
+        expect(options[i], task.id).not.toMatch(/<math (?!aria-label)/);
+        expect(text, task.id).not.toMatch(/\\|^\s*$/);
+      }
+    }
   });
 });
 
