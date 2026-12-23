@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { filterByStatus, searchBank } from "./search";
+import { findTasks } from "./search";
 
 const rank = (t: { number: number | null }) =>
   t.number ?? Number.MAX_SAFE_INTEGER;
 
 const exam = "ftn-p1";
 
-const ids = (filters: Parameters<typeof searchBank>[1]) =>
-  searchBank(exam, filters).map((t) => t.id);
+const ids = (filters: Parameters<typeof findTasks>[1]) =>
+  findTasks(exam, filters).map((t) => t.id);
 
-describe("searchBank", () => {
+describe("findTasks", () => {
   it("lists every task by number, tasks outside the exam last", () => {
-    const found = searchBank(exam, {});
+    const found = findTasks(exam, {});
     expect(found.length).toBeGreaterThan(0);
     expect(found.map(rank)).toEqual(found.map(rank).sort((a, b) => a - b));
   });
@@ -80,18 +80,18 @@ describe("searchBank", () => {
   });
 
   it("combines the text search with the other filters", () => {
-    const found = searchBank(exam, {
+    const found = findTasks(exam, {
       q: "jednacinu",
       level: "easy",
       sort: "hard",
     });
-    const all = searchBank(exam, { q: "jednacinu", sort: "hard" });
+    const all = findTasks(exam, { q: "jednacinu", sort: "hard" });
     expect(found.length).toBeGreaterThan(0);
     expect(found).toEqual(all.filter((t) => t.level === "easy"));
   });
 
   it("sorts easy first by difficulty, then by number", () => {
-    const found = searchBank(exam, { sort: "easy" });
+    const found = findTasks(exam, { sort: "easy" });
     expect(found).toEqual(
       [...found].sort(
         (a, b) => a.difficulty - b.difficulty || rank(a) - rank(b),
@@ -100,7 +100,7 @@ describe("searchBank", () => {
   });
 
   it("sorts hard first by difficulty, then by number", () => {
-    const found = searchBank(exam, { sort: "hard" });
+    const found = findTasks(exam, { sort: "hard" });
     expect(found).toEqual(
       [...found].sort(
         (a, b) => b.difficulty - a.difficulty || rank(a) - rank(b),
@@ -113,22 +113,20 @@ describe("searchBank", () => {
     expect(sorted("easy")).toEqual(sorted());
     expect(sorted("hard")).toEqual(sorted());
   });
-});
 
-describe("filterByStatus", () => {
-  const found = searchBank(exam, {});
-  const [first] = found.map((t) => t.id);
-  const statuses = new Map([[String(first), "solved" as const]]);
-  const idsBy = (status: Parameters<typeof filterByStatus>[1]) =>
-    filterByStatus(found, status, statuses).map((t) => t.id);
-
-  it("keeps tasks with the status", () => {
-    expect(idsBy("solved")).toEqual([first]);
-    expect(idsBy("new")).not.toContain(first);
+  it("filters by the student's status", () => {
+    const statuses = new Map([["log-001", "solved" as const]]);
+    const having = (status: "new" | "solved" | "wrong") =>
+      findTasks(exam, { status, topic: "logarithms" }, statuses).map(
+        (t) => t.id,
+      );
+    expect(having("solved")).toEqual(["log-001"]);
+    expect(having("new")).toEqual(["log-002"]);
+    expect(having("wrong")).toEqual([]);
   });
 
-  it("ignores the status without statuses", () => {
-    expect(filterByStatus(found, "solved")).toBe(found);
-    expect(filterByStatus(found, null, statuses)).toBe(found);
+  it("counts every task as new without statuses", () => {
+    expect(ids({ status: "new" })).toEqual(ids({}));
+    expect(ids({ status: "solved" })).toEqual([]);
   });
 });

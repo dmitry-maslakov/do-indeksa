@@ -1,7 +1,7 @@
 import type { Task } from "content-collections";
 import { range } from "es-toolkit";
 import { describe, expect, it, vi } from "vitest";
-import { searchBank } from "@/features/bank/search";
+import { findTasks } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
 import { getTask, taskFacts } from "@/features/catalog/tasks";
 import {
@@ -182,7 +182,7 @@ describe("a choice test whose places have no topics", () => {
 
 describe("the bank of an exam whose places have no topics", () => {
   it("follows the exam's topics", () => {
-    const topics = searchBank(exam, {}).map((t) => t.topic);
+    const topics = findTasks(exam, {}).map((t) => t.topic);
     expect([...new Set(topics)]).toEqual(["trigonometry", "logarithms"]);
     expect(topics.lastIndexOf("trigonometry")).toBeLessThan(
       topics.indexOf("logarithms"),

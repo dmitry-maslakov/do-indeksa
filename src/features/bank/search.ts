@@ -72,38 +72,24 @@ function patternsOf(query: string) {
   return terms.map(patternOf);
 }
 
-export function searchBank(
+export function findTasks(
   examId: string,
-  { q, number, topic, source, level, sort }: BankQuery,
+  { q, number, topic, source, level, sort, status }: BankQuery,
+  statuses: TaskStatuses = new Map(),
 ) {
   const patterns = q ? patternsOf(q) : [];
-  const sorted = ordersOf(examId)[sort ?? "number"];
-  return sorted
-    .filter(
+  return ordersOf(examId)
+    [sort ?? "number"].filter(
       ({ summary, text, own }) =>
         patterns.every((pattern) => pattern.test(text)) &&
         (topic ? summary.topic === topic : own) &&
         (!source || isFrom(source, summary)) &&
         (!level || summary.level === level) &&
-        (!number || summary.number === number),
+        (!number || summary.number === number) &&
+        (!status || (statuses.get(summary.id) ?? "new") === status),
     )
     .map(({ summary }) => summary);
 }
-
-export function filterByStatus(
-  found: TaskSummary[],
-  status: BankQuery["status"],
-  statuses?: TaskStatuses,
-) {
-  if (!status || !statuses) return found;
-  return found.filter((t) => (statuses.get(t.id) ?? "new") === status);
-}
-
-export const findTasks = (
-  examId: string,
-  filters: BankQuery,
-  statuses?: TaskStatuses,
-) => filterByStatus(searchBank(examId, filters), filters.status, statuses);
 
 export const hasPapers = memoize((examId: string) =>
   bankOf(examId).tasks.some((task) => isOwnPaper(examId, task)),
