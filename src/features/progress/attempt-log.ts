@@ -1,13 +1,5 @@
 import "server-only";
-import {
-  and,
-  arrayContains,
-  eq,
-  gte,
-  inArray,
-  not,
-  type SQL,
-} from "drizzle-orm";
+import { and, eq, gte, inArray, type SQL } from "drizzle-orm";
 import { cache } from "react";
 import { isPractice } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
@@ -20,7 +12,6 @@ import {
   type LoggedReveal,
   type LoggedSubmit,
   type StoredSubmit,
-  type TaskActivity,
   type TaskLog,
 } from "./learning/types";
 
@@ -29,7 +20,7 @@ interface Row {
   at: number;
 }
 
-function toTaskLogs<S extends LoggedSubmit & Row & { tz: string | null }>(
+function toTaskLogs<S extends LoggedSubmit & Row>(
   submits: S[],
   reveals: (LoggedReveal & Row)[],
   skips: Row[],
@@ -173,25 +164,3 @@ export const getShownTasks = cache(async (profileId: string, since = 0) => {
     );
   return new Set(rows.filter(isPractice).map((row) => row.taskId));
 });
-
-export async function getActivity(profileId: string): Promise<TaskActivity[]> {
-  if (profileId === noId) return [];
-  const rows = await db
-    .select({
-      taskId: attempts.taskId,
-      tz: taskSessions.tz,
-      at: epochMs(attempts.createdAt),
-    })
-    .from(attempts)
-    .innerJoin(taskSessions, eq(taskSessions.id, attempts.sessionId))
-    .where(
-      and(
-        eq(attempts.profileId, profileId),
-        not(arrayContains(attempts.outcomes, ["dontKnow"])),
-      ),
-    );
-  return rows.flatMap((row) => {
-    const task = getTask(row.taskId);
-    return task ? { ...row, topic: task.topic } : [];
-  });
-}

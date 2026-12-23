@@ -6,7 +6,7 @@ import { getTaskLogs } from "./attempt-log";
 import {
   getOutcomes,
   getTaskStatuses,
-  getTouched,
+  getTouches,
   getVisitStatuses,
 } from "./progress";
 
@@ -49,11 +49,8 @@ const statuses = [
 ];
 
 it("reads the touches of the profile in the order they were made", async () => {
-  const touched = await getTouched(own);
-  expect(touched.touches.map((t) => t.taskId)).toEqual(
-    visits.map((v) => v.taskId),
-  );
-  expect([...touched.statuses]).toEqual(statuses);
+  const touches = await getTouches(own);
+  expect(touches.map((t) => t.taskId)).toEqual(visits.map((v) => v.taskId));
 });
 
 it("reads how the profile answered", async () => {

@@ -1,43 +1,59 @@
 import { describe, expect, it } from "vitest";
 import { hourMs } from "@/lib/dates";
 import { tasksToday } from "./rhythm";
-import type { TaskActivity } from "./types";
+import { taskLog } from "./task-log.fixture";
+import type { LoggedSubmit } from "./types";
 
 const now = Date.parse("2026-10-20T21:30:00Z");
 
-const activity = (
-  taskId: string,
+const submit = (
   hoursAgo: number,
-  tz: string | null = "Europe/Belgrade",
-): TaskActivity => ({
-  taskId,
-  topic: "logarithms",
-  tz,
+  over: Partial<LoggedSubmit> = {},
+): LoggedSubmit => ({
   at: now - hoursAgo * hourMs,
+  kind: "first",
+  outcomes: ["wrong"],
+  correct: false,
+  keyRev: "k1",
+  tz: "Europe/Belgrade",
+  ...over,
 });
+
+const today = (...tasks: LoggedSubmit[][]) =>
+  tasksToday(
+    tasks.map((submits) => taskLog({ submits })),
+    now,
+  );
 
 describe("tasksToday", () => {
   it("counts tasks with an attempt today, each once", () => {
     expect(
-      tasksToday(
-        [
-          activity("a", 1),
-          activity("a", 2, "America/New_York"),
-          activity("b", 3),
-          activity("c", 30),
-        ],
-        now,
+      today(
+        [submit(2, { tz: "America/New_York" }), submit(1)],
+        [submit(3)],
+        [submit(30)],
+        [],
       ),
     ).toBe(2);
   });
 
   it("takes the day in the session's time zone", () => {
-    expect(tasksToday([activity("a", 1, "America/New_York")], now)).toBe(1);
-    expect(tasksToday([activity("a", 22, "America/New_York")], now)).toBe(0);
+    const tz = "America/New_York";
+    expect(today([submit(1, { tz })])).toBe(1);
+    expect(today([submit(22, { tz })])).toBe(0);
   });
 
   it("falls back to Belgrade", () => {
-    expect(tasksToday([activity("a", 22, null)], now)).toBe(1);
-    expect(tasksToday([activity("a", 24, null)], now)).toBe(0);
+    expect(today([submit(22, { tz: null })])).toBe(1);
+    expect(today([submit(24, { tz: null })])).toBe(0);
+  });
+
+  it("counts an attempt in a test, but not one without an answer", () => {
+    expect(
+      today(
+        [submit(1, { kind: "mock" })],
+        [submit(1, { outcomes: ["right", "dontKnow"] })],
+      ),
+    ).toBe(1);
   });
 });

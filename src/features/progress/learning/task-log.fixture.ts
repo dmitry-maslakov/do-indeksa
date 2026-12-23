@@ -22,6 +22,7 @@ export const submit = (
   outcomes,
   correct: outcomes.every((o) => o === "right"),
   keyRev,
+  tz: "Europe/Belgrade",
 });
 
 export const stored = (

@@ -7,11 +7,12 @@ import type { Candidate } from "@/features/progress/learning/planner/contracts";
 import { difficultyOf } from "@/features/progress/learning/types";
 import {
   getOutcomes,
-  getTouched,
+  getTaskStatuses,
+  getTouches,
   getVisitStatuses,
   getZone,
 } from "@/features/progress/progress";
-import type { Answered, TouchStatus } from "@/features/progress/status";
+import type { Answered, Touch, TouchStatus } from "@/features/progress/status";
 import { getTimeline } from "@/features/progress/student-learning";
 import { timeZone } from "@/lib/dates";
 import { noId } from "@/server/profile";
@@ -80,22 +81,33 @@ const poolOf = (ids: string[]) =>
     ];
   });
 
+const touchesIn = (touches: Touch[], ids: string[]) => {
+  const own = new Set(ids);
+  return touches.filter((t) => own.has(t.taskId));
+};
+
+async function readStudent(profileId: string, examId: string) {
+  const [touches, statuses, timeline] = await Promise.all([
+    getTouches(profileId),
+    getTaskStatuses(profileId),
+    getTimeline(profileId, examId),
+  ]);
+  return { touches, statuses, ...timeline };
+}
+
 async function plan({ topic, profileId, examId, current, size }: PoolInput) {
   const ids = topicIds(examId, topic);
   const asked = current && !ids.includes(current) ? [...ids, current] : ids;
-  const [touched, { now, learningAt }] = await Promise.all([
-    getTouched(profileId, asked),
-    getTimeline(profileId, examId),
-  ]);
+  const student = await readStudent(profileId, examId);
+  const touches = touchesIn(student.touches, asked);
   const queue = planQueue({
+    ...student,
     pool: poolOf(ids),
-    learningAt,
-    ...touched,
-    now,
+    touches,
     current,
     size,
   });
-  return { touched, queue, now };
+  return { ...student, touches, queue };
 }
 
 export async function firstPicks(examId: string, topic: string, size: number) {
@@ -126,22 +138,16 @@ export async function nextTasks(
   examId: string,
   topics = examOf(examId).topics,
 ) {
-  const [{ touches, statuses }, { now, learningAt }] = await Promise.all([
-    getTouched(profileId),
-    getTimeline(profileId, examId),
-  ]);
+  const student = await readStudent(profileId, examId);
   return new Map(
     topics.flatMap((topic) => {
       const ids = topicIds(examId, topic);
-      const own = new Set(ids);
-      const mine = touches.filter((t) => own.has(t.taskId));
+      const touches = touchesIn(student.touches, ids);
       const { upcoming } = planQueue({
+        ...student,
         pool: poolOf(ids),
-        learningAt,
-        touches: mine,
-        statuses,
-        now,
-        size: visitOf(mine, now).length ? upcomingSize : startSize,
+        touches,
+        size: visitOf(touches, student.now).length ? upcomingSize : startSize,
       });
       const next = upcoming[0] ?? (ids[0] && { id: ids[0] });
       return next ? [[topic, next] as const] : [];
@@ -158,16 +164,12 @@ export async function similarTask(
   const shown = task && poolOf([id])[0];
   if (!task || !shown) return undefined;
   const ids = topicIds(examId, task.topic);
-  const [touched, { now, learningAt }] = await Promise.all([
-    getTouched(profileId, ids),
-    getTimeline(profileId, examId),
-  ]);
-  const pool = similarPool(shown, poolOf(ids), touched.statuses);
+  const student = await readStudent(profileId, examId);
+  const pool = similarPool(shown, poolOf(ids), student.statuses);
   const { upcoming } = planQueue({
+    ...student,
     pool,
-    learningAt,
-    ...touched,
-    now,
+    touches: touchesIn(student.touches, ids),
     size: startSize,
   });
   return upcoming[0]?.id ?? pool[0]?.taskId;
@@ -188,14 +190,14 @@ export function startOf(
 export type TopicStart = ReturnType<typeof startOf>;
 
 export async function loadQueue(input: PoolInput): Promise<Queue> {
-  const { touched, queue, now } = await plan(input);
+  const { touches, statuses: latest, queue, now } = await plan(input);
   const { current, profileId } = input;
   const statuses = await getVisitStatuses(profileId, queue.visit, queue.begun);
   const earlierOf = (id: string) => {
     const status = statuses.get(id);
     return status === "solved" || status === "wrong"
       ? undefined
-      : touched.statuses.get(id);
+      : latest.get(id);
   };
   const beforeOf = (id: string): Before | undefined =>
     queue.repeated.includes(id) ? "repeat" : earlierOf(id);
@@ -210,7 +212,7 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
     owner: profileId === noId ? undefined : profileId,
     at: now,
     before: current === undefined ? undefined : beforeOf(current),
-    earlier: earlierRuns(touched.touches, now).length > 0,
+    earlier: earlierRuns(touches, now).length > 0,
     visit: queue.visit.flatMap((id) =>
       row(id).map((r) => ({ ...r, before: earlierOf(id) })),
     ),
@@ -220,14 +222,14 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
 
 async function earlierOf(profileId: string, examId: string, topic: string) {
   const ids = topicIds(examId, topic);
-  const [{ touches }, outcomes, zone] = await Promise.all([
-    getTouched(profileId, ids),
+  const [touches, outcomes, zone] = await Promise.all([
+    getTouches(profileId),
     getOutcomes(profileId, ids),
     getZone(profileId),
   ]);
   return {
     tz: zone ?? timeZone,
-    groups: earlierGroups(touches, outcomes, Date.now(), zone),
+    groups: earlierGroups(touchesIn(touches, ids), outcomes, Date.now(), zone),
   };
 }
 

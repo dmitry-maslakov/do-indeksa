@@ -23,7 +23,6 @@ vi.mock("content-collections", async (importOriginal) => {
 
 vi.mock("@/features/progress/attempt-log", () => ({
   getTaskLogs: async () => [],
-  getActivity: async () => [],
 }));
 
 vi.mock("@/server/db", () => ({ db: {} }));
