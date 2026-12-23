@@ -14,6 +14,7 @@ import {
 import type { Answered, TouchStatus } from "@/features/progress/status";
 import { getTimeline } from "@/features/progress/student-learning";
 import { timeZone } from "@/lib/dates";
+import { noId } from "@/server/profile";
 import { earlierGroups, type Period } from "./earlier";
 import { type Pick, planQueue, startSize, upcomingSize } from "./picks";
 import type { PickReason } from "./recommendation";
@@ -58,6 +59,7 @@ interface PoolInput {
   profileId: string;
   examId: string;
   current?: string;
+  size?: number;
 }
 
 const topicIds = (examId: string, topic: string) =>
@@ -77,7 +79,7 @@ const poolOf = (ids: string[]) =>
     ];
   });
 
-async function plan({ topic, profileId, examId, current }: PoolInput) {
+async function plan({ topic, profileId, examId, current, size }: PoolInput) {
   const ids = topicIds(examId, topic);
   const asked = current && !ids.includes(current) ? [...ids, current] : ids;
   const [touched, { now, learningAt }] = await Promise.all([
@@ -90,8 +92,14 @@ async function plan({ topic, profileId, examId, current }: PoolInput) {
     ...touched,
     now,
     current,
+    size,
   });
   return { touched, queue, now };
+}
+
+export async function firstPicks(examId: string, topic: string, size: number) {
+  const { queue } = await plan({ topic, profileId: noId, examId, size });
+  return queue.upcoming.map((pick) => pick.id);
 }
 
 const rowOf = (

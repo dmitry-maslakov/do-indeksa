@@ -34,7 +34,6 @@ export interface TaskSummary {
   id: string;
   number: number | null;
   topic: string;
-  difficulty: number;
   level: Level;
   exam: ExamSource | null;
 }
@@ -61,7 +60,6 @@ export function summarize(examId: string, task: Task): TaskSummary {
     id: task.id,
     number: examOf(examId).numberOf(task.topic),
     topic: task.topic,
-    difficulty: task.difficulty,
     level: levelOf(task.difficulty),
     exam: sourceIn(examId, task),
   };

@@ -34,9 +34,9 @@ import { loadPersonal, loadSitting } from "./_components/personal";
 import { PhoneBar } from "./_components/phone-bar";
 import { TaskMeta } from "./_components/task-meta";
 
-export function generateStaticParams({ params }: ExamStaticParams) {
-  const tasks = firstTasks(examAt(params));
-  return prerendered(params.locale, tasks).map((t) => ({ id: t.id }));
+export async function generateStaticParams({ params }: ExamStaticParams) {
+  const ids = await firstTasks(examAt(params));
+  return prerendered(params.locale, ids).map((id) => ({ id }));
 }
 
 export async function generateMetadata({
