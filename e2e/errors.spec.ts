@@ -230,6 +230,33 @@ for (const [device, hasTouch] of [
     });
   });
 
+test("a field removed before it loads throws no error", async ({
+  page,
+  errors,
+}) => {
+  const { promise, resolve } = Promise.withResolvers<void>();
+  await page.route(chunks, async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes("ML__caret")) await promise;
+    return route.fulfill({ response });
+  });
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await expect(page.locator("math-field").first()).toBeAttached();
+  await page.getByRole("button", { name: "Sledeći zadatak" }).click();
+  await expect(page.getByText("Zadatak 2 ·")).toBeVisible();
+  expect(
+    await page.evaluate(() => customElements.get("math-field") === undefined),
+  ).toBe(true);
+  resolve();
+  await page.waitForFunction(() => customElements.get("math-field"));
+  await page.getByRole("button", { name: "Prethodni", exact: true }).click();
+  await expect(page.getByText("Zadatak 1 ·")).toBeVisible();
+  await answer(page, "2");
+  await expect(page.locator("input[name=answer]").first()).toHaveValue("2");
+  expect(errors).toEqual([]);
+});
+
 test("the hints and the solution open offline", async ({ page, context }) => {
   await page.goto(at("/bank/eks-001"));
   await page.waitForFunction(() => customElements.get("math-field"));
