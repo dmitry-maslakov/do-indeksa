@@ -48,7 +48,7 @@ export function Block({ name, tagged, children }: BlockProps) {
   }
 
   return (
-    <div className="[&_li]:overflow-x-auto [&_li]:rounded-xl [&_li]:bg-(--tint) [&_li]:px-3 [&_li]:py-3 [&_li]:text-base md:[&_li]:px-4 md:[&_li]:text-lg [&_ul]:grid [&_ul]:grid-cols-2 [&_ul]:gap-2">
+    <div className="[&_li]:overflow-x-auto [&_li]:rounded-xl [&_li]:bg-(--tint) [&_li]:px-3 [&_li]:py-3 [&_li]:text-base md:[&_li]:px-4 md:[&_li]:text-lg [&_ul]:grid [&_ul]:list-none [&_ul]:grid-cols-2 [&_ul]:gap-2 [&_ul]:pl-0">
       {children}
     </div>
   );

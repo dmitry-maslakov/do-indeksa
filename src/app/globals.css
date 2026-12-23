@@ -304,12 +304,15 @@
     &:where(div) {
       @apply overflow-x-auto overflow-y-hidden;
     }
-    & p + p {
+    & :is(p, ol, ul) + p {
       @apply mt-2;
     }
     & ol,
     & ul {
-      @apply mt-2 flex flex-col gap-1.5 pl-1;
+      @apply mt-2 flex list-decimal flex-col gap-1.5 pl-[1.25em];
+    }
+    & ul {
+      @apply list-disc;
     }
   }
 
@@ -332,6 +335,9 @@
       @apply flex size-7.5 shrink-0 items-center justify-center rounded-full bg-(--tone) font-bold text-sm tracking-normal;
       counter-increment: section;
       content: counter(section);
+    }
+    & ul {
+      @apply list-disc pl-[1.25em];
     }
     & ol > li {
       @apply relative min-h-7.5 pb-3.5 pl-11;
