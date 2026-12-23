@@ -1,4 +1,5 @@
 import type * as SentryModule from "@sentry/nextjs";
+import { analyticsConsent } from "./analytics-browser";
 import { sentryOptions } from "./sentry";
 
 const early: unknown[] = [];
@@ -23,13 +24,14 @@ export async function startSentry() {
     import("@sentry/nextjs"),
     import("isbot"),
   ]);
+  const bot = isbot(navigator.userAgent);
   loaded.init({
     ...sentryOptions,
     dataCollection: {
       ...sentryOptions.dataCollection,
       httpHeaders: { request: { allow: ["user-agent"] }, response: false },
     },
-    ...(isbot(navigator.userAgent) && { tracesSampleRate: 0 }),
+    tracesSampler: () => (!bot && analyticsConsent() === "on" ? 1 : 0),
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     tunnel: "/api/monitoring",
     integrations: [
