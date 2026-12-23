@@ -47,6 +47,30 @@ for (const path of ["/variants/ftn-p1-2025/solutions", "/bank/eks-001"])
     expect(new Set(scrolls)).toEqual(new Set(["hidden"]));
   });
 
+for (const path of [
+  "/variants/ftn-p1-2025/solutions",
+  "/theory/exponential-equations",
+  "/bank/eks-001",
+])
+  test(`${path} prints without the navigation`, async ({ page }) => {
+    await page.emulateMedia({ media: "print" });
+    await page.goto(at(path));
+    for (const width of [718, 1047]) {
+      await page.setViewportSize({ width, height: 1000 });
+      await expect(page.getByRole("main")).toBeVisible();
+      for (const role of [
+        "banner",
+        "contentinfo",
+        "navigation",
+        "complementary",
+      ] as const)
+        await expect(page.getByRole(role), `${role} ${width}px`).toHaveCount(0);
+      await expect(
+        page.locator("[data-phone-bar]").filter({ visible: true }),
+      ).toHaveCount(0);
+    }
+  });
+
 const routes = [
   "/",
   "/bank",

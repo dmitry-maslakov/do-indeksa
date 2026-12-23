@@ -109,7 +109,7 @@ export async function SolutionsView({
           </p>
           <Button
             variant="lime"
-            className="mt-1 h-10 w-fit rounded-full px-5"
+            className="mt-1 h-10 w-fit rounded-full px-5 print:hidden"
             render={
               <Link
                 href={`/variants/${variant.id}`}
@@ -121,7 +121,7 @@ export async function SolutionsView({
             {t("solve")}
           </Button>
         </header>
-        <nav aria-label={t("tasks")} className="md:hidden">
+        <nav aria-label={t("tasks")} className="md:hidden print:hidden">
           <ol className="grid auto-cols-fr grid-flow-col gap-1">
             {solutions.map((s) => (
               <li key={s.taskId}>

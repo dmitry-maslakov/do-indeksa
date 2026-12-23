@@ -7,7 +7,7 @@ export function BackBar({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="-mx-2 mb-2 flex h-12 w-fit items-center gap-2 rounded-xl px-2 font-semibold md:hidden"
+      className="-mx-2 mb-2 flex h-12 w-fit items-center gap-2 rounded-xl px-2 font-semibold md:hidden print:hidden"
     >
       <ChevronLeftIcon aria-hidden="true" className="size-5.5" />
       {label}
@@ -24,7 +24,7 @@ interface PhoneTabsProps {
 export function PhoneTabs({ topic, methods, active }: PhoneTabsProps) {
   const t = useTranslations("Theory");
   return (
-    <div className="md:hidden">
+    <div className="md:hidden print:hidden">
       <LinkTabs
         label={t("title")}
         variant="fill"

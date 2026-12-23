@@ -17,7 +17,7 @@ export function Footer({ note, faculty, className }: FooterProps) {
   return (
     <footer
       className={cn(
-        "flex flex-wrap items-baseline gap-x-5 gap-y-2 px-4 pt-10 pb-6 text-[13px] text-subtle lg:px-10",
+        "flex flex-wrap items-baseline gap-x-5 gap-y-2 px-4 pt-10 pb-6 text-[13px] text-subtle lg:px-10 print:hidden",
         className,
       )}
     >

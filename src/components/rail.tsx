@@ -15,7 +15,7 @@ export function RailPanel({
   return (
     <aside
       aria-label={label}
-      className="sticky top-3 hidden h-rail w-80 shrink-0 flex-col overflow-hidden rounded-3xl bg-muted pt-4 md:flex"
+      className="sticky top-3 hidden h-rail w-80 shrink-0 flex-col overflow-hidden rounded-3xl bg-muted pt-4 md:flex print:hidden"
     >
       {children}
     </aside>

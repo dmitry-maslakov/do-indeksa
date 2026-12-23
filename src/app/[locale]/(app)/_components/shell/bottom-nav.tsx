@@ -14,7 +14,7 @@ export function BottomNav({ className }: { className?: string }) {
     <nav
       aria-label={t("label")}
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden",
+        "fixed inset-x-0 bottom-0 z-40 flex border-t bg-card pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] lg:hidden print:hidden",
         className,
       )}
     >
