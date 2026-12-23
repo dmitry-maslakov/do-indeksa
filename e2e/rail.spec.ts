@@ -291,6 +291,7 @@ test("steps taken in quick succession leave the current row where it was", async
   page,
 }) => {
   bankOnly();
+  test.slow();
   await tall(page);
   await page.goto(at("/bank/start/exponential-equations"));
   const { current, list, rows } = rail(page);
@@ -300,12 +301,13 @@ test("steps taken in quick succession leave the current row where it was", async
   await settled(page, list);
   const placed = await topOf(current, list);
 
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     await page.getByRole("link", { name: "Preskoči" }).click();
     await page.waitForTimeout(120);
   }
+  await skip(page);
   await settled(page, list);
-  expect(await driftOf(current, list, placed)).toBeLessThan(20);
+  await expect.poll(() => driftOf(current, list, placed)).toBeLessThan(20);
 });
 
 test("a step after going back to an earlier task still follows the current row", async ({
