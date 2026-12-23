@@ -15,7 +15,6 @@ import {
   aboutPaths,
   examByPath,
   examOf,
-  examRecord,
   openExamPath,
 } from "@/features/catalog/exams";
 import { faculties } from "@/features/catalog/faculties";
@@ -28,7 +27,7 @@ const intl = createMiddleware(routing);
 const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
 const testOf = new Map(allVariants.map((v) => [v.id, v.test]));
 const hasVariant = (examId: string, id: string) =>
-  examRecord(examId).tests.includes(testOf.get(id) ?? "");
+  examOf(examId).tests.includes(testOf.get(id) ?? "");
 const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
 const topicsOf = memoize(
   (examId: string) =>

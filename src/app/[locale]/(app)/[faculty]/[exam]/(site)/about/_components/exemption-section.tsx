@@ -1,13 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { MathHtml } from "@/components/math-html";
 import { SourceLine } from "@/features/admission/source-line";
-import { examRecord } from "@/features/catalog/exams";
+import { examOf } from "@/features/catalog/exams";
 import { renderMarkdown } from "@/lib/markdown";
 import { AboutSection, quietLink } from "./about-section";
 
 export async function ExemptionSection({ examId }: { examId: string }) {
   const t = await getTranslations("ExamAbout");
-  const exam = examRecord(examId);
+  const exam = examOf(examId);
   const exemption = exam.about?.exemption;
   if (!exemption) return null;
 

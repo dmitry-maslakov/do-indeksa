@@ -13,7 +13,7 @@ import {
   SearchField,
 } from "@/features/admission/program-search";
 import { programGroups } from "@/features/admission/programs";
-import { examRecord } from "@/features/catalog/exams";
+import { examOf } from "@/features/catalog/exams";
 import { getFacts } from "@/i18n/facts";
 import { fold } from "@/lib/text";
 import { ExamGroup, type Group } from "./exam-group";
@@ -27,9 +27,7 @@ const wide = (chunks: ReactNode) => (
 );
 
 const searchKey = (p: Group["programs"][number]) =>
-  fold(
-    [p.name, p.short ?? "", ...p.aliases, examRecord(p.exam).title].join(" "),
-  );
+  fold([p.name, p.short ?? "", ...p.aliases, examOf(p.exam).title].join(" "));
 
 async function ColumnHead({ faculty }: { faculty: string }) {
   const [t, facts] = await Promise.all([

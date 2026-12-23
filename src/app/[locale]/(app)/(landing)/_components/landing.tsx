@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ExamBadge } from "@/features/catalog/exam-badge";
 import { siteWords } from "@/features/catalog/exam-words";
-import { examNames, examRecord, openExamIds } from "@/features/catalog/exams";
+import { examNames, examOf, openExamIds } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { ExamChoice } from "./exam-choice";
@@ -21,7 +21,7 @@ function SampleCaption({ sample }: { sample: string }) {
 
   return (
     <p className="mt-4 flex items-center gap-2 font-medium text-sm lg:mt-2">
-      <ExamBadge exam={examRecord(sample)} size="sm" />
+      <ExamBadge exam={examOf(sample)} size="sm" />
       {t("sample", { faculty, exam: title })}
     </p>
   );

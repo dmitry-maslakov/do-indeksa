@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
 import { examWords } from "@/features/catalog/exam-words";
-import { examHours, examOf, examRecord } from "@/features/catalog/exams";
+import { examHours, examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers, variantsOf } from "@/features/variants/variants";
@@ -67,12 +67,11 @@ export async function ArchiveSection({
     getTranslations("ExamAbout"),
     getFacts(),
   ]);
-  const exam = examRecord(examId);
+  const exam = examOf(examId);
   const words = await examWords(examId, await getLocale());
   const { short } = facultyOf(exam.faculty);
   const papers = examPapers(examId);
   const tests = variantsOf(examId).curated.length;
-  const { placeTopics } = examOf(examId);
   const admission = currentAdmission(exam.faculty);
   const [sitting] = admission.schedule?.exams[examId] ?? [];
   const papersLink = exam.about?.papers;
@@ -123,7 +122,7 @@ export async function ArchiveSection({
               <PaperCaption
                 paper={paper}
                 latest={i === 0}
-                different={differentLayout(paper, placeTopics)}
+                different={differentLayout(paper, exam.placeTopics)}
                 short={short}
               />
             </li>

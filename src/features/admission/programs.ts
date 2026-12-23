@@ -2,7 +2,7 @@ import "server-only";
 import { allPrograms } from "content-collections";
 import { lowerFirst } from "es-toolkit";
 import { sharedSubjects } from "@/features/admission/content-rules";
-import { examCode, examRecord, facultyExams } from "@/features/catalog/exams";
+import { examCode, examOf, facultyExams } from "@/features/catalog/exams";
 
 const collator = new Intl.Collator("sr-Latn");
 
@@ -73,9 +73,9 @@ export const moduleKindOf = (program: Program) =>
 
 export const otherExams = (program: ProgramRecord) =>
   program.otherExams
-    .map(examRecord)
+    .map(examOf)
     .map((exam) =>
       examCode(exam) === "none" ? lowerFirst(exam.name) : exam.title,
     );
 
-export const programExam = (program: Program) => examRecord(program.exam);
+export const programExam = (program: Program) => examOf(program.exam);

@@ -8,7 +8,6 @@ import {
   examHeading,
   examHours,
   examOf,
-  examRecord,
   pointsUnit,
 } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -18,7 +17,7 @@ import { routing } from "@/i18n/routing";
 import { AboutView } from "./_components/about-view";
 
 async function aboutOf(params: Promise<{ faculty: string; exam: string }>) {
-  const exam = examRecord(examAt(await params));
+  const exam = examOf(examAt(await params));
   const years = officialYears(exam.id);
   return exam.about ? { exam, years } : undefined;
 }
@@ -54,7 +53,7 @@ export async function generateMetadata({
       papers: years ? "yes" : "no",
       from: String(years?.first ?? ""),
       to: String(years?.last ?? ""),
-      places: examOf(exam.id).placeTopics.length > 0 ? "yes" : "no",
+      places: exam.placeTopics.length > 0 ? "yes" : "no",
     }),
     ...untranslated(`${exam.path}/about`, locale),
   };

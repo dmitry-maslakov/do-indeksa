@@ -2,7 +2,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { SignInStrip } from "@/features/account/sign-in-strip";
 import {
   examOf,
-  examRecord,
   pointsUnit,
   testForm,
   testPenalty,
@@ -35,7 +34,8 @@ export async function TestReview({
     tasksFor(examId, found.test.taskIds, locale, formOf),
     variant?.kind === "custom" && findSetCode(variant.taskIds),
   ]);
-  const byMethod = examRecord(examId).about?.grading === "method";
+  const { about, facultyShort } = examOf(examId);
+  const byMethod = about?.grading === "method";
   const result = review(tasks, found.attempts);
   const answers = answersOf(formOf, found.test.taskIds, found.attempts);
   const entries: ReviewEntry[] = result.rows.map((row) => {
@@ -72,7 +72,7 @@ export async function TestReview({
         title={
           variant ? await variantTitle(variant, locale) : found.test.variantId
         }
-        faculty={byMethod ? examOf(examId).facultyShort : "none"}
+        faculty={byMethod ? facultyShort : "none"}
         original={variant?.original}
         finishedAt={found.test.finishedAt}
       >

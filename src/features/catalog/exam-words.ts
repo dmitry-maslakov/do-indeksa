@@ -5,7 +5,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import {
   examLabel,
   examNames,
-  examRecord,
+  examOf,
   examSubject,
   openExamIds,
   siteNames,
@@ -20,7 +20,7 @@ export async function subjectWords(examIds: string[], locale: Locale) {
     const subject = examSubject(id);
     return subject
       ? t("name", { subject })
-      : lowerFirst(examLabel(examRecord(id), locale));
+      : lowerFirst(examLabel(examOf(id), locale));
   });
   return format.list(uniq(words));
 }

@@ -6,7 +6,6 @@ import type { RenderedChoice } from "@/features/catalog/choice";
 import {
   bankTopicsOf,
   examOf,
-  examRecord,
   maxPlaces,
   pointsUnit,
   testForm,
@@ -42,7 +41,7 @@ const weekly = allVariants.filter((v) => v.kind === "weekly");
 export const listedVariants = [...official, ...curated];
 
 export const variantsOf = memoize((examId: string) => {
-  const { tests } = examRecord(examId);
+  const { tests } = examOf(examId);
   const own = (variants: Variant[]) =>
     variants.filter((v) => tests.includes(v.test));
   return {

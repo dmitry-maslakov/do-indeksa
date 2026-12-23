@@ -4,7 +4,7 @@ import { currentAdmission } from "@/features/admission/admissions";
 import { programsWith } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
 import { examWords } from "@/features/catalog/exam-words";
-import { examRecord } from "@/features/catalog/exams";
+import { examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +24,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
     getFacts(),
     getFormatter(),
   ]);
-  const exam = examRecord(examId);
+  const exam = examOf(examId);
   const words = await examWords(examId, await getLocale());
   const faculty = facultyOf(exam.faculty);
   const programs = programsWith(examId);

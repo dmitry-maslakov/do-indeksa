@@ -8,7 +8,7 @@ import { examWords } from "@/features/catalog/exam-words";
 import {
   examHeading,
   examHours,
-  examRecord,
+  examOf,
   examTests,
   pointsUnit,
 } from "@/features/catalog/exams";
@@ -24,7 +24,7 @@ export async function AboutHead({ examId }: { examId: string }) {
     getTranslations("Metadata"),
     getLocale(),
   ]);
-  const exam = examRecord(examId);
+  const exam = examOf(examId);
   const faculty = facultyOf(exam.faculty);
   const words = await examWords(examId, locale);
   const tests = examTests(examId);

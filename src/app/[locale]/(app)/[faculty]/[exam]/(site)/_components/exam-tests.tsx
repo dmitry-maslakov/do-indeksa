@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { examCode, examRecord } from "@/features/catalog/exams";
+import { examCode, examOf } from "@/features/catalog/exams";
 import { variantsOf } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
@@ -12,7 +12,7 @@ export function ExamTests({ examId }: { examId: string }) {
   const { official, curated } = variantsOf(examId);
   const kind = official.length > 0 ? "official" : "curated";
   const tests = { official, curated }[kind].slice(0, shown);
-  const exam = examRecord(examId);
+  const exam = examOf(examId);
 
   return (
     <section className="rounded-xl border bg-card px-5 py-6">

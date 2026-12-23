@@ -7,7 +7,7 @@ import {
   type ExamGroup,
   examGroups,
   examHours,
-  examRecord,
+  examOf,
 } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
@@ -24,7 +24,7 @@ interface ExamButtonProps {
 function ExamButton({ exam, faculty }: ExamButtonProps) {
   const t = useTranslations("Landing");
   const years = officialYears(exam.id);
-  const record = examRecord(exam.id);
+  const record = examOf(exam.id);
   const place = { faculty: faculty.short, city: faculty.city, whole };
 
   return (
