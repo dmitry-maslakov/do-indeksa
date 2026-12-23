@@ -48,7 +48,6 @@ export function ExamRow({
       month: "short",
       year: thisYear(test.finishedAt) ? undefined : "numeric",
     });
-  const segments = test?.segments ?? [];
 
   return (
     <li
@@ -91,27 +90,25 @@ export function ExamRow({
         <span
           role="img"
           aria-label={t("cellsLabel", {
-            ok: segments.filter((s) => s === "done").length,
-            total: segments.length,
+            ok: test.tasks.filter((task) => task.segment === "done").length,
+            total: test.tasks.length,
           })}
           style={{
             gridTemplateColumns: `repeat(${Math.min(test.examTasks, cellsInLine)}, minmax(0, 1fr))`,
           }}
           className="col-span-2 row-start-2 grid gap-1 md:col-span-1 md:row-start-auto"
         >
-          {test.looks
-            .map((look, i) => ({ look, position: i + 1 }))
-            .map(({ look, position }) => (
-              <span
-                key={position}
-                className={cn(
-                  "flex h-7 items-center justify-center rounded-md font-bold md:h-9 [&_svg]:size-3",
-                  chipOf(segments[position - 1] ?? "none", test.penalized),
-                )}
-              >
-                <TopicGlyph icon={look.icon} size="sm" />
-              </span>
-            ))}
+          {test.tasks.map(({ number, segment, icon }) => (
+            <span
+              key={number}
+              className={cn(
+                "flex h-7 items-center justify-center rounded-md font-bold md:h-9 [&_svg]:size-3",
+                chipOf(segment, test.penalized),
+              )}
+            >
+              <TopicGlyph icon={icon} size="sm" />
+            </span>
+          ))}
         </span>
       ) : (
         <span className="max-md:hidden" />

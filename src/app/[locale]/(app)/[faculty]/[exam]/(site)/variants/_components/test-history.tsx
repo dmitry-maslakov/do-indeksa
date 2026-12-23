@@ -42,7 +42,7 @@ function HistoryRow({ test }: { test: TestSummary }) {
   return (
     <ExamRow
       title={t("testTitle", { kind: test.kind, title: test.title })}
-      kind={t("testKind", { kind: test.kind, count: test.segments.length })}
+      kind={t("testKind", { kind: test.kind, count: test.tasks.length })}
       href={`/variants/${test.variantId}`}
       test={test}
     />
