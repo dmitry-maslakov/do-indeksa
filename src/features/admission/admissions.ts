@@ -16,6 +16,21 @@ export function currentAdmission(faculty: string) {
 export const maxPoints = ({ scoring }: Admission) =>
   scoring.school.max + scoring.exam.max;
 
+export function scoringFacts(
+  admission: Admission,
+  number: (n: number) => string,
+) {
+  const { school, exam } = admission.scoring;
+  return {
+    schoolMin: String(school.min),
+    schoolMax: String(school.max),
+    examMin: String(exam.min),
+    examMax: String(exam.max),
+    max: String(maxPoints(admission)),
+    factor: exam.factor ? number(exam.factor) : "none",
+  };
+}
+
 export const foreignTuition = ({ programs, fees }: Admission, slug: string) =>
   programs[slug]?.foreignTuition ?? fees?.foreignTuition;
 

@@ -1,6 +1,9 @@
 import { cn } from "cn";
-import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { currentAdmission, maxPoints } from "@/features/admission/admissions";
+import { getLocale, getTranslations } from "next-intl/server";
+import {
+  currentAdmission,
+  scoringFacts,
+} from "@/features/admission/admissions";
 import { programsWith } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
 import { examWords } from "@/features/catalog/exam-words";
@@ -19,10 +22,9 @@ import {
 } from "./about-section";
 
 export async function ProgramsSection({ examId }: { examId: string }) {
-  const [t, facts, format] = await Promise.all([
+  const [t, facts] = await Promise.all([
     getTranslations("ExamAbout"),
     getFacts(),
-    getFormatter(),
   ]);
   const exam = examOf(examId);
   const words = await examWords(examId, await getLocale());
@@ -61,16 +63,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
       </ul>
       <div className={noteClass}>
         <p className="inline">
-          {t("scoring", {
-            schoolMin: String(scoring.school.min),
-            schoolMax: String(scoring.school.max),
-            examMin: String(scoring.exam.min),
-            examMax: String(scoring.exam.max),
-            max: String(maxPoints(admission)),
-            factor: scoring.exam.factor
-              ? format.number(scoring.exam.factor)
-              : "none",
-          })}
+          {t("scoring", scoringFacts(admission, facts.count))}
         </p>{" "}
         <SourceLine
           faculty={faculty.id}
