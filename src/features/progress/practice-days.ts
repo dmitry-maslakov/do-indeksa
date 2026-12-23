@@ -20,8 +20,6 @@ export interface Regularity {
   ms: number;
 }
 
-export const practiceWeeks = 8;
-
 export const practiceMonths = 6;
 
 export const gridWeeks = Math.round((practiceMonths * 365) / 12 / 7);

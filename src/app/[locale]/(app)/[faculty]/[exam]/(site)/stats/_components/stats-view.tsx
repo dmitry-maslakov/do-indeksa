@@ -4,7 +4,6 @@ import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import {
   gridWeeks,
-  practiceWeeks,
   regularity,
   streakOf,
 } from "@/features/progress/practice-days";
@@ -22,7 +21,7 @@ import { getSession } from "@/server/auth";
 import { getProfileId } from "@/server/profile";
 import { MistakesCard } from "./mistakes-card";
 import { RegularityCard } from "./regularity-card";
-import { TestsCard } from "./tests-card";
+import { practiceWeeks, TestsCard } from "./tests-card";
 
 const listedTests = 6;
 
