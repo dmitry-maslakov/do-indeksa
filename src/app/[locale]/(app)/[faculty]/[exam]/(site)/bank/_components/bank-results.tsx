@@ -101,7 +101,6 @@ export function BankResults({
         <BankFilters examId={examId} topic={filters.topic} variant="card">
           <FilterLabel text={t("search")}>
             <FilterSearch
-              variant="card"
               aria-label={t("search")}
               placeholder={t("searchPlaceholder")}
             />
@@ -113,7 +112,6 @@ export function BankResults({
           {tabs}
           <div className="flex gap-2">
             <FilterSearch
-              variant="card"
               aria-label={t("search")}
               placeholder={t("searchPlaceholder")}
               className="flex-1"

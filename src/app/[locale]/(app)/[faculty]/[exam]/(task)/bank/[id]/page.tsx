@@ -109,7 +109,7 @@ export default async function SolvePage({
           html={html.statement}
           className="mt-3 text-task md:mt-6 md:text-task-lg [&_strong]:font-semibold"
         />
-        {html.figure && <TaskFigure key={id} taskId={id} html={html.figure} />}
+        {html.figure && <TaskFigure taskId={id} html={html.figure} />}
         <LiveNextTask id={id}>
           <AnswerForm
             taskId={id}
