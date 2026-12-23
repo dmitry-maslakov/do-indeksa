@@ -38,7 +38,6 @@ export type Before = Answered | "repeat";
 
 export interface Queue {
   at: number;
-  next?: string;
   before?: Before;
   earlier: boolean;
   visit: QueueRow[];
@@ -194,7 +193,6 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
     }));
   return {
     at: now,
-    next: queue.upcoming[0]?.id,
     before: current === undefined ? undefined : beforeOf(current),
     earlier: earlierRuns(touched.touches, now).length > 0,
     visit: queue.visit.flatMap((id) =>
