@@ -291,6 +291,28 @@ test("an answer changed during a check gets no verdict and can be checked", asyn
   await expect(status(page)).toHaveText("Tačno");
 });
 
+test("the check button is disabled from the click and sends one check", async ({
+  page,
+}) => {
+  const checks: string[] = [];
+  const session = Promise.withResolvers<void>();
+  await page.route(/\/bank\/eks-001/, async (route) => {
+    const body = route.request().postData() ?? "";
+    if (body.includes("clientId")) checks.push(body);
+    if (body.includes("tz")) await session.promise;
+    return route.continue();
+  });
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "2");
+  await chip(page, "Proveri").dblclick();
+  await expect(chip(page, "Proveri")).toBeDisabled();
+  await fields(page).first().press("Enter");
+  expect(checks).toHaveLength(0);
+  session.resolve();
+  await expect(status(page)).toHaveText("Tačno");
+  expect(checks).toHaveLength(1);
+});
+
 test("Rezultat in a task with parts keeps the parts solved alone", async ({
   page,
 }) => {

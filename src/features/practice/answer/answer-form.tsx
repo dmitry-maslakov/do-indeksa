@@ -57,10 +57,10 @@ export function AnswerForm({
 }: AnswerFormProps) {
   const t = useTranslations("Solve");
   const exam = useExamPath();
-  const { executeAsync, result, isExecuting, hasErrored } =
-    useAction(checkAnswer);
+  const { executeAsync, result, hasErrored } = useAction(checkAnswer);
   const errorText = useErrorText();
   const help = useTaskSession();
+  const [sending, setSending] = useState(false);
   const [checkedValues, setCheckedValues] = useState<string[]>();
   const answerId = useRef<string | null>(null);
   const stats = useRef(freshInput());
@@ -112,9 +112,7 @@ export function AnswerForm({
     },
     checked: Boolean(checked),
     disabled:
-      isExecuting ||
-      values.every((v) => !v.trim()) ||
-      checked?.correct === false,
+      sending || values.every((v) => !v.trim()) || checked?.correct === false,
   };
 
   return (
@@ -134,20 +132,23 @@ export function AnswerForm({
         }
         const clientId = answerId.current;
         const answers = values.map((value, i) => fillOf(i) ?? value);
-        help.track(async (sessionId) => {
-          const data = (
-            await executeAsync({ taskId, answers, sessionId, clientId, exam })
-          )?.data;
-          setCheckedValues(values);
-          if (!data) return;
-          if (data.sitting) {
-            help.restore(data.sitting);
-            return;
-          }
-          help.note({ verdict: verdictOf(data.outcomes) });
-          help.solve(data.outcomes, answers);
-          return data.sessionId;
-        });
+        setSending(true);
+        help
+          .track(async (sessionId) => {
+            const data = (
+              await executeAsync({ taskId, answers, sessionId, clientId, exam })
+            )?.data;
+            setCheckedValues(values);
+            if (!data) return;
+            if (data.sitting) {
+              help.restore(data.sitting);
+              return;
+            }
+            help.note({ verdict: verdictOf(data.outcomes) });
+            help.solve(data.outcomes, answers);
+            return data.sessionId;
+          })
+          .finally(() => setSending(false));
       }}
       className="mt-6 flex max-w-task flex-col gap-4 md:mt-8"
     >
