@@ -73,11 +73,11 @@ it("refuses only new answers to a finished test and leaves it as it was", async 
   expect(await answersIn(test.id)).toEqual([["7"]]);
 });
 
-it("leaves a test of another profile as it was", async () => {
+it("asks for a new id and leaves a test of another profile as it was", async () => {
   const [own, other] = [await seedProfile(), await seedProfile()];
   const id = await seedTest(other);
   const before = await storedTest(id);
-  const refusal = { state: "reviewed" };
+  const refusal = { state: "renew" };
   expect(await saveDraft(own, examId, taken(id))).toEqual(refusal);
   expect(await finishTest(own, examId, taken(id), undefined)).toEqual(refusal);
   expect(await storedTest(id)).toEqual(before);

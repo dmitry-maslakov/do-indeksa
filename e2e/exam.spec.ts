@@ -1,7 +1,7 @@
 import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import type { TestDraft } from "../src/db/columns";
-import { answer, at, expect, finish, test } from "./fixtures";
+import { answer, at, expect, finish, guestProfileId, test } from "./fixtures";
 
 test("the test rail tracks answers and hides the time", async ({ page }) => {
   await page.goto(at("/variants/ftn-p1-2025"));
@@ -237,3 +237,44 @@ test("a test sent again after a lost response is finished once", async ({
   await expect(page).toHaveURL(reviewed);
   expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
 });
+
+const storedTests = async (db: Client, profileId: string) => {
+  const { rows } = await db.query(
+    "select * from test_sessions where profile_id = $1",
+    [profileId],
+  );
+  return rows;
+};
+
+for (const saved of [true, false])
+  test(`a test keeps its answers when the session is lost before ${saved ? "a save" : "the submit"}`, async ({
+    page,
+    context,
+    auth,
+  }) => {
+    const { profileId } = await auth.signIn();
+    await page.goto(variant);
+    await answer(page, "2");
+    await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+    const before = await storedTests(auth.db, profileId);
+    if (!saved)
+      await page.route(`**${variant}`, (route) =>
+        route.request().method() === "POST" && !isSubmit(route.request())
+          ? route.abort()
+          : route.fallback(),
+      );
+    await context.clearCookies();
+    await page.getByRole("button", { name: "Sledeći" }).click();
+    await expect(page.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
+    await answer(page, "9");
+    const guest = () => guestProfileId(context, auth.db);
+    if (saved)
+      await expect
+        .poll(async () => draftAnswers(auth.db, await guest()))
+        .toEqual([["2", "9"]]);
+    await finish(page);
+    await expect(page).toHaveURL(reviewed);
+    await expect(page.getByText("od 60 bodova")).toBeVisible();
+    expect(await finishedAnswers(auth.db, await guest())).toEqual([["2", "9"]]);
+    expect(await storedTests(auth.db, profileId)).toEqual(before);
+  });

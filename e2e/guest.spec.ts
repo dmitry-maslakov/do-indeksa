@@ -1,8 +1,16 @@
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import type { Client } from "pg";
 import { setCode } from "../src/features/variants/custom/set-code";
-import { answer, at, expect, finish, seedAttempt, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  finish,
+  guestProfileId,
+  seedAttempt,
+  test,
+} from "./fixtures";
 
 async function openSheet(page: Page, topic: RegExp) {
   const sheet = page.getByRole("dialog", { name: "Zadaci teme" });
@@ -34,17 +42,6 @@ test("a guest finds a solved task in the bank after a reload", async ({
     page.getByRole("main").locator('a[href$="/bank/eks-001"]').first(),
   ).toBeVisible();
 });
-
-async function guestProfileId(context: BrowserContext, db: Client) {
-  const token = (await context.cookies()).find(
-    (c) => c.name === "__Host-profile",
-  )?.value;
-  const { rows } = await db.query(
-    "select id from profiles where token_hash = $1",
-    [createHash("sha256").update(String(token)).digest("base64url")],
-  );
-  return rows[0].id;
-}
 
 async function solveFirst(page: Page) {
   await page.goto(at("/bank/eks-001"));
