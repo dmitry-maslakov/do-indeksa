@@ -1,21 +1,10 @@
 import "server-only";
-import {
-  and,
-  count,
-  eq,
-  gte,
-  inArray,
-  notInArray,
-  or,
-  type SQL,
-  sql,
-} from "drizzle-orm";
+import { and, count, eq, gte, inArray, or, type SQL, sql } from "drizzle-orm";
 import { attempts, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
 import { dayMs } from "@/lib/dates";
 import { db } from "@/server/db";
-import { getAfterShown } from "./sitting";
 import type { TaskOutcome } from "./topic-mistakes";
 import type { TaskStat } from "./weak-topics";
 
@@ -26,17 +15,13 @@ const decidesStatus = or(
   sql`'wrong' = any(${attempts.outcomes})`,
 );
 
-export async function decisiveAttempts(profileId: string, taskIds?: string[]) {
-  const given = (await getAfterShown(profileId))
-    .filter((s) => !taskIds || taskIds.includes(s.taskId))
-    .map((s) => s.id);
-  return and(
+export const decisiveAttempts = (profileId: string, taskIds?: string[]) =>
+  and(
     eq(attempts.profileId, profileId),
     taskIds && inArray(attempts.taskId, taskIds),
     decidesStatus,
-    given.length > 0 ? notInArray(attempts.id, given) : undefined,
+    eq(attempts.afterShown, false),
   );
-}
 
 export const sessionMs = sql`extract(epoch from ${taskSessions.lastSeenAt} - ${taskSessions.startedAt}) * 1000`;
 
@@ -55,7 +40,7 @@ export async function getTaskStats(profileId: string): Promise<TaskStat[]> {
       right: countWhere(eq(attempts.correct, true)),
     })
     .from(attempts)
-    .where(and(await decisiveAttempts(profileId), recent))
+    .where(and(decisiveAttempts(profileId), recent))
     .groupBy(attempts.taskId);
   return rows.flatMap((row) => {
     const task = getTask(row.taskId);
@@ -85,9 +70,7 @@ export async function getTaskOutcomes(
         wrong: sql<boolean>`bool_or(not ${attempts.correct})`,
       })
       .from(attempts)
-      .where(
-        and(await decisiveAttempts(profileId), gte(attempts.createdAt, since)),
-      )
+      .where(and(decisiveAttempts(profileId), gte(attempts.createdAt, since)))
       .groupBy(attempts.taskId),
     db
       .select({

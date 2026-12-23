@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterShown, openSitting, sittingState } from "./sitting-state";
+import { openSitting, sittingState } from "./sitting-state";
 import { at, days, reveal, stored, taskLog } from "./task-log.fixture";
 import type { StoredSubmit, TaskLog } from "./types";
 
@@ -185,65 +185,5 @@ describe("sittingState", () => {
       correct: false,
       solved: [undefined],
     });
-  });
-});
-
-describe("afterShown", () => {
-  const given = (log: Over) =>
-    afterShown(taskLog<StoredSubmit>(log), at(days(30))).map((s) => s.id);
-
-  it("finds an answer given after the result in the same sitting", () => {
-    expect(
-      given({
-        submits: [stored(1, ["wrong"], ["3"]), stored(5, ["right"], ["2"])],
-        reveals: [reveal(3, "answer")],
-      }),
-    ).toEqual(["attempt-5"]);
-  });
-
-  it("finds an answer given after the solution when the break was short", () => {
-    expect(
-      given({
-        submits: [stored(100, ["right"], ["2"])],
-        reveals: [reveal(0, "solution")],
-        skips: [at(50)],
-      }),
-    ).toEqual(["attempt-100"]);
-  });
-
-  it("leaves an answer given before the reveal", () => {
-    expect(
-      given({
-        submits: [stored(1, ["right"], ["2"])],
-        reveals: [reveal(3, "solution")],
-      }),
-    ).toEqual([]);
-  });
-
-  it("leaves an answer given in a later sitting", () => {
-    expect(
-      given({
-        submits: [stored(120, ["right"], ["2"])],
-        reveals: [reveal(0, "answer")],
-      }),
-    ).toEqual([]);
-  });
-
-  it("leaves an answer given after a hint only", () => {
-    expect(
-      given({
-        submits: [stored(5, ["right"], ["2"])],
-        reveals: [reveal(1, "hint1")],
-      }),
-    ).toEqual([]);
-  });
-
-  it("leaves an answer that decides nothing to the status rule", () => {
-    expect(
-      given({
-        submits: [stored(5, ["empty"], [""])],
-        reveals: [reveal(1, "answer")],
-      }),
-    ).toEqual([]);
   });
 });

@@ -31,7 +31,6 @@ export const stored = (
   answers: string[],
 ): StoredSubmit => ({
   ...submit(minutes, outcomes),
-  id: `attempt-${minutes}`,
   answers,
 });
 

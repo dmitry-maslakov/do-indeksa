@@ -22,7 +22,6 @@ export interface LoggedSubmit {
 }
 
 export interface StoredSubmit extends LoggedSubmit {
-  id: string;
   answers: string[];
 }
 

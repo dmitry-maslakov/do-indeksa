@@ -1,6 +1,5 @@
 import "server-only";
 import { and, eq, gte, inArray, type SQL } from "drizzle-orm";
-import { cache } from "react";
 import { isPractice } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
@@ -70,7 +69,7 @@ const submitsWith = (where: SQL | undefined) =>
 
 const storedWith = (where: SQL | undefined) =>
   db
-    .select({ ...submitFields, id: attempts.id, answers: attempts.answers })
+    .select({ ...submitFields, answers: attempts.answers })
     .from(attempts)
     .innerJoin(taskSessions, eq(taskSessions.id, attempts.sessionId))
     .where(where);
@@ -78,11 +77,11 @@ const storedWith = (where: SQL | undefined) =>
 async function readEvents<S>(
   readSubmits: (where: SQL | undefined) => PromiseLike<S[]>,
   profileId: string,
-  taskIds?: string[],
+  taskId?: string,
 ) {
   const ofProfile = and(
     eq(taskSessions.profileId, profileId),
-    taskIds && inArray(taskSessions.taskId, taskIds),
+    taskId ? eq(taskSessions.taskId, taskId) : undefined,
   );
   const [submits, opened, skipped] = await Promise.all([
     readSubmits(ofProfile),
@@ -115,21 +114,22 @@ export async function getTaskLogs(profileId: string): Promise<TaskLog[]> {
   return toTaskLogs(submits, opened, skipped);
 }
 
-export async function getPracticeLogsOf(
+export async function getPracticeLog(
   profileId: string,
-  taskIds: string[],
-): Promise<TaskLog<StoredSubmit>[]> {
-  if (profileId === noId) return [];
+  taskId: string,
+): Promise<TaskLog<StoredSubmit> | undefined> {
+  if (profileId === noId) return;
   const { submits, opened, skipped } = await readEvents(
     storedWith,
     profileId,
-    taskIds,
+    taskId,
   );
-  return toTaskLogs(
+  const [log] = toTaskLogs(
     submits.filter(isPractice),
     opened.filter(isPractice),
     skipped.filter(isPractice),
   );
+  return log;
 }
 
 export async function getSkippedTasks(
@@ -150,7 +150,7 @@ export async function getSkippedTasks(
   return new Set(rows.map((row) => row.taskId));
 }
 
-export const getShownTasks = cache(async (profileId: string, since = 0) => {
+export async function getShownTasks(profileId: string, since: number) {
   const rows = await db
     .selectDistinct({ taskId: reveals.taskId, kind: taskSessions.kind })
     .from(reveals)
@@ -163,4 +163,4 @@ export const getShownTasks = cache(async (profileId: string, since = 0) => {
       ),
     );
   return new Set(rows.filter(isPractice).map((row) => row.taskId));
-});
+}

@@ -136,6 +136,7 @@ export const attempts = pgTable(
     difficulty: smallint().notNull(),
     keyRev: text().notNull(),
     checker: smallint().notNull(),
+    afterShown: boolean().notNull().default(false),
     createdAt: stampNow(),
   },
   (t) => [

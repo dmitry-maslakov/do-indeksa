@@ -175,6 +175,7 @@ export function seedAttempt(
   taskId: string,
   correct: boolean,
   hoursAgo = 0,
+  afterShown = false,
 ) {
   const task = taskOf.get(taskId);
   if (!task) throw new Error(`unknown task ${taskId}`);
@@ -186,11 +187,19 @@ export function seedAttempt(
        returning id
      )
      insert into attempts (profile_id, task_id, session_id, answers, outcomes, correct,
-       difficulty, key_rev, checker, created_at)
+       difficulty, key_rev, checker, created_at, after_shown)
      select $1, $2, id, '{1}', array[case when $3 then 'right' else 'wrong' end]::part_outcome[], $3,
-       $5, $6, 1, now() - $4::int * interval '1 hour'
+       $5, $6, 1, now() - $4::int * interval '1 hour', $7
      from session`,
-    [profileId, taskId, correct, hoursAgo, task.difficulty, task.keyRev],
+    [
+      profileId,
+      taskId,
+      correct,
+      hoursAgo,
+      task.difficulty,
+      task.keyRev,
+      afterShown,
+    ],
   );
 }
 
