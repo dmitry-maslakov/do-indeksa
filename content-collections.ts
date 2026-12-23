@@ -29,6 +29,7 @@ import {
   sourceProblem,
   taskProblem,
   testTaskProblem,
+  weekOf,
 } from "./src/features/catalog/content-rules";
 import { answerForms, servesTest } from "./src/features/catalog/forms";
 import {
@@ -726,14 +727,6 @@ const admissions = defineCollection({
   },
 });
 
-function weekOf(id: string, origin: string) {
-  const week = /^nedelja-(\d{4}-\d{2}-\d{2})$/.exec(id)?.[1];
-  if (!week || new Date(`${week}T00:00:00Z`).getUTCDay() !== 1) {
-    throw new Error(`${origin}: a weekly variant is named nedelja-<Monday>`);
-  }
-  return week;
-}
-
 const variantFields = {
   test: z.string(),
   original: z.url().optional(),
@@ -769,7 +762,13 @@ const variants = defineCollection({
     const id = variant._meta.path;
     const problem = variant.kind === "official" && heldProblem(variant);
     if (problem) throw new Error(`${origin}: ${problem}`);
-    const week = variant.kind === "weekly" ? weekOf(id, origin) : undefined;
+    const weekly = variant.kind === "weekly";
+    const week = weekly ? weekOf(id, variant.test) : undefined;
+    if (weekly && !week) {
+      throw new Error(
+        `${origin}: a weekly variant is named nedelja-<Monday> or nedelja-<Monday>-${variant.test}`,
+      );
+    }
     const test = documents(tests).find((t) => t._meta.path === variant.test);
     if (!test) throw new Error(`${origin}: unknown test "${variant.test}"`);
     const tasksById = new Map(withIds(documents(tasks)).map((t) => [t.id, t]));

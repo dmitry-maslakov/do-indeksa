@@ -15,6 +15,7 @@ import {
   sourceProblem,
   taskProblem,
   testTaskProblem,
+  weekOf,
 } from "./content-rules";
 
 describe("facultyProblem", () => {
@@ -357,6 +358,25 @@ describe("heldProblem", () => {
     expect(heldProblem({ year: 2024, held: "2025-07-01" })).toMatch(
       /not in 2024/,
     );
+  });
+});
+
+describe("weekOf", () => {
+  it.each(["nedelja-2026-12-28", "nedelja-2026-12-28-uni-math"])(
+    "reads the week of %s",
+    (id) => {
+      expect(weekOf(id, "uni-math")).toBe("2026-12-28");
+    },
+  );
+
+  it.each([
+    ["the ending of another test", "nedelja-2026-12-28-uni-logic"],
+    ["an empty ending", "nedelja-2026-12-28-"],
+    ["a Tuesday", "nedelja-2026-12-29"],
+    ["an impossible date", "nedelja-2026-13-28"],
+    ["another name", "uni-math-1"],
+  ])("rejects %s", (_, id) => {
+    expect(weekOf(id, "uni-math")).toBeUndefined();
   });
 });
 

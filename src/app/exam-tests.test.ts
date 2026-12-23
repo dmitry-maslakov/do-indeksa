@@ -61,6 +61,12 @@ vi.mock("content-collections", async (importOriginal) => {
         kind: "weekly",
         week: "2026-11-02",
       },
+      {
+        ...variant,
+        id: "nedelja-2026-11-02-ftn-math",
+        kind: "weekly",
+        week: "2026-11-02",
+      },
     ],
   };
 });
@@ -163,8 +169,9 @@ describe("the variants of an exam", () => {
   });
 
   it("give the exam its weekly variant, if it has any", () => {
-    expect(weeklyOf(first)).toBe("ftn-p1-mix-1");
+    expect(weeklyOf(first)).toBe("nedelja-2026-11-02-ftn-math");
     expect(weeklyOf(second)).toBe("nedelja-2026-11-02");
+    expect(weeklyOf(first, "2026-11-11")).toBe("ftn-p1-mix-1");
     expect(weeklyOf(second, "2026-11-11")).toBeUndefined();
     expect(weeklyOf(bare)).toBeUndefined();
   });

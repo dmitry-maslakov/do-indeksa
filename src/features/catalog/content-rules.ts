@@ -245,3 +245,10 @@ export function heldProblem({ year, held }: { year: number; held?: string }) {
   if (held && Number(held.slice(0, 4)) !== year)
     return `held is not in ${year}`;
 }
+
+export function weekOf(id: string, test: string) {
+  const [, week, ending = test] =
+    /^nedelja-(\d{4}-\d{2}-\d{2})(?:-(.+))?$/.exec(id) ?? [];
+  const monday = new Date(`${week}T00:00:00Z`).getUTCDay() === 1;
+  return monday && ending === test ? week : undefined;
+}
