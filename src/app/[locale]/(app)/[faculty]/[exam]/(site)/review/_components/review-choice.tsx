@@ -7,7 +7,7 @@ import {
   optionList,
   optionRow,
 } from "@/features/practice/answer/field/option-row";
-import type { Shown } from "@/features/tests/review";
+import type { Shown } from "@/features/tests/comparisons";
 import type { ReviewEntry } from "./review-entry";
 
 type Tag = "yours" | "key" | "marked" | "markedWrong" | "missed";

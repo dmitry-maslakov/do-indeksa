@@ -2,7 +2,7 @@ import type { PartOutcome } from "@/db/columns";
 import type { RenderedChoice } from "@/features/catalog/choice";
 import type { PartLabel } from "@/features/catalog/parts";
 import type { PointsUnit } from "@/features/catalog/penalty";
-import type { PartAnswer } from "@/features/tests/review";
+import type { PartAnswer } from "@/features/tests/comparisons";
 import type { Slot } from "@/features/variants/variants";
 import type { Segment } from "@/lib/strip";
 
