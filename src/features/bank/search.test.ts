@@ -80,38 +80,10 @@ describe("findTasks", () => {
   });
 
   it("combines the text search with the other filters", () => {
-    const found = findTasks(exam, {
-      q: "jednacinu",
-      level: "easy",
-      sort: "hard",
-    });
-    const all = findTasks(exam, { q: "jednacinu", sort: "hard" });
+    const found = findTasks(exam, { q: "jednacinu", level: "easy" });
+    const all = findTasks(exam, { q: "jednacinu" });
     expect(found.length).toBeGreaterThan(0);
     expect(found).toEqual(all.filter((t) => t.level === "easy"));
-  });
-
-  it("sorts easy first by difficulty, then by number", () => {
-    const found = findTasks(exam, { sort: "easy" });
-    expect(found).toEqual(
-      [...found].sort(
-        (a, b) => a.difficulty - b.difficulty || rank(a) - rank(b),
-      ),
-    );
-  });
-
-  it("sorts hard first by difficulty, then by number", () => {
-    const found = findTasks(exam, { sort: "hard" });
-    expect(found).toEqual(
-      [...found].sort(
-        (a, b) => b.difficulty - a.difficulty || rank(a) - rank(b),
-      ),
-    );
-  });
-
-  it("returns the same tasks in every order", () => {
-    const sorted = (sort?: "easy" | "hard") => ids({ sort }).sort();
-    expect(sorted("easy")).toEqual(sorted());
-    expect(sorted("hard")).toEqual(sorted());
   });
 
   it("filters by the student's status", () => {

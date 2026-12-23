@@ -8,8 +8,6 @@ import {
 import { levels } from "@/features/catalog/level";
 import type { BankQuery } from "./search";
 
-export const sorts = ["easy", "hard"] as const;
-
 export const statusFilters = ["new", "solved", "wrong"] as const;
 
 export const sources = ["exam", "ours"] as const;
@@ -34,7 +32,6 @@ export const bankParsers = {
   topic: createParser({ parse: (value) => value || null, serialize: String }),
   source: parseAsStringLiteral(sources),
   level: parseAsStringLiteral(levels),
-  sort: parseAsStringLiteral(sorts),
   status: parseAsStringLiteral(statusFilters),
 };
 

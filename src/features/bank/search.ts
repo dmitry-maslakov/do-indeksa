@@ -1,5 +1,5 @@
 import "server-only";
-import { escapeRegExp, memoize, orderBy } from "es-toolkit";
+import { escapeRegExp, memoize, sortBy } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
 import {
@@ -22,7 +22,7 @@ interface Entry {
   own: boolean;
 }
 
-const ordersOf = memoize((examId: string) => {
+const entriesOf = memoize((examId: string) => {
   const { topics, placeTopics } = examOf(examId);
   const entries: Entry[] = bankOf(examId).tasks.map((task) => ({
     summary: summarize(examId, task),
@@ -38,13 +38,7 @@ const ordersOf = memoize((examId: string) => {
   }));
   const placeOf = ({ number, topic }: TaskSummary) =>
     placeTopics.length > 0 ? number : topics.indexOf(topic);
-  const sortedBy = (order: -1 | 0 | 1) =>
-    orderBy(
-      entries,
-      [(e) => order * e.summary.difficulty, (e) => placeOf(e.summary)],
-      ["asc"],
-    );
-  return { number: sortedBy(0), easy: sortedBy(1), hard: sortedBy(-1) };
+  return sortBy(entries, [(e) => placeOf(e.summary)]);
 });
 
 const isFrom = (source: BankQuery["source"], { exam }: TaskSummary) =>
@@ -74,12 +68,12 @@ function patternsOf(query: string) {
 
 export function findTasks(
   examId: string,
-  { q, number, topic, source, level, sort, status }: BankQuery,
+  { q, number, topic, source, level, status }: BankQuery,
   statuses: TaskStatuses = new Map(),
 ) {
   const patterns = q ? patternsOf(q) : [];
-  return ordersOf(examId)
-    [sort ?? "number"].filter(
+  return entriesOf(examId)
+    .filter(
       ({ summary, text, own }) =>
         patterns.every((pattern) => pattern.test(text)) &&
         (topic ? summary.topic === topic : own) &&
