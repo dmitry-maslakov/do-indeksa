@@ -144,6 +144,44 @@ test("the bank searches while typing and keeps the query in the URL", async ({
   expect(errors).toEqual([]);
 });
 
+test("a search with a space at the end shows its results", async ({
+  page,
+  errors,
+}) => {
+  await open(page);
+  const { search } = bank(page);
+  const list = page.locator("main [aria-busy]").filter({ visible: true });
+
+  await search.fill("jednacinu");
+  await expect
+    .poll(() => urlOf(page))
+    .toEqual({ path: at("/bank"), q: "jednacinu" });
+  await expect(list).toHaveAttribute("aria-busy", "false");
+  await search.press("Space");
+  await page.waitForTimeout(600);
+  await expect(list).toHaveAttribute("aria-busy", "false");
+  await expect(search).toHaveValue("jednacinu ");
+  expect(urlOf(page)).toEqual({ path: at("/bank"), q: "jednacinu" });
+
+  await search.pressSequentially("resi");
+  await expect
+    .poll(() => urlOf(page))
+    .toEqual({ path: at("/bank"), q: "jednacinu resi" });
+  await expect(search).toHaveValue("jednacinu resi");
+  await page.goBack();
+  await expect
+    .poll(() => urlOf(page))
+    .toEqual({ path: at("/bank"), q: "jednacinu" });
+  await page.goBack();
+  await expect.poll(() => urlOf(page)).toEqual({ path: at("/bank") });
+
+  await search.fill("   ");
+  await page.waitForTimeout(600);
+  await expect(list).toHaveAttribute("aria-busy", "false");
+  expect(urlOf(page)).toEqual({ path: at("/bank") });
+  expect(errors).toEqual([]);
+});
+
 test("a click anywhere on a card opens its task", async ({ page }) => {
   await open(page, "/bank/topic/logarithms");
   const { cards, links } = bank(page);

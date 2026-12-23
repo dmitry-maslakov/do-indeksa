@@ -14,13 +14,15 @@ export const statusFilters = ["new", "solved", "wrong"] as const;
 
 export const sources = ["exam", "ours"] as const;
 
+export const maxQueryLength = 100;
+
 export const bankParsers = {
   q: createParser({
     parse: (value) => {
       const query = value.trim();
-      return query && query.length <= 100 ? query : null;
+      return query && query.length <= maxQueryLength ? query : null;
     },
-    serialize: String,
+    serialize: (value) => value.trim(),
   }),
   number: createParser({
     parse: (value) => {

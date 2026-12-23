@@ -62,6 +62,7 @@ describe("bankHref", () => {
     [{}, "/bank"],
     [{ topic: null, level: null }, "/bank"],
     [{ q: "log", level: "easy" as const }, "/bank?q=log&level=easy"],
+    [{ q: " log " }, "/bank?q=log"],
     [{ topic: "logarithms" }, "/bank/topic/logarithms"],
     [
       {

@@ -5,6 +5,7 @@ import { SearchIcon } from "lucide-react";
 import { debounce } from "nuqs";
 import { type ComponentProps, Suspense } from "react";
 import { Input } from "@/components/ui/input";
+import { maxQueryLength } from "@/features/bank/params";
 import { useBankFilters } from "./use-bank-filters";
 
 type FilterSearchProps = Omit<
@@ -24,14 +25,21 @@ function UrlSearch({ variant, ...props }: FilterSearchProps) {
       type="search"
       name="q"
       value={q ?? ""}
+      maxLength={maxQueryLength}
       enterKeyHint="search"
       className={cn(field, variant === "card" && "bg-card")}
-      onChange={(e) =>
+      onChange={(e) => {
+        const { value } = e.currentTarget;
+        const query = value.trim();
+        const shown = new URLSearchParams(location.search).get("q") ?? "";
         setFilters(
-          { q: e.currentTarget.value || null },
-          { limitUrlUpdates: debounce(300) },
-        )
-      }
+          { q: query ? value : null },
+          {
+            history: query === shown ? "replace" : "push",
+            limitUrlUpdates: debounce(300),
+          },
+        );
+      }}
     />
   );
 }
@@ -53,6 +61,7 @@ export function FilterSearch({
             {...props}
             type="search"
             name="q"
+            maxLength={maxQueryLength}
             className={cn(field, variant === "card" && "bg-card")}
           />
         }
