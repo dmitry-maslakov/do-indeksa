@@ -1,6 +1,5 @@
 import "server-only";
-import { nextTasks, topicStart } from "@/features/bank/queue/queue";
-import { recommendationOf } from "@/features/bank/queue/recommendation";
+import { nextTasks, startOf } from "@/features/bank/queue/queue";
 import { getTaskStatuses } from "@/features/progress/progress";
 import { getProfileId } from "@/server/profile";
 
@@ -10,11 +9,5 @@ export async function loadPersonal(examId: string, topic: string) {
     getTaskStatuses(profileId),
     nextTasks(profileId, examId, [topic]),
   ]);
-  return {
-    statuses,
-    pick: {
-      href: topicStart(starts, topic),
-      recommendation: recommendationOf("bank_tab", topic, starts.get(topic)),
-    },
-  };
+  return { statuses, pick: startOf(starts, topic, "bank_tab") };
 }
