@@ -16,8 +16,10 @@ import { getTask } from "@/features/catalog/tasks";
 import { dayMs } from "@/lib/dates";
 import { db } from "@/server/db";
 import { getAfterShown } from "./sitting";
-import { accuracyDays, type TaskStat } from "./stats";
 import type { TaskOutcome } from "./topic-mistakes";
+import type { TaskStat } from "./weak-topics";
+
+const accuracyDays = 30;
 
 const decidesStatus = or(
   eq(attempts.correct, true),
@@ -36,19 +38,12 @@ export async function decisiveAttempts(profileId: string, taskIds?: string[]) {
   );
 }
 
-function taskStats(rows: Omit<TaskStat, "topic">[]): TaskStat[] {
-  return rows.flatMap((row) => {
-    const task = getTask(row.taskId);
-    return task ? { ...row, topic: task.topic } : [];
-  });
-}
-
 export const sessionMs = sql`extract(epoch from ${taskSessions.lastSeenAt} - ${taskSessions.startedAt}) * 1000`;
 
 const countWhere = (condition: SQL) =>
   sql<number>`count(*) filter (where ${condition})`.mapWith(Number);
 
-export async function getTaskStats(profileId: string) {
+export async function getTaskStats(profileId: string): Promise<TaskStat[]> {
   const recent = gte(
     attempts.createdAt,
     new Date(Date.now() - accuracyDays * dayMs),
@@ -62,7 +57,10 @@ export async function getTaskStats(profileId: string) {
     .from(attempts)
     .where(and(await decisiveAttempts(profileId), recent))
     .groupBy(attempts.taskId);
-  return taskStats(rows);
+  return rows.flatMap((row) => {
+    const task = getTask(row.taskId);
+    return task ? { ...row, topic: task.topic } : [];
+  });
 }
 
 export async function getPracticeSpans(profileId: string) {

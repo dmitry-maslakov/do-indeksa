@@ -3,11 +3,9 @@ import { and, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { cache } from "react";
 import { attempts, reveals, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
-import { examOf } from "@/features/catalog/exams";
 import { db } from "@/server/db";
 import { noId } from "@/server/profile";
 import { getShownTasks, getSkippedTasks } from "./attempt-log";
-import { type TaskStat, weakest } from "./stats";
 import type {
   Answered,
   Outcome,
@@ -187,10 +185,3 @@ export async function getTopicPlan(profileId: string, examId: string) {
   }));
   return { topics, suggestion: suggest(learning, Date.now()) };
 }
-
-const weakCount = 3;
-
-export const weakTopics = (examId: string, stats: TaskStat[]) =>
-  weakest(stats, examOf(examId).topics)
-    .slice(0, weakCount)
-    .map((w) => w.topic);

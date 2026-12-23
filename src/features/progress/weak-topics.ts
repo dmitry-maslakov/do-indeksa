@@ -9,9 +9,9 @@ export interface TaskStat {
 
 const minSample = 3;
 
-export const accuracyDays = 30;
+const weakCount = 3;
 
-export function weakest(stats: TaskStat[], topics: string[]) {
+export function weakTopics(stats: TaskStat[], topics: string[]) {
   return topics
     .flatMap((topic) => {
       const mine = stats.filter((s) => s.topic === topic);
@@ -20,5 +20,7 @@ export function weakest(stats: TaskStat[], topics: string[]) {
       const pct = Math.round((sumBy(mine, (s) => s.right) / total) * 100);
       return [{ topic, pct }];
     })
-    .sort((a, b) => a.pct - b.pct);
+    .sort((a, b) => a.pct - b.pct)
+    .slice(0, weakCount)
+    .map((w) => w.topic);
 }

@@ -6,8 +6,8 @@ import { SearchTabs } from "@/components/search-tabs";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf, inExam } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
-import { weakTopics } from "@/features/progress/progress";
 import { getTaskStats } from "@/features/progress/task-stats";
+import { weakTopics } from "@/features/progress/weak-topics";
 import { WeeklyCard } from "@/features/tests/weekly/weekly-card";
 import { variantsOf } from "@/features/variants/variants";
 import { currentWeekly } from "@/features/variants/weekly";
@@ -35,7 +35,10 @@ export async function generateMetadata({
 }
 
 async function loadWeak(examId: string) {
-  return weakTopics(examId, await getTaskStats(await getProfileId()));
+  return weakTopics(
+    await getTaskStats(await getProfileId()),
+    examOf(examId).topics,
+  );
 }
 
 export default async function VariantsPage({
