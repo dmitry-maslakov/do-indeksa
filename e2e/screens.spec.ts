@@ -1,5 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { at } from "./fixtures";
+
+const langOf = (part: Locator) =>
+  part.evaluate((node) => node.closest<HTMLElement>("[lang]")?.lang);
 
 test("healthz answers without a redirect", async ({ request }) => {
   const res = await request.get("/api/healthz", { maxRedirects: 0 });
@@ -258,6 +261,23 @@ for (const path of missing) {
     await expect(page.getByRole("banner")).toBeVisible();
   });
 }
+
+test("marks Serbian content on the pages of another language", async ({
+  page,
+}) => {
+  await page.goto(at("/ru/bank/eks-001"));
+  const check = page.getByRole("button", { name: "Проверить" });
+  expect(await langOf(check)).toBe("ru");
+  const statement = page.getByText("Rešiti jednačinu");
+  expect(await langOf(statement.last())).toBe("sr-Latn");
+  await page.goto(at("/ru/theory/exponential-equations"));
+  const theory = page.locator(".theory");
+  expect(await langOf(theory.locator("p").first())).toBe("sr-Latn");
+  const label = theory.getByText(/^(Запомни|Пример)$/).first();
+  expect(await langOf(label)).toBe("ru");
+  const section = page.getByRole("complementary").locator('a[href*="#"]');
+  expect(await langOf(section.first())).toBe("sr-Latn");
+});
 
 test("keeps other locales of Serbian content out of search", async ({
   request,

@@ -8,6 +8,7 @@ import { RailContent, RailLink, RailSelect } from "@/components/rail";
 import { SectionLinks } from "@/components/section-links";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { useRouter } from "@/i18n/navigation";
+import { contentLang } from "@/lib/site";
 
 interface TheoryRailProps {
   topic: string;
@@ -59,7 +60,10 @@ export function TheoryRail({
           ]}
         />
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3">
+      <div
+        lang={contentLang}
+        className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 pb-3"
+      >
         {view ? (
           methods.map((m) => (
             <RailLink

@@ -1,5 +1,5 @@
 import { LightbulbIcon, TriangleAlertIcon } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 const callouts = { remember: LightbulbIcon, mistake: TriangleAlertIcon };
@@ -12,6 +12,7 @@ interface BlockProps {
 
 export function Block({ name, tagged, children }: BlockProps) {
   const t = useTranslations("Theory");
+  const locale = useLocale();
 
   if (name === "remember" || name === "mistake") {
     const Icon = callouts[name];
@@ -25,7 +26,10 @@ export function Block({ name, tagged, children }: BlockProps) {
           className="mt-1 size-4.5 shrink-0 text-lime-text"
         />
         <div className="flex min-w-0 flex-col [&_p+p]:mt-2">
-          <strong className="font-bold text-[13px] text-lime-text">
+          <strong
+            lang={locale}
+            className="font-bold text-[13px] text-lime-text"
+          >
             {t(name)}
           </strong>
           {children}
@@ -38,7 +42,10 @@ export function Block({ name, tagged, children }: BlockProps) {
     return (
       <div className="rounded-2xl px-4 py-3.5 ring-[1.5px] ring-border ring-inset [&_p+p]:mt-2">
         {tagged && (
-          <strong className="mb-1.5 flex h-6.5 w-fit items-center rounded-full bg-muted px-2.5 font-semibold text-muted-foreground text-xs">
+          <strong
+            lang={locale}
+            className="mb-1.5 flex h-6.5 w-fit items-center rounded-full bg-muted px-2.5 font-semibold text-muted-foreground text-xs"
+          >
             {t("example")}
           </strong>
         )}

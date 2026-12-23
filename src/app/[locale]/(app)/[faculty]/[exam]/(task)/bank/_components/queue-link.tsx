@@ -4,6 +4,7 @@ import { MathHtml } from "@/components/math-html";
 import { RailLink } from "@/components/rail";
 import type { QueueRow } from "@/features/bank/queue/queue";
 import type { BrowserEvents } from "@/lib/analytics-browser";
+import { contentLang } from "@/lib/site";
 import { useExposure } from "@/lib/use-exposure";
 import { QueueMark, type RowState } from "./queue-mark";
 import { QueueMeta } from "./queue-meta";
@@ -70,7 +71,9 @@ export function QueueLink({
               className="line-clamp-2 leading-5"
               aria-hidden
             />
-            <span className="sr-only">{task.label}</span>
+            <span lang={contentLang} className="sr-only">
+              {task.label}
+            </span>
             <QueueMeta task={task} state={state} />
           </span>
         </RailLink>
