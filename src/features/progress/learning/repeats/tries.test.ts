@@ -83,13 +83,25 @@ describe("tries", () => {
     ).toEqual(["partlyRight"]);
   });
 
-  it("counts a hint opened between tries toward the next one", () => {
+  it("forgets a hint opened more than an hour before the answer", () => {
     expect(
       resultsOf({
         submits: [submit(0, ["wrong"]), submit(4 * 60, ["right"])],
         reveals: [reveal(2 * 60, "hint1")],
       }),
-    ).toEqual(["wrong", "helped"]);
+    ).toEqual(["wrong", "clean"]);
+    expect(
+      resultsOf({
+        submits: [submit(days(5), ["right"])],
+        reveals: [reveal(0, "hint1")],
+      }),
+    ).toEqual(["clean"]);
+    expect(
+      resultsOf({
+        submits: [submit(30, ["right"])],
+        reveals: [reveal(0, "hint1")],
+      }),
+    ).toEqual(["helped"]);
   });
 
   it("counts a studied try as wrong", () => {

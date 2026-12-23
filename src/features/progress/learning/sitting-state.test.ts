@@ -32,6 +32,15 @@ describe("sittingState", () => {
     ).toEqual(openSitting);
   });
 
+  it("forgets a hint opened days before the answer", () => {
+    expect(
+      stateAt(days(5) + 1, {
+        submits: [stored(days(5), ["wrong"], ["3"])],
+        reveals: [reveal(0, "hint1")],
+      }),
+    ).toMatchObject({ hints: 0, solved: [undefined] });
+  });
+
   it("ignores an answer given under another key", () => {
     expect(
       stateAt(5, {
