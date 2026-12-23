@@ -6,7 +6,7 @@ import { topicScores } from "../../topic-progress";
 import { topicStatus } from "../status/topic-status";
 import { chanceOf, examChance } from "./estimates";
 import type { LearningEvent } from "./events";
-import { knowledgeOf } from "./observe";
+import { advance, startFold } from "./observe";
 import { type BankTask, examProfile } from "./profile";
 import recorded from "./reference-values.json";
 import { freshTasks, taskValue } from "./task-value";
@@ -74,8 +74,8 @@ describe.each(scenarios)(
 
     it.each(scenario.checks)("gives the reference values at $now", (check) => {
       const { now } = check;
-      const knowledge = knowledgeOf(
-        profile,
+      const knowledge = advance(
+        startFold(profile),
         events.filter((e) => e.at <= now),
       );
       expect(scenario.watch.map((id) => chanceOf(knowledge, id, now))).toEqual(

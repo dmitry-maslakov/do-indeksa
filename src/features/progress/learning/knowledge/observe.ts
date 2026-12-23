@@ -111,11 +111,17 @@ function answer(
   );
 }
 
-export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
-  const knowledge = initialKnowledge(profile);
-  const attempts = new Map<string, Attempt>();
+export const startFold = (profile: ExamProfile) => ({
+  knowledge: initialKnowledge(profile),
+  attempts: new Map<string, Attempt>(),
+});
+
+export function advance(
+  { knowledge, attempts }: ReturnType<typeof startFold>,
+  events: LearningEvent[],
+) {
   for (const event of events) {
-    const task = profile.terms.get(event.taskId);
+    const task = knowledge.profile.terms.get(event.taskId);
     const topic = task && knowledge.topics.get(task.topic);
     const type = task && topic?.types.get(task.type);
     if (!task || !topic || !type) continue;
