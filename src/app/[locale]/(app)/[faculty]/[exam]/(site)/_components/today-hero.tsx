@@ -44,13 +44,11 @@ function HeadlineSkeleton() {
   );
 }
 
-function Start({ topic, reason, href, recommendation }: Hero) {
+function Start({ reason, href, recommendation }: Hero) {
   const t = useTranslations("Home");
 
   return (
     <SuggestionLink
-      topic={topic}
-      reason={reason}
       href={href}
       recommendation={recommendation}
       className={buttonVariants({
