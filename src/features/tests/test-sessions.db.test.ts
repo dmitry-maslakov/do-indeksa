@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { attemptsOf, seedProfile, seedTest } from "@/db/seed.fixture";
 import { db } from "@/server/db";
@@ -125,4 +125,68 @@ it("asks for a new id when the draft was dropped on another device", async () =>
   const old = { ...test, revision: 1 };
   expect(await saveDraft(profileId, examId, old)).toEqual({ state: "renew" });
   expect(await storedTest(test.id)).toMatchObject([{ draft: null }]);
+});
+
+describe("a test whose tasks changed places", () => {
+  const order = ["log-001", "eks-001"];
+  const oldOrder = order.toReversed();
+
+  const inOldOrder = async () => {
+    const profileId = await seedProfile();
+    const test = answering(randomUUID(), [["2"], ["7"]]);
+    await saveDraft(profileId, examId, test);
+    await db
+      .update(testSessions)
+      .set({ taskIds: oldOrder })
+      .where(eq(testSessions.id, test.id));
+    return { profileId, test: { ...test, taskIds: oldOrder } };
+  };
+
+  it("is stored in the present order with each answer under its task", async () => {
+    const { profileId, test } = await inOldOrder();
+    expect(await saveDraft(profileId, examId, test)).toMatchObject({
+      state: "saved",
+      answered: [],
+    });
+    expect(await storedTest(test.id)).toMatchObject([
+      {
+        taskIds: order,
+        draft: { answers: [["7"], ["2"]], visits: [{ task: 1 }] },
+      },
+    ]);
+  });
+
+  it("is graded by task and finished once", async () => {
+    const { profileId, test } = await inOldOrder();
+    const finish = () => finishTest(profileId, examId, test, undefined);
+    expect(await finish()).toMatchObject({
+      state: "finished",
+      facts: { answered: 2, correct: 1 },
+    });
+    expect(await answersIn(test.id)).toEqual([["2"], ["7"]]);
+    expect(await finish()).toEqual({ state: "reviewed" });
+  });
+
+  it("keeps the order it was started in when the variant has other tasks", async () => {
+    const { profileId, test } = await inOldOrder();
+    const taskIds = ["eks-001", "vek-002"];
+    await db
+      .update(testSessions)
+      .set({ taskIds })
+      .where(eq(testSessions.id, test.id));
+    await saveDraft(profileId, examId, { ...test, taskIds });
+    expect(await storedTest(test.id)).toMatchObject([
+      { taskIds, draft: { answers: [["2"], ["7"]] } },
+    ]);
+  });
+
+  it("keeps stored answers of tasks that the sent draft does not have", async () => {
+    const { profileId, test } = await inOldOrder();
+    const sent = { ...test, taskIds: ["eks-001", "vek-002"] };
+    sent.draft = { ...test.draft, answers: [["3"], ["5"]] };
+    await saveDraft(profileId, examId, sent);
+    expect(await storedTest(test.id)).toMatchObject([
+      { taskIds: order, draft: { answers: [["7"], ["3"]] } },
+    ]);
+  });
 });

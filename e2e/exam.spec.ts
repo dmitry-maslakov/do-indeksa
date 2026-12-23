@@ -377,3 +377,43 @@ test("two tabs of one browser share a test", async ({
   await other.bringToFront();
   await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
 });
+
+test("answers stay with their tasks when the tasks change places", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await page.goto(at("/"));
+  await page.evaluate(() => {
+    const name = "do-indeksa-exam";
+    const stored = JSON.parse(localStorage.getItem(name) ?? "");
+    for (const test of Object.values<{
+      taskIds: string[];
+      answers: string[][];
+      visits: { task: number }[];
+      current: number;
+    }>(stored.state.tests)) {
+      const last = test.taskIds.length - 1;
+      test.taskIds.reverse();
+      test.answers.reverse();
+      for (const visit of test.visits) visit.task = last - visit.task;
+      test.current = last - test.current;
+    }
+    localStorage.setItem(name, JSON.stringify(stored));
+  });
+  await page.goto(variant);
+  const rail = page.getByRole("complementary", { name: "Zadaci" });
+  await expect(
+    rail.getByRole("button", { name: /^odgovoren 1 Kompleksni/ }),
+  ).toHaveAttribute("aria-current", "step");
+  await expect(page.locator("math-field").first()).toHaveJSProperty(
+    "value",
+    "2",
+  );
+  await finish(page);
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
+});

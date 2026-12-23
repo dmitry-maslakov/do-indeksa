@@ -28,6 +28,7 @@ import { TestBar } from "./test-bar";
 import { TestGhost } from "./test-ghost";
 import { TestRail } from "./test-rail";
 import {
+  inOrder,
   type LocalTest,
   testKey,
   useTestHydrated,
@@ -70,6 +71,7 @@ const payload = (variantId: string, test: LocalTest) => ({
   startedAt: test.startedAt,
   draft: { answers: test.answers, visits: visitsAt(test, Date.now()) },
   revision: test.revision,
+  taskIds: test.taskIds,
 });
 
 const failed = (
@@ -99,7 +101,10 @@ export function TestRunner({
   const hydrated = useTestHydrated();
   const exam = useExamPath();
   const key = testKey(exam, variantId);
-  const test = useTestStore((s) => s.tests[key]);
+  const kept = useTestStore((s) => s.tests[key]);
+  const taskIds = tasks.map((task) => task.taskId);
+  const test = kept && inOrder(kept, taskIds);
+  const placed = test === kept;
   const t = useTranslations("Exam");
   const locale = useLocale();
   const errorText = useErrorText();
@@ -125,6 +130,7 @@ export function TestRunner({
   const meta = {
     title,
     minutes,
+    taskIds,
     parts: tasks.map(fieldCount),
   };
   const stored = () => useTestStore.getState().tests[key];
@@ -150,8 +156,8 @@ export function TestRunner({
     if (latest) settle(latest);
   });
   useEffect(() => {
-    if (hydrated) open(saved);
-  }, [hydrated, saved]);
+    if (hydrated || !placed) open(saved);
+  }, [hydrated, placed, saved]);
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -257,7 +263,7 @@ export function TestRunner({
         swapTasks({ taskIds: swapTo, locale, exam }).catch((error) => {
           const { tests } = useTestStore.getState();
           if (!isNavigationError(error) || !tests[key]) return;
-          swap(key, to);
+          swap(key, to, swapTo);
           recordSwap({
             test_session_id: test.testId,
             to_test_session_id: useTestStore.getState().tests[to]?.testId,

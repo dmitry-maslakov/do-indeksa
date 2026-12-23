@@ -22,6 +22,7 @@ import { gradeTest } from "./grade";
 import { review } from "./review";
 import {
   answeredCount,
+  arrange,
   elapsedMs,
   hasNewAnswers,
   isAnswered,
@@ -36,6 +37,7 @@ export const testInput = z.object({
   startedAt: z.number().int(),
   draft: testDraft({ tasks: maxPlaces, parts: maxParts }),
   revision: z.int32().optional(),
+  taskIds: z.array(z.string()).max(maxPlaces).optional(),
 });
 
 export type TestInput = z.infer<typeof testInput>;
@@ -50,11 +52,49 @@ function variantOf(examId: string, variantId: string) {
   return variant;
 }
 
+type StoredTest = Pick<typeof testSessions.$inferSelect, "draft" | "taskIds">;
+
+async function storedTest(
+  executor: Pick<typeof db, "select">,
+  profileId: string,
+  id: string,
+): Promise<StoredTest | undefined> {
+  const [stored] = await executor
+    .select({ draft: testSessions.draft, taskIds: testSessions.taskIds })
+    .from(testSessions)
+    .where(and(eq(testSessions.id, id), eq(testSessions.profileId, profileId)));
+  return stored;
+}
+
+const hasSameTasks = (a: string[], b: string[]) =>
+  isEqual(a.toSorted(), b.toSorted());
+
+function placed(examId: string, test: TestInput, stored?: StoredTest) {
+  const variant = variantOf(examId, test.variantId);
+  const sent = test.taskIds;
+  if (!sent) return { ...test, taskIds: stored?.taskIds ?? variant.taskIds };
+  const known = [variant.taskIds, stored?.taskIds ?? []];
+  const taskIds =
+    known.find((ids) => hasSameTasks(ids, sent)) ?? variant.taskIds;
+  const { answers, visits } = arrange(test.draft, sent, taskIds);
+  const before =
+    stored?.draft && arrange(stored.draft, stored.taskIds, taskIds);
+  const draft = {
+    answers: answers.map((parts, i) =>
+      sent.includes(taskIds[i] ?? "") ? parts : (before?.answers[i] ?? parts),
+    ),
+    visits,
+  };
+  return { ...test, taskIds, draft };
+}
+
+type PlacedTest = ReturnType<typeof placed>;
+
 const upsert = (
   executor: Pick<typeof db, "insert">,
   profileId: string,
   examId: string,
-  { id, variantId, startedAt, draft, revision }: TestInput,
+  { id, variantId, startedAt, taskIds, draft, revision }: PlacedTest,
   set: Partial<typeof testSessions.$inferInsert>,
 ) => {
   const variant = variantOf(examId, variantId);
@@ -67,7 +107,7 @@ const upsert = (
       examId,
       kind: variant.kind,
       variantId,
-      taskIds: variant.taskIds,
+      taskIds,
       startedAt: new Date(Math.min(startedAt, now.getTime())),
       draft,
       revision: 1,
@@ -75,7 +115,13 @@ const upsert = (
     })
     .onConflictDoUpdate({
       target: testSessions.id,
-      set: { draft, updatedAt: now, revision: nextRevision, ...set },
+      set: {
+        taskIds,
+        draft,
+        updatedAt: now,
+        revision: nextRevision,
+        ...set,
+      },
       setWhere: and(
         eq(testSessions.profileId, profileId),
         isNull(testSessions.finishedAt),
@@ -107,6 +153,7 @@ const unfinished = ({
         startedAt: startedAt.getTime(),
         updatedAt: updatedAt.getTime(),
         revision: row.revision,
+        taskIds: row.taskIds,
         draft,
       }
     : undefined;
@@ -114,7 +161,7 @@ const unfinished = ({
 async function refusalOf(
   executor: Pick<typeof db, "select">,
   profileId: string,
-  { id, draft }: TestInput,
+  { id, taskIds, draft }: PlacedTest,
 ) {
   const rows = await executor
     .select({
@@ -132,26 +179,25 @@ async function refusalOf(
   const answersOf = new Map(rows.map((row) => [row.taskId, row.answers]));
   const finished =
     own?.finishedAt && own.taskIds.map((taskId) => answersOf.get(taskId));
-  const renew = !finished || hasNewAnswers(draft.answers, finished);
+  const renew =
+    !finished ||
+    hasNewAnswers(arrange(draft, taskIds, own.taskIds).answers, finished);
   return { state: renew ? "renew" : "reviewed" } as const;
 }
 
 export async function saveDraft(
   profileId: string,
   examId: string,
-  test: TestInput,
+  input: TestInput,
 ) {
-  const [before] = await db
-    .select({ draft: testSessions.draft })
-    .from(testSessions)
-    .where(
-      and(eq(testSessions.id, test.id), eq(testSessions.profileId, profileId)),
-    );
+  const row = await storedTest(db, profileId, input.id);
+  const test = placed(examId, input, row);
+  const before = row?.draft && arrange(row.draft, row.taskIds, test.taskIds);
   const [stored] = await upsert(db, profileId, examId, test, {});
   if (!stored) return refusalOf(db, profileId, test);
   const answered = test.draft.answers.flatMap((answers, index) => {
     const taskId = stored.taskIds[index];
-    const changed = !isEqual(answers, before?.draft?.answers[index]);
+    const changed = !isEqual(answers, before?.answers[index]);
     return taskId && changed && isAnswered(answers)
       ? [{ taskId, position: index + 1, answers }]
       : [];
@@ -239,11 +285,13 @@ async function storeAttempts(
 export async function finishTest(
   profileId: string,
   examId: string,
-  test: TestInput,
+  input: TestInput,
   tz: string | undefined,
 ) {
   const now = Date.now();
   const result = await db.transaction(async (tx) => {
+    const row = await storedTest(tx, profileId, input.id);
+    const test = placed(examId, input, row);
     const [stored] = await upsert(tx, profileId, examId, test, {
       draft: null,
       finishedAt: new Date(now),
@@ -306,6 +354,7 @@ export async function finishTest(
     );
     return {
       state: "finished",
+      visits: test.draft.visits,
       stored,
       timing,
       overtime,
@@ -314,7 +363,7 @@ export async function finishTest(
     } as const;
   });
   if (result.state !== "finished") return result;
-  const { state, stored, timing, overtime, graded, attempted } = result;
+  const { state, visits, stored, timing, overtime, graded, attempted } = result;
   const answered = graded.filter((g) => g.answered);
   const { score, max, correct } = review(
     slotsOf(
@@ -324,7 +373,7 @@ export async function finishTest(
     answered,
   );
   const facts = {
-    test_session_id: test.id,
+    test_session_id: input.id,
     variant_id: stored.variantId,
     variant_kind: stored.kind,
     tasks: graded.length,
@@ -338,8 +387,8 @@ export async function finishTest(
     overtime,
     overtime_ms: overtime ? overtimeMs(timing, now) : undefined,
     unanswered: graded.flatMap((g, i) => (g.answered ? [] : [i + 1])),
-    visits: test.draft.visits.length,
-    positions_visited: new Set(test.draft.visits.map((v) => v.task)).size,
+    visits: visits.length,
+    positions_visited: new Set(visits.map((v) => v.task)).size,
   };
   return { state, examId: stored.examId, facts, attempted };
 }
