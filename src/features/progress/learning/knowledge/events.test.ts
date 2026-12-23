@@ -117,4 +117,20 @@ describe("eventsOf", () => {
       ["a", "2026-10-21"],
     ]);
   });
+
+  it("orders answers of the same time by task id", () => {
+    const a = taskLog({ taskId: "a", submits: [submit(0, ["right"])] });
+    const b = taskLog({ taskId: "b", submits: [submit(0, ["right"])] });
+    const steps = [
+      ["a", "open"],
+      ["a", "submit"],
+      ["b", "open"],
+      ["b", "submit"],
+    ];
+    for (const logs of [
+      [a, b],
+      [b, a],
+    ])
+      expect(eventsOf(logs, gap).map((e) => [e.taskId, e.kind])).toEqual(steps);
+  });
 });

@@ -1,5 +1,6 @@
 import { clamp } from "es-toolkit";
 import { dayMs } from "@/lib/dates";
+import { visitGapMs } from "../rhythm";
 import { masteredNow } from "../status/topic-status";
 import type { Difficulty } from "../types";
 import {
@@ -52,6 +53,7 @@ export interface Knowledge {
   failStreak: number;
   successStreak: number;
   run: { topic: string; fails: number };
+  visit?: { topic: string; at: number };
   opened: Set<string>;
 }
 
@@ -123,6 +125,9 @@ export function initialKnowledge(profile: ExamProfile): Knowledge {
     opened: new Set(),
   };
 }
+
+export const ongoing = ({ visit }: Knowledge, now: number) =>
+  visit && now - visit.at < visitGapMs ? visit.topic : undefined;
 
 function step(
   trace: Trace,

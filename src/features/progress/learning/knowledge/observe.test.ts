@@ -25,11 +25,12 @@ const tried = (
   taskId: string,
   correct: boolean,
   i: number,
+  test = false,
 ): LearningEvent[] => {
   const at = i * 10 * minuteMs;
   const base = { taskId, at, day: dateIn(at) };
   return [
-    { ...base, kind: "open", test: false },
+    { ...base, kind: "open", test },
     {
       ...base,
       at: at + minuteMs,
@@ -66,5 +67,21 @@ describe("knowledgeOf", () => {
         ["a3", true],
       ]).run,
     ).toEqual({ topic: "a", fails: 0 });
+  });
+
+  it("ends the visit with a test and starts it again with practice", () => {
+    const test = [
+      ...tried("b1", true, 0),
+      ...tried("a1", false, 1, true),
+      ...tried("b2", false, 1, true),
+    ];
+    expect(knowledgeOf(profile, tried("b1", true, 0)).visit).toEqual({
+      topic: "b",
+      at: minuteMs,
+    });
+    expect(knowledgeOf(profile, test).visit).toBeUndefined();
+    expect(
+      knowledgeOf(profile, [...test, ...tried("b3", true, 2)]).visit,
+    ).toEqual({ topic: "b", at: 21 * minuteMs });
   });
 });
