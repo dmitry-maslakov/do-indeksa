@@ -214,6 +214,33 @@ test("a task visit is one session and a long pause starts another", async ({
   await expect.poll(async () => (await sessions()).length).toBe(2);
 });
 
+test("a skip is recorded only when the task is left", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const skips = async () =>
+    (
+      await auth.db.query("select 1 from skips where profile_id = $1", [
+        profileId,
+      ])
+    ).rowCount;
+
+  await page.goto(at("/bank/eks-001"));
+  await page
+    .getByRole("link", { name: "Preskoči" })
+    .click({ modifiers: ["ControlOrMeta"] });
+  await answer(page, "3");
+  await page.getByRole("button", { name: "Proveri" }).click();
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(at("/bank/eks-001"));
+  expect(await skips()).toBe(0);
+
+  await page.getByRole("link", { name: "Dalje" }).click();
+  await expect(page).not.toHaveURL(at("/bank/eks-001"));
+  await expect.poll(skips).toBe(1);
+});
+
 test.describe("attempt log", () => {
   test.use({ timezoneId: "Europe/Belgrade" });
 
