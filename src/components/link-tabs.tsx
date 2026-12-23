@@ -8,7 +8,7 @@ import { type BrowserEvents, queueEvent } from "@/lib/analytics-browser";
 const list = cva("flex", {
   variants: {
     variant: {
-      fill: "gap-1 rounded-xl bg-untouched p-1",
+      fill: "flex-wrap gap-1 rounded-xl bg-untouched p-1",
       pill: "-mx-4 gap-2 overflow-x-auto px-4 scrollbar-none md:mx-0 md:flex-wrap md:px-0",
     },
   },
@@ -17,7 +17,7 @@ const list = cva("flex", {
 const tab = cva("font-medium transition-colors", {
   variants: {
     variant: {
-      fill: "flex h-8 flex-1 items-center justify-center rounded-md text-sm data-[active=true]:bg-card data-[active=true]:shadow-raised data-[active=false]:text-muted-foreground data-[active=false]:hover:text-foreground",
+      fill: "flex min-h-8 flex-1 items-center justify-center rounded-md text-center text-sm data-[active=true]:bg-card data-[active=true]:shadow-raised data-[active=false]:text-muted-foreground data-[active=false]:hover:text-foreground",
       pill: "flex h-9 shrink-0 items-center rounded-full bg-muted px-4 text-muted-foreground text-sm data-[active=true]:bg-data-tint data-[active=true]:font-bold data-[active=true]:text-data",
     },
   },
