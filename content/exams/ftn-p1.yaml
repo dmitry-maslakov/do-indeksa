@@ -4,6 +4,7 @@ name: Matematika
 label: { ru: Математика, en: Mathematics }
 tone: blue
 test: ftn-math
+topics: [complex-numbers, quadratic-equations, logarithms, exponential-equations, trigonometry, vectors-analytic-geometry, plane-geometry, solid-geometry, functions-integrals, combinatorics]
 points: 60
 open: true
 order: 1

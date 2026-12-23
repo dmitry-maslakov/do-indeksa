@@ -87,11 +87,7 @@ function topicsProblem(
   { topics, test }: ExamRecord,
   { bankTopics, placeTopics }: ExamContext,
 ) {
-  if (!topics) {
-    if (test && placeTopics.length === 0)
-      return "an exam whose places have no topics lists its topics";
-    return;
-  }
+  if (!topics) return test && "an exam with a test lists its topics";
   const unknown = topics.find((topic) => !bankTopics.includes(topic));
   if (unknown) return `unknown topic "${unknown}"`;
   const repeated = topics.find((topic, i) => topics.indexOf(topic) !== i);
@@ -123,12 +119,10 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
     context,
   );
   if (unsourced) return unsourced;
-  const { id, topics = context.placeTopics } = exam;
   for (const sampleTask of exam.sampleTasks ?? []) {
     const task = context.taskOf(sampleTask);
     if (!task) return `unknown task "${sampleTask}"`;
-    if (!isOwn({ id, topics }, task))
-      return `"${sampleTask}" is not a task of the exam`;
+    if (!isOwn(exam, task)) return `"${sampleTask}" is not a task of the exam`;
   }
 }
 

@@ -59,7 +59,11 @@ describe("examOf", () => {
     expect(() => examOf("nema-ispita")).toThrow("nema-ispita");
   });
 
-  it("lists the topics of the positions first and the others after", () => {
+  it("has no topics when its record lists none", () => {
+    expect(examOf("ftn-p3").topics).toEqual([]);
+  });
+
+  it("lists the topics of the positions first", () => {
     const { positions, placeTopics, topics } = examOf("ftn-p1");
     expect(placeTopics).toHaveLength(positions.length);
     expect(topics.slice(0, positions.length)).toEqual(placeTopics);
