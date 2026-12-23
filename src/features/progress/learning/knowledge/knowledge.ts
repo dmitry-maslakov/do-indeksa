@@ -7,9 +7,8 @@ import {
   countsAt,
   decay,
   guessRate,
-  logitOf,
-  sigmoid,
   slip,
+  sureOf,
   withGuess,
 } from "./estimates";
 import type { ExamProfile, TaskTerms } from "./profile";
@@ -146,9 +145,6 @@ function step(
   trace.at = at;
 }
 
-export const sureOf = (knowledge: Knowledge, { task, at }: Moment) =>
-  sigmoid(logitOf(knowledge, task, at) + knowledge.offsets[task.difficulty]);
-
 export function learn(
   knowledge: Knowledge,
   moment: Moment,
@@ -156,7 +152,7 @@ export function learn(
   weight: number,
   guessed: boolean,
 ) {
-  const sure = sureOf(knowledge, moment);
+  const sure = sureOf(knowledge, moment.task, moment.at);
   const floor = guessed ? moment.task.guess * guessRate(knowledge) : 0;
   const p = clamp(withGuess(sure, floor), sureBound, 1 - sureBound);
   const slope = (1 - floor - slip) * sure * (1 - sure);

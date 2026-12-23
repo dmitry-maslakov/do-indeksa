@@ -1,6 +1,6 @@
 import { clamp } from "es-toolkit";
 import { type Difficulty, difficulties } from "../types";
-import { chanceOf, guessRate, slip, withGuess } from "./estimates";
+import { chanceOf, guessRate, slip, sureOf, withGuess } from "./estimates";
 import type { LearningEvent } from "./events";
 import {
   count,
@@ -10,7 +10,6 @@ import {
   type Moment,
   ongoing,
   recordFirst,
-  sureOf,
 } from "./knowledge";
 import type { ExamProfile } from "./profile";
 
@@ -30,7 +29,7 @@ const fails = { reveal: 0.5, skip: 0.2 };
 
 const retryCredit = 0.3;
 
-const offset = { step: 0.08, scale: 4, limit: 1.5, keep: 0.995 };
+const offset = { rate: 0.32, limit: 1.5, keep: 0.995 };
 
 const hintedCredit = 0.5;
 
@@ -42,8 +41,7 @@ function calibrate(
   const { offsets } = knowledge;
   for (const d of difficulties) offsets[d] *= offset.keep;
   offsets[difficulty] = clamp(
-    offsets[difficulty] +
-      offset.step * offset.scale * (Number(correct) - chance),
+    offsets[difficulty] + offset.rate * (Number(correct) - chance),
     -offset.limit,
     offset.limit,
   );
@@ -98,7 +96,7 @@ function answer(
   const x = score * (hintCredits[hints] ?? 0);
   const choice = task.guess > 0;
   if (choice && score < 1 && hints === 0) knowledge.wrongChoices += 1;
-  const sure = sureOf(knowledge, moment);
+  const sure = sureOf(knowledge, task, moment.at);
   const floor = task.guess * guessRate(knowledge);
   const known =
     choice && x > 0 ? (x * (1 - slip) * sure) / withGuess(sure, floor) : x;
@@ -134,13 +132,8 @@ export function knowledgeOf(profile: ExamProfile, events: LearningEvent[]) {
       });
       continue;
     }
-    const attempt = attempts.get(event.taskId) ?? {
-      test: false,
-      hints: 0,
-      revealed: false,
-      submitted: false,
-    };
-    attempts.set(event.taskId, attempt);
+    const attempt = attempts.get(event.taskId);
+    if (!attempt) continue;
     const { open } = attempt;
     attempt.open = undefined;
     const fresh = !attempt.submitted && !attempt.revealed;
