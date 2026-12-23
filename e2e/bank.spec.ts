@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { at, expect, test } from "./fixtures";
+import { answer, at, expect, test } from "./fixtures";
 
 const urlOf = (page: Page) => {
   const { pathname, searchParams } = new URL(page.url());
@@ -469,6 +469,40 @@ test("the bank feed loads more cards and keeps them after going back", async ({
     .toBeGreaterThanOrEqual(loaded);
   expect(errors).toEqual([]);
 });
+
+for (const [place, sort] of [
+  ["first", "easy"],
+  ["last", "hard"],
+])
+  test(`a task solved on the ${place} page of the unsolved list is gone after going back`, async ({
+    page,
+    errors,
+  }) => {
+    await open(page, `/bank?status=new&sort=${sort}`);
+    const { count, links } = bank(page);
+    const total = Number((await count.textContent())?.replace(/\D/g, ""));
+    const expectAll = (size: number) =>
+      expect(async () => {
+        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+        expect(new Set(await taskLinks(page)).size).toBe(size);
+      }).toPass();
+    await expectAll(total);
+    const unsolved = await taskLinks(page);
+    const solved = at("/bank/eks-001");
+
+    await links.and(page.locator(`a[href="${solved}"]`)).click();
+    await expect(page).toHaveURL(new RegExp(`${solved}$`));
+    await answer(page, "2");
+    await page.getByRole("button", { name: "Proveri" }).click();
+    await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/status=new/);
+    await expectAll(total - 1);
+    expect(await taskLinks(page)).toEqual(
+      unsolved.filter((href) => href !== solved),
+    );
+    expect(errors).toEqual([]);
+  });
 
 test("the bank filters open in a sheet on a phone @mobile", async ({
   page,
