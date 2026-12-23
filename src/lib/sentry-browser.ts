@@ -25,8 +25,13 @@ export async function startSentry() {
   ]);
   loaded.init({
     ...sentryOptions,
+    dataCollection: {
+      ...sentryOptions.dataCollection,
+      httpHeaders: { request: { allow: ["user-agent"] }, response: false },
+    },
     ...(isbot(navigator.userAgent) && { tracesSampleRate: 0 }),
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+    tunnel: "/api/monitoring",
     integrations: [
       loaded.browserTracingIntegration({
         shouldCreateSpanForRequest: (url) => !url.endsWith("/api/events"),
