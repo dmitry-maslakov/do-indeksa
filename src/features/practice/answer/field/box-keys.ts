@@ -7,7 +7,7 @@ import {
 } from "@/features/catalog/boxes";
 
 export interface BoxKeys {
-  next: (carry?: string) => void;
+  next: (carry?: string) => boolean;
   back: () => void;
   step: (direction: 1 | -1) => boolean;
   bracket?: (bracket: Bracket, again: boolean) => boolean;
@@ -27,6 +27,7 @@ const brackets = new Map<string, Bracket>([
   ["\\left\\lbrack\\right?", "["],
 ]);
 const separators = new Set(["", ";", ",", "{,}", "U", "∪"]);
+export const closing = new Set([")", "]"]);
 
 const sinkOf = (box: MathfieldElement) =>
   box.shadowRoot?.querySelector<HTMLElement>(".ML__keyboard-sink");
@@ -67,7 +68,11 @@ export function attachKeys(
     busy = true;
     box.executeCommand("deleteBackward");
     busy = false;
-    current()?.next(separators.has(carry.trim()) ? undefined : carry);
+    const moved = current()?.next(
+      separators.has(carry.trim()) ? undefined : carry,
+    );
+    if (!moved && closing.has(carry))
+      queueMicrotask(() => typeInto(box, carry));
   };
   const pasted = (text: string) => {
     if (current()?.paste?.(text)) return true;

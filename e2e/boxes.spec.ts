@@ -302,6 +302,26 @@ test.describe("an interval", () => {
     await expect(sent(page)).toHaveValue("(0;\\pi)");
   });
 
+  for (const [typed, value] of [
+    ["[0;2,]", "[0;2]"],
+    ["(0;(1+2,)]", "(0;\\left(1+2\\right)]"],
+  ] as const)
+    test(`keeps the bracket typed after the comma in ${typed}`, async ({
+      page,
+    }) => {
+      await enter(page, fields(page).first(), typed);
+      await expect(sent(page)).toHaveValue(value);
+    });
+
+  test("closes the piece whose end the comma follows", async ({ page }) => {
+    await enter(page, fields(page).first(), "0;2U3;4");
+    await enter(page, fields(page).nth(1), "");
+    await page.keyboard.press("End");
+    await page.keyboard.type(",]");
+    await expect(sent(page)).toHaveValue("(0;2]\\cup(3;4)");
+    await expect(fields(page).nth(1)).toBeFocused();
+  });
+
   test("keeps an infinite end pressed after the comma", async ({ page }) => {
     await enter(page, fields(page).first(), "[0,");
     await page.getByRole("button", { name: "+∞" }).click();
@@ -622,6 +642,22 @@ test.describe("on a phone", () => {
     await cap(page, "+∞").tap();
     await expect(fields(page).nth(1)).toBeFocused();
     await expect(sent(page)).toHaveValue("(0;+\\infty)");
+  });
+
+  test("the bracket after the decimal comma key closes the last end", {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await touch(page, "/bank/eks-003");
+    await cap(page, "[").tap();
+    await key(page, "0").tap();
+    await keys(page).locator('[data-command*="moveToNextChar"]').tap();
+    await expect(fields(page).nth(1)).toBeFocused();
+    await page.waitForTimeout(150);
+    await key(page, "2").tap();
+    await keys(page).locator('[data-command*="insertDecimalSeparator"]').tap();
+    await cap(page, "]").tap();
+    await expect(sent(page)).toHaveValue("[0;2]");
+    await expect(fields(page).nth(1)).toBeFocused();
   });
 
   test("an interval has the brackets, the infinity and the union on its keyboard", {

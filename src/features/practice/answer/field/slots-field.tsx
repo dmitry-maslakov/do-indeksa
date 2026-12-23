@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
-import { boxesOf, groupsOf, startOf } from "@/features/catalog/boxes";
+import { groupsOf, startOf } from "@/features/catalog/boxes";
 import type { BoxKeys } from "./box-keys";
 import { type FieldProps, Frame } from "./field-frame";
 import { comma, glyph, MathBox, NoSolution, slot } from "./math-box";
@@ -65,11 +65,12 @@ export function SlotsField({
   const t = useTranslations("Field");
   const {
     root,
-    current,
     shown,
     readOnly,
     commit,
     go,
+    grows,
+    next,
     back,
     clear,
     add,
@@ -78,14 +79,10 @@ export function SlotsField({
     enclose,
   } = useBoxLayout(kind, { part, defaultValue, fill, locked, onEdit });
   const rows = groupsOf(shown);
-  const grows = kind === "values" || kind === "points";
   const tupled = kind === "point" || kind === "points";
 
   const keysOf = (index: number): BoxKeys => ({
-    next: (carry) => {
-      if (index + 1 < boxesOf(current()).length) go(index + 1, carry);
-      else if (grows) add(false, carry);
-    },
+    next: (carry) => next(index, carry),
     back: () => back(index),
     step: (direction) => go(index + direction),
     bracket: tupled ? (...typed) => enclose(index, ...typed) : undefined,

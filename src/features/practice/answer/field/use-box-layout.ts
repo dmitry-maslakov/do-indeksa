@@ -22,7 +22,7 @@ import {
   withBox,
   withBracket,
 } from "@/features/catalog/boxes";
-import { focusBox, typeInto } from "./box-keys";
+import { closing, focusBox, typeInto } from "./box-keys";
 import type { FieldProps } from "./field-frame";
 
 export function useBoxLayout(
@@ -43,6 +43,8 @@ export function useBoxLayout(
   );
   const live = useRef(layout);
   const shown = fill === undefined ? layout : (layoutOf(kind, fill) ?? layout);
+
+  const grows = kind === "values" || kind === "points";
 
   const current = () => live.current;
   const commit = (next: Layout) => {
@@ -67,6 +69,13 @@ export function useBoxLayout(
       kind === "interval" ? group > 0 : kind !== "point" && kind !== "sequence";
     if (removable && column === 0 && !groupsOf(layout)[group]?.some(isFilled))
       flushSync(() => commit(shrunk(layout, group)));
+  };
+  const next = (index: number, carry?: string) => {
+    const { index: column, size } = locate(live.current, index);
+    if (carry && closing.has(carry) && column === size - 1) return false;
+    if (go(index + 1, carry)) return true;
+    if (grows) add(false, carry);
+    return grows;
   };
   const clear = () => {
     flushSync(() => commit(blankLayout(kind, arity)));
@@ -124,6 +133,8 @@ export function useBoxLayout(
     readOnly: locked || fill !== undefined,
     commit,
     go,
+    grows,
+    next,
     back,
     clear,
     add,
