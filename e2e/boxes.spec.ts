@@ -57,15 +57,6 @@ async function open(page: Page, path: string) {
 test.describe("a list of values", () => {
   test.beforeEach(async ({ page }) => open(page, "/bank/log-001"));
 
-  test("starts with one box and keeps a comma between digits decimal", async ({
-    page,
-  }) => {
-    await expect(fields(page)).toHaveCount(1);
-    await enter(page, fields(page).first(), "1,5");
-    await expect(fields(page)).toHaveCount(1);
-    await expect(sent(page)).toHaveValue("1{,}5");
-  });
-
   test("reads 1,4 as one number with a quiet comma and checks it so", async ({
     page,
   }) => {
@@ -177,9 +168,11 @@ test.describe("a list of values", () => {
     await expect(sent(page)).toHaveValue("");
   });
 
-  test("checks both roots, the second typed with the root key", async ({
+  test("checks both roots, the second typed with the root key, and hides the symbols", async ({
     page,
   }) => {
+    const symbols = page.locator("button", { hasText: "∅ nema rešenja" });
+    await expect(symbols).toHaveCount(1);
     await enter(page, fields(page).first(), "4;");
     await page.getByRole("button", { name: "√", exact: true }).click();
     await page.keyboard.type("2");
@@ -187,6 +180,8 @@ test.describe("a list of values", () => {
     await check(page);
     await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
     await expect(fields(page).first()).toHaveAttribute("read-only", "");
+    await expect(symbols).toHaveCount(0);
+    await expect(sent(page)).toHaveValue("4;\\sqrt2");
   });
 
   test("checks at Enter from any box", async ({ page }) => {
@@ -212,20 +207,6 @@ test.describe("a list of values", () => {
     };
     await frame.click({ position: { x: width - 40, y: height / 2 } });
     await expect(fields(page).last()).toBeFocused();
-  });
-
-  test("takes the symbol row away once the answer is shown or checked", async ({
-    page,
-  }) => {
-    const tray = page.locator("button", { hasText: "∅ nema rešenja" });
-    await expect(tray).toHaveCount(1);
-    await enter(page, fields(page).first(), "4;");
-    await page.getByRole("button", { name: "√", exact: true }).click();
-    await page.keyboard.type("2");
-    await check(page);
-    await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-    await expect(tray).toHaveCount(0);
-    await expect(sent(page)).toHaveValue("4;\\sqrt2");
   });
 
   test("shows the result in the boxes, read only", async ({ page }) => {

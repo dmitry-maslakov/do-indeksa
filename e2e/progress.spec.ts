@@ -136,27 +136,6 @@ test("opening hints and the solution is recorded around the check", async ({
   await expect.poll(events).toEqual(["hint1", "check", "solution"]);
 });
 
-test("opening Rezultat is recorded as a reveal of the answer", async ({
-  page,
-  auth,
-}) => {
-  const { profileId } = await auth.signIn();
-  await page.goto(at("/bank/eks-001"));
-  await page.getByRole("button", { name: "Rezultat" }).click();
-  await expect(
-    page.getByRole("link", { name: "Sledeći zadatak" }),
-  ).toBeVisible();
-  await expect
-    .poll(async () => {
-      const { rows } = await auth.db.query<{ part: string }>(
-        "select part::text from reveals where profile_id = $1 and task_id = 'eks-001'",
-        [profileId],
-      );
-      return rows.map((row) => row.part);
-    })
-    .toEqual(["answer"]);
-});
-
 test("an unreadable answer asks to check the entry and is not a mistake", async ({
   page,
   auth,

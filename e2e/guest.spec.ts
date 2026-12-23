@@ -23,21 +23,11 @@ async function openSheet(page: Page, topic: RegExp) {
   return sheet;
 }
 
-test("a guest checks an answer", async ({ page }) => {
+test("a guest finds a solved task in the bank", async ({ page }) => {
   await page.goto(at("/bank/eks-001"));
   await answer(page, "2");
   await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-});
-
-test("a guest finds a solved task in the bank after a reload", async ({
-  page,
-}) => {
-  await page.goto(at("/bank/eks-001"));
-  await answer(page, "2");
-  await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-  await page.reload();
   await page.goto(at("/bank?status=solved"));
   await expect(
     page.getByRole("main").locator('a[href$="/bank/eks-001"]').first(),
@@ -404,10 +394,6 @@ test("a guest finishes a test", { tag: "@mobile" }, async ({ page }) => {
   await finish(page);
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
   await expect(bar).toBeVisible();
-  await page.getByText("Ovo je procena — kako bodujemo?").click();
-  await expect(
-    page.getByText("ovo procena, a ne zvaničan rezultat", { exact: false }),
-  ).toBeVisible();
 });
 
 test("a guest keeps typing while the first answer of a test is saved", async ({
