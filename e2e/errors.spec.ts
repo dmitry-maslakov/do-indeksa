@@ -1,4 +1,6 @@
+import { randomBytes } from "node:crypto";
 import type { Page, Response } from "@playwright/test";
+import type { Client } from "pg";
 import {
   answer,
   at,
@@ -7,11 +9,13 @@ import {
   fromOldRelease,
   guestToken,
   hydrated,
+  seedAttempt,
   test,
 } from "./fixtures";
 
 const offline = "Nema internet veze.";
 const updated = "Sajt je ažuriran. Osveži stranicu.";
+const unexpected = "Nešto nije uspelo. Pokušaj ponovo.";
 
 test("checking an answer offline says why it failed", async ({
   page,
@@ -277,4 +281,244 @@ test("analytics cannot be turned off on a page of an old release", async ({
     page.getByRole("button", { name: "Uključi analitiku" }),
   ).toBeVisible();
   await expect(page.getByText(updated)).toBeHidden();
+});
+
+const setZone = (db: Client, profileId: string, zone: string) =>
+  db.query("update task_sessions set tz = $2 where profile_id = $1", [
+    profileId,
+    zone,
+  ]);
+
+const breakReads = (db: Client, profileId: string) =>
+  setZone(db, profileId, "Nowhere/Nothing");
+
+const repairReads = (db: Client, profileId: string) =>
+  setZone(db, profileId, "Europe/Belgrade");
+
+const navigation = (page: Page) =>
+  page.getByRole("navigation", { name: "Glavna navigacija" }).first();
+
+const retry = (page: Page) =>
+  page.getByRole("button", { name: "Pokušaj ponovo" });
+
+test("a task works while the student's data cannot be read", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", false, 1);
+  await breakReads(auth.db, profileId);
+  await page.goto(at("/bank/eks-001"));
+  const rail = page.getByRole("complementary", { name: "Preporučeno" });
+  await expect(rail.getByRole("alert")).toHaveText(unexpected);
+  await expect(navigation(page)).toBeVisible();
+  await expect(page.locator("article .katex").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Preskoči" })).toHaveAttribute(
+    "href",
+    at("/bank/topic/exponential-equations"),
+  );
+  await answer(page, "3");
+  await context.setOffline(true);
+  await expect(rail.getByRole("alert")).toContainText(offline);
+  await retry(page).click();
+  await context.setOffline(false);
+  await expect(rail.getByRole("alert")).toHaveText(unexpected);
+  await expect(page.locator("article .katex").first()).toBeVisible();
+  await expect(page.locator("input[name=answer]")).toHaveValue("3");
+  await page.getByRole("button", { name: "Proveri" }).click();
+  await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Nagoveštaj" }).click();
+  await expect(page.getByText("kvadrat od", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Rešenje" }).click();
+  await expect(page.getByRole("heading", { name: "Rešenje" })).toBeVisible();
+
+  await repairReads(auth.db, profileId);
+  await retry(page).click();
+  await expect(rail.locator("a[data-id=eks-001]")).toBeVisible();
+  await expect(rail.getByRole("alert")).toBeHidden();
+});
+
+test("the exam home page lists the topics without the progress", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", false, 1);
+  await breakReads(auth.db, profileId);
+  await page.goto(at("/"));
+  const map = page.locator("#topic-map");
+  const topic = map.getByRole("link", {
+    name: "Eksponencijalne jednačine i nejednačine",
+  });
+  await expect(page.getByText(unexpected)).toHaveCount(1);
+  await expect(topic).toHaveAttribute(
+    "href",
+    at("/bank/topic/exponential-equations"),
+  );
+  await expect(map.getByRole("button")).toHaveCount(0);
+  await expect(navigation(page)).toBeVisible();
+
+  await repairReads(auth.db, profileId);
+  await retry(page).click();
+  await expect(map.getByText("Zagrevanje")).toHaveCount(2);
+  await expect(topic).toHaveAttribute("href", /\/bank\/[\w-]+$/);
+  await expect(page.getByText(unexpected)).toBeHidden();
+});
+
+test("the bank stays open while the student's data cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", false, 10);
+  await breakReads(auth.db, profileId);
+  await page.goto(at("/bank/topic/exponential-equations"));
+  await hydrated(page);
+  await expect(page.locator("article").first()).toBeVisible();
+  await expect(page.getByText(unexpected)).toBeHidden();
+  await page.getByRole("button", { name: "Preporučeno" }).click();
+  await expect(page).toHaveURL(/\/bank\/[\w-]+$/);
+  await expect(page.locator("article .katex").first()).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Tema", exact: true })
+    .selectOption({ label: "Logaritmi" });
+  await expect(
+    page.locator("article").getByText("Logaritmi", { exact: true }),
+  ).toBeVisible();
+
+  await page.goto(at("/bank/topic/exponential-equations?status=wrong"));
+  await expect(page.getByText(unexpected)).toBeVisible();
+  await expect(page.locator("article")).toHaveCount(0);
+  await repairReads(auth.db, profileId);
+  await retry(page).click();
+  await expect(page.locator("article")).toHaveCount(1);
+});
+
+test("the statistics load again after an error", async ({ page, auth }) => {
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", true, 1);
+  await breakReads(auth.db, profileId);
+  await page.goto(at("/stats"));
+  await expect(page.getByText(unexpected)).toBeVisible();
+  await expect(navigation(page)).toBeVisible();
+  await repairReads(auth.db, profileId);
+  await retry(page).click();
+  await expect(page.getByText(unexpected)).toBeHidden();
+  await expect(page.locator("main h2").first()).toBeVisible();
+});
+
+test("a test opens from the browser when its draft cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const field = page.locator("input[name=answer]").first();
+  const { profileId } = await auth.signIn();
+  const drafts = async () =>
+    (
+      await auth.db.query(
+        "select draft -> 'answers' -> 0 -> 0 as answer from test_sessions where profile_id = $1",
+        [profileId],
+      )
+    ).rows;
+  const breakDraft = () =>
+    auth.db.query(
+      "update test_sessions set draft = '{}'::jsonb where profile_id = $1",
+      [profileId],
+    );
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await expect.poll(drafts).toEqual([{ answer: "2" }]);
+  await breakDraft();
+  await page.reload();
+  await expect(field).toHaveValue("2");
+  await expect(page.getByText(unexpected)).toBeHidden();
+  await expect.poll(drafts).toEqual([{ answer: "2" }]);
+
+  await breakDraft();
+  await page.goto(at("/bank"));
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await expect(page.getByText(unexpected)).toBeVisible();
+  await expect(retry(page)).toBeVisible();
+  await expect(page.getByRole("timer")).toBeHidden();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect(page.getByRole("link", { name: "Nazad" })).toBeVisible();
+});
+
+test("an untouched copy does not hide a draft that cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const link = at("/variants/set-eks-001");
+  const { profileId } = await auth.signIn();
+  await page.goto(link);
+  await page.getByRole("timer").waitFor();
+  await page.goto(at("/bank"));
+  await auth.db.query(
+    `insert into test_sessions (id, profile_id, exam_id, kind, variant_id, task_ids, started_at, draft)
+     values (gen_random_uuid(), $1, 'ftn-p1', 'custom', 'set-eks-001', '{eks-001}', now(), '{}')`,
+    [profileId],
+  );
+  await page.goto(link);
+  await expect(page.getByText(unexpected)).toBeVisible();
+  await expect(page.getByRole("timer")).toBeHidden();
+
+  await auth.db.query(
+    "update test_sessions set draft = $2 where profile_id = $1",
+    [profileId, { answers: [["7"]], visits: [] }],
+  );
+  await retry(page).click();
+  await expect(page.locator("input[name=answer]")).toHaveValue("7");
+  await expect(page.getByText(unexpected)).toBeHidden();
+});
+
+test("a composed test opens from its address when its code cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const taskIds = ["kb-003", "log-001", "eks-003"];
+  const link = at(`/variants/set-${taskIds.join(".")}`);
+  const field = page.locator("input[name=answer]").first();
+  await auth.db.query(
+    "insert into sets (id, task_ids) overriding system value values (-1, $1)",
+    [taskIds],
+  );
+  try {
+    await page.goto(link);
+    await page.getByRole("timer").waitFor();
+    await answer(page, "2");
+    await page.reload();
+    await expect(field).toHaveValue("2");
+    await expect(navigation(page)).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe(link);
+  } finally {
+    await auth.db.query("delete from sets where id = -1");
+  }
+});
+
+test("the navigation stays when a composed test cannot be read", async ({
+  page,
+  auth,
+}) => {
+  const legacy = randomBytes(12).toString("base64url").slice(0, 16);
+  await auth.db.query(
+    "insert into sets (id, code, task_ids) overriding system value values (-2, $1, $2)",
+    [legacy, ["kb-003", "log-001"]],
+  );
+  try {
+    await page.goto(at(`/v/${legacy}`));
+    await expect(
+      page.getByRole("heading", { name: "Nešto nije u redu" }),
+    ).toBeVisible();
+    await expect(navigation(page)).toBeVisible();
+    await auth.db.query("update sets set id = default where code = $1", [
+      legacy,
+    ]);
+    await retry(page).click();
+    await expect(page.getByRole("timer")).toBeVisible();
+  } finally {
+    await auth.db.query("delete from sets where code = $1", [legacy]);
+  }
 });

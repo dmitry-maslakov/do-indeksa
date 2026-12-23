@@ -96,7 +96,7 @@ export function inOrder(test: LocalTest, taskIds: string[]): LocalTest {
 const isBasedOn = (test: LocalTest, base: LocalTest) =>
   test.testId === base.testId && test.revision === base.revision;
 
-const isTouched = (test: Pick<LocalTest, "startedAt" | "updatedAt">) =>
+export const isTouched = (test: Pick<LocalTest, "startedAt" | "updatedAt">) =>
   test.updatedAt !== test.startedAt;
 
 const stillEdited = (test: LocalTest, saved: TestDraft) =>

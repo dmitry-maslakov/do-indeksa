@@ -1,6 +1,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
+import { LoadFailed } from "@/components/load-failed";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { buttonVariants } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { topicName } from "@/features/catalog/topics";
@@ -74,25 +76,37 @@ export function TodayHero({
   return (
     <section className="relative pt-5 pb-7 md:pt-7 md:pb-10">
       <HeroBackdrop />
-      <Suspense>
-        <Await promise={suggestion}>
-          {(hero) => hero && <TopicSketch topic={hero.topic} />}
-        </Await>
-      </Suspense>
+      <PersonalBoundary fallback={null}>
+        <Suspense>
+          <Await promise={suggestion}>
+            {(hero) => hero && <TopicSketch topic={hero.topic} />}
+          </Await>
+        </Suspense>
+      </PersonalBoundary>
       <div className="group relative xl:max-w-3xl">
         <div className="flex min-h-35 flex-col justify-end md:min-h-49">
-          <Suspense fallback={<HeadlineSkeleton />}>
-            <Await promise={suggestion}>
-              {(hero) => hero && <Headline {...hero} />}
-            </Await>
-          </Suspense>
+          <PersonalBoundary
+            fallback={
+              <div className="mb-5 md:mb-7">
+                <LoadFailed />
+              </div>
+            }
+          >
+            <Suspense fallback={<HeadlineSkeleton />}>
+              <Await promise={suggestion}>
+                {(hero) => hero && <Headline {...hero} />}
+              </Await>
+            </Suspense>
+          </PersonalBoundary>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Suspense fallback={<Skeleton className="h-12 w-32 rounded-xl" />}>
-            <Await promise={suggestion}>
-              {(hero) => hero && <Start {...hero} />}
-            </Await>
-          </Suspense>
+          <PersonalBoundary fallback={null}>
+            <Suspense fallback={<Skeleton className="h-12 w-32 rounded-xl" />}>
+              <Await promise={suggestion}>
+                {(hero) => hero && <Start {...hero} />}
+              </Await>
+            </Suspense>
+          </PersonalBoundary>
           <TopicMapLink className="relative text-base text-muted-foreground hover:text-foreground">
             {t("otherTopic")}
           </TopicMapLink>

@@ -27,6 +27,7 @@ interface ExamRowProps {
   solutions?: string;
   test?: TestSummary;
   pending?: boolean;
+  unknown?: boolean;
 }
 
 export function ExamRow({
@@ -37,6 +38,7 @@ export function ExamRow({
   solutions,
   test,
   pending,
+  unknown,
 }: ExamRowProps) {
   const t = useTranslations("Variants");
   const format = useFormatter();
@@ -67,7 +69,7 @@ export function ExamRow({
         </Link>
         {pending ? (
           <Skeleton className="h-3 w-16" />
-        ) : (
+        ) : unknown ? null : (
           <small className="text-subtle text-xs">
             {kind
               ? `${kind} · ${date}`

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import {
   bankPageHref,
   pageCount,
@@ -70,23 +71,25 @@ export default async function BankTopicPagePage({
   return (
     <>
       <h1 className="sr-only">{topicName(topic, await getLocale())}</h1>
-      <Suspense
-        fallback={
-          <BankResults
+      <PersonalBoundary>
+        <Suspense
+          fallback={
+            <BankResults
+              examId={examId}
+              filters={{ topic }}
+              tasks={findTasks(examId, { topic })}
+              offset={offset}
+            />
+          }
+        >
+          <Bank
             examId={examId}
-            filters={{ topic }}
-            tasks={findTasks(examId, { topic })}
+            topic={topic}
             offset={offset}
+            searchParams={searchParams}
           />
-        }
-      >
-        <Bank
-          examId={examId}
-          topic={topic}
-          offset={offset}
-          searchParams={searchParams}
-        />
-      </Suspense>
+        </Suspense>
+      </PersonalBoundary>
     </>
   );
 }

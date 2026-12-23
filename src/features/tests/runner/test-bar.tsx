@@ -30,6 +30,23 @@ function centered(button: HTMLButtonElement | null) {
   });
 }
 
+export function TestTitle({ title }: { title: string }) {
+  const t = useTranslations("Solve");
+
+  return (
+    <>
+      <Link
+        href="/variants"
+        aria-label={t("back")}
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
+      >
+        <ChevronLeftIcon className="size-6" />
+      </Link>
+      <span className="min-w-0 flex-1 truncate font-semibold">{title}</span>
+    </>
+  );
+}
+
 export function TestBar({
   test,
   tasks,
@@ -39,23 +56,13 @@ export function TestBar({
   onFinish,
 }: TestBarProps) {
   const t = useTranslations("Exam");
-  const solve = useTranslations("Solve");
   const { over, text } = useClock(test);
   const long = tasks.length > fitting;
 
   return (
     <div className="md:hidden">
       <div className="-mx-2 flex min-h-14 flex-wrap items-center gap-2 py-1">
-        <Link
-          href="/variants"
-          aria-label={solve("back")}
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl hover:bg-muted"
-        >
-          <ChevronLeftIcon className="size-6" />
-        </Link>
-        <span className="min-w-0 flex-1 truncate font-semibold">
-          {test.title}
-        </span>
+        <TestTitle title={test.title} />
         <span
           role="timer"
           className={cn(

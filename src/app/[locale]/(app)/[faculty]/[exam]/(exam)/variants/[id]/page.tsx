@@ -1,3 +1,4 @@
+import { attemptAsync } from "es-toolkit";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { inExam } from "@/features/catalog/exams";
@@ -11,6 +12,7 @@ import {
 } from "@/features/variants/variants";
 import { redirect } from "@/i18n/navigation";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
+import { reportServerError } from "@/server/report";
 import { examAt } from "../../../_components/exam-at";
 
 export const instant = false;
@@ -43,7 +45,10 @@ export default async function VariantPage({
   const variant = getVariant(examId, id);
   if (!variant) notFound();
   if (variant.kind === "custom") {
-    const code = await findSetCode(variant.taskIds);
+    const [error, code] = await attemptAsync(() =>
+      findSetCode(variant.taskIds),
+    );
+    if (error) reportServerError(error);
     if (code)
       redirect({
         href: inExam(examId, `/v/${code}`),

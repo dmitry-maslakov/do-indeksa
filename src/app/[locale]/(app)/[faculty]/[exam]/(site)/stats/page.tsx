@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { examAt } from "../../_components/exam-at";
 import { StatsSkeleton } from "./_components/stats-skeleton";
 import { StatsView } from "./_components/stats-view";
@@ -22,9 +23,11 @@ export default async function StatsPage({
       <div className="pt-4 pb-5 md:pt-5 md:pb-6">
         <PageTitle>{t("title")}</PageTitle>
       </div>
-      <Suspense fallback={<StatsSkeleton />}>
-        <StatsView examId={examId} />
-      </Suspense>
+      <PersonalBoundary>
+        <Suspense fallback={<StatsSkeleton />}>
+          <StatsView examId={examId} />
+        </Suspense>
+      </PersonalBoundary>
     </main>
   );
 }

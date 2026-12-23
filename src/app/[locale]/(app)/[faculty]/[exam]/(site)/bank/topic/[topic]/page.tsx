@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { bankHref } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
 import { examWords } from "@/features/catalog/exam-words";
@@ -56,17 +57,19 @@ export default async function BankTopicPage({
   return (
     <>
       <h1 className="sr-only">{topicName(topic, await getLocale())}</h1>
-      <Suspense
-        fallback={
-          <BankResults
-            examId={examId}
-            filters={{ topic }}
-            tasks={findTasks(examId, { topic })}
-          />
-        }
-      >
-        <Bank examId={examId} topic={topic} searchParams={searchParams} />
-      </Suspense>
+      <PersonalBoundary>
+        <Suspense
+          fallback={
+            <BankResults
+              examId={examId}
+              filters={{ topic }}
+              tasks={findTasks(examId, { topic })}
+            />
+          }
+        >
+          <Bank examId={examId} topic={topic} searchParams={searchParams} />
+        </Suspense>
+      </PersonalBoundary>
     </>
   );
 }

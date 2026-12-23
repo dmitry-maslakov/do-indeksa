@@ -1,6 +1,7 @@
 import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
+import { PersonalBoundary } from "@/components/personal-boundary";
 import { pointsUnit, testPenalty } from "@/features/catalog/exams";
 import {
   summarizeLatest,
@@ -51,38 +52,44 @@ export async function CatalogTab({
   if (tab === "history" || !kind) {
     const scoring = scoringOf(examId);
     return (
-      <Suspense
-        fallback={
-          <TestsTable first="attempt" {...scoring}>
-            {null}
-          </TestsTable>
-        }
-      >
-        <Await promise={loadHistory(examId)}>
-          {(first) => <TestHistory first={first} {...scoring} />}
-        </Await>
-      </Suspense>
+      <PersonalBoundary>
+        <Suspense
+          fallback={
+            <TestsTable first="attempt" {...scoring}>
+              {null}
+            </TestsTable>
+          }
+        >
+          <Await promise={loadHistory(examId)}>
+            {(first) => <TestHistory first={first} {...scoring} />}
+          </Await>
+        </Suspense>
+      </PersonalBoundary>
     );
   }
 
   return (
-    <Suspense fallback={<VariantTable examId={examId} kind={kind} pending />}>
-      <Await
-        promise={loadLatest(
-          examId,
-          variantsOf(examId)[kind].map((v) => v.id),
-        )}
-      >
-        {(tests) => <VariantTable examId={examId} kind={kind} tests={tests} />}
-      </Await>
-    </Suspense>
+    <PersonalBoundary fallback={<VariantTable examId={examId} kind={kind} />}>
+      <Suspense fallback={<VariantTable examId={examId} kind={kind} pending />}>
+        <Await
+          promise={loadLatest(
+            examId,
+            variantsOf(examId)[kind].map((v) => v.id),
+          )}
+        >
+          {(tests) => (
+            <VariantTable examId={examId} kind={kind} tests={tests} />
+          )}
+        </Await>
+      </Suspense>
+    </PersonalBoundary>
   );
 }
 
 export function VariantTable({
   examId,
   kind,
-  tests = [],
+  tests,
   pending,
 }: {
   examId: string;
@@ -102,7 +109,8 @@ export function VariantTable({
           href={`/variants/${v.id}`}
           original={v.original}
           solutions={`/variants/${v.id}/solutions`}
-          test={tests.find((r) => r.variantId === v.id)}
+          test={tests?.find((r) => r.variantId === v.id)}
+          unknown={!tests && !pending}
           pending={pending}
         />
       ))}
