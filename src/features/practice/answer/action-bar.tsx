@@ -101,23 +101,28 @@ export function ActionBar({ go, onSkip, checked, disabled }: ActionBarProps) {
   const t = useTranslations("Solve");
   const step = use(NextTaskContext);
   const seen = useExposure("recommendation_made", step?.recommendation);
+  const next = (
+    <>
+      <span className="md:hidden">{t("next")}</span>
+      <span className="hidden md:inline">{t("nextTask")}</span>
+      <ArrowRightIcon />
+    </>
+  );
   return (
     <PhoneBar>
-      {go ? (
+      {go && step ? (
         <Link
-          key={step?.href}
+          key={step.href}
           ref={seen}
-          href={step?.href ?? "/bank"}
+          href={step.href ?? "/bank"}
           data-intent={intentOf({ via: "picker", placement: "next" })}
           className={primary}
         >
-          <span className="md:hidden">{t("next")}</span>
-          <span className="hidden md:inline">{t("nextTask")}</span>
-          <ArrowRightIcon />
+          {next}
         </Link>
       ) : (
-        <Button type="submit" disabled={disabled} className={primary}>
-          {t("check")}
+        <Button type="submit" disabled={go || disabled} className={primary}>
+          {go ? next : t("check")}
         </Button>
       )}
       {!go && (!step || step.href) && (
