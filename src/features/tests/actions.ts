@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { examPathSchema, inExam, testForm } from "@/features/catalog/exams";
 import { taskFacts } from "@/features/catalog/tasks";
 import { gradedFacts } from "@/features/practice/answer/answers";
@@ -13,6 +12,7 @@ import { localeSchema } from "@/lib/page-query";
 import { timeZoneSchema } from "@/lib/time-zone";
 import { actionClient, knownProfileClient } from "@/server/action-client";
 import { track } from "@/server/analytics";
+import { refreshPage } from "@/server/release";
 import { reviewHref } from "./review";
 import { testFinished } from "./test-events";
 import { dropDraft, finishTest, saveDraft, testInput } from "./test-sessions";
@@ -87,7 +87,7 @@ export const submitTest = actionClient
             { profileId },
           );
       }
-      refresh();
+      await refreshPage();
       redirect({ href: inExam(examId, reviewHref(test.id)), locale });
     },
   );

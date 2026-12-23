@@ -3,6 +3,7 @@
 import { FlagIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   NativeSelect,
@@ -12,14 +13,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { reportKinds } from "@/db/columns";
 import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
-import { useErrorText } from "@/lib/use-error-text";
+import { type ActionError, useErrorText } from "@/lib/use-error-text";
 import { reportTask } from "./actions";
 
 export function ReportTask({ taskId }: { taskId: string }) {
   const t = useTranslations("Report");
   const exam = useExamPath();
-  const { execute, isPending, hasSucceeded, hasErrored } =
-    useAction(reportTask);
+  const [error, setError] = useState<ActionError>();
+  const { execute, isPending, hasSucceeded, hasErrored } = useAction(
+    reportTask,
+    { onError: ({ error }) => setError(error) },
+  );
   const errorText = useErrorText();
 
   return (
@@ -62,7 +66,7 @@ export function ReportTask({ taskId }: { taskId: string }) {
           />
           {hasErrored && (
             <p role="alert" className="text-sm text-error-text">
-              {errorText()}
+              {errorText(error)}
             </p>
           )}
           <Button

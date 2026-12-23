@@ -123,6 +123,15 @@ export async function holdActions(page: Page) {
   return resolve;
 }
 
+export const fromOldRelease = (page: Page) =>
+  page.route("**", (route, request) =>
+    request.headers()["next-action"]
+      ? route.continue({
+          headers: { ...request.headers(), "x-deployment-id": "old" },
+        })
+      : route.fallback(),
+  );
+
 const taskOf = new Map(allTasks.map((t) => [t.id, t]));
 
 export function seedAttempt(

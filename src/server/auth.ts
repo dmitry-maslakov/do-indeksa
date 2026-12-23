@@ -1,5 +1,5 @@
 import "server-only";
-import { betterAuth } from "better-auth";
+import { betterAuth, type HookEndpointContext } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { isAPIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
@@ -34,6 +34,20 @@ const withoutTokens = async () => ({
     refreshTokenExpiresAt: null,
   },
 });
+
+function nextCookiesOnRefresh() {
+  const { hooks, ...plugin } = nextCookies();
+  return {
+    ...plugin,
+    hooks: {
+      ...hooks,
+      after: hooks.after.map((hook) => ({
+        ...hook,
+        matcher: (ctx: HookEndpointContext) => !ctx.query?.disableRefresh,
+      })),
+    },
+  };
+}
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
@@ -123,7 +137,7 @@ export const auth = betterAuth({
     },
   },
   plugins: [
-    nextCookies(),
+    nextCookiesOnRefresh(),
     oneTap(),
     ...(env.OAUTH_PROXY_SECRET
       ? [

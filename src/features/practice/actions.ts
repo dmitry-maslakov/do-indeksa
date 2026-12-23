@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 import { reportKinds } from "@/db/columns";
@@ -16,7 +15,7 @@ import { getSittingState } from "@/features/progress/sitting";
 import { timeZoneSchema } from "@/lib/time-zone";
 import { actionClient } from "@/server/action-client";
 import { track } from "@/server/analytics";
-import { isFromThisRelease } from "@/server/release";
+import { refreshPage } from "@/server/release";
 import { attemptFacts, submitAnswer } from "./answer/answers";
 import {
   answerSubmitted,
@@ -99,7 +98,7 @@ export const checkAnswer = actionClient
           }),
           { profileId },
         );
-      if (await isFromThisRelease()) refresh();
+      await refreshPage();
       return { outcomes, problems, correct, sessionId: session.id };
     },
   );
@@ -197,7 +196,7 @@ export const saveSkip = actionClient
         () => factsAt(profileId, exam, taskId, session.id, createdAt),
         { profileId },
       );
-      if (await isFromThisRelease()) refresh();
+      await refreshPage();
       return session.id;
     },
   );
