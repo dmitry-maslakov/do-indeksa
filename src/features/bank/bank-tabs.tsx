@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { use, useEffect, useTransition } from "react";
 import { LinkTabs } from "@/components/link-tabs";
-import { useRouter } from "@/i18n/navigation";
+import { useExamPath, useRouter } from "@/i18n/navigation";
 import { type BrowserEvents, intentOf } from "@/lib/analytics-browser";
 import { useExposure } from "@/lib/use-exposure";
 import { rememberList } from "./last-list";
@@ -51,8 +51,9 @@ interface BankTabsProps {
 
 export function BankTabs({ start, list, pending, pick }: BankTabsProps) {
   const resolved = pick && use(pick);
+  const exam = useExamPath();
   useEffect(() => {
-    if (!pending) rememberList(list);
-  }, [pending, list]);
+    if (!pending) rememberList(exam, list);
+  }, [pending, exam, list]);
   return <Tabs key={resolved?.href} start={start} list={list} {...resolved} />;
 }
