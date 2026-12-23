@@ -1,7 +1,8 @@
 import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
 import { type BrowserContext, test as base, type Page } from "@playwright/test";
 import { allTasks } from "content-collections";
-import { Client } from "pg";
+import { retry } from "es-toolkit";
+import { Client, DatabaseError } from "pg";
 import { adoptGuestCookie } from "../src/lib/cookies";
 
 export { expect } from "@playwright/test";
@@ -36,6 +37,9 @@ interface Auth {
   db: Client;
   signIn: (age?: number) => Promise<{ userId: string; profileId: string }>;
 }
+
+const isDeadlock = (error: unknown) =>
+  error instanceof DatabaseError && error.code === "40P01";
 
 const clientIp = () =>
   ["10", ...Array.from({ length: 3 }, () => randomInt(256))].join(".");
@@ -97,7 +101,11 @@ export const test = base.extend<{ auth: Auth; errors: string[] }>({
       },
     });
 
-    await db.query(`delete from "user" where id = any($1)`, [users]);
+    await Promise.all(context.pages().map((page) => page.close()));
+    await retry(
+      () => db.query(`delete from "user" where id = any($1)`, [users]),
+      { retries: 5, delay: 200, shouldRetry: isDeadlock },
+    );
     await db.end();
   },
 });
