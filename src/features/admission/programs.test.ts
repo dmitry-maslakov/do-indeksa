@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   checkedPrograms,
   facultyPrograms,
@@ -7,6 +7,7 @@ import {
   neighbours,
   otherExams,
   programExam,
+  programsWith,
   similarPrograms,
 } from "./programs";
 
@@ -42,6 +43,12 @@ describe("programs", () => {
     ]);
   });
 
+  it("lists the programmes that accept an exam", () => {
+    const slugs = (exam: string) => programsWith(exam).map((p) => p.slug);
+    expect(slugs("ftn-p1")).toEqual(["geodezija", "mehatronika", "ra", "siit"]);
+    expect(slugs("ftn-p3")).toEqual(["geodezija"]);
+  });
+
   it("compares a programme with similar ones of its faculty", () => {
     const pairs = checkedPrograms.flatMap((own) =>
       similarPrograms(own).map((similar) => ({ own, ...similar })),
@@ -65,5 +72,53 @@ describe("programs", () => {
 
   it("builds module ids from module names", () => {
     expect(getProgram("ftn", "ra")?.moduleIds).toEqual(["modul-a", "modul-b"]);
+  });
+});
+
+describe("programGroups", () => {
+  afterEach(() => {
+    vi.doUnmock("content-collections");
+  });
+
+  const groupsWith = async (open: boolean) => {
+    vi.resetModules();
+    vi.doMock("content-collections", async (importOriginal) => {
+      const content =
+        await importOriginal<typeof import("content-collections")>();
+      return {
+        ...content,
+        allExams: content.allExams.flatMap((e) =>
+          e.id === "etf-math"
+            ? [e, { ...e, id: "etf-physics", segment: "physics", open }]
+            : [e],
+        ),
+        allPrograms: content.allPrograms.map((p) =>
+          p.slug === "er" ? { ...p, otherExams: ["etf-physics"] } : p,
+        ),
+      };
+    });
+    const { programGroups } = await import("./programs");
+    return programGroups("etf").map(({ exam, programs, accepting }) => ({
+      exam: exam.id,
+      programs: programs.map((p) => p.slug),
+      accepting: accepting.map((p) => p.slug),
+    }));
+  };
+
+  const math = {
+    exam: "etf-math",
+    programs: ["er", "softver"],
+    accepting: ["er", "softver"],
+  };
+
+  it("keeps an open exam accepted only as an alternative", async () => {
+    expect(await groupsWith(true)).toEqual([
+      math,
+      { exam: "etf-physics", programs: [], accepting: ["er"] },
+    ]);
+  });
+
+  it("drops a closed exam accepted only as an alternative", async () => {
+    expect(await groupsWith(false)).toEqual([math]);
   });
 });

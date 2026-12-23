@@ -2,7 +2,7 @@ import "server-only";
 import { allPrograms } from "content-collections";
 import { lowerFirst } from "es-toolkit";
 import { sharedSubjects } from "@/features/admission/content-rules";
-import { examCode, examRecord } from "@/features/catalog/exams";
+import { examCode, examRecord, facultyExams } from "@/features/catalog/exams";
 
 const collator = new Intl.Collator("sr-Latn");
 
@@ -23,6 +23,21 @@ const isChecked = (p: ProgramRecord): p is Program =>
 
 export const facultyPrograms = (faculty: string) =>
   ordered.filter((p) => p.faculty === faculty);
+
+export const programsWith = (examId: string) =>
+  ordered.filter((p) => p.exam === examId || p.otherExams.includes(examId));
+
+export const programGroups = (faculty: string) =>
+  facultyExams(faculty)
+    .map((exam) => {
+      const accepting = programsWith(exam.id);
+      const programs = accepting.filter((p) => p.exam === exam.id);
+      return { exam, programs, accepting };
+    })
+    .filter(
+      ({ exam, programs, accepting }) =>
+        programs.length > 0 || (exam.open && accepting.length > 0),
+    );
 
 export const checkedPrograms = ordered.filter(isChecked);
 
