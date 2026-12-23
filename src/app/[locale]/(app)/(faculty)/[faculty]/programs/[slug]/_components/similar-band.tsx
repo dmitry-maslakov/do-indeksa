@@ -12,7 +12,6 @@ import { type Program, similarPrograms } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import { Band } from "./band";
 
 const link = "-my-1 py-1 text-data underline-offset-3 hover:underline";
@@ -156,7 +155,7 @@ export async function SimilarBand({ program }: { program: Program }) {
               </>
             }
           />
-          {list.map(({ program: other, linked, text, ...counts }, rank) => (
+          {list.map(({ program: other, linked, text, ...counts }) => (
             <Row
               key={other.slug}
               {...row}
@@ -166,7 +165,6 @@ export async function SimilarBand({ program }: { program: Program }) {
                   {linked ? (
                     <Link
                       href={`/${other.faculty}/programs/${other.slug}`}
-                      data-intent={intentOf({ via: "program_similar", rank })}
                       className={cn(link, "font-medium")}
                     >
                       {other.name}

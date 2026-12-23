@@ -15,7 +15,6 @@ import {
 import { facultyOf } from "@/features/catalog/faculties";
 import { amountOf, penaltyFacts } from "@/features/catalog/penalty";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import { actionClass, quietLink } from "./about-section";
 
 export async function AboutHead({ examId }: { examId: string }) {
@@ -120,7 +119,6 @@ export async function AboutHead({ examId }: { examId: string }) {
       />
       <Link
         href="/"
-        data-intent={intentOf({ via: "about" })}
         className={cn(
           buttonVariants({ variant: "lime" }),
           "mt-6 h-12 w-full text-base lg:w-auto",

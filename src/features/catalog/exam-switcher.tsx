@@ -20,7 +20,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "@/i18n/navigation";
-import { intentOf } from "@/lib/analytics-browser";
 import { rememberExam } from "@/lib/cookies";
 import { useOpen } from "@/lib/use-open";
 import { ExamBadge } from "./exam-badge";
@@ -44,19 +43,16 @@ interface ExamLink {
   exam?: string | null;
   serbian?: boolean;
   href: string | typeof pickAll;
-  intent?: string;
 }
 
 const pickAll = { pathname: "/", query: { pick: "1" } };
 
 function entriesOf(groups: ExamGroup[], current: string) {
-  const ranked = groups.flatMap((g) => g.exams);
   return groups.map(({ exams, ...group }) => ({
     ...group,
     exams: exams.map((exam) => ({
       ...exam,
       checked: exam.id === current,
-      intent: intentOf({ via: "switcher", rank: ranked.indexOf(exam) + 1 }),
     })),
   }));
 }
@@ -79,13 +75,11 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
       }),
       exam: exam.path,
       href: "/about",
-      intent: intentOf({ via: "switcher_about" }),
     },
     {
       label: t("faculty", { faculty: group.short }),
       serbian: true,
       href: `/${group.id}`,
-      intent: intentOf({ via: "switcher_faculty" }),
     },
     { label: t("all"), exam: null, href: pickAll },
   ]);
@@ -139,9 +133,7 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
                 role="menuitemradio"
                 aria-checked={exam.checked}
                 onClick={() => rememberExam(exam.id)}
-                render={
-                  <Link exam={exam.path} href="/" data-intent={exam.intent} />
-                }
+                render={<Link exam={exam.path} href="/" />}
                 className="h-10 gap-2.5 rounded-md px-2.5 font-medium aria-checked:bg-muted"
               >
                 <ExamBadge exam={exam} size="pill" />
@@ -156,12 +148,7 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
           <DropdownMenuItem
             key={link.label}
             render={
-              <Link
-                exam={link.exam}
-                serbian={link.serbian}
-                href={link.href}
-                data-intent={link.intent}
-              />
+              <Link exam={link.exam} serbian={link.serbian} href={link.href} />
             }
             className="h-10 justify-between rounded-md px-2.5 font-medium text-data focus:text-data not-data-[variant=destructive]:focus:**:text-data"
           >
@@ -228,7 +215,6 @@ function ExamSheet({
                         exam={exam.path}
                         href="/"
                         aria-current={exam.checked || undefined}
-                        data-intent={exam.intent}
                         onClick={() => {
                           rememberExam(exam.id);
                           setOpen(false);
@@ -252,7 +238,6 @@ function ExamSheet({
               exam={link.exam}
               serbian={link.serbian}
               href={link.href}
-              data-intent={link.intent}
               onClick={() => setOpen(false)}
               className="flex min-h-12 items-center justify-between font-medium text-[15px] text-data leading-5"
             >

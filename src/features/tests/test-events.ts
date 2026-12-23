@@ -23,6 +23,7 @@ const testStarted = defineEvent("test_started", {
     .enum([
       "catalog",
       "exam_years",
+      "about_archive",
       "weekly",
       "compose",
       "review",
