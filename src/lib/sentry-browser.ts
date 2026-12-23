@@ -3,7 +3,12 @@ import { analyticsConsent } from "./analytics-browser";
 import { sentryOptions } from "./sentry";
 
 const early: unknown[] = [];
-let sentry: typeof SentryModule | undefined;
+let sentry:
+  | Pick<
+      typeof SentryModule,
+      "captureException" | "captureRouterTransitionStart"
+    >
+  | undefined;
 
 export function keepEarlyError(error: unknown) {
   if (!sentry && error) early.push(error);
@@ -20,12 +25,15 @@ export function routerTransitionStart(href: string, type: string) {
 }
 
 export async function startSentry() {
-  const [loaded, { isbot }] = await Promise.all([
-    import("@sentry/nextjs"),
-    import("isbot"),
-  ]);
+  const { isbot } = await import("isbot");
+  const {
+    browserTracingIntegration,
+    captureException,
+    captureRouterTransitionStart,
+    init,
+  } = await import("@sentry/nextjs");
   const bot = isbot(navigator.userAgent);
-  loaded.init({
+  init({
     ...sentryOptions,
     dataCollection: {
       ...sentryOptions.dataCollection,
@@ -35,11 +43,11 @@ export async function startSentry() {
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     tunnel: "/api/monitoring",
     integrations: [
-      loaded.browserTracingIntegration({
+      browserTracingIntegration({
         shouldCreateSpanForRequest: (url) => !url.endsWith("/api/events"),
       }),
     ],
   });
-  sentry = loaded;
-  for (const error of early.splice(0)) loaded.captureException(error);
+  sentry = { captureException, captureRouterTransitionStart };
+  for (const error of early.splice(0)) captureException(error);
 }
