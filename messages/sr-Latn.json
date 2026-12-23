@@ -202,7 +202,7 @@
     "history": "Istorija",
     "historyEmpty": "Još nema završenih testova.",
     "notSolved": "nije rešeno",
-    "review": "Pregled",
+    "review": "Analiza",
     "custom": "Sastavljeni test",
     "code": "Kod {code}",
     "year": "Godina",
@@ -213,10 +213,10 @@
     "solvedOn": "rešeno {date}",
     "go": "Počni →",
     "cellsLabel": "{ok, number} od {total, number} tačno",
-    "weeklyReview": "Pregled →",
+    "weeklyReview": "Analiza →",
     "weeklyNext": "Nova varijanta za {days, plural, one {# dan} few {# dana} other {# dana}}",
-    "testTitle": "{kind, select, weekly {Varijanta nedelje} custom {Svoj test} other {{title}}}",
-    "testKind": "{kind, select, official {Prijemni ispit} curated {Naš test} weekly {Nedeljni izazov} other {{count, plural, one {# zadatak} few {# zadatka} other {# zadataka}}}}",
+    "testTitle": "{kind, select, weekly {Varijanta nedelje} custom {Sastavljeni test} other {{title}}}",
+    "testKind": "{kind, select, official {Prijemni ispit} curated {Naš test} other {{count, plural, one {# zadatak} few {# zadatka} other {# zadataka}}}}",
     "solutions": "Rešenja"
   },
   "Exam": {
@@ -399,7 +399,7 @@
   "Theory": {
     "title": "Teorija",
     "lead": "Šta treba znati za prijemni i kako se rešavaju tipovi zadataka, po temama.",
-    "counts": "{sections, plural, one {# tema} few {# teme} other {# tema}} · {methods, plural, one {# metod} few {# metoda} other {# metoda}}",
+    "counts": "{sections, plural, one {# odeljak} few {# odeljka} other {# odeljaka}} · {methods, plural, one {# metod} few {# metoda} other {# metoda}}",
     "position": "{number, number}. zadatak na prijemnom",
     "topic": "Tema",
     "theory": "Teorija",

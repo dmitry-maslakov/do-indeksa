@@ -215,8 +215,8 @@
     "cellsLabel": "{ok, number} of {total, number} correct",
     "weeklyReview": "Review →",
     "weeklyNext": "New variant in {days, plural, one {# day} other {# days}}",
-    "testTitle": "{kind, select, weekly {Variant of the week} custom {Own test} other {{title}}}",
-    "testKind": "{kind, select, official {Entrance exam} curated {Our test} weekly {Weekly challenge} other {{count, plural, one {# task} other {# tasks}}}}",
+    "testTitle": "{kind, select, weekly {Variant of the week} custom {Custom test} other {{title}}}",
+    "testKind": "{kind, select, official {Entrance exam} curated {Our test} other {{count, plural, one {# task} other {# tasks}}}}",
     "solutions": "Solutions"
   },
   "Exam": {
