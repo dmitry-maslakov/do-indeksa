@@ -1,11 +1,10 @@
 import type { Task } from "content-collections";
-import { minBy } from "es-toolkit";
-import { random, shuffle } from "./pick";
+import { minBy, shuffle } from "es-toolkit";
 
 export type Candidate = Pick<Task, "id" | "topic" | "difficulty">;
 
-export function fill(places: number[][], pool: Candidate[], seed: string) {
-  const left = new Set(shuffle(pool, random(seed)));
+export function fill(places: number[][], pool: Candidate[]) {
+  const left = new Set(shuffle(pool));
   const used = new Map<string, number>();
   const hardestFirst = places.toReversed().flatMap((difficulties) => {
     const fitting = [...left].filter((t) =>

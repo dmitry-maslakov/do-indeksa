@@ -39,16 +39,16 @@ describe("drawByTopic", () => {
   };
 
   it("takes one task per position like the exam", () => {
-    const ids = drawByTopic(pool, 3, "s")();
+    const ids = drawByTopic(pool, 3)();
     expect(ids.map((id) => id[0])).toEqual(["a", "b", "c"]);
   });
 
   it("draws only from chosen topics", () => {
-    expect(drawByTopic(pool, 3, "s")(["b"]).sort()).toEqual(["b1", "b2"]);
+    expect(drawByTopic(pool, 3)(["b"]).sort()).toEqual(["b1", "b2"]);
   });
 
   it("limits the test to the chosen size", () => {
-    expect(drawByTopic(pool, 2, "s")()).toHaveLength(2);
+    expect(drawByTopic(pool, 2)()).toHaveLength(2);
   });
 });
 
@@ -62,7 +62,7 @@ describe("drawByDifficulty", () => {
     })),
   );
   const draw = (size: number, topics?: string[]) =>
-    drawByDifficulty({ places, tasks }, size, "s")(topics);
+    drawByDifficulty({ places, tasks }, size)(topics);
 
   it("fills every place", () => {
     expect(draw(6).map((id) => id[1])).toEqual(["1", "1", "2", "2", "3", "3"]);

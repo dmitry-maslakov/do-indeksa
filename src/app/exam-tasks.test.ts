@@ -154,11 +154,10 @@ describe("a task that names its exams", () => {
 
   it("is in composed tests of those exams only", () => {
     const compose = (examId: string) =>
-      composeTaskIds(
-        examId,
-        { mode: "topics", topics: [topic, "logarithms"] },
-        "s",
-      ).ids.sort();
+      composeTaskIds(examId, {
+        mode: "topics",
+        topics: [topic, "logarithms"],
+      }).ids.sort();
     expect(compose(first)).toEqual(["eks-001", "eks-003"]);
     expect(compose(second)).toEqual([
       "eks-002",
