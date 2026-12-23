@@ -323,14 +323,18 @@ test("the next and the previous task of a review start from their heading", asyn
     page
       .getByRole("article", { name: `Zadatak ${number}` })
       .getByRole("heading", { level: 2 });
+  const previous = page.getByRole("button", { name: "Prethodni zadatak" });
+  const next = page.getByRole("button", { name: "Sledeći zadatak" });
   await expect(headingOf(1)).toBeVisible();
+  await expect(previous).toBeDisabled();
   await scrollToEnd(page);
   await expect(headingOf(1)).not.toBeInViewport();
-  await page.getByRole("button", { name: "Sledeći zadatak" }).click();
+  await next.click();
   await expect(headingOf(2)).toBeFocused();
   await expect(headingOf(2)).toBeInViewport({ ratio: 1 });
+  await expect(next).toBeDisabled();
   await scrollToEnd(page);
-  await page.getByRole("button", { name: "Prethodni zadatak" }).click();
+  await previous.click();
   await expect(headingOf(1)).toBeFocused();
   await expect(headingOf(1)).toBeInViewport({ ratio: 1 });
 });

@@ -44,8 +44,6 @@ interface ReviewTaskProps {
   entry: ReviewEntry;
   timed: boolean;
   testSessionId: string;
-  prev?: number;
-  next?: number;
   position: number;
   total: number;
   heading: RefObject<HTMLHeadingElement | null>;
@@ -57,8 +55,6 @@ export function ReviewTask({
   entry,
   timed,
   testSessionId,
-  prev,
-  next,
   position,
   total,
   heading,
@@ -156,7 +152,7 @@ export function ReviewTask({
           size="icon"
           className="rounded-full"
           aria-label={t("prev")}
-          disabled={prev === undefined}
+          disabled={position === 1}
           onClick={onPrev}
         >
           <ChevronLeftIcon className="size-5" />
@@ -169,7 +165,7 @@ export function ReviewTask({
           size="icon"
           className="rounded-full"
           aria-label={t("next")}
-          disabled={next === undefined}
+          disabled={position === total}
           onClick={onNext}
         >
           <ChevronRightIcon className="size-5" />
