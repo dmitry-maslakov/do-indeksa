@@ -1,4 +1,4 @@
-import { mapKeys } from "es-toolkit";
+import { attempt, mapKeys } from "es-toolkit";
 import { useEffect, useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
@@ -45,6 +45,8 @@ function migrate(state: unknown, version: number) {
   const { tests } = state as Pick<TestState, "tests">;
   return { tests: mapKeys(tests, (_, id) => testKey(legacyExam, id)) };
 }
+
+const unsaved = { getItem: () => null, setItem() {}, removeItem() {} };
 
 interface TestState {
   tests: Record<string, LocalTest>;
@@ -185,7 +187,9 @@ export const useTestStore = create<TestState>()(
       name: "do-indeksa-exam",
       version: 5,
       migrate,
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(
+        () => attempt(() => localStorage)[1] ?? unsaved,
+      ),
       skipHydration: true,
     },
   ),

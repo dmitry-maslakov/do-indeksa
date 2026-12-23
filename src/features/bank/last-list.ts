@@ -1,3 +1,4 @@
+import { attempt } from "es-toolkit";
 import { useSyncExternalStore } from "react";
 import { useExamPath } from "@/i18n/navigation";
 
@@ -10,7 +11,7 @@ const subscribe = (onChange: () => void) => {
 
 export const rememberList = (exam: string, href: string) => {
   const key = keyOf(exam);
-  sessionStorage.setItem(key, href);
+  attempt(() => sessionStorage.setItem(key, href));
   window.dispatchEvent(new StorageEvent("storage", { key }));
 };
 
@@ -18,7 +19,7 @@ export const useListHref = (fallback: string) => {
   const key = keyOf(useExamPath());
   return useSyncExternalStore(
     subscribe,
-    () => sessionStorage.getItem(key) ?? fallback,
+    () => attempt(() => sessionStorage.getItem(key))[1] ?? fallback,
     () => fallback,
   );
 };

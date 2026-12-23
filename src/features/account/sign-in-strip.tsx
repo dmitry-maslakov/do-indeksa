@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { attempt } from "es-toolkit";
 import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { type ReactNode, use, useEffect, useRef, useState } from "react";
@@ -105,11 +106,15 @@ export function TaskSignInStrip({
 }) {
   const t = useTranslations("SignInStrip");
   const solved = use(count) ?? 0;
-  const [show] = useState(
-    () => solved >= nudgeAfterSolved && !sessionStorage.getItem(taskStripShown),
-  );
+  const [show] = useState(() => {
+    if (solved < nudgeAfterSolved) return false;
+    const [blocked, shown] = attempt(() =>
+      sessionStorage.getItem(taskStripShown),
+    );
+    return !blocked && !shown;
+  });
   useEffect(() => {
-    if (show) sessionStorage.setItem(taskStripShown, "1");
+    if (show) attempt(() => sessionStorage.setItem(taskStripShown, "1"));
   }, [show]);
   return (
     show && (
