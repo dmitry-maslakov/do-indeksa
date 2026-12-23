@@ -11,12 +11,14 @@ export function GuestAdoption() {
   const t = useTranslations("UserMenu");
   const queryClient = useQueryClient();
   const adopt = useEffectEvent(async () => {
-    const result = await adoptGuest();
+    const merge = adoptGuest();
+    history.replaceState(null, "", location.href);
+    const result = await merge;
     queryClient.resetQueries();
     if (result?.data) toast.success(t("merged"));
   });
   useEffect(() => {
-    if (readCookie(adoptGuestCookie)) adopt();
+    if (readCookie(adoptGuestCookie)) queueMicrotask(adopt);
   }, []);
   return null;
 }
