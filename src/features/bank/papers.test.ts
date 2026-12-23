@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { bankOf } from "@/features/catalog/tasks";
 import { noId } from "@/server/profile";
 import { nextTasks } from "./queue/queue";
-import { hasPapers, searchBank } from "./search";
+import { findTasks, hasPapers } from "./search";
 
 const papers = "ftn-p1";
 const none = "etf-math";
@@ -57,7 +57,7 @@ describe("past papers", () => {
   });
 
   it("are never among our own tasks", () => {
-    const ours = searchBank(none, { source: "ours" }).map(({ id }) => id);
+    const ours = findTasks(none, { source: "ours" }).map(({ id }) => id);
     expect(ours).toContain("eks-003");
     expect(ours).not.toContain("eks-001");
   });

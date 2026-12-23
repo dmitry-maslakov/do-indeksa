@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { searchBank } from "@/features/bank/search";
+import { findTasks } from "@/features/bank/search";
 import { canonicalHref, examOf } from "@/features/catalog/exams";
 import { getLearning } from "@/features/progress/student-learning";
 import { theoriesOf } from "@/features/theory/theory";
@@ -35,8 +35,8 @@ vi.mock("@/features/progress/attempt-log", () => ({
   getActivity: async () => [],
 }));
 
-const topicsOf = (filters: Parameters<typeof searchBank>[1]) =>
-  new Set(searchBank("ftn-p1", filters).map((t) => t.topic));
+const topicsOf = (filters: Parameters<typeof findTasks>[1]) =>
+  new Set(findTasks("ftn-p1", filters).map((t) => t.topic));
 
 async function sitemapPaths() {
   const parts = await Promise.all(

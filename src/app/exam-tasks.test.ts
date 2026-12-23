@@ -2,7 +2,7 @@ import type { Task } from "content-collections";
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { loadQueue, nextTasks, similarTask } from "@/features/bank/queue/queue";
-import { searchBank } from "@/features/bank/search";
+import { findTasks } from "@/features/bank/search";
 import { canonicalHref } from "@/features/catalog/exams";
 import { getTask, taskHref, taskIn, taskTitle } from "@/features/catalog/tasks";
 import {
@@ -101,15 +101,15 @@ const ids = (list: { id: string }[]) => list.map((t) => t.id).sort();
 
 describe("a task that names its exams", () => {
   it("is in the bank of those exams only", () => {
-    expect(ids(searchBank(first, {}))).toEqual(["eks-001", "eks-003"]);
-    expect(ids(searchBank(second, {}))).toEqual([
+    expect(ids(findTasks(first, {}))).toEqual(["eks-001", "eks-003"]);
+    expect(ids(findTasks(second, {}))).toEqual([
       "eks-002",
       "eks-003",
       "log-001",
       "log-002",
     ]);
-    expect(searchBank(first, { q: "eks-002" })).toEqual([]);
-    expect(searchBank(first, { topic: "logarithms" })).toEqual([]);
+    expect(findTasks(first, { q: "eks-002" })).toEqual([]);
+    expect(findTasks(first, { topic: "logarithms" })).toEqual([]);
   });
 
   it("is queued and suggested in those exams only", async () => {
