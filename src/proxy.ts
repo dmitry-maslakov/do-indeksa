@@ -20,7 +20,12 @@ import {
 import { faculties } from "@/features/catalog/faculties";
 import { customTaskIds } from "@/features/variants/variant-id";
 import { examCookie } from "@/lib/cookies";
-import { pickParam, type RouteTemplate, routeOf } from "@/lib/routes";
+import {
+  forwardedActionHeader,
+  pickParam,
+  type RouteTemplate,
+  routeOf,
+} from "@/lib/routes";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -138,7 +143,11 @@ async function respond(request: NextRequest) {
   return intl(request);
 }
 
+const isForwardedAction = (request: NextRequest) =>
+  request.method === "POST" && request.headers.has(forwardedActionHeader);
+
 export default async function proxy(request: NextRequest) {
+  if (isForwardedAction(request)) return NextResponse.next();
   return withTraceTiming(await respond(request));
 }
 

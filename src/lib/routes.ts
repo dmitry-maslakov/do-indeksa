@@ -10,6 +10,8 @@ const siteTemplates = [
 
 export const pickParam = "pick";
 
+export const forwardedActionHeader = "x-action-forwarded";
+
 const examTemplates = [
   "/",
   "/about",
