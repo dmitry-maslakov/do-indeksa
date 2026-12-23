@@ -28,7 +28,7 @@ export function Statement({ html }: { html: string }) {
       >
         <MathHtml
           html={html}
-          className="text-base leading-relaxed md:text-[1.0625rem] [&_.katex-display]:overflow-hidden [&_strong]:font-semibold"
+          className="text-base leading-relaxed md:text-[1.0625rem] [&_strong]:font-semibold"
         />
       </div>
       {long && (

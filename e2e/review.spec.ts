@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
 import { secondMs } from "../src/lib/dates";
-import { answer, at, expect, finish, test } from "./fixtures";
+import { answer, at, expect, finish, overflow, test } from "./fixtures";
 
 async function finishSet(page: Page) {
   await page.goto(at("/variants/set-eks-001"));
@@ -282,6 +282,32 @@ test("a task in the result opens another task of its topic to practise", async (
     similar.getByText(topic, { exact: true }).filter({ visible: true }).first(),
   ).toBeVisible();
 });
+
+for (const viewport of [
+  { width: 360, height: 740 },
+  { width: 1280, height: 800 },
+])
+  test(`wide formulas stay inside the card at ${viewport.width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto(at("/variants/set-log-002.log-001"));
+    await finish(page);
+    await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+    for (const number of [1, 2]) {
+      const task = page.getByRole("article", { name: `Zadatak ${number}` });
+      await expect(task).toBeVisible();
+      expect(await overflow(page)).toBe(0);
+      const solution = task.getByRole("button", { name: "Rešenje" });
+      await solution.click();
+      await expect(
+        solution.locator("xpath=following-sibling::div").locator(".math-text"),
+      ).toBeVisible();
+      expect(await overflow(page)).toBe(0);
+      if (number === 1)
+        await task.getByRole("button", { name: "Sledeći zadatak" }).click();
+    }
+  });
 
 test("a missing task has no similar one", async ({ page }) => {
   const response = await page.request.get(at("/bank/similar/nema-zadatka"), {

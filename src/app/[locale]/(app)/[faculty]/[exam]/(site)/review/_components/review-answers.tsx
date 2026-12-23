@@ -76,7 +76,7 @@ export function Answers({ entry }: { entry: ReviewEntry }) {
   const cell = "px-3.5 py-2.5 text-left align-middle";
 
   return (
-    <div className="overflow-hidden rounded-[14px] border">
+    <div className="overflow-x-auto overflow-y-hidden rounded-[14px] border">
       <table className="w-full border-collapse text-sm [&_.katex]:text-[1.05em]">
         <caption className="sr-only">{t("answers")}</caption>
         <thead className="bg-muted text-subtle text-xs">
