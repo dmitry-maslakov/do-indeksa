@@ -6,7 +6,6 @@ import {
   flush,
   hydrated,
   needsRecorder,
-  noId,
   propsOf,
   recorded,
   test,
@@ -39,19 +38,12 @@ test("home records the suggestion and the picks a visitor sees", async ({
       reason: "examGain",
       chance: expect.any(Number),
       slot: 1,
+      headline: "first",
       shown_id: expect.any(String),
     });
   expect(await propsOf(page, "recommendation_made")).toContainEqual(
     expect.objectContaining({ surface: "topic_row" }),
   );
-  await expect
-    .poll(() => recorded(page, "suggestion_shown"))
-    .toEqual([
-      expect.objectContaining({
-        profile_id: noId,
-        props: { topic: "complex-numbers", reason: "first" },
-      }),
-    ]);
 
   await page.getByRole("banner").getByRole("link", { name: "Teorija" }).click();
   await expect(page).toHaveURL(/\/theory$/);
@@ -71,7 +63,6 @@ test("home records the suggestion and the picks a visitor sees", async ({
     ({ surface }) => surface === "home_hero",
   );
   expect(heroes).toHaveLength(1);
-  expect(await recorded(page, "suggestion_shown")).toHaveLength(1);
 
   await start.click();
   await expect(page).toHaveURL(new RegExp(`/bank/${taskId}$`));
@@ -83,57 +74,6 @@ test("home records the suggestion and the picks a visitor sees", async ({
         shown_id: heroes[0]?.shown_id,
       }),
     ]);
-  await expect
-    .poll(async () => {
-      await flush(page);
-      return propsOf(page, "suggestion_opened");
-    })
-    .toEqual([
-      {
-        topic: "complex-numbers",
-        reason: "first",
-        since_shown_ms: expect.any(Number),
-      },
-    ]);
-});
-
-test("an opened suggestion keeps the id it was stored with", async ({
-  page,
-  auth,
-}) => {
-  const { profileId } = await auth.signIn();
-  await page.goto(at("/"));
-  await hydrated(page);
-  await expect
-    .poll(() => recorded(page, "suggestion_shown"))
-    .toEqual([
-      expect.objectContaining({
-        profile_id: profileId,
-        props: expect.objectContaining({ suggestion_id: expect.any(String) }),
-      }),
-    ]);
-  const [shown] = await recorded(page, "suggestion_shown");
-  const id = shown?.props.suggestion_id;
-
-  await page.getByRole("link", { name: "Počni →" }).click();
-  await expect(page).toHaveURL(/\/bank\/[\w-]+$/);
-  await expect
-    .poll(async () => {
-      await flush(page);
-      return propsOf(page, "suggestion_opened");
-    })
-    .toEqual([expect.objectContaining({ suggestion_id: id })]);
-  await expect
-    .poll(
-      async () =>
-        (
-          await auth.db.query(
-            "select opened_at from suggestions where id = $1",
-            [id],
-          )
-        ).rows[0]?.opened_at,
-    )
-    .toBeInstanceOf(Date);
 });
 
 test("the task page records the picks next to a task", async ({ page }) => {

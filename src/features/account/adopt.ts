@@ -4,7 +4,6 @@ import {
   attempts,
   profiles,
   reports,
-  suggestions,
   taskSessions,
   testSessions,
 } from "@/db/schema";
@@ -64,10 +63,6 @@ async function mergeGuest(userId: string, token: string) {
       .update(reports)
       .set({ profileId: own.id })
       .where(eq(reports.profileId, guest.id));
-    await tx
-      .update(suggestions)
-      .set({ profileId: own.id })
-      .where(eq(suggestions.profileId, guest.id));
     await tx.delete(profiles).where(eq(profiles.id, guest.id));
     return {
       outcome: "merged",

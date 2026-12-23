@@ -31,6 +31,13 @@ describe("bank events", () => {
     expect(schemaOf("recommendation_made")?.parse(shown)).toEqual(shown);
   });
 
+  it("accepts the headline of the home suggestion", () => {
+    const suggested = { ...picked, headline: "almost" };
+    expect(schemaOf("recommendation_made")?.parse(suggested)).toEqual(
+      suggested,
+    );
+  });
+
   it.each([
     ["no pick", undefined],
     ["a pick without a reason (the fallback start)", { id: "kb-003" }],
@@ -46,6 +53,7 @@ describe("bank events", () => {
     ["another algorithm", { ...picked, algo_version: 2 }],
     ["an unknown reason", { ...picked, reason: "random" }],
     ["no reason", { ...picked, reason: undefined }],
+    ["an unknown headline", { ...picked, headline: "random" }],
     ["a chance above one", { ...picked, chance: 1.2 }],
   ])("rejects a recommendation with %s", (_, props) => {
     expect(schemaOf("recommendation_made")?.safeParse(props).success).toBe(

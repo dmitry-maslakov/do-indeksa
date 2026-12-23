@@ -14,16 +14,19 @@ export async function loadHome(examId: string, weekly?: WeeklyVariant) {
     nextTasks(profileId, examId),
     weekly && summarizeWeekly(profileId, examId, weekly, await getLocale()),
   ]);
+  const pick =
+    suggestion &&
+    recommendationOf(
+      "home_hero",
+      suggestion.topic,
+      starts.get(suggestion.topic),
+    );
   return {
     weeklyTest,
     hero: suggestion && {
       ...suggestion,
       href: topicStart(starts, suggestion.topic),
-      recommendation: recommendationOf(
-        "home_hero",
-        suggestion.topic,
-        starts.get(suggestion.topic),
-      ),
+      recommendation: pick && { ...pick, headline: suggestion.reason },
     },
     rows: Object.fromEntries(
       topics.map(({ topic, fill, state }) => [
