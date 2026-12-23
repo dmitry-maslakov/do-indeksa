@@ -162,6 +162,7 @@ jobs:
       - run: |
           timeout 30 sh -c 'until docker exec postgres pg_isready -U ci; do sleep 1; done'
           docker run --rm --network host -e DATABASE_URL migrate
+      - run: pnpm test:db
       - name: Smoke test
         run: |
           docker run -d --name web --network host -e DATABASE_URL \

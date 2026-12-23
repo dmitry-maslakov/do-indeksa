@@ -19,5 +19,25 @@ export default defineConfig({
     dir: "src",
     globalSetup: "vitest.setup.ts",
     server: { deps: { inline: ["next-intl"] } },
+    projects: [
+      {
+        extends: true,
+        test: { name: "unit", exclude: ["**/*.db.test.ts"] },
+      },
+      {
+        extends: true,
+        test: {
+          name: "db",
+          include: ["**/*.db.test.ts"],
+          fileParallelism: false,
+          env: {
+            BETTER_AUTH_SECRET: "test-only-secret-test-only-secret",
+            BETTER_AUTH_URL: "http://localhost:3000",
+            GOOGLE_CLIENT_ID: "test",
+            GOOGLE_CLIENT_SECRET: "test",
+          },
+        },
+      },
+    ],
   },
 });

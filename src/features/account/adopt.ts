@@ -15,7 +15,7 @@ import { forgetGuest, guestToken, tokenHashOf } from "@/server/profile";
 const hasProgress = async (tx: Tx, profileId: string) =>
   (await tx.$count(attempts, eq(attempts.profileId, profileId))) > 0;
 
-async function mergeGuest(userId: string, token: string) {
+export async function mergeGuest(userId: string, token: string) {
   return db.transaction(async (tx) => {
     const [guest] = await tx
       .select({ id: profiles.id, createdAt: profiles.createdAt })
