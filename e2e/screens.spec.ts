@@ -199,7 +199,7 @@ test.describe("names pages in the words people search for", () => {
   test("a bank topic with its solutions", async ({ page }) => {
     await page.goto(at("/bank/topic/exponential-equations"));
     await expect(page).toHaveTitle(
-      "Eksponencijalne jednačine i nejednačine: zadaci sa rešenjima za prijemni · Do indeksa",
+      "Eksponencijalne jednačine i nejednačine: zadaci sa rešenjima za prijemni na FTN-u · Do indeksa",
     );
   });
 

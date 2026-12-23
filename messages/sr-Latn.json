@@ -7,9 +7,9 @@
     "description": "Besplatna priprema za prijemni ispit iz matematike{faculty, select, none {} other { na {faculty}-u u {inCity}}}: zadaci sa rešenjima i probni prijemni po formatu ispita, bez naloga.",
     "bankTitle": "Zadaci za prijemni iz matematike na {faculty}-u",
     "bankDescription": "Zadaci za prijemni ispit iz matematike na {faculty}-u po temama: kompleksni brojevi, logaritmi, trigonometrija{integrals, select, yes {, integrali} other {}} i ostalo, sa nagoveštajima i rešenjima.",
-    "bankTopic": "{topic}: zadaci sa rešenjima za prijemni",
+    "bankTopic": "{topic}: zadaci sa rešenjima za prijemni na {faculty}-u",
     "bankTopicDescription": "{topic} za prijemni iz matematike na {faculty}-u: zadaci sa nagoveštajima i rešenjima.",
-    "bankTopicPage": "{topic}: zadaci sa rešenjima, strana {page, number}",
+    "bankTopicPage": "{topic}: zadaci sa rešenjima za prijemni na {faculty}-u, strana {page, number}",
     "variantsTitle": "{faculty} prijemni iz matematike: zadaci sa rešenjima i probni testovi",
     "variantsDescription": "Probni prijemni iz matematike za {faculty} u {inCity}: testovi po formatu prijemnog i naši testovi, sa merenjem vremena kao na ispitu.",
     "examTestTitle": "{faculty} prijemni {year}: probni test",
@@ -26,7 +26,7 @@
     "theoryMethodsDescription": "Metodi rešavanja za temu {topic}: {methods}.",
     "theoryMethod": "{method} · {topic}",
     "theoryMethodDescription": "{method}, metod rešavanja za temu {topic}: kada se primenjuje, postupak, primer i česta greška.",
-    "solutionsTitle": "{kind, select, official {{faculty} prijemni {year}: zadaci sa rešenjima} other {{title}: zadaci sa rešenjima}}",
+    "solutionsTitle": "{kind, select, official {{faculty} prijemni {year}: zadaci sa rešenjima} other {{title} za prijemni na {faculty}-u: zadaci sa rešenjima}}",
     "solutionsDescription": "{kind, select, official {{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} sa prijemnog iz matematike na {faculty}-u {year}. godine} other {{title}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} po formatu prijemnog iz matematike na {faculty}-u}}, sa rezultatima i rešenjima. Možeš ih rešiti i kao probni test sa merenjem vremena."
   },
   "NotFound": {

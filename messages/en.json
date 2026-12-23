@@ -7,9 +7,9 @@
     "description": "Free prep for the {faculty, select, none {} other {{faculty} {inCity} }}maths entrance exam: tasks with solutions and practice tests in the real exam format, no account needed.",
     "bankTitle": "{faculty} maths entrance exam tasks",
     "bankDescription": "{faculty} maths entrance exam tasks by topic: complex numbers, logarithms, trigonometry{integrals, select, yes {, integrals} other {}} and more, with hints and solutions.",
-    "bankTopic": "{topic}: entrance exam tasks with solutions",
+    "bankTopic": "{topic}: {faculty} entrance exam tasks with solutions",
     "bankTopicDescription": "{topic} for the {faculty} maths entrance exam: tasks with hints and solutions.",
-    "bankTopicPage": "{topic}: tasks with solutions, page {page, number}",
+    "bankTopicPage": "{topic}: {faculty} entrance exam tasks with solutions, page {page, number}",
     "variantsTitle": "{faculty} maths entrance exams: solved papers and practice tests",
     "variantsDescription": "Practice maths entrance exams for {faculty} {inCity}: tests in the exam format and our own tests, timed like the real exam.",
     "examTestTitle": "{faculty} entrance exam {year}: practice test",
@@ -26,7 +26,7 @@
     "theoryMethodsDescription": "Solving methods for {topic}: {methods}.",
     "theoryMethod": "{method} · {topic}",
     "theoryMethodDescription": "{method}, a solving method for {topic}: when to use it, the steps, an example and a common mistake.",
-    "solutionsTitle": "{kind, select, official {{faculty} entrance exam {year}: tasks with solutions} other {{title}: tasks with solutions}}",
+    "solutionsTitle": "{kind, select, official {{faculty} entrance exam {year}: tasks with solutions} other {{title} for the {faculty} entrance exam: tasks with solutions}}",
     "solutionsDescription": "{kind, select, official {{tasks, plural, one {# task} other {# tasks}} from the {year} {faculty} maths entrance exam} other {{title}: {tasks, plural, one {# task} other {# tasks}} in the {faculty} maths entrance exam format}}, with answers and full solutions. You can also take them as a timed practice test."
   },
   "NotFound": {
