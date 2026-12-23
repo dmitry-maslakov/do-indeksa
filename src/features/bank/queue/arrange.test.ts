@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { arrange, listed, progressOf } from "./arrange";
-import type { QueueRow } from "./queue";
+import { visitGapMs } from "@/features/progress/learning/rhythm";
+import { arrange, keepVisit, listed, progressOf } from "./arrange";
+import type { Queue, QueueRow } from "./queue";
 
 const row = (id: string, rest: Partial<QueueRow> = {}): QueueRow => ({
   id,
@@ -47,6 +48,46 @@ describe("arrange", () => {
   it("keeps the repeat mark of the moved task and drops its pick reason", () => {
     const [moved] = arrange(queue, "u1").visit.slice(-1);
     expect(moved).toEqual(row("u1", { repeat: true }));
+  });
+});
+
+describe("keepVisit", () => {
+  const queue = (at: number, visit: QueueRow[], ...upcoming: string[]) => ({
+    at,
+    earlier: false,
+    visit,
+    upcoming: rows(...upcoming),
+  });
+  const shown: Queue = queue(0, rows("a", "b"), "c", "d");
+
+  it("keeps a task that the new queue does not know as opened", () => {
+    const next = keepVisit(shown, queue(1, rows("a", "c"), "b", "d", "e"));
+    expect(ids(next.visit)).toEqual(["a", "b", "c"]);
+    expect(ids(next.upcoming)).toEqual(["d", "e"]);
+  });
+
+  it("takes the rows of the new queue", () => {
+    const solved = row("a", { status: "solved" });
+    const next = keepVisit(shown, queue(1, [solved], "b"));
+    expect(next.visit).toEqual([solved, row("b")]);
+  });
+
+  it("starts over once the visit has ended", () => {
+    const next = queue(visitGapMs, rows("d"), "a", "b");
+    expect(keepVisit(shown, next)).toBe(next);
+  });
+
+  it("starts over for another profile", () => {
+    const next = queue(1, rows("d"), "a", "b");
+    const owned = { ...shown, owner: "p1" };
+    expect(keepVisit(owned, next)).toBe(next);
+    const other = { ...next, owner: "p2" };
+    expect(keepVisit(owned, other)).toBe(other);
+  });
+
+  it("keeps the visit when the first task creates the profile", () => {
+    const next = { ...queue(1, rows("c"), "b", "d"), owner: "p1" };
+    expect(ids(keepVisit(shown, next).visit)).toEqual(["a", "b", "c"]);
   });
 });
 
