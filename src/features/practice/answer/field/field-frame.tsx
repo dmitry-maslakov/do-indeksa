@@ -5,13 +5,16 @@ import { cn } from "cn";
 import type { MathfieldElement } from "mathlive";
 import { useTranslations } from "next-intl";
 import type { PointerEvent, ReactNode, RefObject } from "react";
+import { toast } from "sonner";
 import { MathHtml, preloadItalic } from "@/components/math-html";
 import type { PartOutcome } from "@/db/columns";
 import type { Reason } from "@/features/catalog/boxes";
 import type { PartLabel } from "@/features/catalog/parts";
 import { StatusIcon } from "@/features/progress/status-icon";
+import { useErrorText } from "@/lib/use-error-text";
 import type { InputStats } from "../input-stats";
 import { focusBox } from "./box-keys";
+import { loadMathlive } from "./use-math-box";
 
 type Variant = "exam" | "solve";
 
@@ -149,12 +152,20 @@ function focusEmpty(event: PointerEvent<HTMLDivElement>) {
   focusBox(target);
 }
 
-function focusTapped(event: PointerEvent<HTMLDivElement>) {
+function focusPressed(
+  event: PointerEvent<HTMLDivElement>,
+  onLoadFailed: () => void,
+) {
   const element = event.target as Element;
-  if (event.pointerType === "mouse" || element.closest("button")) return;
+  if (element.closest("button")) return;
   const tapped = element.closest<MathfieldElement>("math-field");
   const target = tapped ?? emptyBox(event.currentTarget);
-  if (!target || target.readOnly) return;
+  if (!target) return;
+  if (!customElements.get("math-field")) {
+    loadMathlive().then(() => focusBox(target), onLoadFailed);
+    return;
+  }
+  if (event.pointerType === "mouse" || target.readOnly) return;
   focusBox(target);
   const offset = tapped?.getOffsetFromPoint(event.clientX, event.clientY) ?? -1;
   if (offset >= 0) target.position = offset;
@@ -193,6 +204,7 @@ export function Frame({
   wrap = false,
   children,
 }: FrameProps) {
+  const errorText = useErrorText();
   if (part.prefix || part.suffix) preloadItalic();
   const shown = state === "shown";
   const bare = !letterOf({ part, variant }) && !part.prefix;
@@ -203,7 +215,11 @@ export function Frame({
         data-field={part.kind ?? "value"}
         onPointerDownCapture={holdTouch}
         onPointerDown={focusEmpty}
-        onPointerUp={focusTapped}
+        onPointerUp={(event) =>
+          focusPressed(event, () =>
+            toast.error(errorText(), { id: "math-field" }),
+          )
+        }
         className={cn(
           frame({
             variant,
