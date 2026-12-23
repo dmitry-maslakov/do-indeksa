@@ -4,6 +4,7 @@ import { legacyPages } from "@/lib/legacy-addresses";
 import { type Choice, choiceProblem } from "./choice";
 import { type ExamContent, isOwn, servesExam } from "./exam-content";
 import { type Place, rankedOf } from "./places";
+import { ownSource, type PaperExam, paperExam, pastPaper } from "./source";
 
 export type Ref = { cycle: number; section?: string } | { link: string };
 
@@ -180,6 +181,28 @@ export function testTaskProblem(
 ) {
   const exam = exams.find((e) => e.tests.includes(test) && !isOwn(e, task));
   if (exam) return `"${task.id}" is not a task of "${exam.id}"`;
+}
+
+export function sourceProblem(source: string, exams: PaperExam[]) {
+  if (source === ownSource) return;
+  const paper = pastPaper(source);
+  if (!paper)
+    return `source "${source}" is neither "${ownSource}" nor "<faculty> [<exam>] prijemni <year>, zadatak <number>"`;
+  if (!paperExam(paper, exams)) return `source "${source}" names no exam`;
+}
+
+export function officialTaskProblem(
+  { id, source }: { id: string; source: string },
+  place: { test: string; year?: number; position: number },
+  exams: (PaperExam & Pick<ExamRecord, "tests">)[],
+) {
+  const paper = pastPaper(source);
+  if (!paper) return;
+  if (paper.year !== place.year || paper.position !== place.position)
+    return `"${id}" is task ${paper.position} of ${paper.year}, not ${place.position}`;
+  const exam = paperExam(paper, exams);
+  if (!exam?.tests.includes(place.test))
+    return `"${id}" is from a past paper of another exam`;
 }
 
 export function taskProblem({

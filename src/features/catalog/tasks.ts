@@ -16,7 +16,7 @@ import {
   type RenderedChoice,
 } from "./choice";
 import { servesExam } from "./exam-content";
-import { canonicalExam, examOf, inExam, testForm } from "./exams";
+import { canonicalExam, examOf, examOfPaper, inExam, testForm } from "./exams";
 import { type AnswerForm, inForm, servesTest } from "./forms";
 import { type Level, levelOf } from "./level";
 import {
@@ -42,9 +42,14 @@ export function sourceIn(
   examId: string,
   { source }: Pick<Task, "source">,
 ): ExamSource | null {
-  const exam = examSource(source);
-  const own = exam?.faculty === examOf(examId).facultyShort;
-  return exam && { ...exam, faculty: own ? "own" : exam.faculty };
+  const paper = examSource(source);
+  const exam = examOfPaper(source);
+  if (!paper || !exam) return paper;
+  if (exam.id === examId) return { ...paper, faculty: "own" };
+  const { facultyShort } = examOf(examId);
+  return exam.facultyShort === facultyShort
+    ? { ...paper, faculty: `${facultyShort} ${exam.title}` }
+    : paper;
 }
 
 export const isOwnPaper = (examId: string, task: Pick<Task, "source">) =>

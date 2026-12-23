@@ -179,6 +179,18 @@ describe("task titles", () => {
     );
   });
 
+  it("name the exam as the source does", () => {
+    const source = "FTN P3 prijemni 2019, zadatak 4";
+    expect(
+      taskHeading(
+        examId,
+        { ...fromExam, source },
+        "sr-Latn",
+        metaIn("sr-Latn"),
+      ),
+    ).toMatch(/^FTN P3 prijemni 2019, zadatak 4: /);
+  });
+
   it("are cut from a heading that keeps the whole subject", () => {
     expect(taskHeading(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
       "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
@@ -248,12 +260,19 @@ describe("task numbers", () => {
 });
 
 describe("past papers", () => {
-  it("name their faculty in an exam of another one", () => {
+  it("name their exam in another one of the faculty", () => {
     expect(sourceIn(examId, fromExam)).toEqual({
       faculty: "own",
       year: 2019,
       position: 4,
     });
+    expect(sourceIn("ftn-p3", fromExam)?.faculty).toBe("FTN P1");
+    const source = "FTN P3 prijemni 2019, zadatak 4";
+    expect(sourceIn("ftn-p3", { source })?.faculty).toBe("own");
+    expect(sourceIn(examId, { source })?.faculty).toBe("FTN P3");
+  });
+
+  it("name their faculty in an exam of another one", () => {
     const source = "ETF prijemni 2019, zadatak 4";
     expect(sourceIn(examId, { source })?.faculty).toBe("ETF");
     expect(sourceIn(examId, { source: "Do indeksa" })).toBeNull();
