@@ -38,7 +38,13 @@ export function ReportTask({ taskId }: { taskId: string }) {
           {t("thanks")}
         </p>
       ) : (
-        <form action={execute} className="mt-3 flex flex-col gap-3">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            execute(new FormData(event.currentTarget));
+          }}
+          className="mt-3 flex flex-col gap-3"
+        >
           <input type="hidden" name="taskId" value={taskId} />
           <input type="hidden" name="exam" value={exam} />
           <NativeSelect name="kind" aria-label={t("kind")} className="w-full">
