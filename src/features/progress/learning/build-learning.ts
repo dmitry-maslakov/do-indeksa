@@ -1,7 +1,8 @@
 import type { Task } from "content-collections";
 import { memoize } from "es-toolkit";
+import { servesExam } from "@/features/catalog/exam-content";
 import { examDates, examOf, officialPapers } from "@/features/catalog/exams";
-import { bankOf } from "@/features/catalog/tasks";
+import { bankOf, tasks } from "@/features/catalog/tasks";
 import { eventsOf } from "./knowledge/events";
 import { knowledgeOf } from "./knowledge/observe";
 import { examProfile } from "./knowledge/profile";
@@ -32,6 +33,7 @@ const profileOf = memoize((examId: string) =>
   examProfile({
     topics: examOf(examId).topics,
     tasks: bankOf(examId).tasks.map(bankTask),
+    otherTasks: tasks.filter((t) => !servesExam(examId, t)).map(bankTask),
     papers: officialPapers(examId),
     dates: examDates(examId),
   }),
@@ -66,13 +68,13 @@ function buildLearning(
         },
       ] as const,
   );
-  const tasks = logs.flatMap((log) => {
+  const histories = logs.flatMap((log) => {
     const history = taskHistory(log, now);
     return history ? [[log.taskId, history] as const] : [];
   });
   return {
     topics: new Map(topics),
-    tasks: new Map(tasks),
+    tasks: new Map(histories),
     knowledge,
   };
 }

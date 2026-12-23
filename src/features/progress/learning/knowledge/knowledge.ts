@@ -107,7 +107,7 @@ const topicOf = (types: string[]): TopicKnowledge => ({
 });
 
 export function initialKnowledge(profile: ExamProfile): Knowledge {
-  const tasks = [...profile.tasks.values()];
+  const tasks = [...profile.terms.values()];
   return {
     profile,
     alpha: trace(startAlpha),
