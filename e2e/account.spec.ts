@@ -61,6 +61,36 @@ test("a user deletes the account", async ({ page, auth }) => {
   ).toEqual({});
 });
 
+test("deleting the account clears the visit in the bank", async ({
+  page,
+  auth,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const { profileId } = await auth.signIn();
+  await seedAttempt(auth.db, profileId, "eks-001", true);
+  await page.goto(at("/bank/eks-002"));
+  const rows = page
+    .getByRole("complementary", { name: "Preporučeno" })
+    .locator("a[data-id]");
+  await expect(rows.first()).toHaveAttribute("data-id", "eks-001");
+  await hydrated(page);
+  const skip = page.getByRole("link", { name: "Preskoči" });
+  const next = (await skip.getAttribute("href")) ?? "";
+  await skip.click();
+  await expect(page).toHaveURL(next);
+  await expect(rows.nth(2)).toHaveAttribute("aria-current", "page");
+
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Privatnost" })
+    .click();
+  await expect(page).toHaveURL("/privacy");
+  await deleteAccount(page);
+  await page.goBack();
+  await expect(page).toHaveURL(next);
+  await expect(rows.first()).toHaveAttribute("aria-current", "page");
+});
+
 test("a stale session signs in again before deleting", async ({
   page,
   auth,

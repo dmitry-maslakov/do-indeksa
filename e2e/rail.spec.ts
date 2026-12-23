@@ -37,6 +37,10 @@ const recorded = (page: Page, task: string) =>
       (response.request().postData() ?? "").includes(`"taskId":"${task}"`),
   );
 
+const about = (body: string) => body.includes('"taskId":"eks-001"');
+const opens = (body: string) => about(body) && body.includes('"tz"');
+const skips = (body: string) => about(body) && !opens(body);
+
 const scrollTop = (list: Locator) => list.evaluate((el) => el.scrollTop);
 
 async function topOf(row: Locator, list: Locator) {
@@ -118,9 +122,6 @@ test("a skipped task is named in words", async ({ page }) => {
 test("a task skipped before its opening is saved is skipped on the next page", async ({
   page,
 }) => {
-  const about = (body: string) => body.includes('"taskId":"eks-001"');
-  const opens = (body: string) => about(body) && body.includes('"tz"');
-  const skips = (body: string) => about(body) && !opens(body);
   const saveOpening = await holdActions(page, opens);
   const saveSkip = await holdActions(page, skips);
   await holdActions(page, (body) => !about(body));
@@ -240,6 +241,30 @@ test("a topic chosen while a skip is being saved opens", async ({ page }) => {
 
   await expect(topic).toHaveValue("logarithms");
   await expect(page).not.toHaveURL(/\/bank\/eks-[\w-]+$/);
+});
+
+test("a task opened and left without new data is not offered again", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await expect(rail(page).current).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.route(/\/bank\/eks-/, (route, request) => {
+    if (skips(request.postData() ?? "")) return route.fulfill({ status: 500 });
+    const headers = request.headers();
+    if (!headers.rsc || headers["next-router-segment-prefetch"])
+      return route.fallback();
+  });
+  const skip = page.getByRole("link", { name: "Preskoči" });
+  const next = (await skip.getAttribute("href")) ?? "";
+  await skip.click();
+  await expect(page).toHaveURL(next);
+  await expect(skip).not.toHaveAttribute("href", next);
+  const upcoming = (await skip.getAttribute("href")) ?? "";
+
+  await page.goBack();
+  await expect(page).toHaveURL(at("/bank/eks-001"));
+  await expect(skip).toHaveAttribute("href", upcoming);
 });
 
 test("the rail shows five upcoming tasks", async ({ page }) => {

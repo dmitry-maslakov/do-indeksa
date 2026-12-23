@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { arrange, progressOf } from "@/features/bank/queue/arrange";
+import { arrange, keepVisit, progressOf } from "@/features/bank/queue/arrange";
 import type { Queue } from "@/features/bank/queue/queue";
 import { recommendationOf } from "@/features/bank/queue/recommendation";
 import {
@@ -51,8 +51,11 @@ const QueueContext = createContext<QueueStore | null>(null);
 
 const published = new WeakSet<Promise<Queue>>();
 
-const newest = (shown: Loaded | undefined, next: Loaded) =>
-  shown?.topic === next.topic && shown.queue.at > next.queue.at ? shown : next;
+function newest(shown: Loaded | undefined, next: Loaded) {
+  if (shown?.topic !== next.topic) return next;
+  if (shown.queue.at > next.queue.at) return shown;
+  return { ...next, queue: keepVisit(shown.queue, next.queue) };
+}
 
 export function QueueProvider({ children }: { children: ReactNode }) {
   const [meta, setMeta] = useState<Meta>();
@@ -61,6 +64,14 @@ export function QueueProvider({ children }: { children: ReactNode }) {
   const latest = useRef<{ topic: string; queue: Promise<Queue> }>(undefined);
   const opening = useRef(0);
   const router = useRouter();
+  const { id } = useParams<{ id?: string }>();
+  const [current, setCurrent] = useState(id);
+
+  if (current !== id) {
+    setCurrent(id);
+    if (loaded && current)
+      setLoaded({ ...loaded, queue: arrange(loaded.queue, current) });
+  }
 
   const publish = useCallback((next: Meta, { queue, starts }: Personal) => {
     if (published.has(queue) && latest.current?.topic === next.topic) return;

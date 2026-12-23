@@ -36,6 +36,7 @@ export interface QueueRow extends Preview {
 export type Before = Answered | "repeat";
 
 export interface Queue {
+  owner?: string;
   at: number;
   before?: Before;
   earlier: boolean;
@@ -206,6 +207,7 @@ export async function loadQueue(input: PoolInput): Promise<Queue> {
       chance: pick?.chance,
     }));
   return {
+    owner: profileId === noId ? undefined : profileId,
     at: now,
     before: current === undefined ? undefined : beforeOf(current),
     earlier: earlierRuns(touched.touches, now).length > 0,
