@@ -428,39 +428,42 @@ const exams = defineCollection({
   directory: `${root}/exams`,
   include: "*.yaml",
   parser: "yaml",
-  schema: z.object({
-    faculty: z.string(),
-    title: z.string().min(1),
-    name: z.string().min(1),
-    officialName: z.string().min(1).optional(),
-    label: z
-      .strictObject({ ru: z.string().min(1), en: z.string().min(1) })
-      .optional(),
-    tone: z.enum(tones).optional(),
-    topics: z.array(z.string()).min(1).optional(),
-    test: z.string().optional(),
-    points: z.number().int().positive(),
-    minutes: z.number().int().positive().optional(),
-    summary: z.string().min(1).optional(),
-    open: z.boolean().default(false),
-    order: z.number().int(),
-    sampleTasks: z.array(z.string()).length(3).optional(),
-    about: z
-      .strictObject({
-        checked: isoDate.optional(),
-        grading: z.enum(["method", "answer"]),
-        aids: z.array(z.enum(["calculator", "formulas"])).default([]),
-        rulesSources: z.array(ref).min(1),
-        syllabus: link
-          .extend({ areas: z.number().int().positive() })
-          .optional(),
-        papers: link,
-        exemption: z
-          .strictObject({ text: md, sources: z.array(ref).min(1) })
-          .optional(),
-      })
-      .optional(),
-  }),
+  schema: z
+    .object({
+      faculty: z.string(),
+      title: z.string().min(1),
+      name: z.string().min(1),
+      officialName: z.string().min(1).optional(),
+      label: z
+        .strictObject({ ru: z.string().min(1), en: z.string().min(1) })
+        .optional(),
+      tone: z.enum(tones).optional(),
+      topics: z.array(z.string()).min(1).optional(),
+      test: z.string().optional(),
+      tests: z.tuple([z.string()]).optional(),
+      points: z.number().int().positive(),
+      minutes: z.number().int().positive().optional(),
+      summary: z.string().min(1).optional(),
+      open: z.boolean().default(false),
+      order: z.number().int(),
+      sampleTasks: z.array(z.string()).length(3).optional(),
+      about: z
+        .strictObject({
+          checked: isoDate.optional(),
+          grading: z.enum(["method", "answer"]),
+          aids: z.array(z.enum(["calculator", "formulas"])).default([]),
+          rulesSources: z.array(ref).min(1),
+          syllabus: link
+            .extend({ areas: z.number().int().positive() })
+            .optional(),
+          papers: link,
+          exemption: z
+            .strictObject({ text: md, sources: z.array(ref).min(1) })
+            .optional(),
+        })
+        .optional(),
+    })
+    .transform(({ tests, test = tests?.[0], ...exam }) => ({ ...exam, test })),
   transform: async (exam, { documents, cache, collection }) => {
     const origin = exam._meta.filePath;
     const id = exam._meta.path;
