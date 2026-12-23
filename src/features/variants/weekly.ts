@@ -31,7 +31,7 @@ export function weeklyVariant(examId: string, now = new Date()) {
 
 export async function currentWeekly(examId: string) {
   "use cache";
-  cacheLife("hours");
+  cacheLife("minutes");
   return weeklyVariant(examId);
 }
 
