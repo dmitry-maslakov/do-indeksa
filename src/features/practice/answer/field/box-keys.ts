@@ -18,21 +18,31 @@ export interface BoxKeys {
 const digit = /^\d$/;
 const modifiers = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock"]);
 const brackets = new Set(["(", "[", ")", "]"]);
-const plain = /^[^\s;,()[\]U∪]$/;
+const separators = new Set(["", ";", ",", "{,}", "U", "∪"]);
+
+const sinkOf = (box: MathfieldElement) =>
+  box.shadowRoot?.querySelector<HTMLElement>(".ML__keyboard-sink");
 
 export function focusBox(box: MathfieldElement) {
-  const sink = box.shadowRoot?.querySelector<HTMLElement>(".ML__keyboard-sink");
+  const sink = sinkOf(box);
   if (sink) sink.focus();
   else box.focus();
   box.executeCommand?.("moveToMathfieldEnd");
 }
 
-export const typeInto = (box: MathfieldElement, text: string) =>
-  box.executeCommand?.([
-    "typedText",
-    text,
-    { simulateKeystroke: true, focus: false, feedback: false },
-  ]);
+export function typeInto(box: MathfieldElement, key: string) {
+  if (key.length > 1) {
+    box.insert(key);
+    return;
+  }
+  const sink = sinkOf(box);
+  if (
+    sink?.dispatchEvent(new KeyboardEvent("keydown", { key, cancelable: true }))
+  )
+    sink.dispatchEvent(
+      new InputEvent("input", { data: key, inputType: "insertText" }),
+    );
+}
 
 const isBracket = (key: string): key is Bracket => brackets.has(key);
 
@@ -50,7 +60,7 @@ export function attachKeys(
     busy = true;
     box.executeCommand("deleteBackward");
     busy = false;
-    current()?.next(plain.test(carry) ? carry : undefined);
+    current()?.next(separators.has(carry.trim()) ? undefined : carry);
   };
   const pasted = (text: string) => {
     if (current()?.paste?.(text)) return true;

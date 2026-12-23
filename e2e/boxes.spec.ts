@@ -133,6 +133,27 @@ test.describe("a list of values", () => {
     await expect(sent(page)).toHaveValue("2\\pi;3;\\left(1+2\\right);4");
   });
 
+  for (const [typed, value] of [
+    ["1,-2", "1;-2"],
+    ["2,sqrt3", "2;\\sqrt3"],
+    ["2,x", "2;x"],
+    ["1,(2+3)", "1;\\left(2+3\\right)"],
+  ] as const)
+    test(`keeps the key after the comma in ${typed}`, async ({ page }) => {
+      await enter(page, fields(page).first(), typed);
+      await expect(sent(page)).toHaveValue(value);
+    });
+
+  test("keeps a symbol key pressed or a text pasted after the comma", async ({
+    page,
+  }) => {
+    await enter(page, fields(page).first(), "4,");
+    await page.getByRole("button", { name: "√", exact: true }).click();
+    await page.keyboard.type("2;5,");
+    await paste(fields(page).last(), "3x");
+    await expect(sent(page)).toHaveValue("4;\\sqrt2;5;3x");
+  });
+
   test("removes an empty box at Backspace and goes back to the one before", async ({
     page,
   }) => {
@@ -253,6 +274,18 @@ test.describe("an interval", () => {
     await page.keyboard.type("U(3,4)");
     await expect(fields(page)).toHaveCount(4);
     await expect(sent(page)).toHaveValue("[0;2]\\cup(3;4)");
+  });
+
+  test("keeps a name typed right after the comma", async ({ page }) => {
+    await enter(page, fields(page).first(), "(0,pi)");
+    await expect(sent(page)).toHaveValue("(0;\\pi)");
+  });
+
+  test("keeps an infinite end pressed after the comma", async ({ page }) => {
+    await enter(page, fields(page).first(), "[0,");
+    await page.getByRole("button", { name: "+∞" }).click();
+    await page.keyboard.type(")");
+    await expect(sent(page)).toHaveValue("[0;+\\infty)");
   });
 
   test("lays out an interval pasted as text", async ({ page }) => {
@@ -498,6 +531,30 @@ test.describe("on a phone", () => {
     await expect(fields(page)).toHaveCount(0);
     await expect(sent(page)).toHaveValue("\\emptyset");
     await expect(keys(page)).toBeHidden();
+  });
+
+  test("the key after the decimal comma key goes to the next box", {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await touch(page, "/bank/log-001");
+    await key(page, "1").tap();
+    await keys(page).locator('[data-command*="insertDecimalSeparator"]').tap();
+    await key(page, "-").tap();
+    await expect(fields(page).nth(1)).toBeFocused();
+    await page.waitForTimeout(150);
+    await key(page, "2").tap();
+    await expect(sent(page)).toHaveValue("1;-2");
+  });
+
+  test("the infinity after the decimal comma key goes to the next end", {
+    tag: "@mobile",
+  }, async ({ page }) => {
+    await touch(page, "/bank/eks-003");
+    await key(page, "0").tap();
+    await keys(page).locator('[data-command*="insertDecimalSeparator"]').tap();
+    await cap(page, "+∞").tap();
+    await expect(fields(page).nth(1)).toBeFocused();
+    await expect(sent(page)).toHaveValue("(0;+\\infty)");
   });
 
   test("an interval has the brackets, the infinity and the union on its keyboard", {
