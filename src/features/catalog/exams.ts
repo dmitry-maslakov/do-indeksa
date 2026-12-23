@@ -16,6 +16,7 @@ import { faculties, facultyNames, facultyOf } from "./faculties";
 import type { AnswerForm } from "./forms";
 import type { PointsUnit } from "./penalty";
 import { rankedOf, topicsOf } from "./places";
+import { paperExam, pastPaper } from "./source";
 
 const withBankTopics = (topics: string[]) =>
   union(
@@ -28,6 +29,7 @@ const buildExam = ({
   path,
   faculty,
   title,
+  order,
   positions,
   topics = withBankTopics(topicsOf(positions)),
 }: (typeof allExams)[number]) => {
@@ -37,6 +39,7 @@ const buildExam = ({
     path,
     facultyShort: facultyOf(faculty).short,
     title,
+    order,
     positions,
     placeTopics,
     rankedPlaces: rankedOf(positions),
@@ -54,6 +57,11 @@ export function examOf(id: string) {
   const exam = exams.get(id);
   if (!exam) throw new Error(`exam ${id} is missing`);
   return exam;
+}
+
+export function examOfPaper(source: string) {
+  const paper = pastPaper(source);
+  return paper && paperExam(paper, [...exams.values()]);
 }
 
 export const openExamIds = openExams.map((e) => e.id);

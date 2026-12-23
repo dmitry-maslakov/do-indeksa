@@ -7,9 +7,11 @@ import {
   examsProblem,
   facultyProblem,
   methodProblem,
+  officialTaskProblem,
   placeProblem,
   placesProblem,
   sectionsProblem,
+  sourceProblem,
   taskProblem,
   testTaskProblem,
   variantProblem,
@@ -362,5 +364,71 @@ describe("variantProblem", () => {
     [{ kind: "official", year: 2024, held: "2025-07-01" }, /not in 2024/],
   ])("rejects %j", (variant, message) => {
     expect(variantProblem(variant)).toMatch(message);
+  });
+});
+
+const paperExams = [
+  {
+    id: "ftn-p1",
+    facultyShort: "FTN",
+    title: "P1",
+    order: 1,
+    tests: ["ftn-math"],
+  },
+  {
+    id: "ftn-p3",
+    facultyShort: "FTN",
+    title: "P3",
+    order: 3,
+    tests: ["ftn-logic"],
+  },
+];
+
+describe("sourceProblem", () => {
+  it.each([
+    "Do indeksa",
+    "FTN prijemni 2025, zadatak 3",
+    "FTN P3 prijemni 2025, zadatak 3",
+  ])("accepts %s", (source) => {
+    expect(sourceProblem(source, paperExams)).toBeUndefined();
+  });
+
+  it.each([
+    "do indeksa",
+    "FTN prijemi 2025, zadatak 3",
+    "FTN prijemni 2025, zadatak 3 i 4",
+  ])("rejects the misspelled %s", (source) => {
+    expect(sourceProblem(source, paperExams)).toMatch(/is neither/);
+  });
+
+  it.each(["XYZ prijemni 2025, zadatak 3", "FTN P9 prijemni 2025, zadatak 3"])(
+    "rejects %s, a paper of an unknown exam",
+    (source) => {
+      expect(sourceProblem(source, paperExams)).toMatch(/names no exam/);
+    },
+  );
+});
+
+describe("officialTaskProblem", () => {
+  const place = { test: "ftn-math", year: 2025, position: 3 };
+  const problemOf = (source: string) =>
+    officialTaskProblem({ id: "log-001", source }, place, paperExams);
+
+  it.each(["Do indeksa", "FTN prijemni 2025, zadatak 3"])(
+    "accepts %s",
+    (source) => {
+      expect(problemOf(source)).toBeUndefined();
+    },
+  );
+
+  it("rejects a task of another year or position", () => {
+    expect(problemOf("FTN prijemni 2024, zadatak 3")).toMatch(/3 of 2024/);
+    expect(problemOf("FTN prijemni 2025, zadatak 4")).toMatch(/4 of 2025/);
+  });
+
+  it("rejects a task of another exam", () => {
+    expect(problemOf("FTN P3 prijemni 2025, zadatak 3")).toMatch(
+      /another exam/,
+    );
   });
 });

@@ -20,10 +20,12 @@ import {
   examsProblem,
   facultyProblem,
   methodProblem,
+  officialTaskProblem,
   placeProblem,
   placesProblem,
   refsProblem,
   sectionsProblem,
+  sourceProblem,
   taskProblem,
   testTaskProblem,
   variantProblem,
@@ -40,7 +42,6 @@ import {
   statementLetters,
 } from "./src/features/catalog/parts";
 import { topicsOf } from "./src/features/catalog/places";
-import { examSource } from "./src/features/catalog/source";
 import { symbolNames } from "./src/features/catalog/symbols";
 import { tones, topicIconSchema } from "./src/features/catalog/topic-look";
 import { images, sections, theoryMarkdown } from "./src/features/theory/blocks";
@@ -110,6 +111,23 @@ const pairOf = (path: string) => {
 
 const withIds = <T extends { _meta: { path: string } }>(files: T[]) =>
   files.map((file) => ({ ...file, id: file._meta.path }));
+
+const paperExams = <
+  T extends {
+    faculty: string;
+    title: string;
+    order: number;
+    _meta: { path: string };
+  },
+>(
+  exams: T[],
+  faculties: { short: string; _meta: { path: string } }[],
+) =>
+  withIds(exams).map((exam) => ({
+    ...exam,
+    facultyShort:
+      faculties.find((f) => f._meta.path === exam.faculty)?.short ?? "",
+  }));
 
 const examList = z.array(z.string()).min(1).optional();
 
@@ -192,6 +210,11 @@ const tasks = defineCollection({
     }
     const unfit = examsProblem(task, withIds(documents(exams)));
     if (unfit) throw new Error(`${origin}: ${unfit}`);
+    const unsourced = sourceProblem(
+      task.source,
+      paperExams(documents(exams), documents(faculties)),
+    );
+    if (unsourced) throw new Error(`${origin}: ${unsourced}`);
     const unanswerable = taskProblem({ answer, check, choice });
     if (unanswerable) throw new Error(`${origin}: ${unanswerable}`);
     const markup = check?.map(markupOf) ?? [];
@@ -738,7 +761,7 @@ const variants = defineCollection({
     const test = documents(tests).find((t) => t._meta.path === variant.test);
     if (!test) throw new Error(`${origin}: unknown test "${variant.test}"`);
     const tasksById = new Map(withIds(documents(tasks)).map((t) => [t.id, t]));
-    const examRecords = withIds(documents(exams));
+    const examRecords = paperExams(documents(exams), documents(faculties));
     if (variant.taskIds.length !== test.positions.length) {
       throw new Error(`${origin}: expected ${test.positions.length} tasks`);
     }
@@ -756,16 +779,14 @@ const variants = defineCollection({
       }
       const foreign = testTaskProblem(variant.test, task, examRecords);
       if (foreign) throw new Error(`${origin}: ${foreign}`);
-      const source = examSource(task.source);
-      if (
+      const misprinted =
         variant.kind === "official" &&
-        source &&
-        (source.year !== variant.year || source.position !== i + 1)
-      ) {
-        throw new Error(
-          `${origin}: "${taskId}" is task ${source.position} of ${source.year}, not ${i + 1}`,
+        officialTaskProblem(
+          task,
+          { test: variant.test, year: variant.year, position: i + 1 },
+          examRecords,
         );
-      }
+      if (misprinted) throw new Error(`${origin}: ${misprinted}`);
       if (week && taskId !== `${id}-${String(i + 1).padStart(2, "0")}`) {
         throw new Error(`${origin}: task ${i + 1} is named ${id}-NN`);
       }
