@@ -1,10 +1,12 @@
-import { init } from "@sentry/nextjs";
+import { captureException, init } from "@sentry/nextjs";
 import { afterEach, expect, it, vi } from "vitest";
-import { startSentry } from "./sentry-browser";
+import { keepEarlyError, reportError, startSentry } from "./sentry-browser";
 
 vi.mock("@sentry/nextjs", () => ({
   init: vi.fn(),
   browserTracingIntegration: vi.fn(),
+  captureException: vi.fn(),
+  captureRouterTransitionStart: vi.fn(),
 }));
 
 const chrome =
@@ -26,6 +28,20 @@ async function traceRate({
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("reports errors from before and after the start", async () => {
+  vi.stubGlobal("navigator", { userAgent: chrome });
+  const [thrown, caught, late] = [new Error(), new Error(), new Error()];
+  keepEarlyError(thrown);
+  reportError(caught);
+  await startSentry();
+  reportError(late);
+  expect(vi.mocked(captureException).mock.calls).toEqual([
+    [thrown],
+    [caught],
+    [late],
+  ]);
 });
 
 it.each([
