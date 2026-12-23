@@ -138,8 +138,8 @@ export function ChoiceField({
             letter === dontKnow && "col-span-full mt-2",
           )}
         >
-          {letter === dontKnow ? (
-            <DontKnowBody many={choice.many} look={look} />
+          {stakes && letter === dontKnow ? (
+            <DontKnowBody many={choice.many} unit={stakes.unit} look={look} />
           ) : (
             <OptionBody
               letter={letter}

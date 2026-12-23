@@ -7,14 +7,13 @@ import type { TestSummary } from "@/features/tests/summaries";
 import { useExamPath } from "@/i18n/navigation";
 import { type Page, useFeed } from "@/lib/use-feed";
 import { ExamRow } from "./exam-row";
-import { TestsTable } from "./tests-table";
+import { TestsTable, type TestsTableProps } from "./tests-table";
 
-interface TestHistoryProps {
+interface TestHistoryProps extends Pick<TestsTableProps, "penalized" | "unit"> {
   first: Page<TestSummary>;
-  penalized: boolean;
 }
 
-export function TestHistory({ first, penalized }: TestHistoryProps) {
+export function TestHistory({ first, ...scoring }: TestHistoryProps) {
   const t = useTranslations("Variants");
   const home = useTranslations("Home");
 
@@ -28,7 +27,7 @@ export function TestHistory({ first, penalized }: TestHistoryProps) {
     );
   }
 
-  return <TestFeed first={first} penalized={penalized} />;
+  return <TestFeed first={first} {...scoring} />;
 }
 
 function HistoryRow({ test }: { test: TestSummary }) {
@@ -44,14 +43,14 @@ function HistoryRow({ test }: { test: TestSummary }) {
   );
 }
 
-function TestFeed({ first, penalized }: TestHistoryProps) {
+function TestFeed({ first, ...scoring }: TestHistoryProps) {
   const t = useTranslations("Bank");
   const exam = useExamPath();
   const feed = useFeed("tests", first, { exam });
 
   return (
     <>
-      <TestsTable first="attempt" penalized={penalized}>
+      <TestsTable first="attempt" {...scoring}>
         {feed.data.pages
           .flatMap((page) => page.items)
           .map((test) => (

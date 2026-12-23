@@ -77,7 +77,8 @@ export function FinishDialog({
   const t = useTranslations("Exam");
   const points = usePoints();
   const finishButton = useRef<HTMLButtonElement>(null);
-  const costs = tasks[0]?.costs;
+  const [first] = tasks;
+  const costs = first?.costs;
   const blanks = [...tasks.keys()].filter(
     (i) => !isAnswered(test.answers[i] ?? []),
   );
@@ -101,11 +102,12 @@ export function FinishDialog({
             <TimeChip test={test} />
           </div>
           <AlertDialogDescription>
-            {costs && blanks.length > 0
+            {first?.costs && blanks.length > 0
               ? t.rich("finishBlank", {
                   count: blanks.length,
-                  cost: nounCount(costs.blank),
-                  minus: points(-costs.blank),
+                  cost: nounCount(first.costs.blank),
+                  minus: points(-first.costs.blank),
+                  unit: first.unit,
                   ...tags,
                 })
               : t.rich("finishAnswered", {

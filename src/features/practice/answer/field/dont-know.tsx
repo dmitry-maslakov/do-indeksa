@@ -1,18 +1,21 @@
 import { useTranslations } from "next-intl";
 import { dontKnow } from "@/features/catalog/choice";
-import type { Costs } from "@/features/catalog/penalty";
+import type { Costs, PointsUnit } from "@/features/catalog/penalty";
 import { usePoints } from "@/lib/use-points";
 import { type OptionLook, optionKey } from "./option-row";
 
 export interface Stakes extends Costs {
   points: number;
+  unit: PointsUnit;
 }
 
 export function DontKnowBody({
   many,
+  unit,
   look,
 }: {
   many: boolean;
+  unit: PointsUnit;
   look: OptionLook;
 }) {
   const t = useTranslations("Choice");
@@ -22,7 +25,7 @@ export function DontKnowBody({
       <span className="min-w-0 flex-1 text-muted-foreground">
         {t("dontKnow")}
       </span>
-      <span className="text-[13px] text-subtle">{t("noPoints")}</span>
+      <span className="text-[13px] text-subtle">{t("noPoints", { unit })}</span>
     </>
   );
 }

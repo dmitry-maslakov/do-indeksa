@@ -10,6 +10,7 @@ const task = (taskId: string, topic: string) => ({
   number: 1,
   topic,
   points: 6,
+  unit: "admission" as const,
   minutes: 24,
   scoring: "proportional" as const,
 });

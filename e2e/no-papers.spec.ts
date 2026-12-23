@@ -1,4 +1,5 @@
 import {
+  allAdmissions,
   allExams,
   allFaculties,
   allTests,
@@ -107,6 +108,31 @@ test("the legend explains a test with a penalty", async ({ page }) => {
   for (const name of ["tačno", "netačno", "ne znam", "bez odgovora"])
     await expect(main.getByText(name, { exact: true })).toBeVisible();
   await expect(main.getByText("delimično", { exact: true })).toHaveCount(0);
+});
+
+test("a test names its points as the faculty does", async ({ page }) => {
+  const [ours] = tests;
+  const scaled = allAdmissions.some(
+    (a) => a.faculty === exam?.faculty && a.scoring.exam.factor,
+  );
+  test.skip(!ours || !scaled, "test points are admission points");
+  const main = page.getByRole("main");
+  await page.goto(`${path}/variants`);
+  await expect(main.getByText("Poeni", { exact: true })).toBeVisible();
+  await page.goto(`${path}/variants/${ours?.id}/solutions`);
+  await expect(main.getByRole("article").first()).toContainText(/\d poena/);
+  await page.goto(`${path}/variants/${ours?.id}`);
+  await expect(main).toContainText(/Zadatak 1 · \d poena · /);
+  await expect(page.getByRole("radio", { name: "Ne znam" })).toContainText(
+    "0 poena",
+  );
+  await page.getByRole("button", { name: /^Završi( test)?$/ }).click();
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText(/svaki nosi −\S+ poena?\./);
+  await dialog.getByRole("button", { name: "Završi test" }).click();
+  await expect(main).toContainText(/od \d+ poena/);
+  await page.getByText("Kako bodujemo?").click();
+  await expect(main).toContainText("donosi sve poene zadatka");
 });
 
 test("the home page links our tests and the exam page", async ({ page }) => {

@@ -1,6 +1,8 @@
 import type { allExams } from "content-collections";
 import { range } from "es-toolkit";
+import { createTranslator } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import messages from "../../../messages/sr-Latn.json";
 import {
   examGroups,
   examHeading,
@@ -10,6 +12,7 @@ import {
   examRecord,
   firstOpenExam,
   maxPlaces,
+  pointsUnit,
   siteNames,
 } from "./exams";
 
@@ -76,6 +79,72 @@ describe("examOf", () => {
 describe("maxPlaces", () => {
   it("fits the largest exam", () => {
     expect(maxPlaces).toBeGreaterThanOrEqual(examOf("ftn-p1").positions.length);
+  });
+});
+
+describe("pointsUnit", () => {
+  const t = createTranslator({ locale: "sr-Latn", messages });
+  const b = (chunks: string) => chunks;
+
+  const sentences = (examId: string) => {
+    const unit = pointsUnit(examId);
+    const scoring = { scoring: "whole", unit };
+    const rules = { by: "share", share: 0.2, points: "", blank: "x", unit };
+    const blank = { count: 2, minus: "−1", cost: 1, unit, b };
+    const weekly = { tasks: 4, hours: 1, points: 20, days: 3, unit };
+    return [
+      t("Exam.meta", { number: 1, points: 3, topic: "Logaritmi", unit }),
+      t.markup("Exam.finishBlank", blank),
+      t("Choice.noPoints", { unit }),
+      t("Choice.scoring", scoring),
+      t("Choice.scoring", { ...scoring, scoring: "proportional" }),
+      t("Review.outOf", { max: 20, unit }),
+      t("Review.rules", rules),
+      t("Solutions.points", { points: 1, unit }),
+      t("Home.weeklyMeta", weekly),
+      t("Variants.points", { unit }),
+    ];
+  };
+
+  it.each([
+    [
+      "etf-math",
+      [
+        "Zadatak 1 · 3 poena · Logaritmi",
+        "svaki nosi −1 poen.",
+        "0 poena",
+        "poeni samo kad",
+        "poeni srazmerno",
+        "od 20 poena",
+        "sve poene zadatka. Netačan oduzima 20% poena zadatka",
+        "1 poen",
+        "· 20 poena ·",
+        "Poeni",
+      ],
+      /bod/i,
+    ],
+    [
+      "ftn-p1",
+      [
+        "Zadatak 1 · 3 boda · Logaritmi",
+        "svaki nosi −1 bod.",
+        "0 bodova",
+        "bodovi samo kad",
+        "bodovi srazmerno",
+        "od 20 bodova",
+        "sve bodove zadatka. Netačan oduzima 20% bodova zadatka",
+        "1 bod",
+        "· 20 bodova ·",
+        "Bodovi",
+      ],
+      /poen/i,
+    ],
+  ])("names the points of %s", (examId, expected, other) => {
+    const texts = sentences(examId);
+    expect(texts).toEqual(
+      expected.map((text) => expect.stringContaining(text)),
+    );
+    expect(texts.join()).not.toMatch(other);
   });
 });
 

@@ -3,7 +3,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExternalLink } from "@/components/external-link";
 import { Button } from "@/components/ui/button";
-import type { Penalty } from "@/features/catalog/penalty";
+import type { Penalty, PointsUnit } from "@/features/catalog/penalty";
 import type { Review } from "@/features/tests/review";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
@@ -16,6 +16,7 @@ import { ShareButton } from "./share-button";
 interface ReviewSummaryProps {
   review: Review;
   penalty?: Penalty;
+  unit: PointsUnit;
   variantId: string;
   href: string;
   title: string;
@@ -30,6 +31,7 @@ const action = "h-10 rounded-full px-4 text-sm max-md:flex-1";
 export function ReviewSummary({
   review,
   penalty,
+  unit,
   variantId,
   href,
   title,
@@ -74,7 +76,7 @@ export function ReviewSummary({
             {points(review.score)}
           </span>
           <span className="text-lg text-muted-foreground">
-            {t("outOf", { max: review.max })}
+            {t("outOf", { max: review.max, unit })}
           </span>
         </p>
         {review.timed && (
@@ -117,7 +119,7 @@ export function ReviewSummary({
         </summary>
         <p className="mt-2 max-w-xl text-[13px] text-muted-foreground leading-normal">
           {penalty ? (
-            <ScoringRules penalty={penalty} />
+            <ScoringRules penalty={penalty} unit={unit} />
           ) : (
             t("estimate", { faculty })
           )}

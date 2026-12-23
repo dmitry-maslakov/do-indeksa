@@ -158,9 +158,9 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> označava i briše. Odgovore možeš da promeniš do kraja testa.} other {<kbd>A</kbd>–<kbd>{last}</kbd> bira odgovor. Odgovor možeš da promeniš do kraja testa.}}",
     "retry": "{pick, select, many {Označeno tačnih: {right, number} od {total, number}{wrong, plural, =0 {} other {, netačnih: #}}.} other {Izaberi drugi odgovor i proveri ponovo.}}",
     "tag": "{tag, select, yours {tvoj odgovor} key {tačan odgovor} marked {označeno, tačno} markedWrong {označeno, netačno} missed {tačno, nije označeno} other {}}",
-    "scoring": "{scoring, select, whole {Više tačnih · bodovi samo kad su označena sva tačna i nijedan netačan} other {Više tačnih · bodovi srazmerno tačno označenim i neoznačenim opcijama}}",
+    "scoring": "Više tačnih · {unit, select, test {poeni} other {bodovi}} {scoring, select, whole {samo kad su označena sva tačna i nijedan netačan} other {srazmerno tačno označenim i neoznačenim opcijama}}",
     "dontKnow": "Ne znam",
-    "noPoints": "0 bodova",
+    "noPoints": "0 {unit, select, test {poena} other {bodova}}",
     "stakes": "Tačno {right} · netačno {wrong} · bez odgovora {blank}"
   },
   "Field": {
@@ -210,7 +210,7 @@
     "test": "Test",
     "attempt": "Pokušaj",
     "cells": "Zadaci po temama",
-    "points": "Poeni",
+    "points": "{unit, select, test {Poeni} other {Bodovi}}",
     "solvedOn": "rešeno {date}",
     "go": "Počni →",
     "cellsLabel": "{ok, number} od {total, number} tačno",
@@ -236,7 +236,7 @@
     "taskState": "Zadatak {number, number}, {state, select, done {odgovoren} other {bez odgovora}}",
     "answerState": "{state, select, done {odgovoren} other {bez odgovora}}",
     "answered": "Odgovoreno {count, number} od {total, number}",
-    "meta": "Zadatak {number, number} · {points, plural, one {# bod} few {# boda} other {# bodova}} · {topic}",
+    "meta": "Zadatak {number, number} · {unit, select, test {{points, plural, one {# poen} few {# poena} other {# poena}}} other {{points, plural, one {# bod} few {# boda} other {# bodova}}}} · {topic}",
     "prev": "Prethodni",
     "finish": "Završi test",
     "finishShort": "Završi",
@@ -252,7 +252,7 @@
     "leftText": "Odgovoreno <b>{done, number} od {total, number}</b>. Ako nastaviš, vreme dok te nije bilo se ne računa.",
     "restart": "Počni iznova",
     "resume": "Nastavi",
-    "finishBlank": "{count, plural, =1 {Bez odgovora je <b># zadatak</b> i nosi} one {Bez odgovora je <b># zadatak</b>, svaki nosi} few {Bez odgovora su <b># zadatka</b>, svaki nosi} other {Bez odgovora je <b># zadataka</b>, svaki nosi}} {minus} {cost, plural, one {bod} few {boda} other {bodova}}. Za „Ne znam“ nema minusa.",
+    "finishBlank": "{count, plural, =1 {Bez odgovora je <b># zadatak</b> i nosi} one {Bez odgovora je <b># zadatak</b>, svaki nosi} few {Bez odgovora su <b># zadatka</b>, svaki nosi} other {Bez odgovora je <b># zadataka</b>, svaki nosi}} {minus} {unit, select, test {{cost, plural, one {poen} few {poena} other {poena}}} other {{cost, plural, one {bod} few {boda} other {bodova}}}}. Za „Ne znam“ nema minusa.",
     "markDontKnow": "{count, plural, =1 {Označi ga} few {Označi ta #} other {Označi tih #}} kao „Ne znam“"
   },
   "Review": {
@@ -260,7 +260,7 @@
     "empty": "Još nema završenih testova. Reši jedan i analiza će se pojaviti ovde.",
     "toVariants": "Na testove",
     "crumb": "‹ Probni testovi · {title} · rešen {date}",
-    "outOf": "od {max, plural, one {# boda} few {# boda} other {# bodova}}",
+    "outOf": "od {unit, select, test {{max, number} poena} other {{max, plural, one {# boda} few {# boda} other {# bodova}}}}",
     "retry": "Reši ponovo",
     "estimate": "Proveravamo samo konačan odgovor svakog dela i zato je ovo procena, a ne zvaničan rezultat.{faculty, select, none {} other { {faculty} na prijemnom boduje i postupak i može dati delimične bodove.}}",
     "tasks": "Zadaci",
@@ -282,14 +282,14 @@
     "estimateLink": "Ovo je procena — kako bodujemo?",
     "tally": "{count, number} {segment, select, done {tačno} error {netačno} dontKnow {ne znam} other {bez odgovora}}",
     "rulesLink": "Kako bodujemo?",
-    "rules": "Tačan odgovor donosi sve bodove zadatka. Netačan oduzima {by, select, share {{share, number, ::percent} bodova zadatka} other {{points}}}, zadatak bez odgovora {blank}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
+    "rules": "Tačan odgovor donosi sve {unit, select, test {poene} other {bodove}} zadatka. Netačan oduzima {by, select, share {{share, number, ::percent} {unit, select, test {poena} other {bodova}} zadatka} other {{points}}}, zadatak bez odgovora {blank}, a za „Ne znam“ nema minusa. Zbir može biti i negativan."
   },
   "Solutions": {
     "back": "‹ Probni testovi",
     "solve": "Reši kao test",
     "tasks": "Zadaci",
     "task": "Zadatak {number, number}",
-    "points": "{points, plural, one {# bod} few {# boda} other {# bodova}}",
+    "points": "{unit, select, test {{points, plural, one {# poen} few {# poena} other {# poena}}} other {{points, plural, one {# bod} few {# boda} other {# bodova}}}}",
     "toBank": "Reši u banci"
   },
   "Home": {
@@ -310,7 +310,7 @@
     "startTopic": "Počni →",
     "otherTopic": "ili izaberi drugu temu ↓",
     "weekly": "Varijanta nedelje",
-    "weeklyMeta": "{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} · {hours, plural, one {# sat} few {# sata} other {# sati}} · {points, plural, one {# poen} few {# poena} other {# poena}} · još {days, plural, one {# dan} few {# dana} other {# dana}}",
+    "weeklyMeta": "{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} · {hours, plural, one {# sat} few {# sata} other {# sati}} · {unit, select, test {{points, plural, one {# poen} few {# poena} other {# poena}}} other {{points, plural, one {# bod} few {# boda} other {# bodova}}}} · još {days, plural, one {# dan} few {# dana} other {# dana}}",
     "startWeekly": "Počni varijantu →",
     "topicMap": "Mapa tema",
     "allTopics": "Sve · {count, number}",

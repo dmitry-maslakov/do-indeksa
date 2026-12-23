@@ -158,9 +158,9 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> отмечает и снимает. Ответы можно менять до конца теста.} other {<kbd>A</kbd>–<kbd>{last}</kbd> выбирает ответ. Ответ можно менять до конца теста.}}",
     "retry": "{pick, select, many {Отмечено верных: {right, number} из {total, number}{wrong, plural, =0 {} other {, неверных: #}}.} other {Выбери другой ответ и проверь снова.}}",
     "tag": "{tag, select, yours {твой ответ} key {верный ответ} marked {отмечено, верно} markedWrong {отмечено, неверно} missed {верно, не отмечено} other {}}",
-    "scoring": "{scoring, select, whole {Несколько верных · баллы, только если отмечены все верные и ни одного неверного} other {Несколько верных · баллы пропорционально верно отмеченным и неотмеченным вариантам}}",
+    "scoring": "Несколько верных · {unit, select, test {баллы} other {баллы}}{scoring, select, whole {, только если отмечены все верные и ни одного неверного} other { пропорционально верно отмеченным и неотмеченным вариантам}}",
     "dontKnow": "Не знаю",
-    "noPoints": "0 баллов",
+    "noPoints": "0 {unit, select, test {баллов} other {баллов}}",
     "stakes": "Верно {right} · неверно {wrong} · без ответа {blank}"
   },
   "Field": {
@@ -210,7 +210,7 @@
     "test": "Вариант",
     "attempt": "Попытка",
     "cells": "Задачи по темам",
-    "points": "Баллы",
+    "points": "{unit, select, test {Баллы} other {Баллы}}",
     "solvedOn": "решён {date}",
     "go": "Начать →",
     "cellsLabel": "{ok, number} из {total, number} верно",
@@ -282,7 +282,7 @@
     "estimateLink": "Это оценка — как мы считаем баллы?",
     "tally": "{count, number} {segment, select, done {верно} error {неверно} dontKnow {не знаю} other {без ответа}}",
     "rulesLink": "Как мы считаем баллы?",
-    "rules": "Верный ответ даёт все баллы задачи. Неверный отнимает {by, select, share {{share, number, ::percent} баллов задачи} other {{points}}}, задача без ответа — {blank}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
+    "rules": "Верный ответ даёт все {unit, select, test {баллы} other {баллы}} задачи. Неверный отнимает {by, select, share {{share, number, ::percent} {unit, select, test {баллов} other {баллов}} задачи} other {{points}}}, задача без ответа — {blank}, а за «Не знаю» минуса нет. Итог может быть и отрицательным."
   },
   "Solutions": {
     "back": "‹ Варианты",

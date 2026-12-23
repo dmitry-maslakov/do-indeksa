@@ -1,5 +1,6 @@
 import "server-only";
 import { cacheLife } from "next/cache";
+import { pointsUnit } from "@/features/catalog/exams";
 import { getTask } from "@/features/catalog/tasks";
 import { belgradeDate, dayMs } from "@/lib/dates";
 import { minutesOf, pointsOf, variantsOf } from "./variants";
@@ -23,6 +24,7 @@ export function weeklyVariant(examId: string, now = new Date()) {
     }),
     hours: Math.round(minutesOf(examId, variant) / 60),
     points: pointsOf(examId, variant),
+    unit: pointsUnit(examId),
     daysLeft: 7 - weekday,
   };
 }

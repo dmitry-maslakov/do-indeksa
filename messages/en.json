@@ -158,9 +158,9 @@
     "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> marks and unmarks. You can change your answers until the test ends.} other {<kbd>A</kbd>–<kbd>{last}</kbd> picks an answer. You can change it until the test ends.}}",
     "retry": "{pick, select, many {Correct ones marked: {right, number} of {total, number}{wrong, plural, =0 {} other {, wrong ones: #}}.} other {Pick another answer and check again.}}",
     "tag": "{tag, select, yours {your answer} key {correct answer} marked {marked, correct} markedWrong {marked, wrong} missed {correct, not marked} other {}}",
-    "scoring": "{scoring, select, whole {Several correct · points only when every correct option and no wrong one is marked} other {Several correct · points in proportion to options marked or left unmarked correctly}}",
+    "scoring": "Several correct · {unit, select, test {points} other {points}} {scoring, select, whole {only when every correct option and no wrong one is marked} other {in proportion to options marked or left unmarked correctly}}",
     "dontKnow": "I don't know",
-    "noPoints": "0 points",
+    "noPoints": "0 {unit, select, test {points} other {points}}",
     "stakes": "Right {right} · wrong {wrong} · no answer {blank}"
   },
   "Field": {
@@ -210,7 +210,7 @@
     "test": "Test",
     "attempt": "Attempt",
     "cells": "Tasks by topic",
-    "points": "Points",
+    "points": "{unit, select, test {Points} other {Points}}",
     "solvedOn": "solved {date}",
     "go": "Start →",
     "cellsLabel": "{ok, number} of {total, number} correct",
@@ -282,7 +282,7 @@
     "estimateLink": "This is an estimate — how do we score?",
     "tally": "{count, number} {segment, select, done {right} error {wrong} dontKnow {don't know} other {no answer}}",
     "rulesLink": "How do we score?",
-    "rules": "A right answer gives all the points of the task. A wrong one takes off {by, select, share {{share, number, ::percent} of them} other {{points}}}, a task with no answer {blank}, and “I don't know” costs nothing. The total can be negative."
+    "rules": "A right answer gives all the {unit, select, test {points} other {points}} of the task. A wrong one takes off {by, select, share {{share, number, ::percent} of the task's {unit, select, test {points} other {points}}} other {{points}}}, a task with no answer {blank}, and “I don't know” costs nothing. The total can be negative."
   },
   "Solutions": {
     "back": "‹ Practice tests",

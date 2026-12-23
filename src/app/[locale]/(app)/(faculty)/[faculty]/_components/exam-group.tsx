@@ -10,7 +10,7 @@ import {
 import { FilterGroup } from "@/features/admission/program-search";
 import type { programGroups } from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
-import { examHeading, examHours } from "@/features/catalog/exams";
+import { examHeading, examHours, pointsUnit } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -30,8 +30,7 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
   const { open } = exam;
   const Heading = open ? "h2" : "h3";
   const hours = examHours(exam);
-  const { factor } = currentAdmission(exam.faculty).scoring.exam;
-  const unit = factor ? "test" : "admission";
+  const unit = pointsUnit(exam.id);
   const composition =
     exam.positions.length > 0
       ? t("composition", {
