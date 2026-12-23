@@ -1,5 +1,5 @@
-import { createHmac, randomInt, randomUUID } from "node:crypto";
-import { test as base, type Page } from "@playwright/test";
+import { createHash, createHmac, randomInt, randomUUID } from "node:crypto";
+import { type BrowserContext, test as base, type Page } from "@playwright/test";
 import { allTasks } from "content-collections";
 import { Client } from "pg";
 import { adoptGuestCookie } from "../src/lib/cookies";
@@ -101,6 +101,17 @@ export const test = base.extend<{ auth: Auth; errors: string[] }>({
     await db.end();
   },
 });
+
+export async function guestProfileId(context: BrowserContext, db: Client) {
+  const token = (await context.cookies()).find(
+    (c) => c.name === "__Host-profile",
+  )?.value;
+  const { rows } = await db.query(
+    "select id from profiles where token_hash = $1",
+    [createHash("sha256").update(String(token)).digest("base64url")],
+  );
+  return rows[0]?.id;
+}
 
 const taskOf = new Map(allTasks.map((t) => [t.id, t]));
 

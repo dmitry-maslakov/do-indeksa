@@ -109,7 +109,7 @@ async function refusalOf(
     );
   const answersOf = new Map(rows.map((row) => [row.taskId, row.answers]));
   const finished = rows[0]?.taskIds.map((taskId) => answersOf.get(taskId));
-  const renew = finished && hasNewAnswers(draft.answers, finished);
+  const renew = !finished || hasNewAnswers(draft.answers, finished);
   return { state: renew ? "renew" : "reviewed" } as const;
 }
 
