@@ -4,14 +4,14 @@ import { cn } from "cn";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { observe } from "react-intersection-observer";
 import { arrange, shownUpcoming } from "@/features/bank/queue/arrange";
-import type { Queue } from "@/features/bank/queue/queue";
+import type { Queue, QueueRow } from "@/features/bank/queue/queue";
 import { recommendationOf } from "@/features/bank/queue/recommendation";
 import { intentOf } from "@/lib/analytics-browser";
 import { EarlierHeading } from "./earlier";
 import { JumpPill } from "./jump-pill";
 import { QueueLink } from "./queue-link";
 import type { RowState } from "./queue-mark";
-import { useEarlier } from "./use-earlier";
+import { useEarlier, useEarlierRows } from "./use-earlier";
 import { useKeptPlace } from "./use-kept-place";
 import { useQueueScroll } from "./use-queue-scroll";
 
@@ -27,7 +27,7 @@ const groupsPerLoad = 4;
 interface EarlierView {
   task: string;
   depth: number;
-  opened: ReadonlySet<string>;
+  opened: ReadonlyMap<string, QueueRow[]>;
 }
 
 const sessionLine =
@@ -42,7 +42,7 @@ function revealAbove(list: HTMLElement, heading: HTMLElement) {
 const freshView = (task: string): EarlierView => ({
   task,
   depth: groupsPerLoad,
-  opened: new Set(),
+  opened: new Map(),
 });
 
 const stateOf = (
@@ -61,6 +61,7 @@ export function QueueList({ queue, current, topic, href }: QueueListProps) {
   const { list, events, back } = useQueueScroll(current);
   const { here, keepAt } = useKeptPlace(list);
   const earlier = useEarlier(topic, queue.earlier);
+  const loadRows = useEarlierRows(topic);
   const [view, setView] = useState(() => freshView(current));
   const top = useRef<HTMLDivElement>(null);
   const newest = useRef<HTMLHeadingElement>(null);
@@ -93,12 +94,19 @@ export function QueueList({ queue, current, topic, href }: QueueListProps) {
     );
   }, [list, more]);
 
-  const toggleGroup = (key: string, heading: HTMLElement) => {
+  const toggleGroup = async (key: string, heading: HTMLElement) => {
+    const loaded = view.opened.has(key)
+      ? []
+      : await loadRows(key).catch(() => []);
+    if (!heading.isConnected) return;
     keepAt(heading);
-    const opened = new Set(view.opened);
-    if (opened.has(key)) opened.delete(key);
-    else opened.add(key);
-    setView({ ...view, opened });
+    setView((v) => {
+      if (v.task !== current) return v;
+      const opened = new Map(v.opened);
+      if (loaded.length) opened.set(key, loaded);
+      else opened.delete(key);
+      return { ...v, opened };
+    });
   };
 
   const rows = [
@@ -139,29 +147,27 @@ export function QueueList({ queue, current, topic, href }: QueueListProps) {
                   period={group.period}
                   tz={earlier.data.tz}
                   now={earlier.dataUpdatedAt}
-                  count={group.rows.length}
+                  count={group.count}
                   open={view.opened.has(group.key)}
                   onToggle={(heading) => toggleGroup(group.key, heading)}
                 />
-                {(view.opened.has(group.key) ? group.rows : []).map(
-                  (task, i) => (
-                    <QueueLink
-                      key={task.id}
-                      task={task}
-                      href={href(task.id)}
-                      intent={intentOf({
-                        via: "picker",
-                        placement: "rail_earlier",
-                        rank: i + 1,
-                      })}
-                      state="past"
-                      ahead={false}
-                      entering={false}
-                      page={current}
-                      earlier
-                    />
-                  ),
-                )}
+                {view.opened.get(group.key)?.map((task, i) => (
+                  <QueueLink
+                    key={task.id}
+                    task={task}
+                    href={href(task.id)}
+                    intent={intentOf({
+                      via: "picker",
+                      placement: "rail_earlier",
+                      rank: i + 1,
+                    })}
+                    state="past"
+                    ahead={false}
+                    entering={false}
+                    page={current}
+                    earlier
+                  />
+                ))}
               </Fragment>
             ))}
           {queue.earlier && (
