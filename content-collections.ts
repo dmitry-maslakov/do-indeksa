@@ -309,14 +309,6 @@ const tasks = defineCollection({
   },
 });
 
-const taskIds = defineCollection({
-  name: "taskIds",
-  directory: `${root}/tasks`,
-  include: "*.md",
-  schema: z.object({ content: z.string(), topic: z.string(), exams: examList }),
-  transform: ({ _meta, topic, exams }) => ({ id: _meta.path, topic, exams }),
-});
-
 const faculties = defineCollection({
   name: "faculties",
   directory: `${root}/faculties`,
@@ -874,11 +866,6 @@ const theories = defineCollection({
   },
 });
 
-const methodParts = (path: string) => {
-  const [topic = "", , slug = ""] = path.split("/");
-  return { topic, slug };
-};
-
 const methods = defineCollection({
   name: "methods",
   directory: theoryRoot,
@@ -892,7 +879,7 @@ const methods = defineCollection({
   }),
   transform: async (method, { documents, cache }) => {
     const origin = method._meta.filePath;
-    const { topic, slug } = methodParts(method._meta.path);
+    const [topic = "", , slug = ""] = method._meta.path.split("/");
     const theory = documents(theories).find((t) => t._meta.directory === topic);
     if (!theory) throw new Error(`${origin}: no theory for topic "${topic}"`);
     const unfit =
@@ -911,27 +898,10 @@ const methods = defineCollection({
   },
 });
 
-const theoryIds = defineCollection({
-  name: "theoryIds",
-  directory: theoryRoot,
-  include: "*/index.md",
-  schema: z.object({ content: z.string(), exams: examList }),
-  transform: ({ _meta, exams }) => ({ id: _meta.directory, exams }),
-});
-
-const methodSlugs = defineCollection({
-  name: "methodSlugs",
-  directory: theoryRoot,
-  include: "*/methods/*.md",
-  schema: z.object({ content: z.string(), exams: examList }),
-  transform: ({ _meta, exams }) => ({ ...methodParts(_meta.path), exams }),
-});
-
 export default defineConfig({
   content: [
     topics,
     tasks,
-    taskIds,
     faculties,
     admissionYears,
     tests,
@@ -941,7 +911,5 @@ export default defineConfig({
     variants,
     theories,
     methods,
-    theoryIds,
-    methodSlugs,
   ],
 });

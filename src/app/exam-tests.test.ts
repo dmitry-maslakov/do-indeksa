@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
 import type { TestRules } from "@/db/columns";
 import { getTestAttempts, getTests } from "@/features/tests/finished-tests";
@@ -10,7 +9,6 @@ import {
   variantsOf,
 } from "@/features/variants/variants";
 import { weeklyVariant } from "@/features/variants/weekly";
-import proxy from "@/proxy";
 import { generateStaticParams as testPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(exam)/variants/[id]/page";
 import { generateStaticParams as solutionPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(site)/variants/[id]/solutions/page";
 import sitemap, { generateSitemaps } from "./sitemap";
@@ -105,12 +103,6 @@ const idsOf = (variants: { id: string }[]) => variants.map((v) => v.id);
 const weeklyOf = (examId: string, day = "2026-11-04") =>
   weeklyVariant(examId, new Date(`${day}T10:00:00Z`))?.id;
 
-const found = async (path: string) => {
-  const url = new URL(path, "https://doindeksa.rs");
-  const response = await proxy(new NextRequest(url));
-  return !response.headers.get("x-middleware-rewrite")?.endsWith("/404");
-};
-
 describe("the variants of an exam", () => {
   it("are those of its tests", () => {
     expect(idsOf(variantsOf(first).official)).toEqual([
@@ -127,16 +119,10 @@ describe("the variants of an exam", () => {
     expect(variantsOf("ftn-p5").listed).toEqual(variantsOf(first).listed);
   });
 
-  it("open in that exam only", async () => {
+  it("open in that exam only", () => {
     expect(getVariant(first, "short-2020")).toBeUndefined();
     expect(getVariant(second, "short-2020")?.id).toBe("short-2020");
-    expect(await found("/ftn/p1/variants/ftn-p1-2025")).toBe(true);
-    expect(await found("/ftn/p1/variants/short-2020")).toBe(false);
-    expect(await found("/ftn/p1/variants/short-2020/solutions")).toBe(false);
-    expect(await found("/ru/ftn/p2/variants/ftn-p1-2025")).toBe(false);
-    expect(await found("/ftn/p2/variants/short-2020")).toBe(true);
-    expect(await found("/ftn/p2/variants/short-2020/solutions")).toBe(true);
-    expect(await found("/ftn/p2/variants/set-log-001.eks-001")).toBe(true);
+    expect(getVariant(second, "ftn-p1-2025")).toBeUndefined();
   });
 
   it("are in the sitemap by their solutions under that exam only", async () => {

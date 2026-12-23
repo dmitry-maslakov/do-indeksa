@@ -56,27 +56,13 @@ describe("proxy", () => {
   });
 
   it.each([
-    ["/ftn/p1/bank/nema-zadatka", "sr-Latn"],
-    ["/ftn/p1/theory/nema-teme", "sr-Latn"],
-    ["/ftn/p1/theory/nema-teme/methods", "sr-Latn"],
-    ["/ftn/p1/theory/exponential-equations/methods/nema-metoda", "sr-Latn"],
-    ["/ftn/p1/theory/nema-teme/methods/substitution", "sr-Latn"],
-    ["/ftn/p1/variants/nema-varijante", "sr-Latn"],
-    ["/ftn/p1/variants/set-eks-001.nema-zadatka", "sr-Latn"],
-    ["/ru/ftn/p1/theory/nema-teme", "ru"],
-    ["/en/ftn/p1/variants/nema-varijante", "en"],
-    ["/sr-Latn/ftn/p1/bank/nema-zadatka", "sr-Latn"],
-    ["/ftn/p1/bank/topic/nema-teme", "sr-Latn"],
-    ["/en/ftn/p1/bank/topic/nema-teme", "en"],
-    ["/ftn/p1/bank/topic/nema-teme/2", "sr-Latn"],
-    ["/ftn/p1/bank/topic/logarithms/1", "sr-Latn"],
-    ["/ftn/p1/bank/topic/logarithms/02", "sr-Latn"],
-    ["/ru/ftn/p1/bank/topic/logarithms/strana", "ru"],
-    ["/xyz", "sr-Latn"],
-    ["/ru/xyz", "ru"],
-    ["/ftn/programs/geodezija", "sr-Latn"],
-    ["/ftn/programs/nema-smera", "sr-Latn"],
-    ["/xyz/programs/ra", "sr-Latn"],
+    ["/ftn/p1/bank/%5Bid%5D", "sr-Latn"],
+    ["/ru/ftn/p1/theory/[topic]", "ru"],
+    ["/ftn/p1/bank/%255Bid%255D", "sr-Latn"],
+    ["/ftn/p1/bank/%E0%A4%A", "sr-Latn"],
+    ["/ftn/p1/bank/%25", "sr-Latn"],
+    ["/en/ftn/programs/%5Bslug%5D", "en"],
+    ["/%5Bfaculty%5D", "sr-Latn"],
   ])("sends %s to the not found page", async (path, locale) => {
     expect(await rewrite(path)).toBe(missing(locale));
   });
@@ -85,6 +71,7 @@ describe("proxy", () => {
     ["/ru/ftn", "/ftn"],
     ["/en/ftn?q=ra", "/ftn?q=ra"],
     ["/ru/ftn/programs/ra", "/ftn/programs/ra"],
+    ["/ru/xyz", "/xyz"],
   ])("moves %s to %s", async (path, location) => {
     expect(await redirect(path)).toEqual([
       308,

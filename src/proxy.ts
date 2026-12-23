@@ -1,24 +1,8 @@
 import * as Sentry from "@sentry/nextjs";
-import {
-  allMethodSlugs,
-  allPrograms,
-  allTaskIds,
-  allTheoryIds,
-  allVariants,
-} from "content-collections";
-import { memoize } from "es-toolkit";
+import { attempt } from "es-toolkit";
 import { type NextRequest, NextResponse } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { pageOf } from "@/features/bank/params";
-import { servesExam } from "@/features/catalog/exam-content";
-import {
-  aboutPaths,
-  examByPath,
-  examOf,
-  openExamPath,
-} from "@/features/catalog/exams";
-import { faculties } from "@/features/catalog/faculties";
-import { customTaskIds } from "@/features/variants/variant-id";
+import { examByPath, openExamPath } from "@/features/catalog/exams";
 import { examCookie } from "@/lib/cookies";
 import {
   forwardedActionHeader,
@@ -29,62 +13,15 @@ import {
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
-const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
-const hasVariant = (examId: string, id: string) =>
-  allVariants.some((v) => v.id === id && v.test === examOf(examId).test?.id);
-const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
-const topicsOf = memoize(
-  (examId: string) =>
-    new Set(
-      allTaskIds.filter((t) => servesExam(examId, t)).map((t) => t.topic),
-    ),
-);
-const hasTopic = (examId: string, topic: string) => topicsOf(examId).has(topic);
-const theories = new Map(allTheoryIds.map((t) => [t.id, t]));
-const serves = (examId: string, page?: { exams?: string[] }) =>
-  page !== undefined && servesExam(examId, page);
-const hasTheory = (examId: string, topic: string) =>
-  serves(examId, theories.get(topic));
-const facultyIds = idsOf(faculties);
-const aboutExams = new Set(aboutPaths);
-const checkedPrograms = new Set(
-  allPrograms.filter((p) => p.checked).map((p) => p.id),
-);
 const serbianOnly = new Set<RouteTemplate>([
   "/[faculty]",
   "/[faculty]/programs/[slug]",
 ]);
 
-const examPages: Partial<
-  Record<RouteTemplate, (examId: string, ...ids: string[]) => boolean>
-> = {
-  "/bank/[id]": (examId, id) => serves(examId, tasks.get(id)),
-  "/bank/topic/[topic]": hasTopic,
-  "/bank/topic/[topic]/[page]": (examId, topic, page) =>
-    hasTopic(examId, topic) && pageOf(page) !== undefined,
-  "/theory/[topic]": hasTheory,
-  "/theory/[topic]/methods": hasTheory,
-  "/theory/[topic]/methods/[method]": (examId, topic, slug) =>
-    hasTheory(examId, topic) &&
-    serves(
-      examId,
-      allMethodSlugs.find((m) => m.topic === topic && m.slug === slug),
-    ),
-  "/variants/[id]": (examId, id) =>
-    hasVariant(examId, id) ||
-    customTaskIds(id, examOf(examId).positions.length, (taskId) =>
-      tasks.has(taskId),
-    ) !== undefined,
-  "/variants/[id]/solutions": hasVariant,
-};
-
-const contentPages: Partial<
-  Record<RouteTemplate, (...ids: string[]) => boolean>
-> = {
-  "/[faculty]": (faculty) => facultyIds.has(faculty),
-  "/[faculty]/programs/[slug]": (faculty, slug) =>
-    checkedPrograms.has(`${faculty}/${slug}`),
-};
+function isMalformed(pathname: string) {
+  const [, path] = attempt(() => decodeURIComponent(pathname));
+  return path === null || /[[\]%]/.test(path);
+}
 
 function withTraceTiming(response: NextResponse) {
   const timing = Object.entries(Sentry.getTraceData())
@@ -113,22 +50,16 @@ function toExam(request: NextRequest, locale: string, path: string) {
 }
 
 async function respond(request: NextRequest) {
-  const { locale, exam, route, params } = routeOf(request.nextUrl.pathname);
+  const { pathname, searchParams } = request.nextUrl;
+  const { locale, exam, route } = routeOf(pathname);
+  if (isMalformed(pathname) || (exam && !examByPath(exam)))
+    return notFound(request, locale);
   const target =
     route === "/" &&
     !exam &&
-    !request.nextUrl.searchParams.has(pickParam) &&
+    !searchParams.has(pickParam) &&
     openExamPath(request.cookies.get(examCookie)?.value ?? "");
   if (target) return toExam(request, locale, target);
-  const examId = exam ? examByPath(exam) : undefined;
-  if (exam && !examId) return notFound(request, locale);
-  if (route === "/about" && !(exam && aboutExams.has(exam)))
-    return notFound(request, locale);
-  if (
-    contentPages[route]?.(...params) === false ||
-    (examId && examPages[route]?.(examId, ...params) === false)
-  )
-    return notFound(request, locale);
   if (serbianOnly.has(route) && locale !== routing.defaultLocale)
     return toSerbian(request, locale);
   return intl(request);

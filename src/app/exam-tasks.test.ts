@@ -1,5 +1,4 @@
 import type { Task } from "content-collections";
-import { NextRequest } from "next/server";
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { loadQueue, nextTasks, similarTask } from "@/features/bank/queue/queue";
@@ -17,7 +16,6 @@ import {
   swapIds,
 } from "@/features/variants/custom/compose-set";
 import { tasksFor } from "@/features/variants/variants";
-import proxy from "@/proxy";
 import { noId } from "@/server/profile";
 import messages from "../../messages/sr-Latn.json";
 import { generateStaticParams as methodPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/[method]/page";
@@ -75,16 +73,13 @@ vi.mock("content-collections", async (importOriginal) => {
       { ...exam("p3", 0), open: false },
     ],
     allTasks: content.allTasks.map(marked),
-    allTaskIds: content.allTaskIds.map(marked),
     allTheories: content.allTheories.map((theory) => ({
       ...inTheory(theory),
       sections: theory.sections.map((section) =>
         section.id === "grafik" ? { ...section, exams: ["ftn-p1"] } : section,
       ),
     })),
-    allTheoryIds: content.allTheoryIds.map(inTheory),
     allMethods: content.allMethods.map(method),
-    allMethodSlugs: content.allMethodSlugs.map(method),
   };
 });
 
@@ -103,12 +98,6 @@ vi.mock("@/server/db", () => ({ db: {} }));
 vi.mock("@/server/profile", () => ({ noId: "nobody" }));
 
 const ids = (list: { id: string }[]) => list.map((t) => t.id).sort();
-
-const found = async (path: string) => {
-  const url = new URL(path, "https://doindeksa.rs");
-  const response = await proxy(new NextRequest(url));
-  return !response.headers.get("x-middleware-rewrite")?.endsWith("/404");
-};
 
 describe("a task that names its exams", () => {
   it("is in the bank of those exams only", () => {
@@ -154,24 +143,12 @@ describe("a task that names its exams", () => {
     expect(swapIds(second, ["eks-003"])).toEqual([["eks-002"]]);
   });
 
-  it("has a page in those exams only", async () => {
+  it("has a page in those exams only", () => {
     expect(taskIn(first, "eks-002")).toBeUndefined();
     expect(taskIn(second, "eks-002")).toBe(getTask("eks-002"));
-    expect(await found("/ftn/p1/bank/eks-001")).toBe(true);
-    expect(await found("/ftn/p1/bank/eks-002")).toBe(false);
-    expect(await found("/ru/ftn/p1/bank/eks-002")).toBe(false);
-    expect(await found("/ftn/p2/bank/eks-002")).toBe(true);
-    expect(await found("/ftn/p2/bank/eks-003")).toBe(true);
   });
 
-  it("makes a topic list only where the exam has a task of the topic", async () => {
-    expect(await found("/ftn/p1/bank/topic/exponential-equations")).toBe(true);
-    expect(await found("/ftn/p1/bank/topic/logarithms")).toBe(false);
-    expect(await found("/ftn/p1/bank/topic/logarithms/2")).toBe(false);
-    expect(await found("/ftn/p2/bank/topic/logarithms")).toBe(true);
-  });
-
-  it("answers 404 for a topic list without tasks, also without the proxy", async () => {
+  it("answers 404 for a topic list without tasks", async () => {
     const at = (exam: string, topic: string) => ({
       locale: "sr-Latn",
       faculty: "ftn",
@@ -244,7 +221,6 @@ describe("theory that names its exams", () => {
     expect(slugs(second)).toEqual(
       slugs(first).filter((slug) => slug !== "same-base"),
     );
-    expect(getMethod(second, topic, "same-base")).toBeUndefined();
   });
 
   it("keeps a section for the exams of the section", () => {
@@ -257,15 +233,12 @@ describe("theory that names its exams", () => {
     expect(getTheory(second, topic)?.content).not.toContain("## Grafik");
   });
 
-  it("has a page in those exams only", async () => {
-    const methods = `theory/${topic}/methods`;
-    expect(await found(`/ftn/p1/${methods}/same-base`)).toBe(true);
-    expect(await found(`/ftn/p2/${methods}/same-base`)).toBe(false);
-    expect(await found(`/ftn/p2/${methods}/substitution`)).toBe(true);
-    expect(await found(`/ftn/p2/${methods}`)).toBe(true);
-    expect(await found(`/ftn/p4/${methods}`)).toBe(false);
-    expect(await found(`/ftn/p4/${methods}/substitution`)).toBe(false);
-    expect(await found(`/ftn/p4/theory/${topic}`)).toBe(false);
+  it("has a page in those exams only", () => {
+    expect(getTheory(second, topic)).toBeDefined();
+    expect(getTheory(third, topic)).toBeUndefined();
+    expect(getMethod(second, topic, "substitution")).toBeDefined();
+    expect(getMethod(second, topic, "same-base")).toBeUndefined();
+    expect(getMethod(third, topic, "substitution")).toBeUndefined();
   });
 
   it("prerenders the pages of the exam, or one when it has none", () => {
