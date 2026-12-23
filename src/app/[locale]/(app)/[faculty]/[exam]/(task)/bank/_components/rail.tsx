@@ -8,7 +8,6 @@ import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useListHref } from "@/features/bank/last-list";
 import { listed } from "@/features/bank/queue/arrange";
-import { useRouter } from "@/i18n/navigation";
 import { rememberIntent } from "@/lib/analytics-browser";
 import { QueueList } from "./queue-list";
 import { useQueue } from "./queue-store";
@@ -36,9 +35,8 @@ function QueueSkeleton() {
 
 export function Rail({ variant }: { variant?: RailVariant }) {
   const bank = useTranslations("Bank");
-  const router = useRouter();
   const { id: current } = useParams<{ id?: string }>();
-  const { meta, loaded } = useQueue();
+  const { meta, loaded, open } = useQueue();
   const listHref = useListHref(meta?.listHref ?? "/bank");
 
   if (!current) return null;
@@ -68,7 +66,7 @@ export function Rail({ variant }: { variant?: RailVariant }) {
           onChange={(e) => {
             const next = e.target.value;
             rememberIntent({ via: "picker", placement: "topic_select" });
-            meta.starts.then((all) => all[next] && router.push(all[next]));
+            open(loaded?.starts[next] ?? `/bank/start/${next}`);
           }}
         >
           {meta.topics.map((x) => (

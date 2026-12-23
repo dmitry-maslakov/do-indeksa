@@ -4,6 +4,7 @@ import {
   answer,
   at,
   expect,
+  holdActions,
   hydrated,
   seedAttempt,
   seedReveal,
@@ -200,6 +201,35 @@ test("Preskoči leads to the row after the current one", async ({ page }) => {
   await skip(page);
   await expect(current).toHaveAttribute("data-id", id);
   await expect(current).toHaveCount(1);
+});
+
+test("a topic chosen while the next task is loading opens", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await expect(rail(page).current).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Preskoči" }).click();
+  await page.waitForURL(({ pathname }) => pathname !== at("/bank/eks-001"));
+  const topic = page.getByLabel("Tema");
+  await topic.selectOption({ label: "Logaritmi" });
+
+  await expect(topic).toHaveValue("logarithms");
+  await expect(page).not.toHaveURL(/\/bank\/eks-[\w-]+$/);
+});
+
+test("a topic chosen while a skip is being saved opens", async ({ page }) => {
+  const save = await holdActions(page);
+  await page.goto(at("/bank/eks-001"));
+  await expect(rail(page).current).toBeVisible();
+  await hydrated(page);
+  await page.getByRole("link", { name: "Preskoči" }).click();
+  const topic = page.getByLabel("Tema");
+  await topic.selectOption({ label: "Logaritmi" });
+  save();
+
+  await expect(topic).toHaveValue("logarithms");
+  await expect(page).not.toHaveURL(/\/bank\/eks-[\w-]+$/);
 });
 
 test("the rail shows five upcoming tasks", async ({ page }) => {
