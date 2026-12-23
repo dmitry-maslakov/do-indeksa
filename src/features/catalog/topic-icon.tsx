@@ -5,7 +5,12 @@ import {
   type LucideIcon,
   TriangleIcon,
 } from "lucide-react";
-import type { IconName, Tone, TopicIconData } from "./topic-look";
+import {
+  type IconName,
+  type Tone,
+  type TopicIconData,
+  toneStyle,
+} from "./topic-look";
 
 const glyphs: Record<IconName, LucideIcon> = {
   "arrow-up-right": ArrowUpRightIcon,
@@ -13,16 +18,8 @@ const glyphs: Record<IconName, LucideIcon> = {
   box: BoxIcon,
 };
 
-const tones: Record<Tone, string> = {
-  blue: "bg-tone-blue",
-  pink: "bg-tone-pink",
-  orange: "bg-tone-orange",
-  cyan: "bg-tone-cyan",
-  yellow: "bg-tone-yellow",
-};
-
 const box = cva(
-  "inline-flex shrink-0 items-center justify-center font-semibold text-foreground leading-none",
+  "inline-flex shrink-0 items-center justify-center bg-(--tone) font-semibold text-foreground leading-none",
   {
     variants: {
       size: {
@@ -66,7 +63,7 @@ export function TopicGlyph({ icon, size }: Omit<TopicIconProps, "tone">) {
 
 export function TopicIcon({ icon, tone, size }: TopicIconProps) {
   return (
-    <span aria-hidden="true" className={`${box({ size })} ${tones[tone]}`}>
+    <span aria-hidden="true" style={toneStyle(tone)} className={box({ size })}>
       <TopicGlyph icon={icon} size={size} />
     </span>
   );
