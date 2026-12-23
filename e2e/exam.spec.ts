@@ -1,12 +1,14 @@
 import type { Locator, Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import type { TestDraft } from "../src/db/test-draft";
+import { secondMs } from "../src/lib/dates";
 import {
   answer,
   at,
   expect,
   finish,
   guestProfileId,
+  guestToken,
   hydrated,
   scrollToEnd,
   test,
@@ -353,6 +355,124 @@ for (const saved of [true, false])
     expect(await finishedAnswers(auth.db, await guest())).toEqual([["2", "9"]]);
     expect(await storedTests(auth.db, profileId)).toEqual(before);
   });
+
+const isSave = (request: Request) =>
+  request.method() === "POST" &&
+  !!request.postData()?.includes('"draft":') &&
+  !isSubmit(request);
+
+test("a draft save that fails is sent again", async ({ page, auth }) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  let failures = 0;
+  await page.route("**", (route, request) =>
+    isSave(request) && failures++ === 0
+      ? route.fulfill({ status: 500 })
+      : route.fallback(),
+  );
+  await page.locator("math-field").first().press("0");
+  await expect.poll(() => failures).toBe(1);
+  await expect
+    .poll(() => draftAnswers(auth.db, profileId), { timeout: 15 * secondMs })
+    .toEqual([["20"]]);
+});
+
+test("a draft that the server rejects is sent once", async ({ page }) => {
+  let saves = 0;
+  await page.route("**", (route, request) => {
+    if (!isSave(request)) return route.fallback();
+    saves += 1;
+    return route.continue({
+      postData: request.postData()?.replace('"draft":', '"wrong":'),
+    });
+  });
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => saves).toBe(1);
+  await page.waitForTimeout(12 * secondMs);
+  expect(saves).toBe(1);
+});
+
+const openMenuLink = async (page: Page) => {
+  await page
+    .getByRole("navigation", { name: "Glavna navigacija" })
+    .getByRole("link", { name: "Testovi" })
+    .click();
+  await expect(page).toHaveURL(at("/variants"));
+};
+
+test("an answer is saved when the student leaves the test at once", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await openMenuLink(page);
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+});
+
+const openedTestId = (page: Page) =>
+  page.evaluate(() => {
+    const { state } = JSON.parse(localStorage["do-indeksa-exam"]);
+    return Object.values<{ testId: string }>(state.tests)[0]?.testId;
+  });
+
+test("the first answer of a guest who left at once is saved on return", async ({
+  page,
+  context,
+  auth,
+}) => {
+  await page.goto(variant);
+  await answer(page, "2");
+  const testId = await openedTestId(page);
+  const sent = page.waitForResponse((response) => isSave(response.request()));
+  await openMenuLink(page);
+  await sent;
+  expect(await guestToken(context)).toBeUndefined();
+  await page.goBack();
+  await expect(page).toHaveURL(variant);
+  await expect.poll(() => guestToken(context)).toBeDefined();
+  const profileId = await guestProfileId(context, auth.db);
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  expect(await openedTestId(page)).toBe(testId);
+});
+
+test("an answer given before leaving joins the newer draft of another device", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const drafts = () => draftAnswers(auth.db, profileId);
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(drafts).toEqual([["2"]]);
+  const device = await openOtherDevice(page);
+  await answer(device, "9");
+  await expect.poll(drafts).toEqual([["2", "9"]]);
+  await device.context().close();
+  await page.locator("math-field").first().press("0");
+  await openMenuLink(page);
+  await expect.poll(drafts).toEqual([["20", "9"]]);
+});
+
+test("a hidden page saves its draft at once", async ({ page, auth }) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await page.locator("math-field").first().press("0");
+  await expect(page.locator("input[name=answer]").first()).toHaveValue("20");
+  const saved = page.waitForRequest(isSave, { timeout: secondMs });
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { value: "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await saved;
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["20"]]);
+});
 
 const openTask = (page: Page, topic: RegExp) =>
   page

@@ -1,5 +1,6 @@
 "use client";
 
+import { attemptAsync } from "es-toolkit";
 import { useLocale, useTranslations } from "next-intl";
 import { isNavigationError } from "next-safe-action";
 import { useAction } from "next-safe-action/hooks";
@@ -26,6 +27,7 @@ import { focusInView, scrollToView } from "@/lib/focus-in-view";
 import {
   type ActionError,
   isOutdated,
+  isTransient,
   useErrorText,
 } from "@/lib/use-error-text";
 import { LeftDialog } from "./left-dialog";
@@ -34,6 +36,7 @@ import { TestGhost } from "./test-ghost";
 import { TestRail } from "./test-rail";
 import {
   inOrder,
+  isSameEdit,
   type LocalTest,
   testKey,
   useTestHydrated,
@@ -91,6 +94,7 @@ const failed = (
 };
 
 const draftSaveMs = 1.5 * secondMs;
+const draftRepeatMs = 10 * secondMs;
 
 const maxSends = 3;
 
@@ -174,11 +178,53 @@ export function TestRunner({
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
+    finishing.current = undefined;
     return () => {
       mounted.current = false;
-      finishing.current = undefined;
     };
   }, []);
+  const saves = useRef(Promise.resolve());
+  const failure = useRef<{ sent: LocalTest; error: ActionError }>(undefined);
+  const save = useEffectEvent(async () => {
+    for (let sends = 0; sends < maxSends; sends++) {
+      const sent = stored();
+      if (!sent?.unsaved || finishing.current === sent.testId || settle(sent))
+        return;
+      const last = failure.current;
+      const isRepeat = last !== undefined && isSameEdit(last.sent, sent);
+      if (isRepeat && !isTransient(last.error)) return;
+      const [thrownError, result] = await attemptAsync(() =>
+        saveTest({ ...payload(variantId, sent), exam }),
+      );
+      const data = result?.data;
+      if (!data) {
+        const error = { thrownError, serverError: result?.serverError };
+        if (!isRepeat) failed("test_save", error);
+        failure.current = { sent, error };
+        return;
+      }
+      if (data.state === "saved") {
+        accept(key, sent, data.revision);
+        return;
+      }
+      if (data.state === "reviewed") {
+        if (!mounted.current) return;
+        clear(key, sent);
+        if (stored()) return;
+        finishing.current = sent.testId;
+        router.replace(reviewHref(sent.testId));
+        return;
+      }
+      if (data.state === "stale") merge(key, sent, data.test);
+      else renew(key, sent.testId);
+    }
+  });
+  const queueSave = useEffectEvent(() => {
+    saves.current = saves.current
+      .then(() => save())
+      .catch((thrownError) => failed("test_save", { thrownError }));
+    return saves.current;
+  });
   const check = useEffectEvent(() => {
     const latest = stored();
     if (latest) settle(latest);
@@ -189,6 +235,7 @@ export function TestRunner({
     const leave = () => {
       const test = useTestStore.getState().tests[key];
       if (test && !isLeft(test, Date.now())) seen(key);
+      queueSave();
     };
     const back = () => {
       if (document.visibilityState === "visible") check();
@@ -204,35 +251,21 @@ export function TestRunner({
       clearInterval(id);
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("pagehide", leave);
+      queueSave();
     };
   }, [key, hydrated, left]);
-  const saves = useRef(Promise.resolve());
-  const save = useEffectEvent(async () => {
-    const sent = stored();
-    if (!sent?.unsaved || finishing.current === sent.testId || settle(sent))
-      return;
-    const { data, serverError, validationErrors } = await saveTest({
-      ...payload(variantId, sent),
-      exam,
-    });
-    if (serverError || validationErrors) failed("test_save");
-    if (data?.state === "saved") accept(key, sent, data.revision);
-    if (data?.state === "stale") merge(key, sent, data.test);
-    if (data?.state === "renew") renew(key, sent.testId);
-    if (data?.state !== "reviewed" || !mounted.current) return;
-    clear(key, sent);
-    if (stored()) return;
-    finishing.current = sent.testId;
-    router.replace(reviewHref(sent.testId));
-  });
   useEffect(() => {
     if (!test?.unsaved || left) return;
-    const id = setTimeout(() => {
-      saves.current = saves.current
-        .then(() => save())
-        .catch((thrownError) => failed("test_save", { thrownError }));
-    }, draftSaveMs);
-    return () => clearTimeout(id);
+    let active = true;
+    const send = async () => {
+      await queueSave();
+      if (active) id = setTimeout(send, draftRepeatMs);
+    };
+    let id = setTimeout(send, draftSaveMs);
+    return () => {
+      active = false;
+      clearTimeout(id);
+    };
   }, [test, left]);
   const { goTo, recordInput, stats } = useTestViews(
     { testKey: key, variantId, kind, tasks, saved, fallback },
