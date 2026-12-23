@@ -1,17 +1,22 @@
 "use client";
 
 import { isEqual, uniq } from "es-toolkit";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useAction } from "next-safe-action/hooks";
 import { Suspense, use, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { TopicGlyph } from "@/features/catalog/topic-icon";
 import type { TopicLook } from "@/features/catalog/topic-look";
-import { useComposeVariant } from "@/features/variants/custom/use-compose-variant";
+import { composeVariant } from "@/features/variants/actions";
+import { useExamPath } from "@/i18n/navigation";
 import {
   type BrowserEvents,
   intentOf,
+  navigationStarted,
   queueEvent,
 } from "@/lib/analytics-browser";
+import { useErrorText } from "@/lib/use-error-text";
 
 type Preset = BrowserEvents["variant_compose_started"]["preset"];
 
@@ -26,7 +31,12 @@ const quick =
 
 export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
   const t = useTranslations("Compose");
-  const { compose, isPending } = useComposeVariant();
+  const locale = useLocale();
+  const exam = useExamPath();
+  const errorText = useErrorText();
+  const { execute, isPending } = useAction(composeVariant, {
+    onError: ({ error }) => toast.error(errorText(error)),
+  });
   const all = topics.map((topic) => topic.id);
   const [chosen, setChosen] = useState(all);
   const [preset, setPreset] = useState<Preset>("all");
@@ -52,7 +62,14 @@ export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
       topics: everything ? undefined : chosen,
       size: count,
     });
-    compose({ mode, topics: everything ? [] : chosen, count });
+    navigationStarted("push");
+    execute({
+      locale,
+      exam,
+      mode,
+      topics: everything ? [] : chosen,
+      count,
+    });
   }
 
   return (

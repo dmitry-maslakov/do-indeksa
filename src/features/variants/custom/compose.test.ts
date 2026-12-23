@@ -1,3 +1,4 @@
+import { range, uniq } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 import { compose, drawByDifficulty, drawByTopic, swap } from "./compose";
 
@@ -30,7 +31,7 @@ describe("compose", () => {
 
 describe("drawByTopic", () => {
   const pool = {
-    byPosition: [["a1", "a2"], ["b1", "b2"], ["c1"]],
+    byPosition: [["a1", "a2"], [], ["b1", "b2"], ["c1"]],
     byTopic: new Map([
       ["a", ["a1", "a2"]],
       ["b", ["b1", "b2"]],
@@ -38,8 +39,8 @@ describe("drawByTopic", () => {
     ]),
   };
 
-  it("takes one task per position like the exam", () => {
-    const ids = drawByTopic(pool, 3)();
+  it("takes one task per position that has tasks", () => {
+    const ids = drawByTopic(pool, 4)();
     expect(ids.map((id) => id[0])).toEqual(["a", "b", "c"]);
   });
 
@@ -47,8 +48,18 @@ describe("drawByTopic", () => {
     expect(drawByTopic(pool, 3)(["b"]).sort()).toEqual(["b1", "b2"]);
   });
 
-  it("limits the test to the chosen size", () => {
-    expect(drawByTopic(pool, 2)()).toHaveLength(2);
+  it("draws every position and task of a shorter test in time", () => {
+    const tests = range(200).map(() => drawByTopic(pool, 2)().join());
+    expect(uniq(tests).sort()).toEqual([
+      "a1,b1",
+      "a1,b2",
+      "a1,c1",
+      "a2,b1",
+      "a2,b2",
+      "a2,c1",
+      "b1,c1",
+      "b2,c1",
+    ]);
   });
 });
 
