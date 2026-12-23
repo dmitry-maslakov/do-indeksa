@@ -116,8 +116,8 @@ export function useMathBox(
     const sync = (event: Event) => {
       countInput(stats.current, event as InputEvent);
       if (el.mode === "text") stats.current.text_mode = true;
-      edited(el.value);
-      if ((event as InputEvent).inputType !== "insertLineBreak") return;
+      if ((event as InputEvent).inputType !== "insertLineBreak")
+        return edited(el.value);
       submitForm(el);
       const vk = window.mathVirtualKeyboard;
       if (vk?.visible) {

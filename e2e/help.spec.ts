@@ -25,6 +25,13 @@ async function clear(page: Page, index: number) {
   await page.keyboard.press("Backspace");
 }
 
+const delayChecks = (page: Page, id: string) =>
+  page.route(new RegExp(`/bank/${id}`), async (route) => {
+    if (!route.request().headers()["next-action"]) return route.continue();
+    await new Promise((resolve) => setTimeout(resolve, secondMs));
+    return route.continue();
+  });
+
 async function expectLocked(page: Page) {
   await expect(chip(page, "Proveri")).toBeHidden();
   await expect(page.getByRole("link", { name: "Preskoči" })).toBeHidden();
@@ -241,11 +248,7 @@ test("a corrected answer shows no verdict while it is being checked", async ({
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Nije tačno");
 
-  await page.route(/\/bank\/kv-002/, async (route) => {
-    if (!route.request().headers()["next-action"]) return route.continue();
-    await new Promise((resolve) => setTimeout(resolve, secondMs));
-    return route.continue();
-  });
+  await delayChecks(page, "kv-002");
   await clear(page, 1);
   await typeInto(page, 1, "4");
   await typeInto(page, 2, "6");
@@ -253,6 +256,38 @@ test("a corrected answer shows no verdict while it is being checked", async ({
   await page.waitForTimeout(secondMs / 2);
   await expect(status(page)).toBeHidden();
   await expect(box(fields(page).nth(1))).not.toHaveClass(/bg-error-tint/);
+  await expect(status(page)).toHaveText("Tačno");
+});
+
+test("Enter in a formula field shows the verdict of a wrong answer", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "3");
+  await page.keyboard.press("Enter");
+  await expect(status(page)).toHaveText("Nije tačno");
+  await expect(box(fields(page).first())).toHaveClass(/bg-error-tint/);
+  await expect(chip(page, "Proveri")).toBeDisabled();
+});
+
+test("an answer changed during a check gets no verdict and can be checked", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await answer(page, "3");
+  await delayChecks(page, "eks-001");
+  await chip(page, "Proveri").click();
+  await expect(chip(page, "Proveri")).toBeDisabled();
+  await typeInto(page, 0, "4");
+  await expect(chip(page, "Proveri")).toBeDisabled();
+  await expect(chip(page, "Proveri")).toBeEnabled();
+  await expect(status(page)).toBeHidden();
+  await expect(box(fields(page).first())).not.toHaveClass(/bg-error-tint/);
+
+  await clear(page, 0);
+  await clear(page, 0);
+  await typeInto(page, 0, "2");
+  await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText("Tačno");
 });
 

@@ -61,21 +61,22 @@ export function AnswerForm({
     useAction(checkAnswer);
   const errorText = useErrorText();
   const help = useTaskSession();
-  const [edited, setEdited] = useState(false);
+  const [checkedValues, setCheckedValues] = useState<string[]>();
   const answerId = useRef<string | null>(null);
   const stats = useRef(freshInput());
   const [values, setValues] = useState(() =>
     Array.from({ length: fieldCount({ parts, choice }) }, () => ""),
   );
   const edit = (next: string[]) => {
-    setEdited(true);
     answerId.current = null;
     help.note({ typed: next.join("").length });
     setValues(next);
   };
 
   const checked =
-    !edited && result.data && !result.data.sitting ? result.data : undefined;
+    checkedValues === values && result.data && !result.data.sitting
+      ? result.data
+      : undefined;
   const fields = parts.map((part, i) => ({
     part,
     id: `answer-${taskId}-${i}`,
@@ -135,7 +136,7 @@ export function AnswerForm({
         help.track(async (sessionId) => {
           if (sessionId) form.set("sessionId", sessionId);
           const data = (await executeAsync(form))?.data;
-          setEdited(false);
+          setCheckedValues(values);
           if (!data) return;
           if (data.sitting) {
             help.restore(data.sitting);
