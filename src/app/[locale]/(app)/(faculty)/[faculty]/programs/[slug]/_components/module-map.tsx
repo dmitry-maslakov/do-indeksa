@@ -3,7 +3,7 @@ import { range } from "es-toolkit";
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
 import { MathHtml } from "@/components/math-html";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { Link } from "@/i18n/navigation";
 import { renderMarkdown } from "@/lib/markdown";
 
@@ -13,7 +13,7 @@ const plate = "overflow-hidden bg-muted font-medium text-[15px] leading-5";
 const plateLink =
   "flex h-full items-center px-3.5 py-3 underline-offset-3 hover:bg-untouched hover:underline";
 
-export async function ModuleMap({ program }: { program: Program }) {
+export async function ModuleMap({ program }: { program: CheckedProgram }) {
   const [t, format] = await Promise.all([
     getTranslations("Program"),
     getFormatter(),

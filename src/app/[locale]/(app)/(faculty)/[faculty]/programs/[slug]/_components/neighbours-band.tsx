@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
-import { neighbours, type Program } from "@/features/admission/programs";
+import { type CheckedProgram, neighbours } from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
 import { Link } from "@/i18n/navigation";
 import { Band, wideBand } from "./band";
@@ -8,7 +8,7 @@ import { NeighbourLinks } from "./neighbour-links";
 
 const row = "flex min-h-13 items-center py-3.5 text-[15px]";
 
-export async function NeighboursBand({ program }: { program: Program }) {
+export async function NeighboursBand({ program }: { program: CheckedProgram }) {
   const list = neighbours(program);
   if (list.length === 0) return null;
   const similar = program.similar.map((s) => s.program);
@@ -24,7 +24,7 @@ export async function NeighboursBand({ program }: { program: Program }) {
       <ul className="border-t [&>li]:border-b">
         {list.map((neighbour) => (
           <li key={neighbour.slug}>
-            {neighbour.linked ? (
+            {neighbour.checked ? (
               <Link
                 href={`/${neighbour.faculty}/programs/${neighbour.slug}`}
                 className={cn(

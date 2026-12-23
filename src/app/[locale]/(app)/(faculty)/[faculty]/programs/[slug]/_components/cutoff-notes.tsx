@@ -7,14 +7,14 @@ import {
   ruleGroups,
 } from "@/features/admission/admissions";
 import { getBound } from "@/features/admission/figure";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { mutedSourceLink } from "@/features/admission/source-line";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { SourceYears, sourceNotes } from "./source-years";
 
 interface CutoffNotesProps {
-  program: Program;
+  program: CheckedProgram;
   results: ResultYear[];
 }
 

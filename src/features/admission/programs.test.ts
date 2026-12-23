@@ -25,10 +25,10 @@ describe("programs", () => {
   it("lists the programmes on the same exam without the programme", () => {
     const ra = getProgram("ftn", "ra");
     expect(
-      ra && neighbours(ra).map(({ slug, linked }) => ({ slug, linked })),
+      ra && neighbours(ra).map((p) => [p.slug, p.checked !== undefined]),
     ).toEqual([
-      { slug: "mehatronika", linked: false },
-      { slug: "siit", linked: true },
+      ["mehatronika", false],
+      ["siit", true],
     ]);
   });
 
@@ -50,18 +50,18 @@ describe("programs", () => {
   it("compares a programme with similar ones of its faculty", () => {
     const similar = checkedPrograms.map((own) => [
       own.slug,
-      similarPrograms(own).map(({ program, linked, years, shared, total }) => ({
+      similarPrograms(own).map(({ program, years, shared, total }) => ({
         slug: program.slug,
-        linked,
+        checked: program.checked !== undefined,
         years,
         shared,
         total,
       })),
     ]);
     expect(similar).toEqual([
-      ["ra", [{ slug: "siit", linked: true, years: 2, shared: 1, total: 2 }]],
+      ["ra", [{ slug: "siit", checked: true, years: 2, shared: 1, total: 2 }]],
       ["softver", []],
-      ["siit", [{ slug: "ra", linked: true, years: 2, shared: 1, total: 3 }]],
+      ["siit", [{ slug: "ra", checked: true, years: 2, shared: 1, total: 3 }]],
     ]);
   });
 

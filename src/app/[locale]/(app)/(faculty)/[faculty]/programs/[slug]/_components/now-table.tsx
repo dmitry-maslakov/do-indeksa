@@ -6,7 +6,7 @@ import {
   latestResults,
 } from "@/features/admission/admissions";
 import { Figure } from "@/features/admission/figure";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -38,7 +38,7 @@ export async function NowTable({
   results,
   className,
 }: {
-  program: Program;
+  program: CheckedProgram;
   results: boolean;
   className?: string;
 }) {

@@ -3,12 +3,12 @@ import { compact } from "es-toolkit";
 import { getTranslations } from "next-intl/server";
 import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Band } from "./band";
 
-export async function OfficialBand({ program }: { program: Program }) {
+export async function OfficialBand({ program }: { program: CheckedProgram }) {
   const [t, tf, facts] = await Promise.all([
     getTranslations("Program"),
     getTranslations("Faculty"),

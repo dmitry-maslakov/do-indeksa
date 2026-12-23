@@ -1,12 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import type { ProgramYear, ResultYear } from "@/features/admission/admissions";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { Band } from "./band";
 import { CutoffsTable } from "./cutoffs-table";
 import { MoneyFacts } from "./money-facts";
 
 interface AdmissionBandProps {
-  program: Program;
+  program: CheckedProgram;
   history: ProgramYear[];
   results: ResultYear[];
 }

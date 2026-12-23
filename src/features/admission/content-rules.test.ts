@@ -129,6 +129,16 @@ describe("programProblem", () => {
       /needs plan/,
     ],
     [
+      "a checked programme without a degree",
+      { ...checked, degree: undefined },
+      /needs degree/,
+    ],
+    [
+      "a checked programme without choice",
+      { ...checked, choice: undefined },
+      /needs choice/,
+    ],
+    [
       "a checked programme without links.plan",
       { ...checked, links: {} },
       /needs links\.plan/,

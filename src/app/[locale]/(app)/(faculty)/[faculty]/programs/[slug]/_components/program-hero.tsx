@@ -5,7 +5,7 @@ import { MathHtml } from "@/components/math-html";
 import { PageTitle } from "@/components/page-title";
 import { buttonVariants } from "@/components/ui/button";
 import { OtherExams } from "@/features/admission/other-exams";
-import type { Program } from "@/features/admission/programs";
+import type { CheckedProgram } from "@/features/admission/programs";
 import { examCode, examHeading, examOf } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { Link } from "@/i18n/navigation";
@@ -14,7 +14,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { ModuleMap } from "./module-map";
 import { NowTable } from "./now-table";
 
-async function ExamRow({ program }: { program: Program }) {
+async function ExamRow({ program }: { program: CheckedProgram }) {
   const [t, tf] = await Promise.all([
     getTranslations("Program"),
     getTranslations("Faculty"),
@@ -60,7 +60,7 @@ export async function ProgramHero({
   program,
   results,
 }: {
-  program: Program;
+  program: CheckedProgram;
   results: boolean;
 }) {
   const t = await getTranslations("Program");
