@@ -3,19 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { isNavigationError } from "next-safe-action";
 import { useAction } from "next-safe-action/hooks";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
 import { dontKnow, fieldCount } from "@/features/catalog/choice";
 import { discardTest, saveTest, submitTest } from "@/features/tests/actions";
 import { reviewHref } from "@/features/tests/review";
-import {
-  answeredCount,
-  isAnswered,
-  isLeft,
-  nextIndex,
-} from "@/features/tests/state";
-import type { SaveState, UnfinishedTest } from "@/features/tests/test-sessions";
+import { answeredCount, isAnswered, isLeft } from "@/features/tests/state";
+import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import { swapTask } from "@/features/variants/actions";
 import type { ComposeMode } from "@/features/variants/custom/compose";
 import { setId } from "@/features/variants/variant-id";
@@ -42,8 +37,20 @@ import {
 import { TestTask } from "./test-task";
 import { recordSwap, useTestViews } from "./use-test-views";
 
-const { start, answer, fill, restore, hold, resume, seen, swap, renew, clear } =
-  useTestStore.getState();
+const {
+  start,
+  answer,
+  fill,
+  restore,
+  recheck,
+  resume,
+  seen,
+  accept,
+  merge,
+  swap,
+  renew,
+  clear,
+} = useTestStore.getState();
 
 interface TestRunnerProps {
   variantId: string;
@@ -62,6 +69,7 @@ const payload = (variantId: string, test: LocalTest) => ({
   variantId,
   startedAt: test.startedAt,
   draft: { answers: test.answers, visits: visitsAt(test, Date.now()) },
+  revision: test.revision,
 });
 
 const failed = (
@@ -74,6 +82,8 @@ const failed = (
   });
 
 const draftSaveMs = 1.5 * secondMs;
+
+const maxSends = 3;
 
 export function TestRunner({
   variantId,
@@ -95,6 +105,7 @@ export function TestRunner({
   const errorText = useErrorText();
   const router = useRouter();
   const finishing = useRef<string>(undefined);
+  const [waiting, setWaiting] = useState(false);
   const onFinishFailed = (thrown?: unknown) => {
     finishing.current = undefined;
     failed("test_finish", thrown);
@@ -116,71 +127,52 @@ export function TestRunner({
     minutes,
     parts: tasks.map(fieldCount),
   };
-  const resumed = useMemo(
-    (): LocalTest | undefined =>
-      saved?.variantId === variantId
-        ? {
-            title,
-            minutes,
-            testId: saved.id,
-            startedAt: saved.startedAt,
-            updatedAt: saved.updatedAt,
-            current:
-              nextIndex({ current: 0, answers: saved.draft.answers }) ?? 0,
-            ...saved.draft,
-          }
-        : undefined,
-    [saved, variantId, title, minutes],
-  );
-  const [synced] = useState(saved?.updatedAt ?? 0);
-  const [left, setLeft] = useState(false);
-  const settle = useEffectEvent((latest: LocalTest | undefined) => {
-    if (!latest || !isLeft(latest, Date.now())) return false;
+  const stored = () => useTestStore.getState().tests[key];
+  const [leftId, setLeftId] = useState<string>();
+  const left = test !== undefined && test.testId === leftId;
+  const settle = useEffectEvent((latest: LocalTest) => {
+    if (!isLeft(latest, Date.now())) return false;
     if (answeredCount(latest) > 0) {
-      hold(key, latest);
-      setLeft(true);
+      setLeftId(latest.testId);
       return true;
     }
-    clear(key);
+    clear(key, latest);
     start(key, meta);
     return true;
   });
-  const savedId = useRef<string>(undefined);
-  const open = useEffectEvent((server: LocalTest | undefined) => {
-    const local = useTestStore.getState().tests[key];
-    const echo = server?.testId === savedId.current;
-    const draft = echo ? undefined : server;
-    const newer = draft && (!local || draft.updatedAt > local.updatedAt);
-    if (settle(newer ? draft : local)) return;
-    if (draft) restore(key, draft);
+  const opened = useRef<UnfinishedTest>(undefined);
+  const open = useEffectEvent((server: UnfinishedTest | undefined) => {
+    if (server && server !== opened.current) restore(key, meta, server);
+    opened.current = server;
     start(key, meta);
+    recheck(key, server?.id);
+    const latest = stored();
+    if (latest) settle(latest);
   });
   useEffect(() => {
-    if (hydrated) open(resumed);
-  }, [hydrated, resumed]);
-  const onSaved = useEffectEvent((sent: LocalTest, state?: SaveState) => {
-    if (state === "renew") renew(key, sent.testId);
-    if (state !== "reviewed" || savedId.current !== sent.testId) return;
-    const latest = useTestStore.getState().tests[key];
-    if (latest?.updatedAt !== sent.updatedAt) return;
-    clear(key);
-    router.replace(reviewHref(sent.testId));
-  });
-  useEffect(
-    () => () => {
-      savedId.current = undefined;
-    },
-    [],
-  );
+    if (hydrated) open(saved);
+  }, [hydrated, saved]);
+  const mounted = useRef(false);
   useEffect(() => {
-    if (left) return;
-    const stored = () => useTestStore.getState().tests[key];
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      finishing.current = undefined;
+    };
+  }, []);
+  const check = useEffectEvent(() => {
+    const latest = stored();
+    if (latest) settle(latest);
+    else if (!finishing.current) start(key, meta);
+  });
+  useEffect(() => {
+    if (!hydrated || left) return;
     const leave = () => {
-      const test = stored();
+      const test = useTestStore.getState().tests[key];
       if (test && !isLeft(test, Date.now())) seen(key);
     };
     const back = () => {
-      if (document.visibilityState === "visible") settle(stored());
+      if (document.visibilityState === "visible") check();
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") leave();
@@ -194,29 +186,35 @@ export function TestRunner({
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("pagehide", leave);
     };
-  }, [key, left]);
-  useEffect(() => {
-    if (
-      !test ||
-      left ||
-      test.updatedAt <= synced ||
-      test.updatedAt === test.startedAt
-    )
+  }, [key, hydrated, left]);
+  const saves = useRef(Promise.resolve());
+  const save = useEffectEvent(async () => {
+    const sent = stored();
+    if (!sent?.unsaved || finishing.current === sent.testId || settle(sent))
       return;
+    const { data, serverError, validationErrors } = await saveTest({
+      ...payload(variantId, sent),
+      exam,
+    });
+    if (serverError || validationErrors) failed("test_save");
+    if (data?.state === "saved") accept(key, sent, data.revision);
+    if (data?.state === "stale") merge(key, sent, data.test);
+    if (data?.state === "renew") renew(key, sent.testId);
+    if (data?.state !== "reviewed" || !mounted.current) return;
+    clear(key, sent);
+    if (stored()) return;
+    finishing.current = sent.testId;
+    router.replace(reviewHref(sent.testId));
+  });
+  useEffect(() => {
+    if (!test?.unsaved || left) return;
     const id = setTimeout(() => {
-      if (finishing.current === test.testId || settle(test)) return;
-      savedId.current = test.testId;
-      saveTest({ ...payload(variantId, test), exam }).then(
-        (result) => {
-          if (result?.serverError || result?.validationErrors)
-            failed("test_save");
-          onSaved(test, result?.data);
-        },
-        (error) => failed("test_save", error),
-      );
+      saves.current = saves.current
+        .then(() => save())
+        .catch((error) => failed("test_save", error));
     }, draftSaveMs);
     return () => clearTimeout(id);
-  }, [test, left, synced, variantId, exam]);
+  }, [test, left]);
   const { goTo, recordInput, stats } = useTestViews(
     { testKey: key, variantId, kind, tasks, saved, fallback },
     hydrated ? test?.testId : undefined,
@@ -232,13 +230,13 @@ export function TestRunner({
           tasks={tasks.length}
           onContinue={() => {
             resume(key);
-            setLeft(false);
+            setLeftId(undefined);
           }}
           onRestart={() => {
             discard({ id: test.testId });
-            clear(key);
+            clear(key, test);
             start(key, meta);
-            setLeft(false);
+            setLeftId(undefined);
           }}
         />
       </>
@@ -270,36 +268,39 @@ export function TestRunner({
         });
       }
     : undefined;
-  const send = (sent: LocalTest) => {
-    finishing.current = sent.testId;
-    return submit({
-      ...payload(variantId, sent),
-      tz: localTimeZone(),
-      locale,
-      exam,
-    });
+  const finish = async () => {
+    finishing.current = test.testId;
+    setWaiting(true);
+    await saves.current;
+    setWaiting(false);
+    for (let sends = 0; sends < maxSends; sends++) {
+      const sent = stored();
+      finishing.current = sent?.testId;
+      if (!sent) return;
+      const { data } = await submit({
+        ...payload(variantId, sent),
+        tz: localTimeZone(),
+        locale,
+        exam,
+      }).catch((error) => {
+        if (isNavigationError(error)) clear(key, sent);
+        throw error;
+      });
+      if (!data) return;
+      if (data.state === "stale") merge(key, sent, data.test);
+      else renew(key, sent.testId);
+    }
+    onFinishFailed();
   };
   const rail = {
     test,
     tasks,
-    pending,
+    pending: pending || waiting,
     onSkip: (blanks: number[]) => fill(key, blanks, [dontKnow]),
     onFinish: () => {
       recordInput();
       navigationStarted("push");
-      send(test)
-        .then((result) => {
-          if (result.data !== "renew") return;
-          renew(key, test.testId);
-          const renewed = useTestStore.getState().tests[key];
-          return renewed && send(renewed);
-        })
-        .then((result) => {
-          if (result?.data === "renew") onFinishFailed();
-        })
-        .catch((error) => {
-          if (isNavigationError(error)) clear(key);
-        });
+      finish().catch(() => undefined);
     },
   };
 

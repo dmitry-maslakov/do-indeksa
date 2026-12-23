@@ -2,7 +2,7 @@
 
 import { ArrowRightIcon, RefreshCwIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { RefObject } from "react";
+import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { MathHtml } from "@/components/math-html";
 import { Button } from "@/components/ui/button";
 import { PhoneBar } from "@/features/practice/answer/action-bar";
@@ -24,6 +24,50 @@ interface TestTaskProps {
   onNext: () => void;
 }
 
+function TestFields({
+  task,
+  answers,
+  stats,
+  onAnswer,
+}: Pick<TestTaskProps, "task" | "answers" | "stats" | "onAnswer">) {
+  const solve = useTranslations("Solve");
+  const shown = useRef([...answers]);
+  const [reset, setReset] = useState(0);
+  useLayoutEffect(() => {
+    const isShown = task.parts.every(
+      (_, i) => (answers[i] ?? "") === (shown.current[i] ?? ""),
+    );
+    if (isShown) return;
+    shown.current = [...answers];
+    setReset((n) => n + 1);
+  }, [answers, task]);
+
+  return task.parts.map((part, i) => {
+    const id = `answer-${task.taskId}-${i}`;
+    return (
+      <AnswerField
+        key={`${id}-${reset}`}
+        id={id}
+        index={i}
+        name="answer"
+        label={
+          task.parts.length === 1
+            ? solve("yourAnswer")
+            : solve("answerPart", { number: i + 1 })
+        }
+        part={part}
+        variant="exam"
+        defaultValue={answers[i]}
+        stats={stats}
+        onChange={(index, value) => {
+          shown.current[index] = value;
+          onAnswer(index, value);
+        }}
+      />
+    );
+  });
+}
+
 export function TestTask({
   task,
   answers,
@@ -38,7 +82,6 @@ export function TestTask({
 }: TestTaskProps) {
   const t = useTranslations("Exam");
   const solve = useTranslations("Solve");
-  const ids = task.parts.map((_, i) => `answer-${task.taskId}-${i}`);
 
   return (
     <article className="flex flex-col pt-4.5 md:pt-3.5">
@@ -85,24 +128,13 @@ export function TestTask({
       ) : (
         <>
           <div className="mt-5.5 grid gap-3.5 md:mt-8 md:grid-cols-2 md:gap-x-4 md:gap-y-4.5">
-            {task.parts.map((part, i) => (
-              <AnswerField
-                key={ids[i]}
-                id={ids[i] ?? task.taskId}
-                index={i}
-                name="answer"
-                label={
-                  task.parts.length === 1
-                    ? solve("yourAnswer")
-                    : solve("answerPart", { number: i + 1 })
-                }
-                part={part}
-                variant="exam"
-                defaultValue={answers[i]}
-                stats={stats}
-                onChange={onAnswer}
-              />
-            ))}
+            <TestFields
+              key={task.taskId}
+              task={task}
+              answers={answers}
+              stats={stats}
+              onAnswer={onAnswer}
+            />
           </div>
           <p className="mt-3 text-[13px] text-subtle">{t("answerHint")}</p>
         </>

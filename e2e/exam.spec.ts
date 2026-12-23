@@ -129,7 +129,7 @@ const finishedAnswers = async (db: Client, profileId: string) => {
   return rows.map(({ answers }) => answers);
 };
 
-async function finishOnOtherDevice(page: Page) {
+async function openOtherDevice(page: Page) {
   const browser = page.context().browser();
   const other = await browser?.newContext({
     storageState: { cookies: await page.context().cookies(), origins: [] },
@@ -138,9 +138,14 @@ async function finishOnOtherDevice(page: Page) {
   const device = await other.newPage();
   await device.goto(page.url());
   await expect(device.getByText("Zadatak 2 · 6 bodova")).toBeVisible();
+  return device;
+}
+
+async function finishOnOtherDevice(page: Page) {
+  const device = await openOtherDevice(page);
   await finish(device);
   await expect(device).toHaveURL(reviewed);
-  await other.close();
+  await device.context().close();
 }
 
 test("a swapped test finished after the first one has its own task sessions", async ({
@@ -211,6 +216,21 @@ test("a test finished on another device opens its result and starts again empty"
   await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
 });
 
+test("a reload of a test finished on another device opens its result", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(() => draftAnswers(auth.db, profileId)).toEqual([["2"]]);
+  await finishOnOtherDevice(page);
+  await page.reload();
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
+  expect(await draftAnswers(auth.db, profileId)).toEqual([]);
+});
+
 const isSubmit = (request: Request) =>
   request.method() === "POST" && !!request.postData()?.includes('"tz":');
 
@@ -278,3 +298,82 @@ for (const saved of [true, false])
     expect(await finishedAnswers(auth.db, await guest())).toEqual([["2", "9"]]);
     expect(await storedTests(auth.db, profileId)).toEqual(before);
   });
+
+const openTask = (page: Page, topic: RegExp) =>
+  page
+    .getByRole("complementary", { name: "Zadaci" })
+    .getByRole("button", { name: topic })
+    .click();
+
+test("two devices answer tasks of one test in turn", async ({ page, auth }) => {
+  const { profileId } = await auth.signIn();
+  const drafts = () => draftAnswers(auth.db, profileId);
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect.poll(drafts).toEqual([["2"]]);
+  const device = await openOtherDevice(page);
+  await answer(device, "9");
+  await expect.poll(drafts).toEqual([["2", "9"]]);
+  await openTask(page, /Logaritmi/);
+  await expect(page.getByText("Zadatak 3 · 6 bodova")).toBeVisible();
+  await answer(page, "4");
+  await expect.poll(drafts).toEqual([["2", "9", "4"]]);
+  await expect(page.getByText("Odgovoreno 3 od 10").first()).toBeVisible();
+  await expect(page.getByText("Zadatak 3 · 6 bodova")).toBeVisible();
+  await openTask(device, /Trigonometrija/);
+  await answer(device, "5");
+  await finish(device);
+  await expect(device).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([
+    ["2", "9", "4", "5"],
+  ]);
+  await device.context().close();
+});
+
+test("a reload after a save keeps the open task", async ({
+  page,
+  context,
+  auth,
+}) => {
+  await page.goto(variant);
+  await answer(page, "2");
+  await expect
+    .poll(async () => {
+      const guest = await guestProfileId(context, auth.db);
+      return guest ? draftAnswers(auth.db, guest) : [];
+    })
+    .toEqual([["2"]]);
+  await page.reload();
+  const rail = page.getByRole("complementary", { name: "Zadaci" });
+  await expect(rail.getByText("Odgovoreno 1 od 10")).toBeVisible();
+  await expect(page.getByText("Zadatak 1 · 6 bodova")).toBeVisible();
+});
+
+test("two tabs of one browser share a test", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  await page.goto(variant);
+  const other = await context.newPage();
+  await other.goto(variant);
+  const rail = other.getByRole("complementary", { name: "Zadaci" });
+  await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
+  await answer(page, "2");
+  await expect(rail.getByText("Odgovoreno 1 od 10")).toBeVisible();
+  const field = other.locator("math-field").first();
+  await expect(field).toHaveJSProperty("value", "2");
+  await answer(other, "0");
+  await expect(page.locator("math-field").first()).toHaveJSProperty(
+    "value",
+    "20",
+  );
+  await openTask(other, /Logaritmi/);
+  await answer(other, "4");
+  await finish(page);
+  await expect(page).toHaveURL(reviewed);
+  expect(await finishedAnswers(auth.db, profileId)).toEqual([["20", "4"]]);
+  await other.bringToFront();
+  await expect(rail.getByText("Odgovoreno 0 od 10")).toBeVisible();
+});

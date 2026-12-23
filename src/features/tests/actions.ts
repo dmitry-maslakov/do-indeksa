@@ -21,8 +21,8 @@ export const saveTest = actionClient
   .inputSchema(testInput.extend({ exam: examPathSchema }))
   .action(async ({ parsedInput: { exam, ...test }, ctx: { profileId } }) => {
     const saved = await saveDraft(profileId, exam, test);
-    if (saved.state !== "saved") return saved.state;
-    const { state, examId, kind, answered } = saved;
+    if (saved.state !== "saved") return saved;
+    const { state, revision, examId, kind, answered } = saved;
     const form = testForm(examId);
     for (const { taskId, position, answers } of answered)
       await track(
@@ -36,7 +36,7 @@ export const saveTest = actionClient
         }),
         { profileId },
       );
-    return state;
+    return { state, revision };
   });
 
 export const discardTest = knownProfileClient
@@ -59,7 +59,8 @@ export const submitTest = actionClient
       ctx: { profileId },
     }) => {
       const finished = await finishTest(profileId, exam, test, tz);
-      if (finished.state === "renew") return finished.state;
+      if (finished.state === "renew" || finished.state === "stale")
+        return finished;
       const examId = finished.state === "finished" ? finished.examId : exam;
       if (finished.state === "finished") {
         await track(testFinished, finished.facts, { profileId });
