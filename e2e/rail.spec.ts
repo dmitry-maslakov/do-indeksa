@@ -208,6 +208,34 @@ test("Preskoči leads to the row after the current one", async ({ page }) => {
   await expect(current).toHaveCount(1);
 });
 
+test("the next task link waits for the list", async ({ page, errors }) => {
+  await page.goto(at("/bank/topic/exponential-equations"), {
+    waitUntil: "networkidle",
+  });
+  const { promise, resolve: load } = Promise.withResolvers<void>();
+  await page.route(/\/bank\//, async (route, request) => {
+    if (!request.headers()["next-router-segment-prefetch"]) await promise;
+    return route.fallback();
+  });
+  const tab = page
+    .getByRole("navigation", { name: "Banka zadataka" })
+    .getByRole("link", { name: "Preporučeno" });
+  const opened = (await tab.getAttribute("href")) ?? "";
+  await tab.click();
+  await page.getByRole("button", { name: "Rezultat" }).click();
+  await expect(
+    page.getByRole("button", { name: "Sledeći zadatak" }),
+  ).toBeDisabled();
+
+  load();
+  const next = page.getByRole("link", { name: "Sledeći zadatak" });
+  await expect(next).toHaveAttribute("href", /\/bank\/[\w-]+$/);
+  await next.click();
+  await expect(page).not.toHaveURL(opened);
+  await expect(rail(page).current).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("a topic chosen while the next task is loading opens", async ({
   page,
 }) => {
