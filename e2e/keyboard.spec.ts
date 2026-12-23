@@ -77,3 +77,32 @@ test("a swipe that starts on the answer field scrolls instead of opening it", {
   await field.tap();
   await expect(mathKeys(page)).toBeVisible();
 });
+
+test("the math field takes its fonts from the page", async ({ page }) => {
+  await page.addInitScript(() => {
+    const family = Object.getOwnPropertyDescriptor(
+      FontFace.prototype,
+      "family",
+    );
+    Object.defineProperty(FontFace.prototype, "family", {
+      ...family,
+      get() {
+        return `"${family?.get?.call(this)}"`;
+      },
+    });
+  });
+  const fonts: string[] = [];
+  page.on("request", (request) => {
+    if (/KaTeX_.+\.woff2/.test(request.url()))
+      fonts.push(new URL(request.url()).pathname);
+  });
+  await page.goto(at("/bank/kv-002"));
+  await page.waitForFunction(() => customElements.get("math-field"));
+  await page.locator("math-field").first().tap();
+  await expect(mathKeys(page)).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(fonts).not.toHaveLength(0);
+  expect(
+    fonts.filter((font) => !font.startsWith("/_next/static/media/")),
+  ).toEqual([]);
+});

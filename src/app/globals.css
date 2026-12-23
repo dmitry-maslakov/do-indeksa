@@ -183,6 +183,8 @@
 }
 
 :root {
+  --ML__static-fonts: true;
+
   --background: #ffffff;
   --foreground: #111418;
   --card: #ffffff;
