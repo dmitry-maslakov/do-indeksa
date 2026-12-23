@@ -145,6 +145,11 @@ jobs:
         run: |
           test -d .next/static/chunks
           ! grep -rlE 'ZodObject|ExamAbout|replayIntegration|feedbackIntegration' .next/static/chunks
+      - name: Check that Googlebot reads every page whole
+        run: |
+          large=$(find .next/server/app -name '*.html' -size +2000000c)
+          echo "$large"
+          test -z "$large"
       - if: github.ref == 'refs/heads/main'
         name: Upload static files
         env:
