@@ -305,13 +305,8 @@ test("a test sent again after a lost response is finished once", async ({
     await route.abort();
   });
   await finish(page);
-  await expect(page.getByText("Test nije predat.")).toBeVisible();
-  expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
-  await page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: "Završi test" })
-    .click();
   await expect(page).toHaveURL(reviewed);
+  expect(lost).toBe(2);
   expect(await finishedAnswers(auth.db, profileId)).toEqual([["2"]]);
 });
 
@@ -337,7 +332,7 @@ for (const saved of [true, false])
     if (!saved)
       await page.route(`**${variant}`, (route) =>
         route.request().method() === "POST" && !isSubmit(route.request())
-          ? route.abort()
+          ? route.fulfill({ status: 500 })
           : route.fallback(),
       );
     await context.clearCookies();

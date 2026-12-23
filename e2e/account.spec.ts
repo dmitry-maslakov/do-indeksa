@@ -229,9 +229,13 @@ test("a failed merge runs again on the next page load", async ({
   await solveAsGuest(page);
   await auth.signIn();
   await page.route("**", (route) =>
-    isAction(route.request()) ? route.abort() : route.fallback(),
+    isAction(route.request())
+      ? route.fulfill({ status: 500 })
+      : route.fallback(),
   );
-  const failed = page.waitForEvent("requestfailed", isAction);
+  const failed = page.waitForResponse((response) =>
+    isAction(response.request()),
+  );
   await page.goto(at("/bank?status=solved"));
   await failed;
   expect(await hasGuestCookie(page)).toBe(true);
@@ -281,7 +285,7 @@ test("an action merges the guest when the page could not", async ({
   await page.route("**", (route) => {
     const request = route.request();
     return isAction(request) && !request.postData()?.includes("fun-002")
-      ? route.abort()
+      ? route.fulfill({ status: 500 })
       : route.fallback();
   });
   await page.goto(at("/bank/fun-002"));
