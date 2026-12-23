@@ -1,3 +1,4 @@
+import { isEqual } from "es-toolkit";
 import type { Visit } from "@/db/columns";
 import { dayMs, minuteMs } from "@/lib/dates";
 
@@ -23,6 +24,12 @@ export const isAnswered = (parts: string[]) => parts.some(Boolean);
 
 export const answeredCount = (test: Pick<TestProgress, "answers">) =>
   test.answers.filter(isAnswered).length;
+
+export const hasNewAnswers = (
+  answers: string[][],
+  finished: (string[] | null | undefined)[],
+) =>
+  answers.some((parts, i) => isAnswered(parts) && !isEqual(parts, finished[i]));
 
 export function nextIndex(test: TestProgress) {
   return [test.current, ...test.answers.keys()].find(
