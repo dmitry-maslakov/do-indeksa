@@ -9,6 +9,7 @@ import {
   examLabel,
   examNames,
   examOf,
+  examPathSchema,
   firstOpenExam,
   maxPlaces,
   pointsUnit,
@@ -72,6 +73,16 @@ describe("examOf", () => {
     const { numberOf } = examOf("ftn-p1");
     expect(numberOf("sequences")).toBeNull();
     expect(numberOf("")).toBeNull();
+  });
+});
+
+describe("examPathSchema", () => {
+  it("gives the exam at the path", () => {
+    expect(examPathSchema.parse("/ftn/p1")).toBe("ftn-p1");
+  });
+
+  it.each(["/nema/p1", "/ftn/p3", ""])("rejects the path %j", (path) => {
+    expect(examPathSchema.safeParse(path).success).toBe(false);
   });
 });
 

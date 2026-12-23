@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
 import { PageTitle } from "@/components/page-title";
 import { buttonVariants } from "@/components/ui/button";
-import { examAt, examOf } from "@/features/catalog/exams";
+import { examOf } from "@/features/catalog/exams";
 import { getTest } from "@/features/tests/finished-tests";
 import { ExamBase, Link } from "@/i18n/navigation";
 import { getSession } from "@/server/auth";
 import { getProfileId } from "@/server/profile";
+import { examAt } from "../../../_components/exam-at";
 import { TestReview } from "./test-review";
 
 export async function ReviewView({

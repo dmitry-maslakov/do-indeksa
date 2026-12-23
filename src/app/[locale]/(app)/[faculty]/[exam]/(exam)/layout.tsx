@@ -1,5 +1,5 @@
 import { Shell } from "@/app/[locale]/(app)/_components/shell/shell";
-import { examAt } from "@/features/catalog/exams";
+import { examAt } from "../_components/exam-at";
 
 export default async function ExamLayout({
   children,

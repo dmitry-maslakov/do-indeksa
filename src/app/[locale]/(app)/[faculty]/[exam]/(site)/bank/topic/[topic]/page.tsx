@@ -5,10 +5,11 @@ import { Suspense } from "react";
 import { bankHref } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
 import { examWords } from "@/features/catalog/exam-words";
-import { examAt, inExam } from "@/features/catalog/exams";
+import { inExam } from "@/features/catalog/exams";
 import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
+import { examAt } from "../../../../_components/exam-at";
 import { Bank, BankResults } from "../../_components/bank-results";
 
 const hasTopic = (examId: string, topic: string) =>

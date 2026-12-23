@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { examWords } from "@/features/catalog/exam-words";
 import { examByParams, examOf, openExamParams } from "@/features/catalog/exams";
 import { ExamBase } from "@/i18n/navigation";
+import { examAt } from "./_components/exam-at";
 import { RememberExam } from "./_components/remember-exam";
 
 export function generateStaticParams() {
@@ -25,8 +25,7 @@ export default async function OpenExamLayout({
   children,
   params,
 }: LayoutProps<"/[locale]/[faculty]/[exam]">) {
-  const id = examByParams(await params);
-  if (!id) notFound();
+  const id = examAt(await params);
   return (
     <ExamBase path={examOf(id).path}>
       <RememberExam id={id} />

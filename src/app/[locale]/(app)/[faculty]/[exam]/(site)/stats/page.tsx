@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
-import { examAt } from "@/features/catalog/exams";
+import { examAt } from "../../_components/exam-at";
 import { StatsSkeleton } from "./_components/stats-skeleton";
 import { StatsView } from "./_components/stats-view";
 

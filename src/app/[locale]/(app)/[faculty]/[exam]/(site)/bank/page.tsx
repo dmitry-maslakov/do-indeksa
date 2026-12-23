@@ -4,9 +4,10 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { findTasks } from "@/features/bank/search";
 import { examWords } from "@/features/catalog/exam-words";
-import { examAt, examOf, inExam } from "@/features/catalog/exams";
+import { examOf, inExam } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
+import { examAt } from "../../_components/exam-at";
 import { Bank, BankResults } from "./_components/bank-results";
 
 const namedTopics = 3;
