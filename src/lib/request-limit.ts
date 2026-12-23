@@ -1,6 +1,8 @@
+import { delay } from "es-toolkit";
 import { secondMs } from "./dates";
 
 export const requestLimitMs = 15 * secondMs;
+export const resendPauseMs = secondMs;
 
 export function limitActions() {
   const send = window.fetch;
@@ -11,6 +13,9 @@ export function limitActions() {
     const timer = setTimeout(() => controller.abort(), requestLimitMs);
     try {
       return await send(input, { ...init, signal: controller.signal });
+    } catch (error) {
+      if (!controller.signal.aborted) await delay(resendPauseMs);
+      throw error;
     } finally {
       clearTimeout(timer);
     }

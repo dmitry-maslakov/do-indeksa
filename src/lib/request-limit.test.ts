@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { minuteMs } from "./dates";
-import { limitActions, requestLimitMs } from "./request-limit";
+import { limitActions, requestLimitMs, resendPauseMs } from "./request-limit";
 
 const send = vi.fn<typeof fetch>();
 const action = { method: "POST", headers: { "next-action": "id" } };
@@ -37,6 +37,16 @@ it("ends an action without an answer as an abort", async () => {
   expect(send.mock.lastCall?.[1]?.signal?.aborted).toBe(false);
   await vi.advanceTimersByTimeAsync(1);
   await failed;
+});
+
+it("reports a lost connection after a pause, so a resend loop stays slow", async () => {
+  send.mockRejectedValue(new TypeError("Failed to fetch"));
+  const settled = vi.fn();
+  window.fetch("/", action).catch(settled);
+  await vi.advanceTimersByTimeAsync(resendPauseMs - 1);
+  expect(settled).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1);
+  expect(settled).toHaveBeenCalledWith(new TypeError("Failed to fetch"));
 });
 
 it("does not limit the body of an answer", async () => {
