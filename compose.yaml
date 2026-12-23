@@ -1,18 +1,18 @@
 services:
   postgres:
-    image: postgres:17
+    image: postgres:18
     environment:
       POSTGRES_USER: do_indeksa
       POSTGRES_PASSWORD: do_indeksa
       POSTGRES_DB: do_indeksa
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "do_indeksa"]
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "do_indeksa"]
       interval: 2s
       retries: 15
     ports:
       - "5432:5432"
     volumes:
-      - postgres:/var/lib/postgresql/data
+      - postgres18:/var/lib/postgresql
 
 volumes:
-  postgres:
+  postgres18:
