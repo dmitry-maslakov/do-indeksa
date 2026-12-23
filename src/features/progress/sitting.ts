@@ -2,7 +2,6 @@ import "server-only";
 import { cache } from "react";
 import { noId } from "@/server/profile";
 import { getPracticeLogsOf, getShownTasks } from "./attempt-log";
-import { defaultPolicy } from "./learning/policy";
 import {
   afterShown,
   openSitting,
@@ -10,14 +9,12 @@ import {
   sittingState,
 } from "./learning/sitting-state";
 
-const { attemptGapMs } = defaultPolicy;
-
 export async function getSittingState(
   profileId: string,
   taskId: string,
 ): Promise<SittingState> {
   const [log] = await getPracticeLogsOf(profileId, [taskId]);
-  return log ? sittingState(log, Date.now(), attemptGapMs) : openSitting;
+  return log ? sittingState(log, Date.now()) : openSitting;
 }
 
 export const getAfterShown = cache(async (profileId: string) => {
@@ -27,7 +24,7 @@ export const getAfterShown = cache(async (profileId: string) => {
   const logs = await getPracticeLogsOf(profileId, [...shown]);
   const now = Date.now();
   return logs.flatMap((log) =>
-    afterShown(log, now, attemptGapMs).map(({ id }) => ({
+    afterShown(log, now).map(({ id }) => ({
       id,
       taskId: log.taskId,
     })),

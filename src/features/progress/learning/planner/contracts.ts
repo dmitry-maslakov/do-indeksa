@@ -1,6 +1,9 @@
-import type { LearningPolicy, TaskSignalName } from "../policy";
 import type { Learning } from "../state";
 import type { Difficulty } from "../types";
+
+export const taskSignalNames = ["examGain", "repeatDue"] as const;
+
+type TaskSignalName = (typeof taskSignalNames)[number];
 
 export interface Candidate {
   taskId: string;
@@ -13,7 +16,6 @@ export interface PlanContext {
   learning: Learning;
   candidates: Candidate[];
   picked: Candidate[];
-  policy: LearningPolicy;
   now: number;
 }
 

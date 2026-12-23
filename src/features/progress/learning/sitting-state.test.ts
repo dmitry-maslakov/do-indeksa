@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { defaultPolicy } from "./policy";
 import { afterShown, openSitting, sittingState } from "./sitting-state";
 import { at, days, reveal, stored, taskLog } from "./task-log.fixture";
 import type { StoredSubmit, TaskLog } from "./types";
 
 type Over = Partial<TaskLog<StoredSubmit>>;
 
-const gap = defaultPolicy.attemptGapMs;
-
 const stateAt = (minutes: number, log: Over) =>
-  sittingState(taskLog<StoredSubmit>(log), at(minutes), gap);
+  sittingState(taskLog<StoredSubmit>(log), at(minutes));
 
 describe("sittingState", () => {
   it("is open when nothing was done", () => {
@@ -193,7 +190,7 @@ describe("sittingState", () => {
 
 describe("afterShown", () => {
   const given = (log: Over) =>
-    afterShown(taskLog<StoredSubmit>(log), at(days(30)), gap).map((s) => s.id);
+    afterShown(taskLog<StoredSubmit>(log), at(days(30))).map((s) => s.id);
 
   it("finds an answer given after the result in the same sitting", () => {
     expect(

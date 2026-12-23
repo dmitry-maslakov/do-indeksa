@@ -1,4 +1,3 @@
-import { defaultPolicy, type LearningPolicy } from "../policy";
 import { resultOf, type SittingResult, sittings } from "../sittings";
 import type { TaskLog, Try, TryResult } from "../types";
 import { isSolved } from "./schedule";
@@ -11,13 +10,9 @@ function tryResult(judged: SittingResult): TryResult {
     : "wrong";
 }
 
-export function tries(
-  log: TaskLog,
-  now: number,
-  policy: LearningPolicy = defaultPolicy,
-): Try[] {
+export function tries(log: TaskLog, now: number): Try[] {
   const found: Try[] = [];
-  for (const sitting of sittings(log, now, policy.attemptGapMs)) {
+  for (const sitting of sittings(log, now)) {
     const judged = resultOf(sitting);
     if (!judged) continue;
     const last = found.at(-1);

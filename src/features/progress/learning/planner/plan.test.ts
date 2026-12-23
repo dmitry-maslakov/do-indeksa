@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { defaultPolicy } from "../policy";
 import type { Rule, Signal } from "./contracts";
 import { candidate, learningAt, start as now } from "./learning.fixture";
 import { plan } from "./plan";
@@ -11,9 +10,13 @@ const hard = candidate("hard", 3);
 
 const learning = learningAt(0, [easy, medium, hard]);
 
-const prefers = (name: Signal["name"], taskIds: string[]): Signal => ({
+const prefers = (
+  name: Signal["name"],
+  taskIds: string[],
+  score = 1,
+): Signal => ({
   name,
-  score: ({ taskId }) => (taskIds.includes(taskId) ? 1 : 0),
+  score: ({ taskId }) => (taskIds.includes(taskId) ? score : 0),
 });
 
 const varied: Signal = {
@@ -28,17 +31,11 @@ describe("plan", () => {
       [easy, medium, hard],
       learning,
       [
-        prefers("examGain", ["easy", "medium"]),
-        prefers("repeatDue", ["medium"]),
+        prefers("examGain", ["easy", "medium"], 0.4),
+        prefers("repeatDue", ["medium"], 0.5),
       ],
       2,
-      {
-        now,
-        policy: {
-          ...defaultPolicy,
-          signalWeights: { examGain: 0.4, repeatDue: 0.5 },
-        },
-      },
+      { now },
     );
     expect(picks).toEqual([
       { candidate: medium, reason: "repeatDue" },
