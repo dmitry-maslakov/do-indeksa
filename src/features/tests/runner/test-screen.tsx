@@ -31,7 +31,7 @@ export async function TestScreen({
   const title = await variantTitle(variant, locale);
 
   return (
-    <main className="px-4 pb-28 md:px-10 md:pt-2 md:pb-15">
+    <main className="px-4 pb-28 max-2xs:pb-36 md:px-10 md:pt-2 md:pb-15">
       <h1 className="sr-only">{title}</h1>
       <Suspense fallback={<TestGhost />}>
         <Await

@@ -160,7 +160,7 @@ export function IntervalField({
           {pieces.map((item, group) => (
             <span
               key={startOf(shown, group)}
-              className="flex items-center gap-1"
+              className="flex flex-wrap items-center gap-1"
             >
               {group > 0 && <span className={glyph}>∪</span>}
               {piece(item, group)}

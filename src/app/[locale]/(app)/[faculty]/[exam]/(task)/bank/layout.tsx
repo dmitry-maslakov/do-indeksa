@@ -10,7 +10,7 @@ export default async function BankLayout({
 
   return (
     <QueueProvider>
-      <main className="px-4 pb-28 md:px-10 md:pt-2 md:pb-15">
+      <main className="px-4 pb-28 max-2xs:pb-36 md:px-10 md:pt-2 md:pb-15">
         <div className="md:flex md:items-start md:gap-14">
           <RailPanel label={bank("recommended")}>
             <Rail />
