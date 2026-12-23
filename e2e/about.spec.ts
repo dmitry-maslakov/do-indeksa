@@ -1,3 +1,4 @@
+import { allPrograms } from "content-collections";
 import { expect, test } from "./fixtures";
 
 const about = "/ftn/p1/about";
@@ -7,12 +8,13 @@ const compact = (text: string | null) =>
 
 test("describes the exam with the faculty's numbers", async ({ page }) => {
   await page.goto("/ftn");
-  const group = page.locator("section#p1");
   const groupHead = page.locator("#h-p1").locator("..");
   const composition = compact(
     await groupHead.locator("p").first().textContent(),
   );
-  const programs = await group.locator("tbody tr").count();
+  const programs = allPrograms.filter((p) =>
+    [p.exam, ...p.otherExams].includes("ftn-p1"),
+  ).length;
   await expect(
     groupHead.getByRole("link", { name: /^O prijemnom/ }),
   ).toHaveAttribute("href", about);

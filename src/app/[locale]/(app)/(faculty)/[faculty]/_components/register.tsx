@@ -12,8 +12,8 @@ import {
   ProgramSearch,
   SearchField,
 } from "@/features/admission/program-search";
-import { facultyPrograms } from "@/features/admission/programs";
-import { facultyExams } from "@/features/catalog/exams";
+import { programGroups } from "@/features/admission/programs";
+import { examRecord } from "@/features/catalog/exams";
 import { getFacts } from "@/i18n/facts";
 import { fold } from "@/lib/text";
 import { ExamGroup, type Group } from "./exam-group";
@@ -25,6 +25,11 @@ const unit = "hidden font-normal text-subtle lg:block";
 const wide = (chunks: ReactNode) => (
   <span className="hidden lg:inline">{chunks}</span>
 );
+
+const searchKey = (p: Group["programs"][number]) =>
+  fold(
+    [p.name, p.short ?? "", ...p.aliases, examRecord(p.exam).title].join(" "),
+  );
 
 async function ColumnHead({ faculty }: { faculty: string }) {
   const [t, facts] = await Promise.all([
@@ -77,19 +82,17 @@ async function ColumnHead({ faculty }: { faculty: string }) {
 
 export async function Register({ faculty }: { faculty: string }) {
   const t = await getTranslations("Faculty");
-  const programs = facultyPrograms(faculty);
-  const groups: Group[] = facultyExams(faculty)
-    .map((exam) => {
-      const own = programs.filter((p) => p.exam === exam.id);
-      const keys = own.map((p) =>
-        fold([p.name, p.short ?? "", ...p.aliases, exam.title].join(" ")),
-      );
-      return { exam, programs: own, keys };
-    })
-    .filter((group) => group.programs.length > 0);
+  const groups: Group[] = programGroups(faculty).map((group) => ({
+    ...group,
+    keys: (group.programs.length > 0 ? group.programs : group.accepting).map(
+      searchKey,
+    ),
+  }));
   const open = groups.filter((g) => g.exam.open);
   const closed = groups.filter((g) => !g.exam.open);
-  const all = groups.flatMap((g) => g.keys);
+  const tables = groups.filter((g) => g.programs.length > 0);
+  const all = tables.flatMap((g) => g.keys);
+  const first = tables.find((g) => g.exam.open);
   const lead = (
     <>
       <FilterGroup keys={all}>
@@ -105,15 +108,15 @@ export async function Register({ faculty }: { faculty: string }) {
         <SearchField controls="registar" className="mt-3 lg:mt-6 lg:w-90" />
       )}
       <div id="registar" className="lg:mt-2">
-        {open.length === 0 && lead}
-        {open.map((group, i) => (
+        {open.map((group) => (
           <ExamGroup
             key={group.exam.id}
             faculty={faculty}
             group={group}
-            lead={i === 0 && lead}
+            lead={group === first && lead}
           />
         ))}
+        {!first && lead}
         {closed.length > 0 && (
           <FilterGroup keys={closed.flatMap((g) => g.keys)}>
             <div className="pt-9">

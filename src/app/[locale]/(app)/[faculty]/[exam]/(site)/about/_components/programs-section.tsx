@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { currentAdmission } from "@/features/admission/admissions";
-import { facultyPrograms } from "@/features/admission/programs";
+import { programsWith } from "@/features/admission/programs";
 import { SourceLine } from "@/features/admission/source-line";
 import { examCode, examRecord } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
@@ -25,7 +25,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
   ]);
   const exam = examRecord(examId);
   const faculty = facultyOf(exam.faculty);
-  const programs = facultyPrograms(faculty.id).filter((p) => p.exam === examId);
+  const programs = programsWith(examId);
   const { year, scoring } = currentAdmission(faculty.id);
 
   return (

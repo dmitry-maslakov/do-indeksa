@@ -8,13 +8,8 @@ import {
   maxPoints,
 } from "@/features/admission/admissions";
 import { FilterGroup } from "@/features/admission/program-search";
-import type { facultyPrograms } from "@/features/admission/programs";
-import {
-  examCode,
-  examHeading,
-  examHours,
-  type facultyExams,
-} from "@/features/catalog/exams";
+import type { programGroups } from "@/features/admission/programs";
+import { examCode, examHeading, examHours } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -22,20 +17,15 @@ import { routing } from "@/i18n/routing";
 import { intentOf } from "@/lib/analytics-browser";
 import { ProgramRow } from "./program-row";
 
-export interface Group {
-  exam: ReturnType<typeof facultyExams>[number];
-  programs: ReturnType<typeof facultyPrograms>;
+export type Group = ReturnType<typeof programGroups>[number] & {
   keys: string[];
-}
+};
 
-async function ExamHead({
-  exam,
-  open,
-}: {
-  exam: Group["exam"];
-  open: boolean;
-}) {
+const headMargin = "scroll-mt-13 lg:scroll-mt-20";
+
+async function ExamHead({ exam }: { exam: Group["exam"] }) {
   const t = await getTranslations("Faculty");
+  const { open } = exam;
   const Heading = open ? "h2" : "h3";
   const hours = examHours(exam);
   const { factor } = currentAdmission(exam.faculty).scoring.exam;
@@ -118,6 +108,19 @@ export async function ExamGroup({
   group: Group;
   lead?: ReactNode;
 }) {
+  const { exam, programs, keys } = group;
+  if (programs.length === 0)
+    return (
+      <FilterGroup keys={keys}>
+        <section
+          id={exam.segment}
+          aria-labelledby={`h-${exam.segment}`}
+          className={headMargin}
+        >
+          <ExamHead exam={exam} />
+        </section>
+      </FilterGroup>
+    );
   const [t, facts] = await Promise.all([
     getTranslations("Faculty"),
     getFacts(),
@@ -125,10 +128,9 @@ export async function ExamGroup({
   const { short } = facultyOf(id);
   const current = currentAdmission(id);
   const results = latestResults(id);
-  const { exam, programs, keys } = group;
   const year = results ? facts.schoolYear(results.year) : "";
   const max = String(maxPoints(current));
-  const head = <ExamHead exam={exam} open={exam.open} />;
+  const head = <ExamHead exam={exam} />;
 
   return (
     <>
@@ -138,11 +140,7 @@ export async function ExamGroup({
         <section
           id={exam.segment}
           aria-labelledby={`h-${exam.segment}`}
-          className={
-            exam.open
-              ? "scroll-mt-46 lg:scroll-mt-56"
-              : "scroll-mt-13 lg:scroll-mt-20"
-          }
+          className={exam.open ? "scroll-mt-46 lg:scroll-mt-56" : headMargin}
         >
           {!exam.open && head}
           <table className="block w-full">
