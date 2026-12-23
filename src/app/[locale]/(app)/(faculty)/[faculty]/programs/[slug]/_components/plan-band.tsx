@@ -53,25 +53,25 @@ async function Plan({ program }: { program: Program }) {
 async function Modules({ program }: { program: Program }) {
   const t = await getTranslations("Program");
   const { short } = facultyOf(program.faculty);
-  const texts = await Promise.all(
-    program.modules.map((m) => renderMarkdown(m.text, program.id)),
+  const modules = await Promise.all(
+    program.modules.map(async (module) => ({
+      ...module,
+      html: await renderMarkdown(module.text, program.id),
+    })),
   );
 
   return (
     <div className="border-l-2 pl-4">
-      {program.modules.map((module, i) => (
+      {modules.map((module) => (
         <div
-          key={module.name}
+          key={module.id}
           className="border-t py-3.5 first:border-t-0 first:pt-0 last:pb-0"
         >
-          <h4
-            id={program.moduleIds[i]}
-            className="text-balance font-semibold text-base"
-          >
+          <h4 id={module.id} className="text-balance font-semibold text-base">
             {module.name}
           </h4>
           <MathHtml
-            html={texts[i] ?? ""}
+            html={module.html}
             className="mt-0.5 text-[15px] leading-normal"
           />
           {module.url && (

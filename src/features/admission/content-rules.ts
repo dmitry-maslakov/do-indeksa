@@ -63,9 +63,6 @@ export function sharedSubjects(own: PlanItem[], other: PlanItem[]) {
   };
 }
 
-export const moduleIdsOf = (modules: { name: string }[]) =>
-  modules.map((m) => slugOf(m.name));
-
 const anchors = ["upis", "predmeti", "slicni"];
 
 const tagsOf = (p: Pick<ProgramRecord, "short" | "aliases">) =>
@@ -107,7 +104,7 @@ function modulesProblem({
   if (beforeModules && !modulesFrom) return "beforeModules needs modules";
   if (modulesFrom !== undefined && (modulesFrom < 2 || modulesFrom > years))
     return `modulesFrom is between 2 and ${years}`;
-  const ids = moduleIdsOf(modules);
+  const ids = modules.map((m) => slugOf(m.name));
   const twin = ids.find((id, i) => ids.indexOf(id) !== i);
   if (twin) return `two modules have the id "${twin}"`;
   const taken = ids.find((id) => anchors.includes(id));

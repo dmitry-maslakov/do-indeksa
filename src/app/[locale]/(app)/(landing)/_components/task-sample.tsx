@@ -14,14 +14,17 @@ import { delayed } from "./topic-map-sample";
 
 interface TaskCardProps {
   task: Task;
-  statement: string;
   place: number;
   last: boolean;
 }
 
-async function TaskCard({ task, statement, place, last }: TaskCardProps) {
+async function TaskCard({ task, place, last }: TaskCardProps) {
   const paper = examSource(task.source);
-  const [t, locale] = await Promise.all([getTranslations("Bank"), getLocale()]);
+  const [t, locale, statement] = await Promise.all([
+    getTranslations("Bank"),
+    getLocale(),
+    renderStatement(task),
+  ]);
 
   return (
     <article
@@ -57,7 +60,6 @@ export async function TaskSample({ sample }: { sample: string }) {
     (examOf(sample).sampleTasks ?? []).map((id) => getTask(id)),
   );
   if (tasks.length === 0) return null;
-  const statements = await Promise.all(tasks.map(renderStatement));
 
   return (
     <SampleStage className="relative -mt-3 ml-auto grid w-80 max-w-full lg:-mt-11 lg:ml-38 lg:w-105">
@@ -65,7 +67,6 @@ export async function TaskSample({ sample }: { sample: string }) {
         <TaskCard
           key={task.id}
           task={task}
-          statement={statements[i] ?? ""}
           place={i}
           last={i === tasks.length - 1}
         />

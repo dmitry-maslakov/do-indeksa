@@ -3,7 +3,6 @@ import {
   type AdmissionContext,
   type AdmissionRecord,
   admissionProblem,
-  moduleIdsOf,
   type ProgramRecord,
   programProblem,
   sharedSubjects,
@@ -61,14 +60,6 @@ const siit: ProgramRecord = {
   modules: [],
   similar: [{ program: "ra" }],
 };
-
-describe("moduleIdsOf", () => {
-  it("slugs the module names", () => {
-    expect(moduleIdsOf([{ name: "Računarski sistemi" }])).toEqual([
-      "racunarski-sistemi",
-    ]);
-  });
-});
 
 describe("sharedSubjects", () => {
   const year = (n: number, subjects: string[]) => ({ years: [n], subjects });
