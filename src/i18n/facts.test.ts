@@ -34,3 +34,24 @@ describe("getFacts", () => {
     expect(facts.clock("08:30")).toBe("8.30");
   });
 });
+
+describe("Faculty.metaDescription", () => {
+  const t = createTranslator({
+    locale: "sr-Latn",
+    messages,
+    namespace: "Faculty",
+  });
+
+  it.each([
+    [1, "Jedini smer"],
+    [2, "Oba smera"],
+    [3, "Sva 3 smera"],
+    [21, "Svih 21 smerova"],
+    [31, "Svih 31 smerova"],
+  ])("counts %d programmes", (count, text) => {
+    const facts = { short: "", cityLocative: "", places: "", year: "" };
+    expect(t("metaDescription", { ...facts, count, results: "no" })).toMatch(
+      new RegExp(`^${text} `),
+    );
+  });
+});

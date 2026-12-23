@@ -55,8 +55,11 @@ test("links every past paper to its solutions and a timed sitting", async ({
   request,
 }) => {
   await page.goto(about);
-  const year = page.locator("#arhiva ul > li").first();
-  for (const link of await year.getByRole("link").all()) {
+  const papers = page.locator("#arhiva ul > li");
+  await expect(page.locator("#arhiva")).toContainText(
+    `${await papers.count()} prijemn`,
+  );
+  for (const link of await papers.first().getByRole("link").all()) {
     const href = (await link.getAttribute("href")) ?? "";
     if (!href.startsWith("/")) continue;
     expect(href).toMatch(/^\/ftn\/p1\/variants\//);

@@ -500,7 +500,7 @@
     "syllabus": "Это наше деление на темы; {short} перечисляет {areas, plural, one {# раздел} few {# раздела} other {# разделов}}.",
     "documentTitle": "{title} ({short})",
     "archiveTitle": "Прошлые экзамены",
-    "archiveCaption": "{tasks, plural, one {Единственная задача} few {Все # задачи} other {Все # задач}} каждого года с решениями, <nowrap>{from}–{to}</nowrap>. «На время»: весь экзамен за {hours, plural, one {# час} few {# часа} other {# часов}} с проверкой ответов; проверка — тренировка, а не оценка {short}.",
+    "archiveCaption": "{papers, plural, one {# экзамен} few {# экзамена} other {# экзаменов}} со всеми задачами и решениями, <nowrap>{from}–{to}</nowrap>. «На время»: весь экзамен за {hours, plural, one {# час} few {# часа} other {# часов}} с проверкой ответов; проверка — тренировка, а не оценка {short}.",
     "ownTests": "На сайте есть <link>{count, plural, one {# пробный вариант} few {# пробных варианта} other {# пробных вариантов}}</link> по правилам {short}.",
     "yearName": "Экзамен {year}",
     "solutions": "Решения",
