@@ -65,3 +65,34 @@ test("a part without a letter in a test is framed in its field", async ({
   await rail.getByRole("button", { name: /Kombinatorika/ }).click();
   await expect(page.locator("label b")).toHaveText(["a)", "b)", "v)"]);
 });
+
+test("a field is named by the letter and the caption of its part", async ({
+  page,
+}) => {
+  await page.goto(at("/bank/komb-002"));
+  for (const name of [/^a\)/, /^b\)/, /^v\)/])
+    await expect(page.getByRole("textbox", { name })).toHaveCount(1);
+  await page.goto(at("/bank/vek-002"));
+  await expect(page.getByRole("textbox", { name: /^a\).*BAC/ })).toHaveCount(1);
+  await expect(
+    page.getByRole("group", { name: /^d\) od najmanjeg do najvećeg/ }),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("radiogroup", { name: /^g\) Da li je trougao/ }),
+  ).toHaveCount(1);
+  await page.goto(at("/bank/eks-001"));
+  await expect(page.getByRole("textbox", { name: "Tvoj odgovor" })).toHaveCount(
+    1,
+  );
+});
+
+test("a field in a test is named by the letter of its part", async ({
+  page,
+}) => {
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page
+    .getByRole("complementary", { name: "Zadaci" })
+    .getByRole("button", { name: /Kombinatorika/ })
+    .click();
+  await expect(page.getByRole("textbox", { name: /^a\)/ })).toHaveCount(1);
+});

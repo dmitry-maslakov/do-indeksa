@@ -78,6 +78,10 @@ export function AnswerField({
   const unreadable = state === "unreadable" ? problem : undefined;
   const field = {
     ...props,
+    labelledBy:
+      part.letter || part.caption
+        ? `${id}-label ${id}-prefix ${id}-suffix`
+        : undefined,
     state,
     locked,
     defaultValue,

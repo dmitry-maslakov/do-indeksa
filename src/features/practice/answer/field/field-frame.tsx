@@ -24,6 +24,7 @@ export type FieldState = Exclude<PartOutcome, "dontKnow"> | "shown";
 export interface FieldProps {
   id: string;
   label: string;
+  labelledBy?: string;
   part: PartLabel;
   variant: Variant;
   state: FieldState;
@@ -78,16 +79,17 @@ const affix = cva(
 const letterOf = ({ part, variant }: Pick<FieldProps, "part" | "variant">) =>
   variant === "solve" && !part.caption && part.letter;
 
-interface AffixProps extends Pick<FieldProps, "part" | "variant"> {
+interface AffixProps extends Pick<FieldProps, "id" | "part" | "variant"> {
   shown: boolean;
   wrap: boolean;
 }
 
-function Prefix({ part, variant, shown, wrap }: AffixProps) {
+function Prefix({ id, part, variant, shown, wrap }: AffixProps) {
   const letter = letterOf({ part, variant });
   if (!letter && !part.prefix) return null;
   return (
     <span
+      id={`${id}-prefix`}
       className={cn(
         affix({ variant, shown }),
         wrap ? "max-w-full" : "max-w-1/2",
@@ -106,10 +108,11 @@ function Prefix({ part, variant, shown, wrap }: AffixProps) {
   );
 }
 
-function Suffix({ part, variant, shown, wrap }: AffixProps) {
+function Suffix({ id, part, variant, shown, wrap }: AffixProps) {
   if (!part.suffix) return null;
   return (
     <span
+      id={`${id}-suffix`}
       className={cn(
         affix({ variant, shown }),
         "max-w-1/3",
@@ -192,12 +195,13 @@ function Reading({ reason }: { reason: Reason }) {
 }
 
 interface FrameProps
-  extends Pick<FieldProps, "part" | "variant" | "state" | "reason"> {
+  extends Pick<FieldProps, "id" | "part" | "variant" | "state" | "reason"> {
   wrap?: boolean;
   children: ReactNode;
 }
 
 export function Frame({
+  id,
   part,
   variant,
   state,
@@ -230,9 +234,21 @@ export function Frame({
           solve && (wrap ? "px-4" : bare && "pl-4"),
         )}
       >
-        <Prefix part={part} variant={variant} shown={shown} wrap={wrap} />
+        <Prefix
+          id={id}
+          part={part}
+          variant={variant}
+          shown={shown}
+          wrap={wrap}
+        />
         {children}
-        <Suffix part={part} variant={variant} shown={shown} wrap={wrap} />
+        <Suffix
+          id={id}
+          part={part}
+          variant={variant}
+          shown={shown}
+          wrap={wrap}
+        />
         <Mark state={state} wrap={wrap} />
       </div>
       {reason && <Reading reason={reason} />}
