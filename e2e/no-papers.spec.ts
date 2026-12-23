@@ -8,15 +8,15 @@ import {
 import { sortBy } from "es-toolkit";
 import { expect, test } from "./fixtures";
 
-const variantsOf = (tests: string[]) =>
-  allVariants.filter((v) => tests.includes(v.test));
+const variantsOf = (testId?: string) =>
+  allVariants.filter((v) => v.test === testId);
 
 const exam = sortBy(
   allExams.filter((e) => e.open),
   ["order"],
-).find(({ tests }) => variantsOf(tests).every((v) => v.kind !== "official"));
+).find((e) => variantsOf(e.test).every((v) => v.kind !== "official"));
 const path = exam?.path ?? "";
-const own = variantsOf(exam?.tests ?? []);
+const own = variantsOf(exam?.test);
 const tests = own.filter(
   (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),
 );
@@ -78,7 +78,7 @@ test("the tests page starts with our tests", async ({ page }) => {
 });
 
 test("the exam page states what an answer costs", async ({ page }) => {
-  const [ours] = allTests.filter(({ id }) => exam?.tests.includes(id));
+  const ours = allTests.find(({ id }) => id === exam?.test);
   const { wrong, blank = 0 } = ours?.penalty ?? {};
   const share = wrong && "share" in wrong ? wrong.share : undefined;
   test.skip(!exam?.about || !share, "the exam has no page or no such penalty");
@@ -101,7 +101,7 @@ test("the exam page states what an answer costs", async ({ page }) => {
 });
 
 test("the legend explains a test with a penalty", async ({ page }) => {
-  const [ours] = allTests.filter(({ id }) => exam?.tests.includes(id));
+  const ours = allTests.find(({ id }) => id === exam?.test);
   test.skip(!ours?.penalty, "the tests have no penalty");
   await page.goto(`${path}/variants`);
   const main = page.getByRole("main");

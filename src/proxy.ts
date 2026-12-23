@@ -25,9 +25,8 @@ import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
 const idsOf = (items: { id: string }[]) => new Set(items.map((i) => i.id));
-const testOf = new Map(allVariants.map((v) => [v.id, v.test]));
 const hasVariant = (examId: string, id: string) =>
-  examOf(examId).tests.includes(testOf.get(id) ?? "");
+  allVariants.some((v) => v.id === id && v.test === examOf(examId).test?.id);
 const tasks = new Map(allTaskIds.map((t) => [t.id, t]));
 const topicsOf = memoize(
   (examId: string) =>

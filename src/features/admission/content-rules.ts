@@ -188,7 +188,7 @@ export interface AdmissionRecord {
 export interface AdmissionContext {
   newest: boolean;
   programs: string[];
-  exams: { id: string; points: number; tests: string[] }[];
+  exams: { id: string; points: number; test?: string }[];
   links: string[];
   years: number[];
   ownCutoffs: boolean;
@@ -288,9 +288,7 @@ function newestProblem(admission: AdmissionRecord, context: AdmissionContext) {
   const unscheduled = context.exams.find((e) => !schedule?.exams[e.id]);
   if (unscheduled) return `the newest year needs the date of ${unscheduled.id}`;
   const { max, factor = 1 } = admission.scoring.exam;
-  const off = context.exams.find(
-    (e) => e.tests.length > 0 && e.points * factor !== max,
-  );
+  const off = context.exams.find((e) => e.test && e.points * factor !== max);
   if (off) return `${off.id} gives ${off.points * factor} points, not ${max}`;
 }
 

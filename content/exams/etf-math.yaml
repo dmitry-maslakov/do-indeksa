@@ -3,7 +3,7 @@ title: Matematika
 name: Matematika
 label: { ru: Математика, en: Mathematics }
 tone: pink
-tests: [etf-math]
+test: etf-math
 topics: [exponential-equations, quadratic-equations, logarithms, functions-integrals]
 points: 20
 open: true

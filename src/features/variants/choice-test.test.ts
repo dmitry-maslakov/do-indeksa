@@ -22,7 +22,7 @@ vi.mock("content-collections", async (importOriginal) => {
     ],
     allExams: [
       ...content.allExams,
-      { ...exam, id: "uni-m1", path: "/uni/m1", tests: ["uni-math"], order: 9 },
+      { ...exam, id: "uni-m1", path: "/uni/m1", test: "uni-math", order: 9 },
     ],
   };
 });

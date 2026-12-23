@@ -63,7 +63,7 @@ vi.mock("content-collections", async (importOriginal) => {
         segment: "p2",
         path: "/ftn/p2",
         title: "P2",
-        tests: ["p2-math"],
+        test: "p2-math",
         order: 2,
       },
       {
@@ -74,7 +74,7 @@ vi.mock("content-collections", async (importOriginal) => {
         title: "Fizika",
         name: "Fizika",
         label: { ru: "Физика", en: "Physics" },
-        tests: ["etf-physics"],
+        test: "etf-physics",
         order: 11,
       },
     ],

@@ -25,10 +25,13 @@ const withBankTopics = (topics: string[]) =>
 
 type Exam = (typeof allExams)[number];
 
+const tests = new Map(allTests.map((t) => [t.id, t]));
+
 const buildExam = (exam: Exam) => {
   const placeTopics = topicsOf(exam.positions);
   return {
     ...exam,
+    test: exam.test ? tests.get(exam.test) : undefined,
     facultyShort: facultyOf(exam.faculty).short,
     placeTopics,
     rankedPlaces: rankedOf(exam.positions),
@@ -105,10 +108,15 @@ export const canonicalHref = (content: ExamContent, href: string) =>
 export const facultyExams = (faculty: string) =>
   ordered.filter((e) => e.faculty === faculty);
 
-export function examLabel({ name, label }: Exam, locale: Locale) {
+export function examLabel(
+  { name, label }: Pick<Exam, "name" | "label">,
+  locale: Locale,
+) {
   const labels: Partial<Record<Locale, string>> = label ?? {};
   return labels[locale] ?? name;
 }
+
+type NamedExam = Pick<Exam, "title" | "name" | "label">;
 
 const isCoded = ({ title, name }: Pick<Exam, "title" | "name">) =>
   title !== name;
@@ -116,10 +124,10 @@ const isCoded = ({ title, name }: Pick<Exam, "title" | "name">) =>
 export const examCode = (exam: Pick<Exam, "title" | "name">) =>
   isCoded(exam) ? exam.title : "none";
 
-const examTitle = (exam: Exam, locale: Locale) =>
+const examTitle = (exam: NamedExam, locale: Locale) =>
   isCoded(exam) ? exam.title : examLabel(exam, locale);
 
-export const examHeading = (exam: Exam, locale: Locale) =>
+export const examHeading = (exam: NamedExam, locale: Locale) =>
   isCoded(exam)
     ? `${exam.title} · ${examLabel(exam, locale)}`
     : examLabel(exam, locale);
@@ -147,25 +155,20 @@ export const aboutPaths = openExams.filter((e) => e.about).map((e) => e.path);
 
 export const maxPlaces = Math.max(...allExams.map((e) => e.positions.length));
 
-const tests = new Map(allTests.map((t) => [t.id, t]));
-
-export const examTests = (id: string) =>
-  examOf(id).tests.flatMap((test) => tests.get(test) ?? []);
-
 export function aboutExam(id: string) {
   const exam = examOf(id);
-  const [test] = examTests(id);
-  return exam.about && test && { ...exam, about: exam.about, test };
+  const { about, test } = exam;
+  return about && test && { ...exam, about, test };
 }
 
 export type AboutExam = NonNullable<ReturnType<typeof aboutExam>>;
 
-export const examSubject = (id: string) => examTests(id)[0]?.subject;
+export const examSubject = (id: string) => examOf(id).test?.subject;
 
 export const testForm = (examId: string): AnswerForm =>
-  examTests(examId)[0]?.answers ?? "written";
+  examOf(examId).test?.answers ?? "written";
 
-export const testPenalty = (examId: string) => examTests(examId)[0]?.penalty;
+export const testPenalty = (examId: string) => examOf(examId).test?.penalty;
 
 export function pointsUnit(examId: string): PointsUnit {
   const { faculty } = examOf(examId);
@@ -178,7 +181,7 @@ export function pointsUnit(examId: string): PointsUnit {
 
 export const officialPapers = (id: string) =>
   allVariants
-    .filter((v) => v.kind === "official" && examOf(id).tests.includes(v.test))
+    .filter((v) => v.kind === "official" && v.test === examOf(id).test?.id)
     .map((v) => v.taskIds);
 
 export const examDates = (id: string) =>
