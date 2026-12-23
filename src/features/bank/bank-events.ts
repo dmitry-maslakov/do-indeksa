@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { suggestionReasons } from "@/db/columns";
 import { maxPlaces } from "@/features/catalog/exams";
 import { levels } from "@/features/catalog/level";
 import { taskIdSchema } from "@/features/catalog/tasks";
 import { topicIdSchema } from "@/features/catalog/topics";
 import { placements } from "@/features/practice/practice-events";
+import { topicReasons } from "@/features/progress/topic-progress";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
 import { sorts, sources, statusFilters } from "./params";
 import { algoVersion, pickReasons } from "./queue/recommendation";
@@ -21,7 +21,7 @@ const recommendationMade = defineEvent("recommendation_made", {
   reason: z.enum(pickReasons),
   chance: z.number().min(0).max(1).optional(),
   slot: z.int().min(1).max(20),
-  headline: z.enum(suggestionReasons).optional(),
+  headline: z.enum(topicReasons).optional(),
   shown_id: z.uuid().optional(),
 });
 

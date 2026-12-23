@@ -43,8 +43,6 @@ export const suggestionReasons = [
   "review",
 ] as const;
 
-export type SuggestionReason = (typeof suggestionReasons)[number];
-
 export const reportKinds = [
   "statement",
   "answer",

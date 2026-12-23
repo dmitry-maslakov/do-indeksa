@@ -1,5 +1,4 @@
 import { maxBy } from "es-toolkit";
-import type { SuggestionReason } from "@/db/columns";
 import { type Knowledge, ongoing } from "./learning/knowledge/knowledge";
 import { freshTasks, taskValue } from "./learning/knowledge/task-value";
 import { isDue } from "./learning/repeats/history";
@@ -10,9 +9,18 @@ import {
   topicStatus,
 } from "./learning/status/topic-status";
 
+export const topicReasons = [
+  "first",
+  "next",
+  "review",
+  "almost",
+  "started",
+  "change",
+] as const;
+
 export interface Suggestion {
   topic: string;
-  reason: SuggestionReason;
+  reason: (typeof topicReasons)[number];
 }
 
 interface Offer {
