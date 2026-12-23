@@ -427,6 +427,19 @@ test("a point has as many boxes as its unknowns and moves on at a comma", async 
   ).toBeVisible();
 });
 
+for (const [typed, value] of [
+  ["(0;1;2)", "(0;1;2)"],
+  ["(0,1,2)", "(0;1;2)"],
+  ["(0, 1, 2)", "(0;1;2)"],
+  ["(2+3)/2;1;2", "(\\frac{\\left(2+3\\right)}{2};1;2)"],
+  ["((2+3)/2;1;2)", "(\\frac{\\left(2+3\\right)}{2};1;2)"],
+] as const)
+  test(`a point typed as ${typed} fills its boxes`, async ({ page }) => {
+    await open(page, "/bank/vek-002");
+    await enter(page, fields(page).nth(2), typed);
+    await expect(sent(page, 2)).toHaveValue(value);
+  });
+
 test("a task with several parts keeps a field for each", async ({ page }) => {
   await open(page, "/bank/kv-002");
   await expect(fields(page)).toHaveCount(3);

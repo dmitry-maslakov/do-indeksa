@@ -75,6 +75,7 @@ export function SlotsField({
     add,
     paste,
     edit,
+    enclose,
   } = useBoxLayout(kind, { part, defaultValue, fill, locked, onEdit });
   const rows = groupsOf(shown);
   const grows = kind === "values" || kind === "points";
@@ -87,6 +88,7 @@ export function SlotsField({
     },
     back: () => back(index),
     step: (direction) => go(index + direction),
+    bracket: tupled ? (...typed) => enclose(index, ...typed) : undefined,
     none: kind === "values" ? () => commit({ kind: "none" }) : undefined,
     paste,
   });
