@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { reveals } from "@/db/schema";
-import { getTask, renderTask } from "@/features/catalog/tasks";
+import { getTask } from "@/features/catalog/tasks";
 import {
   liveSession,
   testTaskSession,
@@ -60,18 +60,4 @@ export async function recordReveal(
     if (!reveal) throw new Error("reveal was not saved");
     return { session, ...reveal };
   });
-}
-
-export interface Reveal {
-  html: string;
-}
-
-export async function renderReveal(
-  taskId: string,
-  part: RevealPart,
-): Promise<Reveal | null> {
-  const html = await renderTask(taskId);
-  if (!html) return null;
-  const reveal = typeof part === "number" ? html.hints[part] : html[part];
-  return reveal === undefined ? null : { html: reveal };
 }

@@ -65,12 +65,3 @@ test("a part without a letter in a test is framed in its field", async ({
   await rail.getByRole("button", { name: /Kombinatorika/ }).click();
   await expect(page.locator("label b")).toHaveText(["a)", "b)", "v)"]);
 });
-
-test("the result of a task without an answer text is built from its checks", async ({
-  request,
-}) => {
-  const reveal = await (
-    await request.get("/api/tasks/eks-003/reveal?part=answer")
-  ).json();
-  expect(reveal.html.replace(/<[^>]+>/g, "")).toContain("(−∞,0)∪(2,+∞)");
-});
