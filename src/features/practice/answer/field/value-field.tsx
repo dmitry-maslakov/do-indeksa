@@ -15,6 +15,7 @@ const input = cva("min-w-0 flex-1 self-center bg-transparent outline-none", {
 export function ValueField({
   id,
   label,
+  labelledBy,
   part,
   variant,
   state,
@@ -28,12 +29,19 @@ export function ValueField({
 }: FieldProps) {
   return (
     <>
-      <Frame part={part} variant={variant} state={state} reason={reason}>
+      <Frame
+        id={id}
+        part={part}
+        variant={variant}
+        state={state}
+        reason={reason}
+      >
         <MathBox
           id={id}
           active={active}
           value={value}
           label={label}
+          labelledBy={labelledBy}
           keyboard="value"
           symbols={part.symbols}
           locked={locked}

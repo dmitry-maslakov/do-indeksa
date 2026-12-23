@@ -54,6 +54,7 @@ interface MathBoxProps {
   active: RefObject<MathfieldElement | null>;
   value: string;
   label: string;
+  labelledBy?: string;
   keyboard: Kind;
   symbols: AnswerSymbol[];
   keys?: BoxKeys;
@@ -70,6 +71,7 @@ export function MathBox({
   active,
   value,
   label,
+  labelledBy,
   keyboard,
   symbols,
   keys,
@@ -99,6 +101,7 @@ export function MathBox({
       id={id}
       ref={field}
       aria-label={label}
+      aria-labelledby={labelledBy}
       placeholder={placeholder}
       readOnly={locked}
       data-invalid={invalid ? "" : undefined}

@@ -30,6 +30,7 @@ const option = cva(
 export function YesNoField({
   id,
   label,
+  labelledBy,
   part,
   variant,
   state,
@@ -39,7 +40,6 @@ export function YesNoField({
   onEdit,
 }: FieldProps) {
   const t = useTranslations("Field");
-  const captioned = part.caption || (variant === "exam" && part.letter);
   const verdict = variant === "solve" ? state : "empty";
   return (
     <div
@@ -50,11 +50,16 @@ export function YesNoField({
       )}
     >
       {variant === "solve" && !part.caption && part.letter && (
-        <b className="font-semibold text-foreground text-sm">{part.letter}</b>
+        <b
+          id={`${id}-prefix`}
+          className="font-semibold text-foreground text-sm"
+        >
+          {part.letter}
+        </b>
       )}
       <RadioGroup
         id={id}
-        aria-labelledby={captioned ? `${id}-label` : undefined}
+        aria-labelledby={labelledBy}
         aria-label={label}
         value={value}
         readOnly={locked}

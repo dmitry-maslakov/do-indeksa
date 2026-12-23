@@ -50,6 +50,7 @@ export function SlotsField({
   kind,
   id,
   label,
+  labelledBy,
   part,
   variant,
   state,
@@ -94,8 +95,20 @@ export function SlotsField({
 
   return (
     <>
-      <Frame part={part} variant={variant} state={state} reason={reason} wrap>
-        <fieldset ref={root} aria-label={label} className="contents">
+      <Frame
+        id={id}
+        part={part}
+        variant={variant}
+        state={state}
+        reason={reason}
+        wrap
+      >
+        <fieldset
+          ref={root}
+          aria-label={label}
+          aria-labelledby={labelledBy}
+          className="contents"
+        >
           {shown.kind === "none" && (
             <NoSolution locked={readOnly} onClear={clear} />
           )}
