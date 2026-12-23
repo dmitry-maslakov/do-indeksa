@@ -218,6 +218,13 @@
       "when": 1798006387572,
       "tag": "0030_test_revision",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798011682769,
+      "tag": "0031_clear_account_tokens",
+      "breakpoints": true
     }
   ]
 }
