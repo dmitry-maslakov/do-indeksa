@@ -65,7 +65,7 @@ export default async function VariantsPage({
   return (
     <main className="flex flex-col gap-4 px-4 pt-4 pb-6 md:gap-5 md:px-10 md:pt-6 md:pb-8">
       <PageTitle>{t("title")}</PageTitle>
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_--spacing(85)]">
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_--spacing(85)]">
         <section className="flex min-w-0 flex-col gap-3">
           <SearchTabs
             label={t("title")}

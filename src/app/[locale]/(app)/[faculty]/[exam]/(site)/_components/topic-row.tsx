@@ -43,7 +43,7 @@ export function TopicRow({ name, look, progress }: TopicRowProps) {
           <ProgressBar
             value={progress.fill}
             tone={stateBar[progress.state]}
-            className="h-2 w-12 shrink-0 md:w-20"
+            className="h-2 w-12 shrink-0 max-2xs:hidden md:w-20"
           />
           <span className="flex w-24 shrink-0 justify-end">
             <span
@@ -59,7 +59,10 @@ export function TopicRow({ name, look, progress }: TopicRowProps) {
       ) : (
         <div className={row}>
           {label}
-          <ProgressBar value={0} className="h-2 w-12 shrink-0 md:w-20" />
+          <ProgressBar
+            value={0}
+            className="h-2 w-12 shrink-0 max-2xs:hidden md:w-20"
+          />
           <span className="flex w-24 shrink-0 justify-end">
             <Skeleton className="h-6 w-20" />
           </span>

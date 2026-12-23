@@ -81,7 +81,7 @@ export function TopicMap({ topics, progress }: Omit<TopicRowsProps, "filter">) {
       <ul
         ref={list}
         style={{ minHeight }}
-        className="grid content-start xl:grid-cols-2 xl:gap-x-8"
+        className="grid grid-cols-1 content-start xl:grid-cols-2 xl:gap-x-8"
       >
         <Suspense
           fallback={topics.map((label) => (

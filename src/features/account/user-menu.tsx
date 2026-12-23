@@ -29,7 +29,7 @@ export function UserMenu({ inExam }: { inExam: boolean }) {
     return (
       <Skeleton className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 font-semibold text-sm *:invisible xs:px-3 sm:px-4 [&_svg]:size-4">
         <GoogleLogo />
-        <span>{t("signIn")}</span>
+        <span className="max-2xs:sr-only">{t("signIn")}</span>
       </Skeleton>
     );
 
@@ -42,7 +42,7 @@ export function UserMenu({ inExam }: { inExam: boolean }) {
         className="px-2.5 xs:px-3 sm:px-4"
       >
         <GoogleLogo />
-        {t("signIn")}
+        <span className="max-2xs:sr-only">{t("signIn")}</span>
       </GoogleSignInButton>
     );
   }
