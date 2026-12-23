@@ -45,11 +45,11 @@ export const composeVariant = baseClient
       .refine(({ exam, count = 1 }) => fits(exam, count)),
   )
   .action(async ({ parsedInput: { locale, exam, mode, topics, count } }) => {
-    const { ids, fallback } = composeTaskIds(
-      exam,
-      { mode, topics, size: count },
-      crypto.randomUUID(),
-    );
+    const { ids, fallback } = composeTaskIds(exam, {
+      mode,
+      topics,
+      size: count,
+    });
     await openSet(
       { examId: exam, locale },
       ids,

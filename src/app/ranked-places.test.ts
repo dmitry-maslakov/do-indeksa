@@ -78,7 +78,7 @@ const of = (id: string): Pick<Task, "topic" | "difficulty"> =>
 const full = { mode: "exam" as const, topics: [] };
 
 describe("a test whose places have no topics", () => {
-  const { ids } = composeTaskIds(exam, full, "s");
+  const { ids } = composeTaskIds(exam, full);
 
   it("is filled from the exam's topics, from easy to hard", () => {
     const levels = ids.map((id) => of(id).difficulty);
@@ -89,18 +89,12 @@ describe("a test whose places have no topics", () => {
   });
 
   it("leaves out a task for another exam", () => {
-    const drawn = range(50).flatMap(
-      (seed) => composeTaskIds(exam, full, String(seed)).ids,
-    );
+    const drawn = range(50).flatMap(() => composeTaskIds(exam, full).ids);
     const swapped = swapIds(exam, ["trig1-1", "trig2-1"]).flat();
     expect(drawn).toContain("trig1-1");
     expect([...drawn, ...swapped].filter((id) => id?.startsWith("f"))).toEqual(
       [],
     );
-  });
-
-  it("is the same for a seed", () => {
-    expect(composeTaskIds(exam, full, "s").ids).toEqual(ids);
   });
 
   it("takes points and minutes from its places", () => {
@@ -125,12 +119,15 @@ describe("a test whose places have no topics", () => {
   });
 
   it("falls back to the exam for topics it does not have", () => {
-    const composed = composeTaskIds(
-      exam,
-      { mode: "topics", topics: ["combinatorics"] },
-      "s",
+    const composed = composeTaskIds(exam, {
+      mode: "topics",
+      topics: ["combinatorics"],
+    });
+    expect(composed.fallback).toBe(true);
+    expect(composed.ids).toHaveLength(4);
+    expect(composed.ids.map((id) => of(id).topic)).not.toContain(
+      "combinatorics",
     );
-    expect(composed).toEqual({ ids, fallback: true });
   });
 
   it("has as many tasks as the exam has places at most", () => {
@@ -165,16 +162,14 @@ describe("a swap", () => {
 
 describe("a choice test whose places have no topics", () => {
   it("takes only tasks with options", () => {
-    const { ids } = composeTaskIds(choiceExam, full, "s");
-    expect(ids.length).toBeGreaterThan(0);
-    expect(ids.every((id) => id.endsWith("-2"))).toBe(true);
-    expect(
-      composeTaskIds(
-        choiceExam,
-        { mode: "topics", topics: ["trigonometry"] },
-        "s",
-      ),
-    ).toEqual({ ids, fallback: true });
+    const chosen = { mode: "topics" as const, topics: ["trigonometry"] };
+    const whole = composeTaskIds(choiceExam, full);
+    const fallen = composeTaskIds(choiceExam, chosen);
+    expect([whole.fallback, fallen.fallback]).toEqual([false, true]);
+    for (const { ids } of [whole, fallen]) {
+      expect(ids.length).toBeGreaterThan(0);
+      expect(ids.every((id) => id.endsWith("-2"))).toBe(true);
+    }
   });
 
   it("swaps a task only for one with options", () => {

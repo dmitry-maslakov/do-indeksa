@@ -19,13 +19,12 @@ interface TopicPool {
 }
 
 export const drawByTopic =
-  ({ byPosition, byTopic }: TopicPool, size: number, seed: string): Draw =>
+  ({ byPosition, byTopic }: TopicPool, size: number): Draw =>
   (topics) =>
     pick(
       topics?.flatMap((t) => byTopic.get(t) ?? []).map((id) => [id]) ??
         byPosition,
       size,
-      seed,
     );
 
 interface RankedPool {
@@ -39,12 +38,11 @@ function spread<T>(items: T[], size: number) {
 }
 
 export const drawByDifficulty =
-  ({ places, tasks }: RankedPool, size: number, seed: string): Draw =>
+  ({ places, tasks }: RankedPool, size: number): Draw =>
   (topics) =>
     fill(
       spread(places, size),
       tasks.filter((t) => !topics || topics.includes(t.topic)),
-      seed,
     );
 
 export function swap(same: string[], ids: string[], index: number) {

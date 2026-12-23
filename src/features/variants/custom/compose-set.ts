@@ -31,23 +31,21 @@ const ownTasks = memoize((examId: string) => {
     .flatMap((id) => getTask(id) ?? []);
 });
 
-function drawFor(examId: string, size: number, seed: string) {
+function drawFor(examId: string, size: number) {
   if (!isRanked(examId))
     return drawByTopic(
       { byPosition: positionPools(examId), byTopic: testPool(examId) },
       size,
-      seed,
     );
   const places = examOf(examId).rankedPlaces.map((p) => p.difficulty);
-  return drawByDifficulty({ places, tasks: ownTasks(examId) }, size, seed);
+  return drawByDifficulty({ places, tasks: ownTasks(examId) }, size);
 }
 
 export const composeTaskIds = (
   examId: string,
   { mode, topics, size = examOf(examId).positions.length }: ComposeInput,
-  seed: string,
 ) => {
-  const { ids, fallback } = compose(drawFor(examId, size, seed), mode, topics);
+  const { ids, fallback } = compose(drawFor(examId, size), mode, topics);
   return { ids: inExamOrder(examId, ids), fallback };
 };
 

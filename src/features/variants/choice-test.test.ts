@@ -30,12 +30,7 @@ vi.mock("content-collections", async (importOriginal) => {
 const compose = (
   examId: string,
   input: Partial<Parameters<typeof composeTaskIds>[1]>,
-) =>
-  composeTaskIds(
-    examId,
-    { mode: "exam", topics: [], ...input },
-    "s",
-  ).ids.sort();
+) => composeTaskIds(examId, { mode: "exam", topics: [], ...input }).ids.sort();
 
 const fieldsIn = async (examId: string) =>
   (await tasksFor(examId, ["eks-001", "eks-002", "log-002"], "sr-Latn")).map(
