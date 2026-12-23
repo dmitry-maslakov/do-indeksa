@@ -85,6 +85,12 @@ describe("sittingState", () => {
     });
   });
 
+  it("keeps the right parts of an unfinished answer", () => {
+    expect(
+      stateAt(10, { submits: [stored(1, ["right", "empty"], ["5", ""])] }),
+    ).toMatchObject({ correct: false, solved: ["5", undefined] });
+  });
+
   it("is closed by Rezultat", () => {
     expect(
       stateAt(10, {

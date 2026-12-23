@@ -56,6 +56,33 @@ describe("tries", () => {
     ]);
   });
 
+  it("does not count an unfinished answer", () => {
+    const unfinished = submit(0, ["right", "empty"]);
+    const finished = submit(5, ["right", "right"]);
+    expect(resultsOf({ submits: [unfinished] })).toEqual([]);
+    expect(resultsOf({ submits: [unfinished, finished] })).toEqual(["clean"]);
+    expect(
+      resultsOf({
+        submits: [unfinished, finished],
+        reveals: [reveal(3, "hint1")],
+      }),
+    ).toEqual(["helped"]);
+  });
+
+  it("counts an unfinished answer left for the solution or after a wrong one", () => {
+    expect(
+      resultsOf({
+        submits: [submit(0, ["right", "unreadable"])],
+        reveals: [reveal(2, "solution")],
+      }),
+    ).toEqual(["partlyRight"]);
+    expect(
+      resultsOf({
+        submits: [submit(0, ["wrong", "empty"]), submit(2, ["right", "empty"])],
+      }),
+    ).toEqual(["partlyRight"]);
+  });
+
   it("counts a hint opened between tries toward the next one", () => {
     expect(
       resultsOf({
