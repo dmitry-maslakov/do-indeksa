@@ -5,8 +5,12 @@ import { preload } from "react-dom";
 const fonts = [
   new URL("katex/dist/fonts/KaTeX_Main-Regular.woff2", import.meta.url),
   new URL("katex/dist/fonts/KaTeX_Math-Italic.woff2", import.meta.url),
-  new URL("katex/dist/fonts/KaTeX_Main-Italic.woff2", import.meta.url),
 ];
+
+const italic = new URL(
+  "katex/dist/fonts/KaTeX_Main-Italic.woff2",
+  import.meta.url,
+);
 
 interface MathHtmlProps {
   html: string;
@@ -15,10 +19,12 @@ interface MathHtmlProps {
   "aria-hidden"?: boolean;
 }
 
-function preloadFonts() {
-  for (const font of fonts)
-    preload(font.href, { as: "font", type: "font/woff2", crossOrigin: "" });
-}
+const preloadFont = (font: URL) =>
+  preload(font.href, { as: "font", type: "font/woff2", crossOrigin: "" });
+
+const preloadFonts = () => fonts.forEach(preloadFont);
+
+export const preloadItalic = () => preloadFont(italic);
 
 export function MathHtml({
   html,
@@ -26,7 +32,7 @@ export function MathHtml({
   as: Tag = "div",
   ...aria
 }: MathHtmlProps) {
-  preloadFonts();
+  if (html.includes('class="katex')) preloadFonts();
   return (
     <Tag
       {...aria}

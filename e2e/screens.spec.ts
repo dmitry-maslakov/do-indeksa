@@ -43,6 +43,19 @@ for (const [path, status] of [
     expect(headers).not.toHaveProperty("x-powered-by");
   });
 
+test("preloads only the math fonts a page draws", async ({ request }) => {
+  const formulas = ["KaTeX_Main-Regular", "KaTeX_Math-Italic"];
+  for (const [path, fonts] of [
+    ["/ftn", []],
+    ["/theory/exponential-equations", formulas],
+    ["/bank/eks-003", ["KaTeX_Main-Italic", ...formulas]],
+  ] as const) {
+    const { link = "" } = (await request.get(at(path))).headers();
+    const preloaded = link.match(/KaTeX_[\w-]+/g) ?? [];
+    expect([...new Set(preloaded)].sort(), path).toEqual(fonts);
+  }
+});
+
 test("serves robots and sitemap", async ({ request }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
