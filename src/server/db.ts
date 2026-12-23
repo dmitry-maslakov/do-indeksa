@@ -21,18 +21,15 @@ Object.defineProperty(DatabaseError.prototype, "detail", {
 
 const globalForDb = globalThis as unknown as { pool?: Pool };
 
-const pool =
-  globalForDb.pool ??
-  new Pool({
-    connectionString: env.DATABASE_URL,
-    max: 5,
-    connectionTimeoutMillis: 5 * secondMs,
-    idleTimeoutMillis: 4 * minuteMs,
-    query_timeout: 10 * secondMs,
-  }).on("error", reportServerError);
+globalForDb.pool ??= new Pool({
+  connectionString: env.DATABASE_URL,
+  max: 10,
+  connectionTimeoutMillis: 5 * secondMs,
+  idleTimeoutMillis: 4 * minuteMs,
+  query_timeout: 10 * secondMs,
+}).on("error", reportServerError);
 
-if (process.env.NODE_ENV !== "production") globalForDb.pool = pool;
-
+const pool = globalForDb.pool;
 const options = { schema, casing: "snake_case" } as const;
 
 export const db = drizzle({ client: pool, ...options });
