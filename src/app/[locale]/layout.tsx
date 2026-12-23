@@ -1,8 +1,9 @@
+import { omit } from "es-toolkit";
 import type { Metadata, Viewport } from "next";
 import { Golos_Text } from "next/font/google";
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
+import { hasLocale, type Messages, NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { siteWords } from "@/features/catalog/exam-words";
 import { routing } from "@/i18n/routing";
@@ -14,6 +15,15 @@ const golos = Golos_Text({
   subsets: ["latin", "latin-ext"],
   variable: "--font-sans",
 });
+
+const serverNamespaces = [
+  "ExamAbout",
+  "Facts",
+  "Faculty",
+  "Landing",
+  "Program",
+  "Terms",
+] satisfies (keyof Messages)[];
 
 export const viewport: Viewport = { viewportFit: "cover" };
 
@@ -46,7 +56,11 @@ export default async function LocaleLayout({
       data-scroll-behavior="smooth"
     >
       <body className="overflow-x-clip">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider
+          messages={omit(await getMessages(), serverNamespaces)}
+        >
+          {children}
+        </NextIntlClientProvider>
         <Suspense>
           <PageAnalytics />
         </Suspense>

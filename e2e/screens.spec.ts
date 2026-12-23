@@ -43,6 +43,13 @@ for (const [path, status] of [
     expect(headers).not.toHaveProperty("x-powered-by");
   });
 
+test("sends no messages that only the server reads", async ({ request }) => {
+  for (const path of ["/terms", "/ru/terms", "/en/terms"])
+    expect(await (await request.get(path)).text(), path).not.toContain(
+      "ExamAbout",
+    );
+});
+
 test("preloads only the math fonts a page draws", async ({ request }) => {
   const formulas = ["KaTeX_Main-Regular", "KaTeX_Math-Italic"];
   for (const [path, fonts] of [
