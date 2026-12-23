@@ -57,7 +57,7 @@ export function AnswerForm({
 }: AnswerFormProps) {
   const t = useTranslations("Solve");
   const exam = useExamPath();
-  const { executeAsync, result, isPending, hasErrored } =
+  const { executeAsync, result, isExecuting, hasErrored } =
     useAction(checkAnswer);
   const errorText = useErrorText();
   const help = useTaskSession();
@@ -111,7 +111,9 @@ export function AnswerForm({
     },
     checked: Boolean(checked),
     disabled:
-      isPending || values.every((v) => !v.trim()) || checked?.correct === false,
+      isExecuting ||
+      values.every((v) => !v.trim()) ||
+      checked?.correct === false,
   };
 
   return (
