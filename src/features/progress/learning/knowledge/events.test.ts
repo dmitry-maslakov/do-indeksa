@@ -34,6 +34,32 @@ describe("eventsOf", () => {
     ).toEqual(["open", "submit", "open test", "submit"]);
   });
 
+  it("keeps one attempt across a test review and the bank", () => {
+    const wrong = { ...submit(0, ["wrong"]), kind: "mock" as const };
+    const solution = (minutes: number) => ({
+      ...reveal(minutes, "solution"),
+      kind: "mock" as const,
+    });
+    expect(
+      kinds({ submits: [wrong, submit(9, ["right"])], reveals: [solution(5)] }),
+    ).toEqual(["open test", "submit", "reveal", "submit"]);
+    expect(
+      kinds({ submits: [wrong, submit(5, ["right"])], reveals: [solution(9)] }),
+    ).toEqual(["open test", "submit", "submit", "reveal"]);
+  });
+
+  it("opens a test attempt after practice with a look at a review", () => {
+    expect(
+      kinds({
+        submits: [
+          submit(0, ["wrong"]),
+          { ...submit(9, ["right"]), kind: "mock" },
+        ],
+        reveals: [{ ...reveal(5, "solution"), kind: "mock" }],
+      }),
+    ).toEqual(["open", "submit", "reveal", "open test", "submit"]);
+  });
+
   it("numbers the hints and keeps the reveals and skips in time order", () => {
     const events = eventsOf(
       [
