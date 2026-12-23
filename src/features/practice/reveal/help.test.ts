@@ -68,33 +68,23 @@ describe("offered", () => {
 });
 
 describe("cardsOf", () => {
-  it("keeps the answer card only for text the fields cannot show", () => {
-    expect(cardsOf([0, "answer"], true)).toEqual([0, "answer"]);
-    expect(cardsOf([0, "answer"], false)).toEqual([0]);
+  it("keeps the answer card next to the hints", () => {
+    expect(cardsOf([0, "answer"])).toEqual([0, "answer"]);
   });
 
   it("drops the answer card next to an open solution", () => {
-    expect(cardsOf(["answer", "solution"], true)).toEqual(["solution"]);
+    expect(cardsOf(["answer", "solution"])).toEqual(["solution"]);
   });
 });
 
 describe("blocksOf", () => {
-  const help = { hints: ["h1", "h2"], answer: "a", solution: "s" };
-
-  it("lists the hints, the answer text and the solution in ladder order", () => {
-    expect(blocksOf(help, true)).toEqual([
+  it("lists the hints, the answer and the solution in ladder order", () => {
+    const help = { hints: ["h1", "h2"], answer: "a", solution: "s" };
+    expect(blocksOf(help)).toEqual([
       { part: 0, html: "h1" },
       { part: 1, html: "h2" },
       { part: "answer", html: "a" },
       { part: "solution", html: "s" },
-    ]);
-  });
-
-  it("leaves out the answer when the fields say all of it", () => {
-    expect(blocksOf(help, false).map((b) => b.part)).toEqual([
-      0,
-      1,
-      "solution",
     ]);
   });
 });

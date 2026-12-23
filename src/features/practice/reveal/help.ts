@@ -29,19 +29,18 @@ export interface HelpHtml {
   solution: string;
 }
 
-export const blocksOf = (
-  { hints, answer, solution }: HelpHtml,
-  answerText: boolean,
-): { part: RevealPart; html: string }[] => [
+export const blocksOf = ({
+  hints,
+  answer,
+  solution,
+}: HelpHtml): { part: RevealPart; html: string }[] => [
   ...hints.map((html, part) => ({ part, html })),
-  ...(answerText ? [{ part: "answer" as const, html: answer }] : []),
+  { part: "answer", html: answer },
   { part: "solution", html: solution },
 ];
 
-export const cardsOf = (opened: RevealPart[], answerText: boolean) =>
-  opened.filter(
-    (part) => part !== "answer" || (answerText && !opened.includes("solution")),
-  );
+export const cardsOf = (opened: RevealPart[]) =>
+  opened.filter((part) => part !== "answer" || !opened.includes("solution"));
 
 interface Ladder {
   opened: RevealPart[];
