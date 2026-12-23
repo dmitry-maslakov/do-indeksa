@@ -3,7 +3,7 @@
 import { FlagIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   NativeSelect,
@@ -25,6 +25,7 @@ export function ReportTask({ taskId }: { taskId: string }) {
     { onError: ({ error }) => setError(error) },
   );
   const errorText = useErrorText();
+  const id = useRef<string>(undefined);
 
   return (
     <details
@@ -43,9 +44,15 @@ export function ReportTask({ taskId }: { taskId: string }) {
         </p>
       ) : (
         <form
+          onChange={() => {
+            id.current = undefined;
+          }}
           onSubmit={(event) => {
             event.preventDefault();
-            execute(new FormData(event.currentTarget));
+            id.current = id.current ?? crypto.randomUUID();
+            const report = new FormData(event.currentTarget);
+            report.set("id", id.current);
+            execute(report);
           }}
           className="mt-3 flex flex-col gap-3"
         >

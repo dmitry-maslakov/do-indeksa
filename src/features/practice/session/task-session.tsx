@@ -44,6 +44,7 @@ interface Visit {
 }
 
 interface UnsavedReveal {
+  id: string;
   part: RevealPart;
   openedAt: number;
   reported: boolean;
@@ -121,6 +122,7 @@ export function TaskSessionProvider({
         for (const reveal of [...unsaved.current]) {
           const [thrownError, result] = await attemptAsync(() =>
             saveReveal({
+              id: reveal.id,
               taskId,
               part: reveal.part,
               owner: { sessionId: session },
@@ -243,6 +245,7 @@ export function TaskSessionProvider({
           solved.length > 0 && solved.every((text) => text !== undefined),
         open: (part) => {
           unsaved.current.push({
+            id: crypto.randomUUID(),
             part,
             openedAt: Date.now(),
             reported: false,

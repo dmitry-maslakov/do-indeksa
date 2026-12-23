@@ -116,9 +116,10 @@ function SittingForm({
     go: help.correct || filled,
     onSkip: () => {
       const recorded = help.recorded();
+      const id = crypto.randomUUID();
       const skip = help.track(
         async (sessionId) =>
-          (await saveSkip({ taskId, sessionId, exam }))?.data,
+          (await saveSkip({ id, taskId, sessionId, exam }))?.data,
       );
       return recorded ? undefined : skip;
     },

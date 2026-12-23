@@ -3,7 +3,7 @@
 import { cn } from "cn";
 import { ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MathHtml } from "@/components/math-html";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -51,10 +51,13 @@ export function RevealSolution({
   const exam = useExamPath();
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
+  const id = useRef<string>(undefined);
 
   function toggle() {
     if (!seen) {
+      id.current = id.current ?? crypto.randomUUID();
       saveReveal({
+        id: id.current,
         taskId,
         part: "solution",
         owner: { testSessionId },
