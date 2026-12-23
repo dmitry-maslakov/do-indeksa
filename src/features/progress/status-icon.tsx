@@ -29,13 +29,13 @@ export const statusTones = {
 } as const;
 
 interface StatusIconProps {
-  status?: "new" | TouchStatus;
+  status: "new" | TouchStatus;
   decorative?: boolean;
   className?: string;
 }
 
 export function StatusIcon({
-  status = "new",
+  status,
   decorative = false,
   className,
 }: StatusIconProps) {

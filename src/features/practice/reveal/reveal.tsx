@@ -17,7 +17,6 @@ import { useReveal } from "./use-reveal";
 interface RevealContentProps {
   taskId: string;
   part: RevealPart;
-  className?: string;
 }
 
 function RevealError({ onRetry }: { onRetry: () => void }) {
@@ -35,14 +34,12 @@ function RevealError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function RevealContent({ taskId, part, className }: RevealContentProps) {
+export function RevealContent({ taskId, part }: RevealContentProps) {
   const { data, isFetching, isError, refetch } = useReveal(taskId, part);
 
   if (isFetching) return <Skeleton className="my-1 h-4 w-2/3" />;
   if (isError) return <RevealError onRetry={() => refetch()} />;
-  return data?.html ? (
-    <MathHtml html={data.html} className={className} />
-  ) : null;
+  return data?.html ? <MathHtml html={data.html} /> : null;
 }
 
 interface RevealSolutionProps {

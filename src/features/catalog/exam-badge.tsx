@@ -21,10 +21,9 @@ const lettersOf = (title: string) =>
 interface ExamBadgeProps {
   exam: { title: string; tone?: Tone };
   size: "dot" | "sm" | "pill" | "md";
-  className?: string;
 }
 
-export function ExamBadge({ exam, size, className }: ExamBadgeProps) {
+export function ExamBadge({ exam, size }: ExamBadgeProps) {
   return (
     <span
       aria-hidden="true"
@@ -32,7 +31,6 @@ export function ExamBadge({ exam, size, className }: ExamBadgeProps) {
       className={cn(
         badge({ size }),
         exam.tone ? "bg-(--tone)" : "bg-untouched ring-1 ring-input ring-inset",
-        className,
       )}
     >
       {size !== "dot" && lettersOf(exam.title)}
