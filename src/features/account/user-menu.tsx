@@ -19,7 +19,7 @@ import { GoogleLogo } from "./google-logo";
 import { GoogleSignInButton } from "./sign-in-button";
 import { useSignedOut } from "./use-signed-out";
 
-export function UserMenu() {
+export function UserMenu({ inExam }: { inExam: boolean }) {
   const t = useTranslations("UserMenu");
   const signedOut = useSignedOut();
   const { data, isPending } = authClient.useSession();
@@ -67,10 +67,12 @@ export function UserMenu() {
           </DropdownMenuLabel>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={<Link href="/stats" />}>
-          <ChartNoAxesColumnIcon />
-          {t("stats")}
-        </DropdownMenuItem>
+        {inExam && (
+          <DropdownMenuItem render={<Link href="/stats" />}>
+            <ChartNoAxesColumnIcon />
+            {t("stats")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem render={<Link href="/privacy" exam={null} />}>
           <ShieldIcon />
           {t("privacy")}

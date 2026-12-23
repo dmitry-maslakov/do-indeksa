@@ -158,7 +158,7 @@ test("signing in to an account with history merges both", async ({
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
 });
 
-test("the account menu leaves the exam only for the privacy page", async ({
+test("the account menu links to the statistics only inside an exam", async ({
   page,
   auth,
 }) => {
@@ -171,6 +171,15 @@ test("the account menu leaves the exam only for the privacy page", async ({
   await expect(
     page.getByRole("menuitem", { name: "Конфиденциальность" }),
   ).toHaveAttribute("href", "/ru/privacy");
+
+  await page.goto("/ru/privacy");
+  await page.getByRole("button", { name: "Аккаунт", exact: true }).click();
+  await expect(
+    page.getByRole("menuitem", { name: "Конфиденциальность" }),
+  ).toBeVisible();
+  await expect(page.getByRole("menuitem", { name: "Статистика" })).toHaveCount(
+    0,
+  );
 });
 
 test("signing in returns to the same address", async ({ page }) => {
