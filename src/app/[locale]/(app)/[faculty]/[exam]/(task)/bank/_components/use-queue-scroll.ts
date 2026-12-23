@@ -1,4 +1,5 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import type { Queue } from "@/features/bank/queue/queue";
 
 const glideMs = 320;
 const anchor = 0.3;
@@ -12,82 +13,116 @@ const rowOf = (list: HTMLElement, id: string) =>
 const topOf = (list: HTMLElement, row: HTMLElement) =>
   row.getBoundingClientRect().top - list.getBoundingClientRect().top;
 
-const scrollFor = (list: HTMLElement, row: HTMLElement, home: number) =>
-  topOf(list, row) + list.scrollTop - home;
+function placeOf(list: HTMLElement, row: HTMLElement) {
+  const top = topOf(list, row);
+  const seen = top >= 0 && top + row.offsetHeight <= list.clientHeight;
+  return seen ? top : undefined;
+}
+
+function put(list: HTMLElement, row: HTMLElement, top: number) {
+  list.scrollTop += topOf(list, row) - top;
+  return placeOf(list, row);
+}
 
 interface Motion {
   frame: number;
-  home: number;
+  until: number;
+  complete: boolean;
+  home?: number;
+  stood?: number;
+}
+
+function stop(motion: Motion) {
+  cancelAnimationFrame(motion.frame);
+  motion.frame = 0;
+}
+
+function rest(motion: Motion) {
+  stop(motion);
+  if (motion.complete) motion.home = motion.stood;
 }
 
 function glide(
   list: HTMLElement,
   row: HTMLElement,
+  motion: Motion,
   home: number,
-  motion: RefObject<Motion>,
+  from = topOf(list, row),
 ) {
-  cancelAnimationFrame(motion.current.frame);
-  motion.current = { frame: 0, home };
-  const from = list.scrollTop;
+  stop(motion);
+  motion.home = home;
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    list.scrollTop = scrollFor(list, row, home);
+    motion.stood = put(list, row, home);
+    rest(motion);
     return;
   }
-  const start = performance.now();
+  let start: number | undefined;
   const tick = (now: number) => {
+    if (!row.isConnected) return stop(motion);
+    start ??= now;
     const k = Math.min(1, (now - start) / glideMs);
-    if (row.isConnected)
-      list.scrollTop =
-        from + (scrollFor(list, row, home) - from) * easeInOut(k);
-    motion.current.frame =
-      row.isConnected && k < 1 ? requestAnimationFrame(tick) : 0;
+    motion.stood = put(list, row, home + (from - home) * (1 - easeInOut(k)));
+    if (k < 1 || now < motion.until) motion.frame = requestAnimationFrame(tick);
+    else rest(motion);
   };
-  motion.current.frame = requestAnimationFrame(tick);
+  motion.frame = requestAnimationFrame(tick);
 }
 
-function homeOf(list: HTMLElement, top: number, motion: Motion) {
-  if (!motion.frame) return top;
-  const room = list.scrollHeight - list.clientHeight - list.scrollTop;
-  return Math.max(motion.home, top - room);
-}
-
-export function useQueueScroll(current: string) {
+export function useQueueScroll(current: string, queue: Queue) {
   const list = useRef<HTMLDivElement>(null);
-  const motion = useRef<Motion>({ frame: 0, home: 0 });
-  const shown = useRef<string>(undefined);
+  const motion = useRef<Motion>({ frame: 0, until: 0, complete: false });
+  const shown = useRef<{ current: string; queue: Queue }>(undefined);
 
-  useEffect(() => () => cancelAnimationFrame(motion.current.frame), []);
+  useEffect(() => () => stop(motion.current), []);
 
   useLayoutEffect(() => {
     const el = list.current;
     const row = el && rowOf(el, current);
     const before = shown.current;
-    shown.current = current;
-    if (!el || !row || before === current) return;
-    const home = anchor * el.clientHeight;
+    shown.current = { current, queue };
+    if (!el || !row) return;
+    const state = motion.current;
+    state.complete = queue.visit.some((task) => task.id === current);
+    const usual = anchor * el.clientHeight;
     if (!before) {
-      el.scrollTop = scrollFor(el, row, home);
-      return;
+      state.stood = put(el, row, usual);
+    } else if (before.current !== current) {
+      const left = rowOf(el, before.current);
+      glide(el, row, state, state.home ?? (left && placeOf(el, left)) ?? usual);
+    } else if (before.queue !== queue) {
+      state.until = performance.now() + glideMs;
+      if (!state.frame && state.home !== undefined)
+        glide(el, row, state, state.home, state.stood);
     }
-    const left = rowOf(el, before);
-    const top = left ? topOf(el, left) : -Infinity;
-    const seen = left && top >= 0 && top + left.offsetHeight <= el.clientHeight;
-    glide(el, row, seen ? homeOf(el, top, motion.current) : home, motion);
-  }, [current]);
+  }, [current, queue]);
 
-  const touched = () => {
-    cancelAnimationFrame(motion.current.frame);
-    motion.current.frame = 0;
+  const release = () => {
+    stop(motion.current);
+    motion.current.home = undefined;
   };
 
   return {
     list,
-    events: { onWheel: touched, onTouchMove: touched, onKeyDown: touched },
+    release,
+    events: {
+      onWheel: release,
+      onTouchMove: release,
+      onKeyDown: release,
+      onScroll: () => {
+        const el = list.current;
+        const row = el && rowOf(el, current);
+        const state = motion.current;
+        if (!row || state.frame) return;
+        const place = placeOf(el, row);
+        if (place !== state.stood) state.home = undefined;
+        state.stood = place;
+      },
+    },
     back: () => {
       const el = list.current;
       const row = el && rowOf(el, current);
       if (!el || !row) return;
-      glide(el, row, anchor * el.clientHeight, motion);
+      glide(el, row, motion.current, anchor * el.clientHeight);
       row.focus({ preventScroll: true });
     },
   };

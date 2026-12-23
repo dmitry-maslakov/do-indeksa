@@ -58,7 +58,7 @@ export function QueueList({ queue, current, topic, href }: QueueListProps) {
   const lists = arrange(queue, current);
   const upcoming = lists.upcoming.slice(0, shownUpcoming);
   const [live, setLive] = useState(false);
-  const { list, events, back } = useQueueScroll(current);
+  const { list, events, release, back } = useQueueScroll(current, queue);
   const { here, keepAt } = useKeptPlace(list);
   const earlier = useEarlier(topic, queue.earlier);
   const loadRows = useEarlierRows(topic);
@@ -99,6 +99,7 @@ export function QueueList({ queue, current, topic, href }: QueueListProps) {
       ? []
       : await loadRows(key).catch(() => []);
     if (!heading.isConnected) return;
+    release();
     keepAt(heading);
     setView((v) => {
       if (v.task !== current) return v;
