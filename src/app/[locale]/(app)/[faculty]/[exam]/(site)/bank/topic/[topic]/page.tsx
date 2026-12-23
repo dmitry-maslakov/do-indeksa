@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Suspense } from "react";
-import { PersonalBoundary } from "@/components/personal-boundary";
 import { bankHref } from "@/features/bank/params";
-import { findTasks } from "@/features/bank/search";
 import { examWords } from "@/features/catalog/exam-words";
 import { inExam } from "@/features/catalog/exams";
 import { bankOf } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import { alternates } from "@/i18n/alternates";
 import { examAt } from "../../../../_components/exam-at";
-import { Bank, BankResults } from "../../_components/bank-results";
+import { Bank } from "../../_components/bank-results";
 
 const hasTopic = (examId: string, topic: string) =>
   bankOf(examId).idsByTopic.has(topic);
@@ -57,19 +54,7 @@ export default async function BankTopicPage({
   return (
     <>
       <h1 className="sr-only">{topicName(topic, await getLocale())}</h1>
-      <PersonalBoundary>
-        <Suspense
-          fallback={
-            <BankResults
-              examId={examId}
-              filters={{ topic }}
-              tasks={findTasks(examId, { topic })}
-            />
-          }
-        >
-          <Bank examId={examId} topic={topic} searchParams={searchParams} />
-        </Suspense>
-      </PersonalBoundary>
+      <Bank examId={examId} topic={topic} searchParams={searchParams} />
     </>
   );
 }
