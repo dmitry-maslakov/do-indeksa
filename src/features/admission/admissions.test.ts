@@ -3,6 +3,7 @@ import {
   currentAdmission,
   foreignTuition,
   latestResults,
+  missingStatistics,
   programHistory,
   resultYears,
   ruleGroups,
@@ -15,6 +16,14 @@ describe("admissions", () => {
   it("takes the newest year and the newest year with results", () => {
     expect(currentAdmission("ftn").year).toBe(2026);
     expect(latestResults("ftn")?.year).toBe(2025);
+  });
+
+  it.each([
+    ["ftn", "2026-07-01", 2026],
+    ["ftn", "2026-06-01", undefined],
+    ["etf", "2026-07-01", 2026],
+  ])("finds the statistics %s has not published by %s", (id, checked, year) => {
+    expect(missingStatistics(id, checked)).toBe(year);
   });
 
   it("takes the foreign tuition of the programme or of the faculty", () => {

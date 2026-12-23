@@ -503,7 +503,7 @@
     "tieBreak": "Pri istom zbiru odlučuju bodovi sa prijemnog.",
     "cutoffsMeaning": "Najniži bodovi upisanih pokazuju gde se rang lista završila na upisu {year}. To je rezultat ranijeg upisa, a ne uslov za sledeći. Za upis je potrebno mesto na rang listi i broj bodova naveden iznad.",
     "admissionTitle": "Upis na {short}",
-    "nextCycle": "Konkurs za upis {year}. još nije objavljen.",
+    "nextCycle": "{short} nije objavio konkurs za upis {year}. do {date}",
     "schedule": "Za upis {year}. elektronska prijava trajala je {application}, prijemni ispiti bili su {exams}, a konačne rang liste objavljene su {lists}",
     "wishes": "Prijava ide na najviše {max} {count, plural, one {smer} few {smera} other {smerova}}, po redu želja.",
     "wishesAlso": "Ko polaže {exam}, kao želje može da navede i smerove sa prijemnim {exams} i bira da li će {count, plural, one {taj ispit} other {te ispite}} posebno polagati.",

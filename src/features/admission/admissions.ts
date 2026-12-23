@@ -22,6 +22,14 @@ export const foreignTuition = ({ programs, fees }: Admission, slug: string) =>
 export const latestResults = (faculty: string) =>
   admissionsOf(faculty).find((a) => a.statistics);
 
+export function missingStatistics(faculty: string, checked: string) {
+  const published = latestResults(faculty)?.year ?? 0;
+  return admissionsOf(faculty).find(
+    ({ year, schedule }) =>
+      year > published && schedule && schedule.finalRankLists < checked,
+  )?.year;
+}
+
 export interface Run<T> {
   value: T;
   years: number[];

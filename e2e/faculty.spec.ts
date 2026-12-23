@@ -33,6 +33,13 @@ test("lists the programmes of a faculty by exam", async ({ page }) => {
   ).toHaveCount(0);
 });
 
+test("dates the sentence about the next konkurs", async ({ page }) => {
+  await page.goto("/ftn");
+  await expect(page.locator("#upis p").first()).toHaveText(
+    /^FTN nije objavio konkurs za upis \d{4}\/\d{2}\. do \d+\. \p{L}+ \d{4}\./u,
+  );
+});
+
 test("finds a programme and keeps the query in the address", async ({
   page,
 }) => {
