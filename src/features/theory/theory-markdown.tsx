@@ -1,7 +1,7 @@
 import "katex/dist/katex.min.css";
 import type { Root } from "hast";
 import { toHtml } from "hast-util-to-html";
-import Markdown, { type Components, defaultUrlTransform } from "react-markdown";
+import Markdown, { type Components } from "react-markdown";
 import rehypeKatex from "rehype-katex";
 import remarkMath from "remark-math";
 import type { Plugin } from "unified";
@@ -29,6 +29,19 @@ const collapseMath: Plugin<[], Root> = () => (tree) => {
 const remarkPlugins = [remarkMath, ...theoryPlugins];
 const rehypePlugins = [rehypeKatex, mathTextOnce, collapseMath];
 
+interface Figure {
+  src: string;
+  width: number;
+  height: number;
+}
+
+const placeImages: Plugin<[Record<string, Figure>], Root> =
+  (images) => (tree) => {
+    visit(tree, { tagName: "img" }, (node) => {
+      Object.assign(node.properties, images[String(node.properties.src)]);
+    });
+  };
+
 const MathSpan: Components["span"] = ({ node, children, ...props }) => {
   const html = node?.properties.dataHtml;
   if (typeof html !== "string") return <span {...props}>{children}</span>;
@@ -38,7 +51,7 @@ const MathSpan: Components["span"] = ({ node, children, ...props }) => {
 interface TheoryMarkdownProps {
   source: string;
   variant: "topic" | "method";
-  images?: Record<string, string>;
+  images?: Record<string, Figure>;
 }
 
 export function TheoryMarkdown({
@@ -50,8 +63,7 @@ export function TheoryMarkdown({
     <div className="theory" data-variant={variant}>
       <Markdown
         remarkPlugins={remarkPlugins}
-        rehypePlugins={rehypePlugins}
-        urlTransform={(url) => images[url] ?? defaultUrlTransform(url)}
+        rehypePlugins={[...rehypePlugins, [placeImages, images]]}
         components={{
           span: MathSpan,
           div: ({ node, children }) => (

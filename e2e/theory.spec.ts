@@ -18,9 +18,10 @@ test("reads a topic and walks through its methods", async ({
   await expect(page).toHaveURL(/\/theory\/exponential-equations$/);
   await expect(page).toHaveTitle(`${topic}: teorija · Do indeksa`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(topic);
-  await expect(
-    page.locator('main img[src^="/figures/"]').first(),
-  ).toBeVisible();
+  const picture = page.locator('main img[src^="/figures/"]').first();
+  await expect(picture).toBeVisible();
+  await expect(picture).toHaveAttribute("width", /^\d+$/);
+  await expect(picture).toHaveAttribute("height", /^\d+$/);
 
   const panel = page.getByRole("complementary", { name: "Teorija" });
   const sections = panel.locator('a[href*="#"]');
