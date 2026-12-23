@@ -41,3 +41,20 @@ describe("punctuation after a formula", () => {
     );
   });
 });
+
+describe("display formulas", () => {
+  it.each([
+    "tekst $$x$$ tekst",
+    "Rešiti\n\n$$x^2=0.$$",
+    "Rešiti\n\n$$\nx^2=0.\n$$",
+  ])("draws %j on its own line", async (source) => {
+    const html = await renderMarkdown(source, "test");
+    expect(html.match(/class="katex-display"/g)).toHaveLength(1);
+  });
+
+  it("leaves $x$ in its sentence", async () => {
+    expect(await renderMarkdown("tekst $x$ tekst", "test")).not.toContain(
+      "katex-display",
+    );
+  });
+});

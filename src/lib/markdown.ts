@@ -16,10 +16,12 @@ function takeMark(next?: RootContent) {
 }
 
 const formulas: Plugin<[(source: FormulaSource) => Element], Root> =
-  (draw) => (tree) => {
+  (draw) => (tree, file) => {
     visit(tree, (node, index, parent) => {
       if (node.type !== "inlineMath" && node.type !== "math") return;
-      const block = node.type === "math";
+      const block =
+        node.type === "math" ||
+        String(file).startsWith("$$", node.position?.start.offset);
       const next = parent?.children[(index ?? 0) + 1];
       const mark = block ? undefined : takeMark(next);
       const formula = draw({ tex: node.value, block, mark });
