@@ -136,14 +136,20 @@ const topics = defineCollection({
 
 const figuresDirectory = "public/figures";
 
-async function publish(svg: string | Buffer) {
+const pointsToPixels = 4 / 3;
+
+async function publish(svg: string, origin: string) {
+  const size = /width='([\d.]+)pt' height='([\d.]+)pt'/.exec(svg);
+  if (!size) throw new Error(`${origin}: the figure has no size in pt`);
   const name = `${createHash("sha256").update(svg).digest("hex").slice(0, 16)}.svg`;
   await mkdir(figuresDirectory, { recursive: true });
   await writeFile(path.join(figuresDirectory, name), svg);
-  return `/figures/${name}`;
+  return {
+    src: `/figures/${name}`,
+    width: Math.round(Number(size[1]) * pointsToPixels),
+    height: Math.round(Number(size[2]) * pointsToPixels),
+  };
 }
-
-const pointsToPixels = 4 / 3;
 
 async function figureOf(id: string, origin: string) {
   const svg = await readFile(
@@ -153,14 +159,7 @@ async function figureOf(id: string, origin: string) {
     if (error.code === "ENOENT") return null;
     throw error;
   });
-  if (svg === null) return null;
-  const size = /width='([\d.]+)pt' height='([\d.]+)pt'/.exec(svg);
-  if (!size) throw new Error(`${origin}: the figure has no size in pt`);
-  return {
-    src: await publish(svg),
-    width: Math.round(Number(size[1]) * pointsToPixels),
-    height: Math.round(Number(size[2]) * pointsToPixels),
-  };
+  return svg === null ? null : publish(svg, origin);
 }
 
 const tasks = defineCollection({
@@ -788,8 +787,8 @@ const theoryRoot = `${root}/theory`;
 async function theoryImage(url: string, directory: string, origin: string) {
   if (!url.endsWith(".svg"))
     throw new Error(`${origin}: "${url}" is not an svg`);
-  const svg = await readFile(path.join(theoryRoot, directory, url));
-  return [url, await publish(svg)] as const;
+  const svg = await readFile(path.join(theoryRoot, directory, url), "utf8");
+  return [url, await publish(svg, `${origin}: "${url}"`)] as const;
 }
 
 const theories = defineCollection({
