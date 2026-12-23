@@ -1,6 +1,6 @@
 "use client";
 
-import { union } from "es-toolkit";
+import { attemptAsync, union } from "es-toolkit";
 import {
   createContext,
   type ReactNode,
@@ -13,11 +13,12 @@ import {
 } from "react";
 import { decides, isRight, type PartOutcome } from "@/db/columns";
 
-import { syncTaskSession } from "@/features/practice/actions";
+import { saveReveal, syncTaskSession } from "@/features/practice/actions";
 import { whenFieldReady } from "@/features/practice/answer/input-stats";
 import type { Verdict } from "@/features/practice/answer/verdicts";
 import { helpOf, openedOf } from "@/features/practice/reveal/help";
 import type { RevealPart } from "@/features/practice/reveal/reveals";
+import { defaultPolicy } from "@/features/progress/learning/policy";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
 import { useExamPath } from "@/i18n/navigation";
 import {
@@ -28,6 +29,7 @@ import {
 } from "@/lib/analytics-browser";
 import { watchAttention } from "@/lib/attention";
 import { localTimeZone } from "@/lib/dates";
+import { isTransient } from "@/lib/use-error-text";
 import { keepAliveMs } from "./session-kind";
 
 type Send = (sessionId?: string) => Promise<string | undefined>;
@@ -39,6 +41,12 @@ interface Visit {
   verdictShown: boolean;
   revealed: boolean;
   readyMs?: number;
+}
+
+interface UnsavedReveal {
+  part: RevealPart;
+  openedAt: number;
+  reported: boolean;
 }
 
 type Exit = BrowserEvents["task_left"]["exit"];
@@ -70,6 +78,9 @@ function stateOf({ verdict, revealed, typed }: Visit) {
   return typed ? "typing" : "untouched";
 }
 
+const inSitting = ({ openedAt }: UnsavedReveal) =>
+  Date.now() - openedAt < defaultPolicy.attemptGapMs;
+
 function failed() {
   queueEvent("request_failed", {
     kind: "practice_action",
@@ -94,13 +105,41 @@ export function TaskSessionProvider({
     verdictShown: false,
     revealed: false,
   });
-  const track = useCallback((send: Send) => {
+  const unsaved = useRef<UnsavedReveal[]>([]);
+  const queue = useCallback((send: Send) => {
     latest.current = latest.current.then(async (id) => {
       sessionId.current = (await send(id).catch(failed)) ?? id;
       return sessionId.current;
     });
     return latest.current;
   }, []);
+  const saveReveals = useCallback(
+    () =>
+      queue(async (id) => {
+        let session = id;
+        unsaved.current = unsaved.current.filter(inSitting);
+        for (const reveal of [...unsaved.current]) {
+          const [thrownError, result] = await attemptAsync(() =>
+            saveReveal({
+              taskId,
+              part: reveal.part,
+              owner: { sessionId: session },
+              exam,
+            }),
+          );
+          if (thrownError && !reveal.reported) {
+            failed();
+            reveal.reported = true;
+          }
+          const error = { thrownError, serverError: result?.serverError };
+          if (isTransient(error)) break;
+          unsaved.current = unsaved.current.filter((kept) => kept !== reveal);
+          session = result?.data ?? session;
+        }
+        return session;
+      }),
+    [queue, taskId, exam],
+  );
   const [opened, setOpened] = useState<RevealPart[]>([]);
   const [solved, setSolved] = useState<(string | undefined)[]>([]);
   const [answered, setAnswered] = useState(false);
@@ -127,8 +166,7 @@ export function TaskSessionProvider({
     const attention = watchAttention();
     const keep = (intent?: Intent) => {
       if (document.visibilityState !== "visible") return;
-      track(async (id) => {
-        const before = current.revealed;
+      queue(async (id) => {
         const kept = (
           await syncTaskSession({
             taskId,
@@ -139,12 +177,17 @@ export function TaskSessionProvider({
           })
         )?.data;
         if (kept?.sitting) {
-          const revealed = current.revealed && !before;
+          const waiting = unsaved.current.filter(inSitting);
+          const { shown } = helpOf(waiting.map(({ part }) => part));
           if (id) attention.restart();
-          Object.assign(current, { verdict: undefined, revealed });
-          if (!kept.sitting.current && !revealed && hasResult())
+          Object.assign(current, {
+            verdict: undefined,
+            revealed: shown !== undefined,
+          });
+          if (!kept.sitting.current && waiting.length === 0 && hasResult())
             renew(kept.sitting);
         }
+        if (kept) saveReveals();
         return kept?.id;
       });
     };
@@ -182,12 +225,15 @@ export function TaskSessionProvider({
       leave("navigate");
       attention.stop();
     };
-  }, [taskId, exam, track]);
+  }, [taskId, exam, queue, saveReveals]);
 
   return (
     <TaskSessionContext
       value={{
-        track,
+        track: (send) => {
+          saveReveals();
+          return queue(send);
+        },
         recorded: () => sessionId.current !== undefined,
         note: (change) => Object.assign(visit.current, change),
         opened,
@@ -195,7 +241,15 @@ export function TaskSessionProvider({
         solved,
         correct:
           solved.length > 0 && solved.every((text) => text !== undefined),
-        open: (part) => setOpened((all) => [...all, part]),
+        open: (part) => {
+          unsaved.current.push({
+            part,
+            openedAt: Date.now(),
+            reported: false,
+          });
+          setOpened((all) => [...all, part]);
+          saveReveals();
+        },
         answered,
         solve: (outcomes, sent) => {
           setSolved(outcomes.map((o, i) => (isRight(o) ? sent[i] : undefined)));

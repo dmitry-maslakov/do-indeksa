@@ -1,7 +1,6 @@
 "use client";
 
 import { cn } from "cn";
-import { noop } from "es-toolkit";
 import { ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -66,7 +65,12 @@ export function RevealSolution({
         part: "solution",
         owner: { testSessionId },
         exam,
-      }).catch(noop);
+      }).then(
+        (result) => {
+          if (result?.serverError) setSeen(false);
+        },
+        () => setSeen(false),
+      );
       setSeen(true);
     }
     setOpen(!open);

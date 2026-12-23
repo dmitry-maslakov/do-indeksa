@@ -1,6 +1,15 @@
 import type { Locator, Page } from "@playwright/test";
 import { secondMs } from "@/lib/dates";
-import { answer, at, expect, hydrated, seedAttempt, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  failFirstReveal,
+  finish,
+  hydrated,
+  seedAttempt,
+  test,
+} from "./fixtures";
 
 const chip = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name });
@@ -272,6 +281,61 @@ test("a correct answer after a hint is labelled uz nagoveštaj", async ({
   await chip(page, "Proveri").click();
   await expect(status(page)).toHaveText(/^Tačno\s*uz nagoveštaj$/);
   await expect(chip(page, hints)).toBeHidden();
+});
+
+test("a hint whose save failed is stored before the answer", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const reveals = await failFirstReveal(page);
+  await page.goto(at("/bank/eks-001"));
+  await page.waitForLoadState("networkidle");
+  await chip(page, "Nagoveštaj 1/2").click();
+  await expect.poll(() => reveals.sent).toBe(1);
+  await answer(page, "2");
+  await chip(page, "Proveri").click();
+  await expect(status(page)).toHaveText(/^Tačno\s*uz nagoveštaj$/);
+  const { rows } = await auth.db.query(
+    `select r.part, r.created_at < a.created_at as before
+     from reveals r join attempts a on a.session_id = r.session_id
+     where r.profile_id = $1`,
+    [profileId],
+  );
+  expect(rows).toEqual([{ part: "hint1", before: true }]);
+  await page.reload();
+  await expect(status(page)).toHaveText(/^Tačno\s*uz nagoveštaj$/);
+});
+
+test("a solution in a review is stored at the press after a failed save", async ({
+  page,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const stored = async () => {
+    const { rows } = await auth.db.query(
+      "select part from reveals where profile_id = $1",
+      [profileId],
+    );
+    return rows;
+  };
+  await page.goto(at("/variants/set-eks-001"));
+  await answer(page, "3");
+  await finish(page);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+  const reveals = await failFirstReveal(page);
+  const solution = chip(page, "Rešenje");
+  const failed = page.waitForResponse((response) => response.status() === 500);
+  await solution.click();
+  await failed;
+  await page.waitForTimeout(secondMs / 2);
+  await expect(solution).toHaveAttribute("aria-expanded", "true");
+  expect(await stored()).toEqual([]);
+  await solution.click();
+  await expect.poll(stored).toEqual([{ part: "solution" }]);
+  await solution.click();
+  await expect(solution).toHaveAttribute("aria-expanded", "true");
+  expect(reveals.sent).toBe(2);
 });
 
 test("a part solved alone locks at once while the others stay open", async ({
