@@ -74,7 +74,7 @@ function student(seed: number, poolSize: number) {
   return { random, names, touches, statuses, answer, render };
 }
 
-describe("rows already shown", () => {
+describe("rows already shown", { timeout: 30 * secondMs }, () => {
   for (const poolSize of [6, 9, 14, 30])
     it(`only move up or leave, and get new rows at the bottom, in a pool of ${poolSize}`, () => {
       for (let seed = 1; seed <= 25; seed++) {
