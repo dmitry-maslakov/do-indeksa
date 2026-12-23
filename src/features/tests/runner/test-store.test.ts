@@ -16,14 +16,7 @@ const saved: LocalTest = {
   updatedAt: 0,
   current: 0,
   answers: [["y"]],
-  visits: [
-    {
-      id: "00000000-0000-4000-8000-000000000001",
-      task: 0,
-      startedAt: 0,
-      endedAt: 5000,
-    },
-  ],
+  visits: [{ task: 0, startedAt: 0, endedAt: 5000 }],
 };
 
 const store = () => useTestStore.getState();
@@ -71,13 +64,7 @@ describe("exam store", () => {
     store().go("v", 1);
     vi.setSystemTime(120_000);
     store().go("v", 0);
-    expect(
-      test()?.visits.map(({ task, startedAt, endedAt }) => ({
-        task,
-        startedAt,
-        endedAt,
-      })),
-    ).toEqual([
+    expect(test()?.visits).toEqual([
       { task: 0, startedAt: 0, endedAt: 90_000 },
       { task: 1, startedAt: 90_000, endedAt: 120_000 },
       { task: 0, startedAt: 120_000, endedAt: 120_000 },
@@ -111,13 +98,7 @@ describe("exam store", () => {
     vi.useFakeTimers({ now: 30 * dayMs });
     store().hold("v", { ...saved, updatedAt: 3000 });
     store().resume("v");
-    expect(
-      test()?.visits.map(({ task, startedAt, endedAt }) => ({
-        task,
-        startedAt,
-        endedAt,
-      })),
-    ).toEqual([
+    expect(test()?.visits).toEqual([
       { task: 0, startedAt: 0, endedAt: 5000 },
       { task: 0, startedAt: 30 * dayMs, endedAt: 30 * dayMs },
     ]);

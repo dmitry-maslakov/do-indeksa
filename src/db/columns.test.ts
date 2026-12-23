@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { testDraft } from "./columns";
 
 const visit = (task: number) => ({
-  id: crypto.randomUUID(),
   task,
   startedAt: 0,
   endedAt: 1,

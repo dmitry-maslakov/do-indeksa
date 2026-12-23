@@ -22,7 +22,6 @@ export interface LocalTest extends Omit<TestMeta, "parts"> {
 }
 
 const visit = (task: number, now: number): Visit => ({
-  id: crypto.randomUUID(),
   task,
   startedAt: now,
   endedAt: now,

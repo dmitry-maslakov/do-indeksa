@@ -10,7 +10,6 @@ import {
 } from "./state";
 
 const visit = (task: number, startedAt: number, endedAt: number) => ({
-  id: "00000000-0000-4000-8000-000000000000",
   task,
   startedAt,
   endedAt,
