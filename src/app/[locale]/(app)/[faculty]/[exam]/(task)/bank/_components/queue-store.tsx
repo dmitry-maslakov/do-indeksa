@@ -42,6 +42,9 @@ const QueueContext = createContext<QueueStore | null>(null);
 
 const published = new WeakSet<Promise<Queue>>();
 
+const newest = (shown: Loaded | undefined, next: Loaded) =>
+  shown?.topic === next.topic && shown.queue.at > next.queue.at ? shown : next;
+
 export function QueueProvider({ children }: { children: ReactNode }) {
   const [meta, setMeta] = useState<Meta>();
   const [loaded, setLoaded] = useState<Loaded>();
@@ -53,8 +56,9 @@ export function QueueProvider({ children }: { children: ReactNode }) {
     latest.current = { topic: next.topic, queue };
     startTransition(() => setMeta(next));
     queue.then((data) => {
-      if (latest.current?.queue === queue)
-        startTransition(() => setLoaded({ topic: next.topic, queue: data }));
+      if (latest.current?.queue !== queue) return;
+      const fresh = { topic: next.topic, queue: data };
+      startTransition(() => setLoaded((shown) => newest(shown, fresh)));
     }, noop);
   }, []);
 

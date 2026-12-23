@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import type { BrowserContext, Page } from "@playwright/test";
 import type { Client } from "pg";
+import { secondMs } from "@/lib/dates";
 import { setCode } from "../src/features/variants/custom/set-code";
 import {
   answer,
@@ -255,7 +256,7 @@ test("a skipped task stays in the visit before the current one", async ({
   expect(links.indexOf(skipped)).toBeLessThan(links.indexOf(current));
 });
 
-test("a task page shown again from history takes its next task from a fresh queue", async ({
+test("a task page shown again from history keeps the newest queue", async ({
   page,
   context,
   auth,
@@ -276,6 +277,8 @@ test("a task page shown again from history takes its next task from a fresh queu
   const next = (await skip.getAttribute("href")) ?? "";
   await skip.click();
   await expect(page).toHaveURL(next);
+  await expect(skip).not.toHaveAttribute("href", next);
+  const upcoming = (await skip.getAttribute("href")) ?? "";
   const opened = `select 1 from task_sessions where profile_id = $1 and task_id = $2`;
   await expect
     .poll(
@@ -290,7 +293,8 @@ test("a task page shown again from history takes its next task from a fresh queu
     .toBe(1);
   await page.goBack();
   await expect(page).toHaveURL(first);
-  await expect(skip.and(page.locator(`[href="${next}"]`))).toHaveCount(0);
+  await page.waitForTimeout(secondMs / 2);
+  await expect(skip).toHaveAttribute("href", upcoming);
 });
 
 test("browsing without a task creates no profile", async ({
