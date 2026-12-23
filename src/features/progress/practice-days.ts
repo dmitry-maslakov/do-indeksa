@@ -33,7 +33,7 @@ const shift = (day: string, days: number) => dayAt(dayNumber(day) + days);
 export const mondayOf = (day: string) =>
   shift(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 
-function practiceDays(spans: PracticeSpan[]) {
+export function practiceDays(spans: PracticeSpan[]) {
   const days = new Map<string, number>();
   for (const { at, tz, ms } of spans) {
     const day = dateIn(at, tz);
@@ -43,11 +43,10 @@ function practiceDays(spans: PracticeSpan[]) {
 }
 
 export function regularity(
-  spans: PracticeSpan[],
+  days: Map<string, number>,
   today: string,
   weekCount: number,
 ): Regularity {
-  const days = practiceDays(spans);
   const monday = mondayOf(today);
   const weeks = Array.from({ length: weekCount }, (_, w) => {
     const start = shift(monday, (w - weekCount + 1) * 7);
