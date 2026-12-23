@@ -314,12 +314,12 @@ test("two devices answer tasks of one test in turn", async ({ page, auth }) => {
   const device = await openOtherDevice(page);
   await answer(device, "9");
   await expect.poll(drafts).toEqual([["2", "9"]]);
-  await openTask(page, /Logaritmi/);
-  await expect(page.getByText("Zadatak 3 · 6 bodova")).toBeVisible();
+  await openTask(page, /Eksponencijalne/);
+  await expect(page.getByText("Zadatak 4 · 6 bodova")).toBeVisible();
   await answer(page, "4");
   await expect.poll(drafts).toEqual([["2", "9", "4"]]);
   await expect(page.getByText("Odgovoreno 3 od 10").first()).toBeVisible();
-  await expect(page.getByText("Zadatak 3 · 6 bodova")).toBeVisible();
+  await expect(page.getByText("Zadatak 4 · 6 bodova")).toBeVisible();
   await openTask(device, /Trigonometrija/);
   await answer(device, "5");
   await finish(device);
@@ -369,7 +369,7 @@ test("two tabs of one browser share a test", async ({
     "value",
     "20",
   );
-  await openTask(other, /Logaritmi/);
+  await openTask(other, /Eksponencijalne/);
   await answer(other, "4");
   await finish(page);
   await expect(page).toHaveURL(reviewed);
