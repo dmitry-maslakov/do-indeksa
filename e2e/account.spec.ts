@@ -107,15 +107,17 @@ test("signing out clears the pages opened before", async ({ page, auth }) => {
   const field = page.locator("math-field").first();
   await expect(earlier).toHaveCount(1);
   await answer(page, "7");
-  await rail.locator('a[data-id="eks-003"]').click();
-  await expect(page).toHaveURL(/eks-003$/);
+  const upcoming = rail.locator("a[data-id]:not([aria-current])").first();
+  const next = await upcoming.getAttribute("data-id");
+  await upcoming.click();
+  await expect(page).toHaveURL(new RegExp(`${next}$`));
 
   await page.getByRole("button", { name: "Nalog" }).click();
   await page.getByRole("menuitem", { name: "Odjavi se" }).click();
   await expect(
     page.getByRole("banner").getByRole("button", { name: "Prijavi se" }),
   ).toBeVisible();
-  await expect(rail.locator('a[data-id="eks-003"]')).toBeVisible();
+  await expect(rail.locator(`a[data-id="${next}"]`)).toBeVisible();
   await expect(earlier).toHaveCount(0);
 
   await page.goBack();
