@@ -192,7 +192,8 @@ export function testFaculty(id: string) {
 export const examGroups = (locale: Locale) =>
   faculties
     .map((faculty) => ({
-      ...pick(faculty, ["id", "short", "city"]),
+      ...pick(faculty, ["id", "short"]),
+      city: facultyNames(faculty.id, locale).city,
       exams: openExams
         .filter((e) => e.faculty === faculty.id)
         .map((e) => ({

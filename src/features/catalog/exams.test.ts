@@ -2,6 +2,7 @@ import type { allExams } from "content-collections";
 import { range } from "es-toolkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  examGroups,
   examHeading,
   examLabel,
   examNames,
@@ -113,6 +114,16 @@ describe("examNames", () => {
       title: exam.name,
     });
     expect(exams.examHeading(exam, "sr-Latn")).toBe(exam.name);
+  });
+});
+
+describe("examGroups", () => {
+  it.each([
+    ["sr-Latn", ["Novi Sad", "Beograd"]],
+    ["ru", ["Нови-Сад", "Белград"]],
+    ["en", ["Novi Sad", "Belgrade"]],
+  ] as const)("names the city of a faculty in %s", (locale, cities) => {
+    expect(examGroups(locale).map((group) => group.city)).toEqual(cities);
   });
 });
 
