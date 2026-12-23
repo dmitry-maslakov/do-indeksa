@@ -494,6 +494,9 @@ test("the bank feed loads more cards and keeps them after going back", async ({
   page,
   errors,
 }) => {
+  const saved = () =>
+    page.waitForResponse((r) => "next-action" in r.request().headers());
+  await page.clock.install();
   await open(page);
   const { count, cards, links } = bank(page);
   const total = Number((await count.textContent())?.replace(/\D/g, ""));
@@ -509,8 +512,13 @@ test("the bank feed loads more cards and keeps them after going back", async ({
   expect(new Set(hrefs).size).toBe(hrefs.length);
   await expect(page).toHaveURL(/\/bank$/);
 
+  const opening = saved();
   await links.last().click();
   await expect(page).toHaveURL(/\/bank\/[\w-]+$/);
+  await opening;
+  const keeping = saved();
+  await page.clock.fastForward(20 * minuteMs);
+  await keeping;
   await page.goBack();
   await expect
     .poll(() => cards.filter({ visible: true }).count())
@@ -532,6 +540,66 @@ test("a list that gets no answer can be loaded again", async ({ page }) => {
   await page.unrouteAll();
   await retry.click();
   await expect.poll(() => cards.count()).toBeGreaterThan(3);
+});
+
+for (const path of [
+  "/bank/topic/logarithms",
+  "/bank?q=jednacin",
+  "/bank?level=easy",
+])
+  test(`going back from a task to ${path} shows the opened card`, async ({
+    page,
+    errors,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 400 });
+    await page.goto(at(path), { waitUntil: "networkidle" });
+    const { links } = bank(page);
+    const list = page.locator("main [aria-busy]").filter({ visible: true });
+    await expect
+      .poll(() => list.evaluateAll((all) => all.map((el) => el.ariaBusy)))
+      .toEqual(["false"]);
+    await links.last().scrollIntoViewIfNeeded();
+    const last = links.nth(Math.min(await links.count(), 13) - 1);
+    await last.scrollIntoViewIfNeeded();
+    const href = await last.getAttribute("href");
+    const card = links.and(page.locator(`a[href="${href}"]`));
+    const top = async () => (await card.boundingBox())?.y ?? Infinity;
+    const placed = await card.evaluate((link: HTMLAnchorElement) => {
+      const { y } = link.getBoundingClientRect();
+      link.click();
+      return y;
+    });
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole("button", { name: "Proveri" })).toBeVisible();
+
+    await page.goBack();
+    await expect
+      .poll(async () => Math.abs((await top()) - placed))
+      .toBeLessThan(8);
+    expect(errors).toEqual([]);
+  });
+
+test("a card opened in a new tab does not move the list later", async ({
+  page,
+  errors,
+}) => {
+  const scrolled = () => page.evaluate(() => scrollY);
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await page.goto(at("/bank"), { waitUntil: "networkidle" });
+  const { links } = bank(page);
+  await links.first().click({ modifiers: ["ControlOrMeta"] });
+
+  await page.evaluate(() => scrollTo({ top: 2000, behavior: "instant" }));
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Teorija" })
+    .evaluate((link: HTMLAnchorElement) => link.click());
+  await expect(page).toHaveURL(at("/theory"));
+  await expect.poll(scrolled).toBe(0);
+
+  await page.goBack();
+  await expect.poll(scrolled).toBeGreaterThan(1500);
+  expect(errors).toEqual([]);
 });
 
 for (const [place, sort] of [

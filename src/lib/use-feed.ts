@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { withTimeout } from "es-toolkit";
 import { useLocale } from "next-intl";
 import { type BrowserEvents, queueEvent } from "./analytics-browser";
+import { hourMs } from "./dates";
 import { requestLimitMs } from "./request-limit";
 
 export interface Page<T> {
@@ -17,6 +18,8 @@ interface FeedOptions {
   keep?: boolean;
   offset?: number;
 }
+
+const keptMs = typeof window === "undefined" ? Infinity : hourMs;
 
 export function useFeed<T extends { id: string }>(
   list: List,
@@ -59,6 +62,6 @@ export function useFeed<T extends { id: string }>(
     initialDataUpdatedAt: 0,
     getNextPageParam: (last) => last.next,
     staleTime: "static",
-    gcTime: keep ? undefined : 0,
+    gcTime: keep ? keptMs : 0,
   });
 }
