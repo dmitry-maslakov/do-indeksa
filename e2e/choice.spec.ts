@@ -44,6 +44,16 @@ test("one option is picked by click or letter and checked with Enter", async ({
   expect(errors).toEqual([]);
 });
 
+test("a picked option stands out in forced colours", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto(at("/bank/log-002"));
+  await option(page, "radio", "B").click();
+  const letter = (name: string) =>
+    option(page, "radio", name).getByText(name, { exact: true });
+  await expect(letter("B")).toHaveCSS("outline-style", "solid");
+  await expect(letter("A")).toHaveCSS("outline-style", "none");
+});
+
 test("several options are marked and the marks are counted", async ({
   page,
 }) => {

@@ -368,3 +368,21 @@
     }
   }
 }
+
+@media (forced-colors: active) {
+  .katex {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  [aria-checked="true"] > :first-child,
+  [aria-pressed="true"] {
+    outline: 2px solid CanvasText;
+  }
+  [aria-checked="true"]:not(:has(*)) {
+    text-decoration: underline;
+  }
+  :focus-visible,
+  math-field:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
