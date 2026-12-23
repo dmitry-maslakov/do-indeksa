@@ -26,7 +26,7 @@ const quick =
 
 export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
   const t = useTranslations("Compose");
-  const composeVariant = useComposeVariant();
+  const { compose, isPending } = useComposeVariant();
   const all = topics.map((topic) => topic.id);
   const [chosen, setChosen] = useState(all);
   const [preset, setPreset] = useState<Preset>("all");
@@ -52,7 +52,7 @@ export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
       topics: everything ? undefined : chosen,
       size: count,
     });
-    composeVariant({ mode, topics: everything ? [] : chosen, count });
+    compose({ mode, topics: everything ? [] : chosen, count });
   }
 
   return (
@@ -110,7 +110,7 @@ export function ComposeCard({ size, topics, weak }: ComposeCardProps) {
           variant="lime"
           size="sm"
           className="h-10 disabled:opacity-35"
-          disabled={chosen.length === 0}
+          disabled={chosen.length === 0 || isPending}
           data-intent={intentOf({ via: "compose" })}
           onClick={start}
         >

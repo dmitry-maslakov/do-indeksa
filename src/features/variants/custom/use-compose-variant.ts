@@ -11,11 +11,16 @@ export function useComposeVariant() {
   const locale = useLocale();
   const exam = useExamPath();
   const errorText = useErrorText();
-  const { execute } = useAction(composeVariant, {
+  const { execute, isPending } = useAction(composeVariant, {
     onError: () => toast.error(errorText()),
   });
-  return (input: { mode: ComposeMode; topics: string[]; count?: number }) => {
+  const compose = (input: {
+    mode: ComposeMode;
+    topics: string[];
+    count?: number;
+  }) => {
     navigationStarted("push");
     execute({ ...input, locale, exam });
   };
+  return { compose, isPending };
 }

@@ -337,6 +337,29 @@ test("a guest composes a short test without a topic", async ({ page }) => {
   ).toHaveCount(5);
 });
 
+test("a second click on start composes no second test", async ({ page }) => {
+  const list = at("/variants");
+  const clicked = Promise.withResolvers<void>();
+  let sent = 0;
+  await page.route(`**${list}`, async (route) => {
+    if (route.request().method() === "POST") {
+      sent++;
+      await clicked.promise;
+    }
+    await route.continue();
+  });
+  await page.goto(list);
+  const start = composer(page).getByRole("button", { name: "Počni →" });
+  await start.click();
+  await expect(start).toBeDisabled();
+  await start.dispatchEvent("click");
+  clicked.resolve();
+  await expect(page).toHaveURL(/\/v\/[2-9A-HJKMNP-Z]{5}$/);
+  expect(sent).toBe(1);
+  await page.goBack();
+  await expect(start).toBeEnabled();
+});
+
 test("an old test link opens the test under its short code", async ({
   page,
   auth,
@@ -405,17 +428,25 @@ test("a guest cannot compose a test without topics", async ({ page }) => {
 });
 
 test("a guest signs in straight with google", async ({ page }) => {
-  await page.route("**/api/auth/sign-in/social", (route) => route.abort());
+  const clicked = Promise.withResolvers<void>();
+  await page.route("**/api/auth/sign-in/social", async (route) => {
+    await clicked.promise;
+    await route.abort();
+  });
   await page.goto(at("/bank/eks-001"));
 
   const fromHeader = page.waitForRequest("**/api/auth/sign-in/social");
-  await page
+  const signIn = page
     .getByRole("banner")
-    .getByRole("button", { name: "Prijavi se" })
-    .click();
+    .getByRole("button", { name: "Prijavi se" });
+  await signIn.click();
   expect((await fromHeader).postDataJSON().additionalData).toEqual({
     from: "header",
   });
+  await expect(signIn).toBeDisabled();
+  clicked.resolve();
+  await expect(page.getByText("Nešto nije uspelo.")).toBeVisible();
+  await expect(signIn).toBeEnabled();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
 
   await page
