@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
+import { adoptGuestCookie } from "../src/lib/cookies";
 import { dayMs } from "../src/lib/dates";
 import { answer, at, expect, seedAttempt, test } from "./fixtures";
 
@@ -103,6 +104,9 @@ const guestCookie = async (page: Page) =>
 const hasGuestCookie = async (page: Page) =>
   (await guestCookie(page)) !== undefined;
 
+const hasAdoptionMark = async (page: Page) =>
+  (await page.context().cookies()).some((c) => c.name === adoptGuestCookie);
+
 test("deleting the account queues every profile of the student for erasure", async ({
   page,
   auth,
@@ -156,6 +160,43 @@ test("signing in to an account with history merges both", async ({
   await page.reload();
   await expect(solvedTask(page, "eks-001").first()).toBeVisible();
   await expect(solvedTask(page, "fun-002").first()).toBeVisible();
+});
+
+test("a failed merge runs again on the next page load", async ({
+  page,
+  auth,
+}) => {
+  await solveAsGuest(page);
+  await auth.signIn();
+  const isAction = (request: Request) => "next-action" in request.headers();
+  await page.route("**", (route) =>
+    isAction(route.request()) ? route.abort() : route.fallback(),
+  );
+  const failed = page.waitForEvent("requestfailed", isAction);
+  await page.goto(at("/bank?status=solved"));
+  await failed;
+  expect(await hasGuestCookie(page)).toBe(true);
+  expect(await hasAdoptionMark(page)).toBe(true);
+
+  await page.unrouteAll();
+  await page.reload();
+  await expect.poll(() => hasGuestCookie(page)).toBe(false);
+  expect(await hasAdoptionMark(page)).toBe(false);
+  await page.reload();
+  await expect(solvedTask(page, "eks-001").first()).toBeVisible();
+});
+
+test("a merge without a session removes only the mark", async ({
+  page,
+  baseURL,
+}) => {
+  await solveAsGuest(page);
+  await page
+    .context()
+    .addCookies([{ name: adoptGuestCookie, value: "1", url: baseURL }]);
+  await page.goto(at("/bank"));
+  await expect.poll(() => hasAdoptionMark(page)).toBe(false);
+  expect(await hasGuestCookie(page)).toBe(true);
 });
 
 test("the account menu links to the statistics only inside an exam", async ({
