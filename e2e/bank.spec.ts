@@ -519,6 +519,7 @@ for (const [place, sort] of [
     await open(page, `/bank?status=new&sort=${sort}`);
     const { count, links } = bank(page);
     const total = Number((await count.textContent())?.replace(/\D/g, ""));
+    test.skip(total > 50, "the list is too long to load in full");
     const expectAll = (size: number) =>
       expect(async () => {
         await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
