@@ -11,6 +11,10 @@ export const isOutdated = (error?: ActionError) =>
   error?.serverError === "outdated" ||
   unstable_isUnrecognizedActionError(error?.thrownError);
 
+export const isTransient = (error: ActionError) =>
+  error.serverError === "unexpected" ||
+  (Boolean(error.thrownError) && !isOutdated(error));
+
 export function useErrorText() {
   const t = useTranslations("Errors");
   return (error?: ActionError) => {

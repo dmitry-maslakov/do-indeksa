@@ -192,7 +192,7 @@ function migrate(state: unknown, version: number) {
 
 const unsaved = { getItem: () => null, setItem() {}, removeItem() {} };
 
-const isSameEdit = (a: LocalTest | undefined, b: LocalTest) =>
+export const isSameEdit = (a: LocalTest | undefined, b: LocalTest) =>
   a?.testId === b.testId && a.updatedAt === b.updatedAt;
 
 const newest = (stored: Tests, own: Tests) =>
