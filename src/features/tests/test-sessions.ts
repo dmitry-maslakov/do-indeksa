@@ -10,6 +10,7 @@ import { maxPlaces, testForm } from "@/features/catalog/exams";
 import type { AnswerForm } from "@/features/catalog/forms";
 import { maxParts } from "@/features/catalog/parts";
 import { getTask } from "@/features/catalog/tasks";
+import { verdictOf } from "@/features/practice/answer/verdicts";
 import {
   getVariant,
   isVariant,
@@ -17,7 +18,7 @@ import {
   slotsOf,
 } from "@/features/variants/variants";
 import { weeklyVariant } from "@/features/variants/weekly";
-import { db, type Tx } from "@/server/db";
+import { db } from "@/server/db";
 import { gradeTest } from "./grade";
 import { review } from "./review";
 import {
@@ -29,6 +30,7 @@ import {
   isLeft,
   overtimeAt,
   overtimeMs,
+  type TestTiming,
 } from "./state";
 
 export const testInput = z.object({
@@ -211,76 +213,109 @@ export async function saveDraft(
   } as const;
 }
 
+type GradedTest = ReturnType<typeof gradeTest>;
+
 function sessionsOf(
   visits: Visit[],
-  taskIds: string[],
+  graded: GradedTest,
   startedAt: number,
   now: number,
 ) {
-  return visits.flatMap((visit) => {
-    const taskId = taskIds[visit.task];
+  const visited = visits.flatMap((visit) => {
+    const taskId = graded[visit.task]?.taskId;
     if (!taskId) return [];
     const start = clamp(visit.startedAt, startedAt, now);
     const end = clamp(visit.endedAt, start, now);
     return [{ id: crypto.randomUUID(), task: visit.task, taskId, start, end }];
   });
+  const unvisited = graded.flatMap(({ taskId, answered }, task) =>
+    answered && !visited.some((s) => s.task === task)
+      ? [{ id: crypto.randomUUID(), task, taskId, start: now, end: now }]
+      : [],
+  );
+  return [...visited, ...unvisited];
 }
 
-async function storeAttempts(
-  tx: Tx,
-  profileId: string,
-  testSessionId: string,
-  form: AnswerForm,
-  graded: ReturnType<typeof gradeTest>,
+function attemptsOf(
+  graded: GradedTest,
   sessions: ReturnType<typeof sessionsOf>,
+  visits: Visit[],
+  form: AnswerForm,
   now: number,
-  tz: string | undefined,
 ) {
-  const stored = [];
-  for (const [index, g] of graded.entries()) {
-    if (!g.answered) continue;
-    const seen = sessions.filter((s) => s.task === index);
-    const last = seen.at(-1);
-    const [session] = last
-      ? [{ id: last.id }]
-      : await tx
-          .insert(taskSessions)
-          .values({
-            profileId,
-            taskId: g.taskId,
-            testSessionId,
-            kind: "mock",
-            tz,
-            startedAt: new Date(now),
-            lastSeenAt: new Date(now),
-          })
-          .returning({ id: taskSessions.id });
+  return graded.flatMap((g, index) => {
     const task = getTask(g.taskId, form);
-    if (!session || !task) continue;
-    const [attempt] = await tx
-      .insert(attempts)
-      .values({
-        profileId,
-        taskId: g.taskId,
-        sessionId: session.id,
-        answers: g.answers,
-        outcomes: g.outcomes,
-        correct: g.correct,
-        difficulty: task.difficulty,
-        keyRev: task.keyRev,
-        checker: checkerVersion,
-      })
-      .returning();
-    if (attempt)
-      stored.push({
-        attempt,
-        reasons: g.reasons,
-        position: index + 1,
-        visits: seen.length,
-        duration_ms: sumBy(seen, (s) => s.end - s.start),
-      });
-  }
-  return stored;
+    const seen = sessions.filter((s) => s.task === index);
+    const session = seen.at(-1);
+    if (!g.answered || !task || !session) return [];
+    const { taskId, answers, outcomes, correct } = g;
+    const row = {
+      clientId: crypto.randomUUID(),
+      taskId,
+      sessionId: session.id,
+      answers,
+      outcomes,
+      correct,
+      difficulty: task.difficulty,
+      keyRev: task.keyRev,
+      checker: checkerVersion,
+    };
+    const facts = {
+      task_id: taskId,
+      task_session_id: session.id,
+      since_open_ms: now - session.start,
+      answer_client_id: row.clientId,
+      correct,
+      verdict: verdictOf(outcomes),
+      outcomes,
+      answers,
+      reasons: g.reasons,
+      checker: checkerVersion,
+      position: index + 1,
+      visits: visits.filter((v) => v.task === index).length,
+      duration_ms: sumBy(seen, (s) => s.end - s.start),
+    };
+    return [{ row, facts }];
+  });
+}
+
+function finishedFacts(
+  id: string,
+  stored: Pick<
+    typeof testSessions.$inferSelect,
+    "examId" | "kind" | "variantId"
+  >,
+  timing: TestTiming,
+  graded: GradedTest,
+  now: number,
+) {
+  const answered = graded.filter((g) => g.answered);
+  const { score, max, correct } = review(
+    slotsOf(
+      stored.examId,
+      graded.map((g) => g.taskId),
+    ),
+    answered,
+  );
+  const overtime = overtimeAt(timing, now);
+  return {
+    test_session_id: id,
+    variant_id: stored.variantId,
+    variant_kind: stored.kind,
+    tasks: graded.length,
+    minutes: timing.minutes,
+    weekly: weeklyVariant(stored.examId)?.id === stored.variantId,
+    answered: answered.length,
+    correct,
+    score,
+    max_points: max,
+    elapsed_ms: elapsedMs(timing, now),
+    overtime,
+    overtime_ms: overtime ? overtimeMs(timing, now) : undefined,
+    unanswered: graded.flatMap((g, i) => (g.answered ? [] : [i + 1])),
+    visits: timing.visits.length,
+    positions_visited: new Set(timing.visits.map((v) => v.task)).size,
+  };
 }
 
 export async function finishTest(
@@ -301,24 +336,30 @@ export async function finishTest(
     const startedAt = stored.startedAt.getTime();
     const minutes = minutesOf(stored.examId, stored);
     const form = testForm(stored.examId);
-    const timing = { startedAt, minutes, visits: test.draft.visits };
-    const overtime = overtimeAt(timing, now);
+    const { visits, answers } = test.draft;
+    const timing = { startedAt, minutes, visits };
     await tx
       .update(testSessions)
-      .set({ overtime })
+      .set({ overtime: overtimeAt(timing, now) })
       .where(
         and(
           eq(testSessions.id, test.id),
           eq(testSessions.profileId, profileId),
         ),
       );
-    const sessions = sessionsOf(
-      test.draft.visits,
-      stored.taskIds,
-      startedAt,
-      now,
+    const graded = gradeTest(
+      stored.taskIds.map((taskId) => {
+        const task = getTask(taskId, form);
+        return {
+          taskId,
+          check: task?.check ?? [],
+          choice: task?.choice ?? null,
+        };
+      }),
+      answers,
     );
-    if (sessions.length > 0) {
+    const sessions = sessionsOf(visits, graded, startedAt, now);
+    if (sessions.length > 0)
       await tx.insert(taskSessions).values(
         sessions.map((s) => ({
           id: s.id,
@@ -331,67 +372,27 @@ export async function finishTest(
           lastSeenAt: new Date(s.end),
         })),
       );
-    }
-    const graded = gradeTest(
-      stored.taskIds.map((taskId) => {
-        const task = getTask(taskId, form);
-        return {
-          taskId,
-          check: task?.check ?? [],
-          choice: task?.choice ?? null,
-        };
-      }),
-      test.draft.answers,
-    );
-    const attempted = await storeAttempts(
-      tx,
-      profileId,
-      test.id,
-      form,
-      graded,
-      sessions,
-      now,
-      tz,
-    );
+    const attempted = attemptsOf(graded, sessions, visits, form, now);
+    if (attempted.length > 0)
+      await tx
+        .insert(attempts)
+        .values(attempted.map(({ row }) => ({ ...row, profileId })));
     return {
       state: "finished",
-      visits: test.draft.visits,
       stored,
       timing,
-      overtime,
       graded,
       attempted,
     } as const;
   });
   if (result.state !== "finished") return result;
-  const { state, visits, stored, timing, overtime, graded, attempted } = result;
-  const answered = graded.filter((g) => g.answered);
-  const { score, max, correct } = review(
-    slotsOf(
-      stored.examId,
-      graded.map((g) => g.taskId),
-    ),
-    answered,
-  );
-  const facts = {
-    test_session_id: input.id,
-    variant_id: stored.variantId,
-    variant_kind: stored.kind,
-    tasks: graded.length,
-    minutes: timing.minutes,
-    weekly: weeklyVariant(stored.examId)?.id === stored.variantId,
-    answered: answered.length,
-    correct,
-    score,
-    max_points: max,
-    elapsed_ms: elapsedMs(timing, now),
-    overtime,
-    overtime_ms: overtime ? overtimeMs(timing, now) : undefined,
-    unanswered: graded.flatMap((g, i) => (g.answered ? [] : [i + 1])),
-    visits: visits.length,
-    positions_visited: new Set(visits.map((v) => v.task)).size,
+  const { state, stored, timing, graded, attempted } = result;
+  return {
+    state,
+    examId: stored.examId,
+    facts: finishedFacts(input.id, stored, timing, graded, now),
+    attempted: attempted.map(({ facts }) => facts),
   };
-  return { state, examId: stored.examId, facts, attempted };
 }
 
 export const getUnfinishedTest = cache(

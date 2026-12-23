@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { examPathSchema, inExam, testForm } from "@/features/catalog/exams";
 import { taskFacts } from "@/features/catalog/tasks";
-import { attemptFacts, gradedFacts } from "@/features/practice/answer/answers";
+import { gradedFacts } from "@/features/practice/answer/answers";
 import {
   answerSaved,
   answerSubmitted,
@@ -16,6 +16,15 @@ import { track } from "@/server/analytics";
 import { reviewHref } from "./review";
 import { testFinished } from "./test-events";
 import { dropDraft, finishTest, saveDraft, testInput } from "./test-sessions";
+
+const newSessionFacts = {
+  session_kind: "mock",
+  attempts_before: 0,
+  last_verdict: "none",
+  hints_before: 0,
+  solution_before: false,
+  answer_before: false,
+} as const;
 
 export const saveTest = actionClient
   .inputSchema(testInput.extend({ exam: examPathSchema }))
@@ -64,16 +73,12 @@ export const submitTest = actionClient
       const examId = finished.state === "finished" ? finished.examId : exam;
       if (finished.state === "finished") {
         await track(testFinished, finished.facts, { profileId });
-        for (const { attempt, ...facts } of finished.attempted)
+        for (const facts of finished.attempted)
           await track(
             answerSubmitted,
             async () => ({
-              ...(await attemptFacts(
-                profileId,
-                examId,
-                attempt,
-                testForm(examId),
-              )),
+              ...taskFacts(examId, facts.task_id, testForm(examId)),
+              ...newSessionFacts,
               ...facts,
               context: "test",
               test_session_id: test.id,
