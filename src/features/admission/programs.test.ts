@@ -50,18 +50,21 @@ describe("programs", () => {
   });
 
   it("compares a programme with similar ones of its faculty", () => {
-    const pairs = checkedPrograms.flatMap((own) =>
-      similarPrograms(own).map((similar) => ({ own, ...similar })),
-    );
-    expect(pairs.length).toBeGreaterThan(0);
-    for (const { own, program, linked, years, shared, total } of pairs) {
-      expect(program.faculty).toBe(own.faculty);
-      expect(program.slug).not.toBe(own.slug);
-      expect(linked).toBe(Boolean(getProgram(own.faculty, program.slug)));
-      expect([1, 2]).toContain(years);
-      expect(total).toBeGreaterThan(0);
-      expect(shared).toBeLessThanOrEqual(total);
-    }
+    const similar = checkedPrograms.map((own) => [
+      own.slug,
+      similarPrograms(own).map(({ program, linked, years, shared, total }) => ({
+        slug: program.slug,
+        linked,
+        years,
+        shared,
+        total,
+      })),
+    ]);
+    expect(similar).toEqual([
+      ["ra", [{ slug: "siit", linked: true, years: 2, shared: 1, total: 2 }]],
+      ["softver", []],
+      ["siit", [{ slug: "ra", linked: true, years: 2, shared: 1, total: 3 }]],
+    ]);
   });
 
   it("names the kind of choice only when there are modules", () => {

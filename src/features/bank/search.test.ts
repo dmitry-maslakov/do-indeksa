@@ -57,21 +57,14 @@ describe("searchBank", () => {
   });
 
   it("filters by topic, number and level", () => {
-    expect(
-      searchBank(exam, { topic: "logarithms" }).every(
-        (t) => t.topic === "logarithms",
-      ),
-    ).toBe(true);
-    expect(searchBank(exam, { number: 3 }).every((t) => t.number === 3)).toBe(
-      true,
-    );
-    expect(
-      searchBank(exam, { level: "easy" }).every((t) => t.level === "easy"),
-    ).toBe(true);
+    expect(ids({ topic: "logarithms" })).toEqual(["log-001", "log-002"]);
+    expect(ids({ number: 3 })).toEqual(["log-001", "log-002"]);
+    expect(ids({ level: "hard" })).toEqual(["ster-001"]);
   });
 
   it("filters by source", () => {
     const exam = ids({ source: "exam" });
+    expect(exam).toEqual(["kv-003"]);
     const ours = ids({ source: "ours" });
     expect(exam.length + ours.length).toBe(ids({}).length);
     expect(exam.filter((id) => ours.includes(id))).toEqual([]);

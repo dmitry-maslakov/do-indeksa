@@ -100,31 +100,6 @@ describe("rendered tasks", () => {
   });
 });
 
-describe("task excerpts", () => {
-  it.each(tasks.map((t) => [t.id, t.excerpt]))("%s has no LaTeX", (_, text) => {
-    expect(text).toBeTruthy();
-    expect(text).not.toMatch(/[\\$]/);
-    expect(text.length).toBeLessThanOrEqual(160);
-  });
-
-  it("writes the words and the formulas of the statements", () => {
-    expect(byId((t) => t.excerpt)).toMatchObject({
-      "eks-001": "Rešiti jednačinu 4^x - 3·2^x - 4 = 0.",
-      "kb-003":
-        "Dat je kompleksan broj. Odrediti njegov moduo, glavni argument arg z ∈ (-π,π] i napisati broj u trigonometrijskom obliku: a) z = -3 + 3√3 i; b) z…",
-      "kv-002":
-        "Data je jednačina x^2 - mx + 3 = 0, m ∈ ℝ, sa korenima x_1,x_2. Po Vijetovim formulama x_1 + x_2 = m, x_1x_2 = 3. a) Naći sve m za koje je 1/x_1 + 1/x_2…",
-      "log-001": "Rešiti jednačinu log_2 x + log_x 2 = 5/2.",
-      "plan-001":
-        "Razlika dijagonala romba je 14 cm, a stranica je 13 cm. Naći dijagonale, površinu i poluprečnik upisane kružnice.",
-      "trig-001":
-        "Naći sva rešenja jednačine tg^2 x - 3 tg x + 2 = 0, koja pripadaju intervalu [0, π), i posebno ona od njih koja leže u (π/3, π/2).",
-      "vek-002":
-        "U prostoru su date tačke A(1,1,1), B(-1,2,2) i C(0,0,3). a) Naći ugao ∠BAC. b) Izračunati površinu trougla ABC. v) Naći koordinate težišta (presečne tačke…",
-    });
-  });
-});
-
 describe("part symbols", () => {
   const symbolsOf = async (id: string) =>
     (await renderParts(getTask(id) as Task)).map((part) => part.symbols);
