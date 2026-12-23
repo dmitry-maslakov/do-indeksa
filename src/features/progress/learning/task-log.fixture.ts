@@ -21,7 +21,6 @@ export const submit = (
   kind: "first",
   outcomes,
   correct: outcomes.every((o) => o === "right"),
-  difficulty: 3,
   keyRev,
 });
 
@@ -45,7 +44,6 @@ export const taskLog = <S extends LoggedSubmit = LoggedSubmit>(
 ): TaskLog<S> => ({
   taskId: "t1",
   topic: "logarithms",
-  type: "substitution",
   difficulty: 3,
   keyRev: "k1",
   tz: "Europe/Belgrade",

@@ -1,12 +1,12 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { cache } from "react";
-import { attempts, reveals, skips, taskSessions } from "@/db/schema";
+import { attempts, reveals, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { examOf } from "@/features/catalog/exams";
 import { db } from "@/server/db";
 import { noId } from "@/server/profile";
-import { getShownTasks, getTasksWith } from "./attempt-log";
+import { getShownTasks, getSkippedTasks } from "./attempt-log";
 import { type TaskStat, weakest } from "./stats";
 import type {
   Answered,
@@ -104,12 +104,7 @@ export async function getVisitStatuses(
   const [decided, shown, skipped] = await Promise.all([
     getTaskStatuses(profileId, taskIds, since),
     getShownTasks(profileId, since),
-    getTasksWith(
-      skips,
-      profileId,
-      taskIds,
-      gte(skips.createdAt, new Date(since)),
-    ),
+    getSkippedTasks(profileId, taskIds, since),
   ]);
   const statusOf = (taskId: string): TouchStatus => {
     const answered = decided.get(taskId);

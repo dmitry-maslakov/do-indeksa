@@ -17,7 +17,6 @@ export interface LoggedSubmit {
   kind: SessionKind;
   outcomes: PartOutcome[];
   correct: boolean;
-  difficulty: number;
   keyRev: string;
 }
 
@@ -35,7 +34,6 @@ export interface LoggedReveal {
 export interface TaskLog<S extends LoggedSubmit = LoggedSubmit> {
   taskId: string;
   topic: string;
-  type: string;
   difficulty: Difficulty;
   keyRev: string;
   tz: string | null;
