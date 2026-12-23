@@ -43,7 +43,6 @@ describe("learningAsOf", () => {
       tries: 2,
     });
     expect(chance(now)).toBeGreaterThan(chance(logStart + dayMs) ?? 1);
-    expect(present.readiness).toBeGreaterThan(0);
   });
 
   it("leaves out what is logged at the moment itself", () => {

@@ -20,10 +20,6 @@ const guessPrior = { rate: 0.6, weight: 3 };
 
 const guessesPerWrong = 1.25;
 
-const wrongPenalty = 0.1;
-
-const partialCredit = 0.1;
-
 const daysWithoutDate = 180;
 
 const chanceBounds = { low: 0.01, high: 0.99 };
@@ -98,18 +94,6 @@ export function examChance(knowledge: Knowledge, topic: string, now: number) {
       sigmoid(base + typeLogit(state.types.get(type), now) - delta) *
       weight,
   );
-}
-
-export function readinessOf(knowledge: Knowledge, now: number) {
-  const { choice, guess, topics } = knowledge.profile;
-  const floor = Math.max(guess, 1e-6);
-  const guessed = choice
-    ? Math.max(guessRate(knowledge) * (floor - wrongPenalty * (1 - floor)), 0)
-    : partialCredit;
-  return sumBy([...topics], ([topic, { weight }]) => {
-    const p = examChance(knowledge, topic, now);
-    return weight * (p + (1 - p) * guessed);
-  });
 }
 
 export function daysLeft({ dates }: ExamProfile, now: number) {

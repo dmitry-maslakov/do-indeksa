@@ -22,5 +22,4 @@ export interface Learning {
   topics: Map<string, TopicLearning>;
   tasks: Map<string, TaskHistory>;
   knowledge: Knowledge;
-  readiness: number;
 }

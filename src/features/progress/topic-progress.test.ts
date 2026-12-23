@@ -47,7 +47,6 @@ const learningOf = (
   tasks: Record<string, TaskHistory> = {},
 ): Learning => ({
   knowledge,
-  readiness: 0,
   tasks: new Map(Object.entries(tasks)),
   topics: new Map(
     topics.map((topic) => [

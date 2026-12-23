@@ -4,7 +4,7 @@ import type { PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
 import { topicScores } from "../../topic-progress";
 import { topicStatus } from "../status/topic-status";
-import { chanceOf, examChance, readinessOf } from "./estimates";
+import { chanceOf, examChance } from "./estimates";
 import type { LearningEvent } from "./events";
 import { knowledgeOf } from "./observe";
 import { type BankTask, examProfile } from "./profile";
@@ -18,7 +18,6 @@ interface Check {
   chances: number[];
   pExam: number[];
   status: string[];
-  readiness: number;
   repeats?: string[];
   top: string | null;
   value: number;
@@ -86,7 +85,6 @@ describe.each(scenarios)(
         close(examChance(knowledge, topic, now), check.pExam[i] ?? NaN);
         expect(topicStatus(knowledge, topic, now).state).toBe(check.status[i]);
       });
-      close(readinessOf(knowledge, now), check.readiness);
       const offers = [
         ...freshTasks(knowledge).map((taskId) => ({ taskId, repeat: false })),
         ...(check.repeats ?? []).map((taskId) => ({ taskId, repeat: true })),
