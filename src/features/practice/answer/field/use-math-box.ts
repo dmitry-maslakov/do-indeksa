@@ -148,6 +148,20 @@ export function useMathBox(
       if (!closing && el.hasFocus() && !window.mathVirtualKeyboard.visible)
         stats.current.vk_toggles += 1;
     };
+    const skipIndexKey = (event: KeyboardEvent) => {
+      if (
+        event.key !== "_" ||
+        el.getValue(el.selection, "latex") !== "\\placeholder{}"
+      )
+        return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const confirmLatex = () => {
+      if (el.mode !== "latex") return;
+      el.mode = "math";
+      edited(el.value);
+    };
     const listening = new AbortController();
     const { signal } = listening;
     el.addEventListener("input", sync, { signal });
@@ -156,6 +170,7 @@ export function useMathBox(
       capture: true,
       signal,
     });
+    el.addEventListener("blur", confirmLatex, { signal });
     whenReady(() => {
       window.mathVirtualKeyboard.addEventListener(
         "virtual-keyboard-toggle",
@@ -163,8 +178,9 @@ export function useMathBox(
         { signal },
       );
       el.smartSuperscript = false;
-      if (!boxed) return;
-      greyDecimalComma(el);
+      el.popoverPolicy = "off";
+      if (boxed) greyDecimalComma(el);
+      el.addEventListener("keydown", skipIndexKey, { capture: true, signal });
       attachKeys(el, keysNow, signal);
     });
     return () => {

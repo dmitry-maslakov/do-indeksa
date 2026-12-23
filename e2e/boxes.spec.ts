@@ -357,6 +357,39 @@ test.describe("an interval", () => {
   });
 });
 
+test.describe("a single value", () => {
+  test.beforeEach(async ({ page }) => open(page, "/bank/eks-001"));
+
+  test("reads a pasted comma between digits as decimal", async ({ page }) => {
+    await enter(page, fields(page).first(), "");
+    await paste(fields(page).first(), "1,5");
+    await expect(sent(page)).toHaveValue("1{,}5");
+  });
+
+  test("takes log_2 as the index of the logarithm", async ({ page }) => {
+    await enter(page, fields(page).first(), "log_2 8");
+    await expect(sent(page)).toHaveValue("\\log_28");
+  });
+
+  test("sends a command typed as LaTeX at the first click", async ({
+    page,
+  }) => {
+    await enter(page, fields(page).first(), "2\\pi");
+    await check(page);
+    await expect(page.getByText("Nije tačno", { exact: true })).toBeVisible();
+    await expect(sent(page)).toHaveValue("2\\pi");
+  });
+
+  test("keeps a locked result when text is pasted into it", async ({
+    page,
+  }) => {
+    await page.getByRole("button", { name: "Rezultat" }).click();
+    await expect(fields(page).first()).toHaveAttribute("read-only", "");
+    await paste(fields(page).first(), "7,5");
+    expect(await textOf(fields(page).first())).toBe("2");
+  });
+});
+
 test("a point has as many boxes as its unknowns and moves on at a comma", async ({
   page,
 }) => {
