@@ -30,7 +30,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: false,
   reactCompiler: { panicThreshold: "all_errors" },
-  experimental: { isrFlushToDisk: false },
+  experimental: { isrFlushToDisk: false, useOffline: true },
   serverExternalPackages: ["@cortex-js/compute-engine"],
   async headers() {
     return [

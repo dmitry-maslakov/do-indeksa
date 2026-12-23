@@ -17,13 +17,14 @@ import {
 } from "./fixtures";
 
 const offline = "Nema internet veze.";
+const waiting = "Stranica nastavlja sama kad se veza vrati.";
 const unexpected = "Nešto nije uspelo. Pokušaj ponovo.";
 const updated = "Sajt je ažuriran. Osveži stranicu.";
 const incomplete =
   "Nešto se nije učitalo. Osveži stranicu ili ažuriraj pregledač.";
 const chunks = "**/_next/static/chunks/*.js*";
 
-test("checking an answer offline says why it failed", async ({
+test("an answer checked offline is sent when the connection returns", async ({
   page,
   context,
 }) => {
@@ -31,11 +32,33 @@ test("checking an answer offline says why it failed", async ({
   await answer(page, "2");
   await context.setOffline(true);
   await page.getByRole("button", { name: "Proveri" }).click();
-  await expect(page.getByText(offline)).toBeVisible();
+  await expect(page.getByText(waiting)).toBeVisible();
   await context.setOffline(false);
-  await page.getByRole("button", { name: "Proveri" }).click();
   await expect(page.getByText("Tačno", { exact: true })).toBeVisible();
-  await expect(page.getByText(offline)).toBeHidden();
+  await expect(page.getByText(waiting)).toBeHidden();
+});
+
+test("a link pressed offline opens when the connection returns", async ({
+  page,
+  context,
+}) => {
+  await page.goto(at("/bank/eks-001"));
+  await hydrated(page);
+  const loads: string[] = [];
+  page.on("request", (request) => {
+    if (request.isNavigationRequest()) loads.push(request.url());
+  });
+  await context.setOffline(true);
+  await page
+    .getByRole("navigation", { name: "Glavna navigacija" })
+    .getByRole("link", { name: "Testovi" })
+    .click();
+  await expect(page.getByText(waiting)).toBeVisible();
+  await context.setOffline(false);
+  await expect(page).toHaveURL(at("/variants"));
+  await expect(page.locator('a[href$="/variants/ftn-p1-2025"]')).toBeVisible();
+  await expect(page.getByText(waiting)).toBeHidden();
+  expect(loads).toEqual([]);
 });
 
 test("a hint and an answer that get no reply are stored once", async ({
@@ -144,7 +167,7 @@ test("an answer that needs a reload is still typed after it", async ({
   await expect(field).toHaveValue("");
 });
 
-test("a report that was not sent keeps its text", async ({ page, context }) => {
+test("a report that was not sent keeps its text", async ({ page }) => {
   await page.goto(at("/bank/eks-001"));
   await hydrated(page);
   await page.getByText("Prijavi grešku u zadatku").click();
@@ -153,13 +176,17 @@ test("a report that was not sent keeps its text", async ({ page, context }) => {
   const send = page.getByRole("button", { name: "Pošalji" });
   await kind.selectOption({ label: "Pogrešan rezultat" });
   await message.fill("Rezultat je 3.");
-  await context.setOffline(true);
+  await page.route("**", (route, request) =>
+    request.headers()["next-action"]
+      ? route.fulfill({ status: 500 })
+      : route.fallback(),
+  );
   await send.click();
-  await expect(page.getByText(offline)).toBeVisible();
+  await expect(page.getByText(unexpected)).toBeVisible();
   await expect(send).toBeEnabled();
   await expect(kind).toHaveValue("answer");
   await expect(message).toHaveValue("Rezultat je 3.");
-  await context.setOffline(false);
+  await page.unrouteAll();
   const sent = page.waitForRequest((request) => request.method() === "POST");
   await send.click();
   expect((await sent).postData()).toContain("Rezultat je 3.");
@@ -217,18 +244,67 @@ test("the hints and the solution open offline", async ({ page, context }) => {
   );
 });
 
-test("finishing a test offline keeps it open", async ({ page, context }) => {
-  const submit = page
-    .getByRole("alertdialog")
-    .getByRole("button", { name: "Završi test" });
+test("a test finished offline is submitted when the connection returns", async ({
+  page,
+  context,
+}) => {
   await page.goto(at("/variants/ftn-p1-2025"));
   await page.getByRole("timer").waitFor();
   await context.setOffline(true);
   await finish(page);
-  await expect(page.getByText("Test nije predat.")).toBeVisible();
+  await expect(page.getByText(waiting)).toBeVisible();
   await context.setOffline(false);
-  await submit.click();
   await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+});
+
+test("a test finished offline cannot be continued", async ({
+  page,
+  context,
+}) => {
+  const dialog = page.getByRole("alertdialog");
+  await page.goto(at("/variants/ftn-p1-2025"));
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await context.setOffline(true);
+  await finish(page);
+  await expect(page.getByText(waiting)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Nastavi" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  await context.setOffline(false);
+  await expect(page).toHaveURL(/\/review\/[0-9a-f]{8}$/);
+});
+
+test("a test finished offline takes no answers after back and forward", async ({
+  page,
+  context,
+  auth,
+}) => {
+  const { profileId } = await auth.signIn();
+  const field = page.locator("input[name=answer]").first();
+  await page.goto(at("/variants"));
+  await hydrated(page);
+  await page.locator('a[href$="/variants/ftn-p1-2025"]').first().click();
+  await page.getByRole("timer").waitFor();
+  await answer(page, "2");
+  await context.setOffline(true);
+  await finish(page);
+  await expect(page.getByText(waiting)).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(at("/variants"));
+  await page.goForward();
+  await expect(field).toHaveValue("2");
+  await page.locator("math-field").first().pressSequentially("5");
+  await context.setOffline(false);
+  const finished = async () => {
+    const { rows } = await auth.db.query(
+      "select answers[1] as answer from attempts where profile_id = $1",
+      [profileId],
+    );
+    return rows;
+  };
+  await expect.poll(finished).toEqual([{ answer: "2" }]);
+  await expect(field).toHaveValue("");
 });
 
 test("a test that needs a reload keeps its answers", async ({ page }) => {

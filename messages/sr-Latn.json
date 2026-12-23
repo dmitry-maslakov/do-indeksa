@@ -39,6 +39,7 @@
     "retry": "Pokušaj ponovo",
     "unexpected": "Nešto nije uspelo. Pokušaj ponovo.",
     "offline": "Nema internet veze. Proveri vezu i pokušaj ponovo.",
+    "waiting": "Nema internet veze. Stranica nastavlja sama kad se veza vrati.",
     "updated": "Sajt je ažuriran. Osveži stranicu.",
     "incomplete": "Nešto se nije učitalo. Osveži stranicu ili ažuriraj pregledač.",
     "reload": "Osveži"

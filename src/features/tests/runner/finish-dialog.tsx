@@ -89,6 +89,7 @@ export function FinishDialog({
     <AlertDialog
       open={open}
       onOpenChange={(next) => {
+        if (pending) return;
         setOpen(next);
         queueEvent("control_used", {
           control: "finish_dialog",
@@ -143,6 +144,7 @@ export function FinishDialog({
         {costs && blanks.length > 0 && (
           <button
             type="button"
+            disabled={pending}
             data-control={controlOf({
               control: "finish_dialog",
               value: "dont_know",
@@ -157,7 +159,9 @@ export function FinishDialog({
           </button>
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            {t("cancel")}
+          </AlertDialogCancel>
           <AlertDialogAction
             ref={finishButton}
             variant="lime"

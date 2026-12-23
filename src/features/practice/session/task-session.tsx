@@ -166,9 +166,12 @@ export function TaskSessionProvider({
     const current = visit.current;
     const path = location.pathname;
     const attention = watchAttention();
+    let queued = false;
     const keep = (intent?: Intent) => {
-      if (document.visibilityState !== "visible") return;
+      if (queued || document.visibilityState !== "visible") return;
+      queued = true;
       queue(async (id) => {
+        queued = false;
         const kept = (
           await syncTaskSession({
             taskId,

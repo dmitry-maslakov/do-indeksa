@@ -226,9 +226,10 @@ export function TestRunner({
     return saves.current;
   });
   const check = useEffectEvent(() => {
+    if (finishing.current) return;
     const latest = stored();
     if (latest) settle(latest);
-    else if (!finishing.current) start(key, meta);
+    else start(key, meta);
   });
   useEffect(() => {
     if (!hydrated || left) return;
@@ -366,7 +367,7 @@ export function TestRunner({
   };
 
   return (
-    <>
+    <div inert={rail.pending} className="contents">
       <TestBar {...rail} onGo={(i) => pick(i, "bar")} />
       <div className="flex items-start gap-14">
         <RailPanel label={t("tasks")}>
@@ -391,6 +392,6 @@ export function TestRunner({
           />
         </div>
       </div>
-    </>
+    </div>
   );
 }
