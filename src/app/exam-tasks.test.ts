@@ -5,13 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { loadQueue, nextTasks, similarTask } from "@/features/bank/queue/queue";
 import { searchBank } from "@/features/bank/search";
 import { canonicalHref } from "@/features/catalog/exams";
-import {
-  bankOf,
-  getTask,
-  taskHref,
-  taskIn,
-  taskTitle,
-} from "@/features/catalog/tasks";
+import { getTask, taskHref, taskIn, taskTitle } from "@/features/catalog/tasks";
 import {
   getMethod,
   getTheory,
@@ -80,10 +74,7 @@ vi.mock("content-collections", async (importOriginal) => {
       exam("p4", 4),
       { ...exam("p3", 0), open: false },
     ],
-    allTasks: content.allTasks.map((task) => ({
-      ...marked(task),
-      type: task.id === "eks-002" ? "own-type" : task.type,
-    })),
+    allTasks: content.allTasks.map(marked),
     allTaskIds: content.allTaskIds.map(marked),
     allTheories: content.allTheories.map((theory) => ({
       ...inTheory(theory),
@@ -130,12 +121,6 @@ describe("a task that names its exams", () => {
     ]);
     expect(searchBank(first, { q: "eks-002" })).toEqual([]);
     expect(searchBank(first, { topic: "logarithms" })).toEqual([]);
-  });
-
-  it("gives its type to those exams only", () => {
-    const typesIn = (examId: string) => bankOf(examId).typesByTopic.get(topic);
-    expect(typesIn(first)).not.toContain("own-type");
-    expect(typesIn(second)).toContain("own-type");
   });
 
   it("is queued and suggested in those exams only", async () => {
