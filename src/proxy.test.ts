@@ -1,6 +1,7 @@
 import { unstable_doesMiddlewareMatch } from "next/experimental/testing/server";
 import { NextRequest } from "next/server";
 import { describe, expect, it, vi } from "vitest";
+import { forwardedActionHeader } from "@/lib/routes";
 import proxy, { config } from "./proxy";
 
 vi.mock("@/features/catalog/exams", async (original) => {
@@ -167,6 +168,17 @@ describe("proxy", () => {
     const response = await visit(path, { cookie });
     expect(response.status).toBe(200);
     expect(response.headers.get("location")).toBeNull();
+  });
+
+  it.each([
+    ["POST", null],
+    ["GET", expect.stringMatching(/^https:/)],
+  ])("a forwarded action by %s is rewritten to %s", async (method, target) => {
+    const url = "https://doindeksa.rs/[locale]/[faculty]/[exam]/v/[code]";
+    const headers = { [forwardedActionHeader]: "1" };
+    const response = await proxy(new NextRequest(url, { method, headers }));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("x-middleware-rewrite")).toEqual(target);
   });
 
   it.each([

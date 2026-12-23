@@ -1,11 +1,12 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { profiles } from "@/db/schema";
 import { adoptGuestCookie, profileCookie } from "@/lib/cookies";
 import { daySeconds } from "@/lib/dates";
+import { forwardedActionHeader } from "@/lib/routes";
 import { getSession } from "./auth";
 import { db } from "./db";
 import { requireThisRelease } from "./release";
@@ -127,9 +128,12 @@ export const findProfileId = cache(async () => {
 
 export const getProfileId = async () => (await findProfileId()) ?? noId;
 
-export async function ensureProfile(): Promise<EnsuredProfile> {
+const dropsCookies = async () => (await headers()).has(forwardedActionHeader);
+
+export async function ensureProfile(): Promise<EnsuredProfile | undefined> {
   const found = await findProfileId();
   if (found) return { id: found };
   const session = await getSession();
-  return session ? createAccountProfile(session.user.id) : createGuestProfile();
+  if (session) return createAccountProfile(session.user.id);
+  return (await dropsCookies()) ? undefined : createGuestProfile();
 }

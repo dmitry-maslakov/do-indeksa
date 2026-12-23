@@ -43,7 +43,9 @@ const adoptingClient = baseClient.use(async ({ next }) => {
 });
 
 export const actionClient = adoptingClient.use(async ({ next }) => {
-  const { id, created } = await ensureProfile();
+  const profile = await ensureProfile();
+  if (!profile) returnServerError("unexpected");
+  const { id, created } = profile;
   if (created)
     await track(profileCreated, { kind: created }, { profileId: id });
   return next({ ctx: { profileId: id } });

@@ -81,6 +81,13 @@ describe("action clients", () => {
     );
   });
 
+  it("asks to repeat an action that cannot get a profile", async () => {
+    vi.mocked(ensureProfile).mockResolvedValue(undefined);
+    expect(await action({ n: 1 })).toEqual({ serverError: "unexpected" });
+    expect(handler).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+  });
+
   it("refuses a crawler before it gets a profile", async () => {
     userAgent =
       "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)";
