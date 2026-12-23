@@ -1,14 +1,14 @@
 import { dateIn, dayMs, hourMs } from "@/lib/dates";
-import type { TaskActivity } from "./types";
+import type { TaskLog } from "./types";
 
 export const visitGapMs = 4 * hourMs;
 
-export const tasksToday = (activity: TaskActivity[], now: number) =>
-  new Set(
-    activity
-      .filter(
-        ({ at, tz }) =>
-          at > now - 2 * dayMs && dateIn(at, tz) === dateIn(now, tz),
-      )
-      .map((a) => a.taskId),
-  ).size;
+export const tasksToday = (logs: TaskLog[], now: number) =>
+  logs.filter(({ submits }) =>
+    submits.some(
+      ({ at, tz, outcomes }) =>
+        at > now - 2 * dayMs &&
+        !outcomes.includes("dontKnow") &&
+        dateIn(at, tz) === dateIn(now, tz),
+    ),
+  ).length;

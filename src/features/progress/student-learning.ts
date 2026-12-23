@@ -1,16 +1,13 @@
 import "server-only";
 import { cache } from "react";
-import { getActivity, getTaskLogs } from "./attempt-log";
+import { getTaskLogs } from "./attempt-log";
 import { learningAsOf } from "./learning/build-learning";
 import type { Learning } from "./learning/state";
 
 export const getTimeline = cache(async (profileId: string, examId: string) => {
-  const [logs, activity] = await Promise.all([
-    getTaskLogs(profileId),
-    getActivity(profileId),
-  ]);
+  const logs = await getTaskLogs(profileId);
   const now = Date.now();
-  return { now, learningAt: learningAsOf(examId, { logs, activity }, now) };
+  return { now, learningAt: learningAsOf(examId, logs, now) };
 });
 
 export async function getLearning(

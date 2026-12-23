@@ -17,11 +17,6 @@ export interface Touch {
   kind: SessionKind;
 }
 
-export interface Touched {
-  touches: Touch[];
-  statuses: TaskStatuses;
-}
-
 export interface Outcome {
   taskId: string;
   at: number;

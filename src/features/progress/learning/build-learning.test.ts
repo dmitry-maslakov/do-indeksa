@@ -18,20 +18,10 @@ const log = taskLog({
   submits: [submit(0, ["wrong"]), submit(days(2), ["right"])],
 });
 
-const evidence = {
-  logs: [log],
-  activity: [0, days(2)].map((minutes) => ({
-    taskId: "log-001",
-    topic: "logarithms",
-    tz: null,
-    at: at(minutes),
-  })),
-};
-
 const now = logStart + 3 * dayMs;
 
 describe("learningAsOf", () => {
-  const learningAt = learningAsOf("ftn-p1", evidence, now);
+  const learningAt = learningAsOf("ftn-p1", [log], now);
   const chance = (moment: number) =>
     learningAt(moment).topics.get("logarithms")?.status.fill;
 
@@ -64,9 +54,9 @@ describe("learningAsOf", () => {
 });
 
 describe("learningAsOf at several moments", () => {
-  const evidenceBefore = (minutes: number) => {
+  const logsBefore = (minutes: number) => {
     const until = ({ at: logged }: { at: number }) => logged < at(minutes);
-    const logs = [
+    return [
       taskLog({
         taskId: "log-001",
         submits: [
@@ -92,12 +82,6 @@ describe("learningAsOf at several moments", () => {
         ),
       }),
     ];
-    return {
-      logs,
-      activity: logs.flatMap(({ taskId, topic, tz, submits }) =>
-        submits.map((s) => ({ taskId, topic, tz, at: s.at })),
-      ),
-    };
   };
   const moments = [0, 30, 31, 70, 71, 76, 90, 210, days(1), days(1) + 1];
 
@@ -105,17 +89,17 @@ describe("learningAsOf at several moments", () => {
     ["rising", moments],
     ["falling", moments.toReversed()],
   ])("gives %s moments the state of a log cut there", (_, asked) => {
-    const learningAt = learningAsOf("ftn-p1", evidenceBefore(days(3)), now);
+    const learningAt = learningAsOf("ftn-p1", logsBefore(days(3)), now);
     const states = asked.map((minutes) => learningAt(at(minutes)));
     const cut = asked.map((minutes) =>
-      learningAsOf("ftn-p1", evidenceBefore(minutes), at(minutes))(at(minutes)),
+      learningAsOf("ftn-p1", logsBefore(minutes), at(minutes))(at(minutes)),
     );
     expect(states).toEqual(cut);
   });
 
   it("reads the log once", () => {
     vi.mocked(eventsOf).mockClear();
-    const learningAt = learningAsOf("ftn-p1", evidenceBefore(days(3)), now);
+    const learningAt = learningAsOf("ftn-p1", logsBefore(days(3)), now);
     for (const minutes of moments) learningAt(at(minutes));
     expect(eventsOf).toHaveBeenCalledOnce();
   });

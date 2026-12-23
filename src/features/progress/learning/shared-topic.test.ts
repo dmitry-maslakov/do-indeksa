@@ -22,11 +22,7 @@ const logs = [
 ];
 
 const learningOf = (examId: string, taskLogs = logs) =>
-  learningAsOf(
-    examId,
-    { logs: taskLogs, activity: [] },
-    at(days(1)),
-  )(at(days(1)));
+  learningAsOf(examId, taskLogs, at(days(1)))(at(days(1)));
 
 describe("a task that only another exam offers", () => {
   it("moves the shared topic", () => {

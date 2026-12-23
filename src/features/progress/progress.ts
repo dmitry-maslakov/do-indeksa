@@ -10,7 +10,7 @@ import type {
   Answered,
   Outcome,
   TaskStatuses,
-  Touched,
+  Touch,
   TouchStatus,
 } from "./status";
 import { getLearning } from "./student-learning";
@@ -63,8 +63,9 @@ export async function getTaskStatuses(
   );
 }
 
-const touchesOf = (profileId: string, taskIds?: string[]) =>
-  db
+export const getTouches = cache(async (profileId: string): Promise<Touch[]> => {
+  if (profileId === noId) return [];
+  return db
     .select({
       taskId: taskSessions.taskId,
       kind: taskSessions.kind,
@@ -72,25 +73,9 @@ const touchesOf = (profileId: string, taskIds?: string[]) =>
       to: epochMs(taskSessions.lastSeenAt),
     })
     .from(taskSessions)
-    .where(
-      and(
-        eq(taskSessions.profileId, profileId),
-        taskIds && inArray(taskSessions.taskId, taskIds),
-      ),
-    )
+    .where(eq(taskSessions.profileId, profileId))
     .orderBy(taskSessions.startedAt);
-
-export async function getTouched(
-  profileId: string,
-  taskIds?: string[],
-): Promise<Touched> {
-  if (profileId === noId) return { touches: [], statuses: new Map() };
-  const [touches, statuses] = await Promise.all([
-    touchesOf(profileId, taskIds),
-    getTaskStatuses(profileId, taskIds),
-  ]);
-  return { touches, statuses };
-}
+});
 
 export async function getVisitStatuses(
   profileId: string,

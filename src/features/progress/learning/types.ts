@@ -18,6 +18,7 @@ export interface LoggedSubmit {
   outcomes: PartOutcome[];
   correct: boolean;
   keyRev: string;
+  tz: string | null;
 }
 
 export interface StoredSubmit extends LoggedSubmit {
@@ -41,13 +42,6 @@ export interface TaskLog<S extends LoggedSubmit = LoggedSubmit> {
   submits: S[];
   reveals: LoggedReveal[];
   skips: number[];
-}
-
-export interface TaskActivity {
-  taskId: string;
-  topic: string;
-  tz: string | null;
-  at: number;
 }
 
 export type TryResult = "wrong" | "partlyRight" | "helped" | "clean";
