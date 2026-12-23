@@ -53,7 +53,7 @@ export async function SolutionsView({
   const [t, variants, title, solutions] = await Promise.all([
     getTranslations("Solutions"),
     getTranslations("Variants"),
-    solutionsTitle(variant, locale),
+    solutionsTitle(examId, variant, locale),
     loadSolutions(examId, variant.taskIds, locale),
   ]);
 

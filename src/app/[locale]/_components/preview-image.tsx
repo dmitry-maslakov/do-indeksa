@@ -13,7 +13,10 @@ const golos = asset("golos-text-bold.ttf");
 
 const art = asset("preview-art.jpg");
 
-export async function previewImage(locale: Locale, faculty: string) {
+export async function previewImage(
+  locale: Locale,
+  words: { faculty: string; subject: string },
+) {
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return new ImageResponse(
@@ -46,7 +49,7 @@ export async function previewImage(locale: Locale, faculty: string) {
         <div
           style={{ fontSize: 68, lineHeight: 1.05, letterSpacing: "-0.035em" }}
         >
-          {t("previewTitle", { faculty })}
+          {t("previewTitle", words)}
         </div>
         <div
           style={{

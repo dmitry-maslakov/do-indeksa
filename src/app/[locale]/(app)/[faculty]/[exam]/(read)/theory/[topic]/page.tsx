@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { examWords } from "@/features/catalog/exam-words";
 import { canonicalHref, examAt } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
 import { getTheory, methodsOf, theories } from "@/features/theory/theory";
@@ -18,7 +19,8 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/[faculty]/[exam]/theory/[topic]">): Promise<Metadata> {
   const { topic, ...exam } = await params;
-  const theory = getTheory(examAt(exam), topic);
+  const examId = examAt(exam);
+  const theory = getTheory(examId, topic);
   if (!theory) return {};
   const [meta, locale] = await Promise.all([
     getTranslations("Metadata"),
@@ -28,6 +30,7 @@ export async function generateMetadata({
   return {
     title: meta("theoryTopic", { topic: name }),
     description: meta("theoryTopicDescription", {
+      ...(await examWords(examId, locale)),
       topic: name,
       sections: theory.sections.map((s) => s.title).join(", "),
     }),

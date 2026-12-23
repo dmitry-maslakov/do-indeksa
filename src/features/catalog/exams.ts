@@ -166,6 +166,8 @@ const tests = new Map(allTests.map((t) => [t.id, t]));
 export const examTests = (id: string) =>
   examRecord(id).tests.flatMap((test) => tests.get(test) ?? []);
 
+export const examSubject = (id: string) => examTests(id)[0]?.subject;
+
 export const testForm = (examId: string): AnswerForm =>
   examTests(examId)[0]?.answers ?? "written";
 
@@ -183,12 +185,6 @@ export const examDates = (id: string) =>
     .flatMap((a) => a.schedule?.exams[id] ?? [])
     .map((sitting) => Date.parse(sitting.date));
 
-export function testFaculty(id: string) {
-  const test = tests.get(id);
-  if (!test) throw new Error(`test ${id} is missing`);
-  return facultyOf(test.faculty).short;
-}
-
 export const examGroups = (locale: Locale) =>
   faculties
     .map((faculty) => ({
@@ -200,6 +196,7 @@ export const examGroups = (locale: Locale) =>
           ...pick(e, ["id", "path", "tone"]),
           title: examTitle(e, locale),
           code: examCode(e),
+          subject: examSubject(e.id) ?? "",
           name: examLabel(e, locale),
           about: e.about !== undefined,
         })),

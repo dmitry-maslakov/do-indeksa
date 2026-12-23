@@ -3,7 +3,7 @@ import type { Variant } from "content-collections";
 import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
-import { testFaculty } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
 import { type ExamVariant, minutesOf } from "./variants";
 
 export async function variantTitle(variant: ExamVariant, locale: Locale) {
@@ -20,15 +20,16 @@ export async function variantMetadata(
   examId: string,
   variant: ExamVariant,
 ): Promise<Metadata> {
+  const locale = await getLocale();
   const format = {
     tasks: variant.taskIds.length,
     minutes: minutesOf(examId, variant),
   };
-  if (variant.kind === "official" && variant.year && variant.test) {
+  if (variant.kind === "official" && variant.year) {
     const t = await getTranslations("Metadata");
     const facts = {
       ...format,
-      faculty: testFaculty(variant.test),
+      ...(await examWords(examId, locale)),
       year: String(variant.year),
     };
     return {
@@ -38,29 +39,41 @@ export async function variantMetadata(
   }
   const t = await getTranslations("Variants");
   return {
-    title: await variantTitle(variant, await getLocale()),
+    title: await variantTitle(variant, locale),
     description: t("format", format),
   };
 }
 
-const solutionsFacts = (variant: Variant) => ({
+const solutionsFacts = async (
+  examId: string,
+  variant: Variant,
+  locale: Locale,
+) => ({
+  ...(await examWords(examId, locale)),
   kind: variant.kind,
-  faculty: testFaculty(variant.test),
   year: String(variant.year ?? ""),
   title: variant.title,
   tasks: variant.taskIds.length,
 });
 
-export async function solutionsTitle(variant: Variant, locale: Locale) {
+export async function solutionsTitle(
+  examId: string,
+  variant: Variant,
+  locale: Locale,
+) {
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return t("solutionsTitle", solutionsFacts(variant));
+  return t("solutionsTitle", await solutionsFacts(examId, variant, locale));
 }
 
-export async function solutionsMetadata(variant: Variant): Promise<Metadata> {
+export async function solutionsMetadata(
+  examId: string,
+  variant: Variant,
+): Promise<Metadata> {
   const locale = await getLocale();
   const t = await getTranslations({ locale, namespace: "Metadata" });
+  const facts = await solutionsFacts(examId, variant, locale);
   return {
-    title: await solutionsTitle(variant, locale),
-    description: t("solutionsDescription", solutionsFacts(variant)),
+    title: t("solutionsTitle", facts),
+    description: t("solutionsDescription", facts),
   };
 }

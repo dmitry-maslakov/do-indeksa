@@ -1,7 +1,9 @@
 import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ExamBadge } from "@/features/catalog/exam-badge";
+import { siteWords } from "@/features/catalog/exam-words";
 import { examNames, examRecord, openExamIds } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import type { WeeklyVariant } from "@/features/variants/weekly";
@@ -70,8 +72,9 @@ interface LandingProps {
   weekly?: WeeklyVariant;
 }
 
-export function Landing({ sample, weekly }: LandingProps) {
-  const t = useTranslations("Landing");
+export async function Landing({ sample, weekly }: LandingProps) {
+  const t = await getTranslations("Landing");
+  const { subject } = await siteWords(await getLocale());
 
   return (
     <main className="pb-14 lg:pb-30">
@@ -82,6 +85,7 @@ export function Landing({ sample, weekly }: LandingProps) {
         </h1>
         <p className="mt-4 font-medium text-[17px] leading-[25px] md:mt-6 md:max-w-170 md:text-xl md:leading-7.5">
           {t("lead", {
+            subject,
             papers: openExamIds.every((id) => officialYears(id)) ? "yes" : "no",
           })}
         </p>

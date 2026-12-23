@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
-import { examAt, examNames, examOf } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examAt, examOf } from "@/features/catalog/exams";
 import { currentWeekly } from "@/features/variants/weekly";
 import { alternates } from "@/i18n/alternates";
 import { Home } from "./_components/home";
@@ -13,7 +14,7 @@ async function homeTitle(params: Promise<{ faculty: string; exam: string }>) {
     getTranslations("Metadata"),
     getLocale(),
   ]);
-  return t("examHomeTitle", examNames(examAt(await params), locale));
+  return t("examHomeTitle", await examWords(examAt(await params), locale));
 }
 
 export async function generateMetadata({

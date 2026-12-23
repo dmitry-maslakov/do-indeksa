@@ -1,5 +1,5 @@
 import { cn } from "cn";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,7 +9,8 @@ import {
 } from "@/features/admission/admissions";
 import { FilterGroup } from "@/features/admission/program-search";
 import type { programGroups } from "@/features/admission/programs";
-import { examCode, examHeading, examHours } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examHeading, examHours } from "@/features/catalog/exams";
 import { facultyOf } from "@/features/catalog/faculties";
 import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
@@ -25,6 +26,7 @@ const headMargin = "scroll-mt-13 lg:scroll-mt-20";
 
 async function ExamHead({ exam }: { exam: Group["exam"] }) {
   const t = await getTranslations("Faculty");
+  const words = await examWords(exam.id, await getLocale());
   const { open } = exam;
   const Heading = open ? "h2" : "h3";
   const hours = examHours(exam);
@@ -81,7 +83,7 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
             }
             className="px-4.5"
           >
-            {t("practice", { exam: examCode(exam) })}
+            {t("practice", words)}
           </Button>
           {exam.about && (
             <Link
@@ -90,7 +92,7 @@ async function ExamHead({ exam }: { exam: Group["exam"] }) {
               data-intent={intentOf({ via: "faculty_about" })}
               className="-my-1 py-1 font-medium text-[15px] text-data underline-offset-3 hover:underline"
             >
-              {t("aboutExam", { exam: examCode(exam) })}
+              {t("aboutExam", words)}
             </Link>
           )}
         </div>
@@ -121,9 +123,10 @@ export async function ExamGroup({
         </section>
       </FilterGroup>
     );
-  const [t, facts] = await Promise.all([
+  const [t, facts, words] = await Promise.all([
     getTranslations("Faculty"),
     getFacts(),
+    examWords(exam.id, await getLocale()),
   ]);
   const { short } = facultyOf(id);
   const current = currentAdmission(id);
@@ -146,7 +149,7 @@ export async function ExamGroup({
           <table className="block w-full">
             <caption className="sr-only">
               {t("caption", {
-                exam: examCode(exam),
+                ...words,
                 places: facts.schoolYear(current.year),
                 results: results ? "yes" : "no",
                 year,

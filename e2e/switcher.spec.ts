@@ -71,7 +71,7 @@ function menuLinks(
 ) {
   const t = createTranslator({ locale, messages, namespace: "ExamSwitcher" });
   return {
-    about: t("about", { exam: exam?.title ?? "" }),
+    about: t("about", { exam: exam?.title ?? "", subject: "" }),
     programs: t("faculty", { faculty: faculty?.short ?? "" }),
     all: t("all"),
   };

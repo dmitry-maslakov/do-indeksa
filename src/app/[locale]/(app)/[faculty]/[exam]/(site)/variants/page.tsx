@@ -3,7 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
 import { SearchTabs } from "@/components/search-tabs";
-import { examAt, examNames, examOf, inExam } from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examAt, examOf, inExam } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { weakTopics } from "@/features/progress/progress";
 import { getTaskStats } from "@/features/progress/task-stats";
@@ -24,10 +25,10 @@ export async function generateMetadata({
     getLocale(),
   ]);
   const examId = examAt(await params);
-  const names = examNames(examId, locale);
+  const words = await examWords(examId, locale);
   return {
-    title: t("variantsTitle", names),
-    description: t("variantsDescription", names),
+    title: t("variantsTitle", words),
+    description: t("variantsDescription", words),
     alternates: alternates(inExam(examId, "/variants"), locale),
   };
 }

@@ -337,6 +337,7 @@ export function taskTitle(
 export function taskDescription(
   examId: string,
   task: Task,
+  subject: string,
   locale: Locale,
   meta: ReturnType<typeof useTranslations<"Metadata">>,
 ) {
@@ -344,6 +345,7 @@ export function taskDescription(
   return cut(
     meta("taskDescription", {
       place,
+      subject,
       exam: examSource(task.source) ? "yes" : "no",
       excerpt: task.excerpt,
     }),

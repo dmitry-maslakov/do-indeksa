@@ -109,7 +109,7 @@ const screens = [
   [
     "/bank",
     "Banka zadataka",
-    "Zadaci za prijemni iz matematike na FTN-u · Do indeksa",
+    "Zadaci za prijemni P1 iz matematike na FTN-u · Do indeksa",
   ],
   [
     "/bank/eks-001",
@@ -119,12 +119,12 @@ const screens = [
   [
     "/variants",
     "Probni testovi",
-    "FTN prijemni iz matematike: zadaci sa rešenjima i probni testovi · Do indeksa",
+    "FTN P1 prijemni iz matematike: zadaci sa rešenjima i probni testovi · Do indeksa",
   ],
   [
     "/variants/ftn-p1-2025/solutions",
     "Reši kao test",
-    "FTN prijemni 2025: zadaci sa rešenjima · Do indeksa",
+    "FTN P1 prijemni 2025: zadaci sa rešenjima · Do indeksa",
   ],
   ["/review", "Analiza", "Analiza · Do indeksa"],
   ["/stats", "Statistika", "Statistika · Do indeksa"],
@@ -164,10 +164,10 @@ test.describe("names pages in the words people search for", () => {
     );
   });
 
-  test("the test of a past exam by its faculty", async ({ page }) => {
+  test("the test of a past exam by its faculty and code", async ({ page }) => {
     await page.goto(at("/variants/ftn-p1-2025"));
     await expect(page).toHaveTitle(
-      "FTN prijemni 2025: probni test · Do indeksa",
+      "FTN P1 prijemni 2025: probni test · Do indeksa",
     );
     await expect(description(page)).toHaveAttribute(
       "content",
@@ -199,7 +199,7 @@ test.describe("names pages in the words people search for", () => {
   test("a bank topic with its solutions", async ({ page }) => {
     await page.goto(at("/bank/topic/exponential-equations"));
     await expect(page).toHaveTitle(
-      "Eksponencijalne jednačine i nejednačine: zadaci sa rešenjima za prijemni na FTN-u · Do indeksa",
+      "Eksponencijalne jednačine i nejednačine: zadaci sa rešenjima za prijemni P1 na FTN-u · Do indeksa",
     );
   });
 

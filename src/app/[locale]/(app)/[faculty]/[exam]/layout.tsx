@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import {
-  examByParams,
-  examNames,
-  examOf,
-  openExamParams,
-} from "@/features/catalog/exams";
+import { examWords } from "@/features/catalog/exam-words";
+import { examByParams, examOf, openExamParams } from "@/features/catalog/exams";
 import { ExamBase } from "@/i18n/navigation";
 import { RememberExam } from "./_components/remember-exam";
 
@@ -20,7 +16,9 @@ export async function generateMetadata({
   const id = examByParams(await params);
   if (!id) return {};
   const t = await getTranslations("Metadata");
-  return { description: t("description", examNames(id, await getLocale())) };
+  return {
+    description: t("description", await examWords(id, await getLocale())),
+  };
 }
 
 export default async function OpenExamLayout({

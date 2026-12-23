@@ -11,7 +11,7 @@ test("reads a topic and walks through its methods", async ({
 }) => {
   await page.goto(at("/theory"));
   await expect(page).toHaveTitle(
-    "Teorija za prijemni iz matematike na FTN-u · Do indeksa",
+    "Teorija za prijemni P1 iz matematike na FTN-u · Do indeksa",
   );
   await page.getByRole("main").getByRole("link", { name: topic }).click();
 

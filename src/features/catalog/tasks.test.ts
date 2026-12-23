@@ -202,6 +202,7 @@ describe("task descriptions", () => {
       taskDescription(
         examId,
         getTask("log-001") as Task,
+        "matematike",
         "sr-Latn",
         metaIn("sr-Latn"),
       ),
@@ -215,7 +216,9 @@ describe("task descriptions", () => {
       ...getTask("log-001"),
       source: "FTN prijemni 2025, zadatak 3",
     } as Task;
-    expect(taskDescription(examId, task, "sr-Latn", metaIn("sr-Latn"))).toBe(
+    expect(
+      taskDescription(examId, task, "matematike", "sr-Latn", metaIn("sr-Latn")),
+    ).toBe(
       "FTN prijemni 2025, zadatak 3. Rešiti jednačinu… Sa nagoveštajima i rešenjem.",
     );
   });
@@ -223,7 +226,7 @@ describe("task descriptions", () => {
   it.each(routing.locales)("are short and unique in %s", (locale) => {
     const meta = metaIn(locale);
     const descriptions = tasks.map((t) =>
-      taskDescription(examId, t, locale, meta),
+      taskDescription(examId, t, "matematike", locale, meta),
     );
     for (const description of descriptions) {
       expect(description.length).toBeLessThanOrEqual(160);
