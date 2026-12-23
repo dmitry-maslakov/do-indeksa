@@ -7,6 +7,7 @@ import {
   ChevronRightIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { RefObject } from "react";
 import { chipOf } from "@/components/segment-tone";
 import { Button } from "@/components/ui/button";
 import { ReportTask } from "@/features/practice/report-task";
@@ -47,6 +48,7 @@ interface ReviewTaskProps {
   next?: number;
   position: number;
   total: number;
+  heading: RefObject<HTMLHeadingElement | null>;
   onPrev: () => void;
   onNext: () => void;
 }
@@ -59,6 +61,7 @@ export function ReviewTask({
   next,
   position,
   total,
+  heading,
   onPrev,
   onNext,
 }: ReviewTaskProps) {
@@ -73,7 +76,11 @@ export function ReviewTask({
     >
       <div className="flex items-center gap-2.5">
         <TaskBadge entry={entry} className="size-7 text-[13px]" />
-        <h2 className="min-w-0 truncate font-semibold text-[17px]">
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="min-w-0 truncate font-semibold text-[17px] outline-offset-4"
+        >
           {entry.topicName}
         </h2>
         <span className="ml-auto shrink-0 text-muted-foreground text-sm tabular-nums">

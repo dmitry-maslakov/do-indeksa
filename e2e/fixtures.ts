@@ -207,6 +207,11 @@ export const overflow = (page: Page) =>
 export const mathKeys = (page: Page) =>
   page.locator(".ML__keyboard.is-visible .MLK__layer.is-visible");
 
+export const scrollToEnd = (page: Page) =>
+  page.evaluate(() =>
+    scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
+
 export async function finish(page: Page) {
   await page.getByRole("button", { name: /^Završi( test)?$/ }).click();
   await page

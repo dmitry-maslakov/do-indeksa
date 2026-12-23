@@ -1,7 +1,15 @@
 import type { Page, Request } from "@playwright/test";
 import type { Client } from "pg";
 import type { TestDraft } from "../src/db/columns";
-import { answer, at, expect, finish, guestProfileId, test } from "./fixtures";
+import {
+  answer,
+  at,
+  expect,
+  finish,
+  guestProfileId,
+  scrollToEnd,
+  test,
+} from "./fixtures";
 
 test("the test rail tracks answers and hides the time", async ({ page }) => {
   await page.goto(at("/variants/ftn-p1-2025"));
@@ -83,6 +91,46 @@ test("the phone test bar switches tasks", { tag: "@mobile" }, async ({
   await expect(page.getByText("Zadatak 1 · 6 bodova")).toBeVisible();
   await expect(first).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("banner")).toBeHidden();
+});
+
+test("the next and the previous task start from their heading", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 500 });
+  await page.goto(at("/variants/set-kb-003.eks-001"));
+  const task = page.getByRole("article");
+  const first = task.getByRole("heading", { name: /^Zadatak 1 ·/ });
+  const second = task.getByRole("heading", { name: /^Zadatak 2 ·/ });
+  await expect(first).toBeVisible();
+  await scrollToEnd(page);
+  await expect(first).not.toBeInViewport();
+  await page.getByRole("button", { name: "Sledeći" }).click();
+  await expect(second).toBeFocused();
+  await expect(second).toBeInViewport({ ratio: 1 });
+  await scrollToEnd(page);
+  await page.getByRole("button", { name: "Prethodni" }).click();
+  await expect(first).toBeFocused();
+  await expect(first).toBeInViewport({ ratio: 1 });
+});
+
+test("a task picked in the rail starts from its heading", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 400 });
+  await page.goto(at("/variants/set-eks-001.vek-002"));
+  const second = page
+    .getByRole("complementary", { name: "Zadaci" })
+    .getByRole("navigation")
+    .getByRole("button")
+    .nth(1);
+  const heading = page
+    .getByRole("article")
+    .getByRole("heading", { name: /^Zadatak 2 ·/ });
+  await second.click();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await scrollToEnd(page);
+  await expect(heading).not.toBeInViewport();
+  await second.click();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect(second).toBeFocused();
 });
 
 test("a composed test swaps an unanswered task and keeps the answers", async ({
