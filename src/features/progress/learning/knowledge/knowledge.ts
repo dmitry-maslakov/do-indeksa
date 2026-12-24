@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
 import { dayMs } from "@/lib/dates";
 import { visitGapMs } from "../rhythm";
-import { masteredNow } from "../status/topic-status";
+import { masteredNow } from "../topic-status";
 import type { Difficulty } from "../types";
 import {
   countsAt,

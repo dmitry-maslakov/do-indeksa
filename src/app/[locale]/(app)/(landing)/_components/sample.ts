@@ -1,7 +1,7 @@
 import { uniq } from "es-toolkit";
 import type { CSSProperties } from "react";
 import { examOf } from "@/features/catalog/exams";
-import type { TopicState } from "@/features/progress/learning/status/topic-status";
+import type { TopicState } from "@/features/progress/learning/types";
 
 const demo: { state: TopicState; fill: number }[] = [
   { state: "mastered", fill: 1 },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
 import { candidate, knowledgeFor } from "../planner/learning.fixture";
-import { topicStatus } from "../status/topic-status";
+import { topicStatus } from "../topic-status";
 import { daysLeft } from "./estimates";
 
 const knowledgeWith = (dates: string[]) => {

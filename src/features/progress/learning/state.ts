@@ -1,5 +1,5 @@
 import type { Knowledge } from "./knowledge/knowledge";
-import type { TopicStatus } from "./status/topic-status";
+import type { TopicStatus } from "./topic-status";
 import type { Difficulty, TryResult } from "./types";
 
 export interface TopicLearning {

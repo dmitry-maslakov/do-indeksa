@@ -12,6 +12,16 @@ export const hardest = difficulties[3];
 export const difficultyOf = (label: number) =>
   clamp(label, easiest, hardest) as Difficulty;
 
+export const topicStates = [
+  "notStarted",
+  "warming",
+  "inProgress",
+  "mastered",
+  "review",
+] as const;
+
+export type TopicState = (typeof topicStates)[number];
+
 export interface LoggedSubmit {
   at: number;
   kind: SessionKind;

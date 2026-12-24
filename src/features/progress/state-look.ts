@@ -1,4 +1,4 @@
-import type { TopicState } from "./learning/status/topic-status";
+import type { TopicState } from "./learning/types";
 
 export const stateBar: Record<TopicState, string> = {
   mastered: "bg-success",

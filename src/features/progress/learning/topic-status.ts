@@ -1,17 +1,8 @@
 import { clamp } from "es-toolkit";
 import { dayMs } from "@/lib/dates";
-import { daysLeft, examChance } from "../knowledge/estimates";
-import type { Knowledge } from "../knowledge/knowledge";
-
-export const topicStates = [
-  "notStarted",
-  "warming",
-  "inProgress",
-  "mastered",
-  "review",
-] as const;
-
-export type TopicState = (typeof topicStates)[number];
+import { daysLeft, examChance } from "./knowledge/estimates";
+import type { Knowledge } from "./knowledge/knowledge";
+import type { TopicState } from "./types";
 
 export interface TopicStatus {
   state: TopicState;

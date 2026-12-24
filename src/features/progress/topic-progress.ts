@@ -7,7 +7,7 @@ import {
   isMastered,
   type TopicStatus,
   topicStatus,
-} from "./learning/status/topic-status";
+} from "./learning/topic-status";
 
 export const topicReasons = [
   "first",
