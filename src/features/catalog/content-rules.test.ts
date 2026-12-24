@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Choice } from "./choice";
+import type { Choice } from "./answer/choice";
 import {
   type ExamContext,
   type ExamRecord,

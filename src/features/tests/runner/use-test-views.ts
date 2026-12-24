@@ -1,6 +1,6 @@
 import { attempt } from "es-toolkit";
 import { useEffect, useEffectEvent, useRef } from "react";
-import { fieldCount } from "@/features/catalog/choice";
+import { fieldCount } from "@/features/catalog/answer/choice";
 import {
   freshInput,
   takeInput,

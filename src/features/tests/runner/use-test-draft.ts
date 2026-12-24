@@ -4,7 +4,7 @@ import { isNavigationError } from "next-safe-action";
 import { useAction } from "next-safe-action/hooks";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { toast } from "sonner";
-import { fieldCount } from "@/features/catalog/choice";
+import { fieldCount } from "@/features/catalog/answer/choice";
 import { discardTest, saveTest, submitTest } from "@/features/tests/actions";
 import { reviewHref } from "@/features/tests/review";
 import { answeredCount, isLeft } from "@/features/tests/state";

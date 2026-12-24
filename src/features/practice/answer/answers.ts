@@ -5,8 +5,8 @@ import {
   checkerVersion,
   gradeTask,
   refusalOf,
-} from "@/features/catalog/checker";
-import type { TaskForm } from "@/features/catalog/forms";
+} from "@/features/catalog/answer/checker";
+import type { TaskForm } from "@/features/catalog/answer/forms";
 import { getTask } from "@/features/catalog/tasks";
 import {
   factsAt,

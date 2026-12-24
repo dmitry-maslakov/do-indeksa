@@ -1,14 +1,14 @@
 import "server-only";
 import katex from "katex";
-import { isBoxKind } from "@/features/catalog/boxes";
-import { type OptionLetter, pickedOf } from "@/features/catalog/choice";
-import { type TaskForm, taskForms } from "@/features/catalog/forms";
+import { isBoxKind } from "@/features/catalog/answer/boxes";
+import { type OptionLetter, pickedOf } from "@/features/catalog/answer/choice";
+import { type TaskForm, taskForms } from "@/features/catalog/answer/forms";
 import {
   isYesNo,
   type Kind,
   kindOf,
   type YesNo,
-} from "@/features/catalog/kinds";
+} from "@/features/catalog/answer/kinds";
 import { getTask } from "@/features/catalog/tasks";
 import { keepTex } from "@/lib/formula-html";
 

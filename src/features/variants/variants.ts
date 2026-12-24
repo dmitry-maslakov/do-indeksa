@@ -3,7 +3,9 @@ import { allVariants, type Task, type Variant } from "content-collections";
 import { memoize, minBy, pick, sumBy } from "es-toolkit";
 import type { Locale } from "next-intl";
 import type { TestRules } from "@/db/columns";
-import type { RenderedChoice } from "@/features/catalog/choice";
+import type { RenderedChoice } from "@/features/catalog/answer/choice";
+import type { TaskForm } from "@/features/catalog/answer/forms";
+import type { PartLabel } from "@/features/catalog/answer/parts";
 import {
   bankTopicsOf,
   examOf,
@@ -12,8 +14,6 @@ import {
   testForm,
   testPenalty,
 } from "@/features/catalog/exams";
-import type { TaskForm } from "@/features/catalog/forms";
-import type { PartLabel } from "@/features/catalog/parts";
 import {
   type Costs,
   costsOf,

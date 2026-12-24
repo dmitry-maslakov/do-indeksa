@@ -5,8 +5,11 @@ import { useTranslations } from "next-intl";
 import { useAction } from "next-safe-action/hooks";
 import { type ReactNode, useRef, useState } from "react";
 import { decides, type PartOutcome } from "@/db/columns";
-import { fieldCount, type RenderedChoice } from "@/features/catalog/choice";
-import type { PartLabel } from "@/features/catalog/parts";
+import {
+  fieldCount,
+  type RenderedChoice,
+} from "@/features/catalog/answer/choice";
+import type { PartLabel } from "@/features/catalog/answer/parts";
 import { checkAnswer, saveSkip } from "@/features/practice/actions";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { useExamPath } from "@/i18n/navigation";

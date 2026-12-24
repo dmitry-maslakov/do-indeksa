@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type TaskForm, taskForms } from "@/features/catalog/forms";
+import { type TaskForm, taskForms } from "@/features/catalog/answer/forms";
 import { getTask } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "./comparisons";
 

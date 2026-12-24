@@ -6,11 +6,11 @@ import {
   storedReveals,
   testKinds,
 } from "@/db/columns";
-import { refusals } from "@/features/catalog/boxes";
-import { picks } from "@/features/catalog/choice";
-import { kinds } from "@/features/catalog/kinds";
+import { refusals } from "@/features/catalog/answer/boxes";
+import { picks } from "@/features/catalog/answer/choice";
+import { kinds } from "@/features/catalog/answer/kinds";
+import { maxParts } from "@/features/catalog/answer/parts";
 import { levels } from "@/features/catalog/level";
-import { maxParts } from "@/features/catalog/parts";
 import { taskStatuses } from "@/features/progress/status";
 import { defineEvent, type EventMap, exit, text } from "@/lib/analytics-schema";
 import { structureKinds } from "./answer/input-stats";

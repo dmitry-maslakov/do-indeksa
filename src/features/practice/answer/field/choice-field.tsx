@@ -23,7 +23,7 @@ import {
   pickOf,
   type RenderedChoice,
   sentLetters,
-} from "@/features/catalog/choice";
+} from "@/features/catalog/answer/choice";
 import { StatusIcon } from "@/features/progress/status-icon";
 import { countPick, type InputStats } from "../input-stats";
 import { DontKnowBody, type Stakes, StakesLine } from "./dont-know";

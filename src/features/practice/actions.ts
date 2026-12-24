@@ -3,8 +3,8 @@
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 import { maxAnswerLength, maxReportLength, reportKinds } from "@/db/columns";
+import { maxParts } from "@/features/catalog/answer/parts";
 import { examPathSchema } from "@/features/catalog/exams";
-import { maxParts } from "@/features/catalog/parts";
 import { taskFacts, taskIdSchema } from "@/features/catalog/tasks";
 import {
   factsAt,

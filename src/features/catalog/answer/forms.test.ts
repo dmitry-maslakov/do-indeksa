@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { getTask, renderParts, renderTask, taskFacts } from "../tasks";
 import { gradeTask } from "./checker";
 import { servesTest, type TaskForm, taskForms } from "./forms";
-import { getTask, renderParts, renderTask, taskFacts } from "./tasks";
 
 const written = "eks-001";
 const chosen = "log-002";

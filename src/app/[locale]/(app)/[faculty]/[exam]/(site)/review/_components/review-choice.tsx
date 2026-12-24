@@ -1,7 +1,10 @@
 import { cn } from "cn";
 import { zip } from "es-toolkit";
 import { useTranslations } from "next-intl";
-import { lettersOf, type RenderedChoice } from "@/features/catalog/choice";
+import {
+  lettersOf,
+  type RenderedChoice,
+} from "@/features/catalog/answer/choice";
 import {
   OptionBody,
   type OptionLook,

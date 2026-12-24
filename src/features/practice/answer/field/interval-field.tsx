@@ -2,7 +2,11 @@
 
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { isInfiniteEnd, isRange, type Piece } from "@/features/catalog/boxes";
+import {
+  isInfiniteEnd,
+  isRange,
+  type Piece,
+} from "@/features/catalog/answer/boxes";
 import { startOf, withBracket } from "./box-edits";
 import { BoxShell, LayoutBox } from "./box-shell";
 import type { FieldProps } from "./field-frame";

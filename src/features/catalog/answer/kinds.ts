@@ -1,4 +1,4 @@
-import { groupOf, squash, topLevel } from "@/lib/tex";
+import { groupOf, squash, topLevel } from "./tex";
 
 export const mathKinds = [
   "value",

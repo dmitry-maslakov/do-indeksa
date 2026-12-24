@@ -9,7 +9,7 @@ import {
   type Layout,
   layoutOf,
   type Range,
-} from "@/features/catalog/boxes";
+} from "@/features/catalog/answer/boxes";
 
 export type Bracket = Range["open"] | Range["close"];
 

@@ -3,9 +3,9 @@
 import type { MathfieldElement } from "mathlive";
 import { type ComponentType, type RefObject, useRef, useState } from "react";
 import { MathHtml } from "@/components/math-html";
-import type { Problem } from "@/features/catalog/boxes";
-import type { Kind } from "@/features/catalog/kinds";
-import type { PartLabel } from "@/features/catalog/parts";
+import type { Problem } from "@/features/catalog/answer/boxes";
+import type { Kind } from "@/features/catalog/answer/kinds";
+import type { PartLabel } from "@/features/catalog/answer/parts";
 import type { FieldProps, FieldState } from "./field/field-frame";
 import { IntervalField } from "./field/interval-field";
 import { SlotsField } from "./field/slots-field";

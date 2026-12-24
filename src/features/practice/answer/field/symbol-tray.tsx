@@ -3,7 +3,10 @@
 import { cn } from "cn";
 import type { MathfieldElement } from "mathlive";
 import type { ReactNode, RefObject } from "react";
-import { type AnswerSymbol, answerSymbols } from "@/features/catalog/symbols";
+import {
+  type AnswerSymbol,
+  answerSymbols,
+} from "@/features/catalog/answer/symbols";
 
 const keyStyle =
   "inline-flex h-8 min-w-9 items-center justify-center gap-1 rounded-lg bg-muted px-2.5 text-foreground text-sm outline-none hover:bg-border focus-visible:ring-2 focus-visible:ring-ring";

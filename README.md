@@ -28,7 +28,7 @@ pnpm e2e  # BASE_URL defaults to http://localhost:3000
 k6 run load/visit.js  # BASE_URL, USERS (20)
 ```
 
-`CONTENT_DIR=bank pnpm exec vitest run src/features/catalog/answer-spellings.test.ts` grades other spellings of every answer key in another content folder, given relative to the repository.
+`CONTENT_DIR=bank pnpm exec vitest run src/features/catalog/answer/answer-spellings.test.ts` grades other spellings of every answer key in another content folder, given relative to the repository.
 
 e2e runs on desktop (1280) and mobile (390): tag a test `@responsive` for both or `@mobile` for mobile only. Signed-in specs use the `auth` fixture from `e2e/fixtures.ts` and skip unless `DATABASE_URL` and `BETTER_AUTH_SECRET` are exported. Each test sends its own `cf-connecting-ip`, so the auth rate limit treats tests as separate clients. The suite has to pass on the public `content/`, without `CONTENT_DIR`.
 
