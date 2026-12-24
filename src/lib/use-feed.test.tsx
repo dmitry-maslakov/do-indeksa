@@ -8,7 +8,7 @@ function Feed() {
   const { data } = useFeed(
     "bank",
     { items: [{ id: "log-001" }], next: null },
-    { keep: true },
+    { exam: "/ftn/p1", keep: true },
   );
   return data.pages[0]?.items[0]?.id;
 }

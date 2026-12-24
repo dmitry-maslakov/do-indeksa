@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { zfd } from "zod-form-data";
 import { reportKinds } from "@/db/columns";
-import { requestExamSchema } from "@/features/catalog/exams";
+import { examPathSchema } from "@/features/catalog/exams";
 import { maxParts } from "@/features/catalog/parts";
 import { taskFacts, taskIdSchema } from "@/features/catalog/tasks";
 import {
@@ -70,7 +70,7 @@ export const checkAnswer = actionClient
       answers: z.array(z.string().max(500)).max(maxParts),
       sessionId: z.uuid().optional(),
       clientId: z.uuid(),
-      exam: requestExamSchema,
+      exam: examPathSchema,
     }),
   )
   .action(
@@ -110,7 +110,7 @@ export const saveReveal = actionClient
       taskId: taskIdSchema,
       part: revealPartSchema,
       owner: revealOwner,
-      exam: requestExamSchema,
+      exam: examPathSchema,
     }),
   )
   .action(async ({ parsedInput: { exam, ...opening }, ctx: { profileId } }) => {
@@ -147,7 +147,7 @@ export const syncTaskSession = actionClient
       taskId: taskIdSchema,
       sessionId: z.uuid().optional(),
       tz: timeZoneSchema,
-      exam: requestExamSchema,
+      exam: examPathSchema,
       intent: z
         .unknown()
         .transform((value) => taskIntent.safeParse(value).data)
@@ -176,7 +176,7 @@ export const saveSkip = actionClient
       id: z.uuid().optional(),
       taskId: taskIdSchema,
       sessionId: z.uuid().optional(),
-      exam: requestExamSchema,
+      exam: examPathSchema,
     }),
   )
   .action(async ({ parsedInput: { exam, ...skipped }, ctx: { profileId } }) => {
@@ -200,7 +200,7 @@ export const reportTask = actionClient
       taskId: taskIdSchema,
       kind: z.enum(reportKinds),
       message: z.string().trim().max(1000),
-      exam: requestExamSchema,
+      exam: examPathSchema,
     }),
   )
   .action(async ({ parsedInput: { exam, ...report }, ctx: { profileId } }) => {

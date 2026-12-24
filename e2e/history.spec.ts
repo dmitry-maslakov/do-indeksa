@@ -22,7 +22,9 @@ const seedTests = (db: Client, profileId: string, count: number) =>
   );
 
 const feed = async (page: Page) =>
-  (await page.request.get("/api/tests?offset=0&locale=sr-Latn")).json();
+  (
+    await page.request.get("/api/tests?exam=/ftn/p1&offset=0&locale=sr-Latn")
+  ).json();
 
 test("the run history loads older runs while scrolling", async ({
   page,
@@ -142,8 +144,22 @@ test("the test feed returns only the caller's tests", async ({
 test("the test feed is empty without a profile and rejects malformed pages", async ({
   request,
 }) => {
-  const guest = await request.get("/api/tests?offset=0&locale=sr-Latn");
+  const guest = await request.get(
+    "/api/tests?exam=/ftn/p1&offset=0&locale=sr-Latn",
+  );
   expect(await guest.json()).toEqual({ items: [], next: null });
-  const malformed = await request.get("/api/tests?offset=-1&locale=xx");
+  const malformed = await request.get(
+    "/api/tests?exam=/ftn/p1&offset=-1&locale=xx",
+  );
   expect(malformed.status()).toBe(400);
 });
+
+for (const path of [
+  "/api/tests?offset=0&locale=sr-Latn",
+  "/api/bank?offset=0&locale=sr-Latn",
+  "/api/bank/sessions?topic=logarithms",
+])
+  test(`${path} requires an exam`, async ({ request }) => {
+    expect((await request.get(`${path}&exam=/ftn/p1`)).status()).toBe(200);
+    expect((await request.get(path)).status()).toBe(400);
+  });

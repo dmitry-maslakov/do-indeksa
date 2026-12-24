@@ -1,10 +1,10 @@
 import type { NextRequest } from "next/server";
-import { requestExamSchema } from "@/features/catalog/exams";
+import { examPathSchema } from "@/features/catalog/exams";
 import { testPage } from "@/features/tests/summaries";
 import { pageQuery } from "@/lib/page-query";
 import { getProfileId } from "@/server/profile";
 
-const testsQuery = pageQuery.extend({ exam: requestExamSchema });
+const testsQuery = pageQuery.extend({ exam: examPathSchema });
 
 export async function GET(request: NextRequest) {
   const query = testsQuery.safeParse(

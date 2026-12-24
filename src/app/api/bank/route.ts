@@ -2,12 +2,12 @@ import type { NextRequest } from "next/server";
 import { bankPage } from "@/features/bank/feed";
 import { loadBankFilters } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
-import { requestExamSchema } from "@/features/catalog/exams";
+import { examPathSchema } from "@/features/catalog/exams";
 import { getTaskStatuses } from "@/features/progress/progress";
 import { pageQuery } from "@/lib/page-query";
 import { getProfileId } from "@/server/profile";
 
-const bankQuery = pageQuery.extend({ exam: requestExamSchema });
+const bankQuery = pageQuery.extend({ exam: examPathSchema });
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;

@@ -12,8 +12,8 @@ export interface Page<T> {
 type List = BrowserEvents["list_page_loaded"]["list"];
 
 interface FeedOptions {
+  exam: string;
   search?: string;
-  exam?: string;
   keep?: boolean;
   offset?: number;
 }
@@ -23,7 +23,7 @@ const keptMs = typeof window === "undefined" ? Infinity : hourMs;
 export function useFeed<T extends { id: string }>(
   list: List,
   first: Page<T>,
-  { search = "", exam, keep = false, offset = 0 }: FeedOptions,
+  { exam, search = "", keep = false, offset = 0 }: FeedOptions,
 ) {
   const locale = useLocale();
   const path = `/api/${list}`;
@@ -40,7 +40,7 @@ export function useFeed<T extends { id: string }>(
       const params = new URLSearchParams(search);
       params.set("offset", String(pageParam));
       params.set("locale", locale);
-      if (exam) params.set("exam", exam);
+      params.set("exam", exam);
       const page = await getJson<Page<T>>(`${path}?${params}`, signal);
       queueEvent("list_page_loaded", {
         list,
