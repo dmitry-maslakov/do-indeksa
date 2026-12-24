@@ -1,8 +1,11 @@
 import { sumBy } from "es-toolkit";
 import type { VirtualKeyboardKeycap, VirtualKeyboardLayout } from "mathlive";
-import { noSolution } from "@/features/catalog/boxes";
-import type { Kind } from "@/features/catalog/kinds";
-import { type AnswerSymbol, answerSymbols } from "@/features/catalog/symbols";
+import { noSolution } from "@/features/catalog/answer/boxes";
+import type { Kind } from "@/features/catalog/answer/kinds";
+import {
+  type AnswerSymbol,
+  answerSymbols,
+} from "@/features/catalog/answer/symbols";
 
 type Keycap = Partial<VirtualKeyboardKeycap>;
 

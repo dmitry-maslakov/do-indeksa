@@ -1,5 +1,5 @@
 import type { MathfieldElement } from "mathlive";
-import { noSolution } from "@/features/catalog/boxes";
+import { noSolution } from "@/features/catalog/answer/boxes";
 import { type Bracket, isOpening, pastedComma } from "./box-edits";
 
 export interface BoxKeys {

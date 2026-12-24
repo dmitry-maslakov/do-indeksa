@@ -1,7 +1,7 @@
 import { isEqual, range, zipWith } from "es-toolkit";
 import { routing } from "@/i18n/routing";
 import { legacyPages } from "@/lib/legacy-addresses";
-import { type Choice, choiceProblem } from "./choice";
+import { type Choice, choiceProblem } from "./answer/choice";
 import { type ExamContent, isOwn, servesExam } from "./exam-content";
 import { type Place, rankedOf } from "./places";
 import { ownSource, type PaperExam, paperExam, pastPaper } from "./source";

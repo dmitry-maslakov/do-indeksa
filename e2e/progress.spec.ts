@@ -1,5 +1,5 @@
 import type { Client } from "pg";
-import { checkerVersion } from "@/features/catalog/checker";
+import { checkerVersion } from "@/features/catalog/answer/checker";
 import { answer, at, expect, seedAttempt, test } from "./fixtures";
 
 async function seed(db: Client, profileId: string) {

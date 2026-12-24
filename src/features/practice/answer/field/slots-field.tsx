@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
-import { groupsOf } from "@/features/catalog/boxes";
+import { groupsOf } from "@/features/catalog/answer/boxes";
 import { startOf } from "./box-edits";
 import { BoxShell, LayoutBox } from "./box-shell";
 import type { FieldProps } from "./field-frame";

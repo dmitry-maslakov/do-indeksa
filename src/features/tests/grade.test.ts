@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Choice } from "@/features/catalog/choice";
+import type { Choice } from "@/features/catalog/answer/choice";
 import { gradeTest } from "./grade";
 
 const written = (taskId: string, expected: string[]) => ({

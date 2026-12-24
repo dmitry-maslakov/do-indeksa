@@ -4,7 +4,7 @@ import {
   type Layout,
   layoutOf,
   sentOf,
-} from "@/features/catalog/boxes";
+} from "@/features/catalog/answer/boxes";
 import {
   blankLayout,
   grown,

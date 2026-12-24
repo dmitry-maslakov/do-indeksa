@@ -7,7 +7,7 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { toast } from "sonner";
 import { RailPanel } from "@/components/rail";
-import { dontKnow } from "@/features/catalog/choice";
+import { dontKnow } from "@/features/catalog/answer/choice";
 import { isAnswered } from "@/features/tests/state";
 import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import { swapTask } from "@/features/variants/actions";

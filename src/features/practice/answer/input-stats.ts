@@ -5,14 +5,14 @@ import {
   isBoxKind,
   isFilled,
   layoutOf,
-} from "@/features/catalog/boxes";
+} from "@/features/catalog/answer/boxes";
 import {
   pickedOf,
   pickOf,
   type RenderedChoice,
-} from "@/features/catalog/choice";
-import type { Kind } from "@/features/catalog/kinds";
-import type { PartLabel } from "@/features/catalog/parts";
+} from "@/features/catalog/answer/choice";
+import type { Kind } from "@/features/catalog/answer/kinds";
+import type { PartLabel } from "@/features/catalog/answer/parts";
 import { secondMs } from "@/lib/dates";
 
 export interface InputStats {

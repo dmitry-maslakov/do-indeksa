@@ -10,8 +10,26 @@ import { compact, sumBy, uniqBy } from "es-toolkit";
 import { z } from "zod";
 import { admissionProblem } from "./src/features/admission/admission-rules";
 import { programProblem } from "./src/features/admission/program-rules";
-import { answerProblem, parseMath } from "./src/features/catalog/checker";
-import { choiceResult, optionLetters } from "./src/features/catalog/choice";
+import {
+  answerProblem,
+  parseMath,
+} from "./src/features/catalog/answer/checker";
+import {
+  choiceResult,
+  optionLetters,
+} from "./src/features/catalog/answer/choice";
+import { servesTest, taskForms } from "./src/features/catalog/answer/forms";
+import {
+  labelOf,
+  markupOf,
+  maxParts,
+  onlyYesNo,
+  partProblem,
+  partSchema,
+  resultOf,
+  statementLetters,
+} from "./src/features/catalog/answer/parts";
+import { symbolNames } from "./src/features/catalog/answer/symbols";
 import {
   examProblem,
   examsProblem,
@@ -28,19 +46,7 @@ import {
   testTaskProblem,
   weekOf,
 } from "./src/features/catalog/content-rules";
-import { servesTest, taskForms } from "./src/features/catalog/forms";
-import {
-  labelOf,
-  markupOf,
-  maxParts,
-  onlyYesNo,
-  partProblem,
-  partSchema,
-  resultOf,
-  statementLetters,
-} from "./src/features/catalog/parts";
 import { topicsOf } from "./src/features/catalog/places";
-import { symbolNames } from "./src/features/catalog/symbols";
 import { iconNames, tones } from "./src/features/catalog/topic-look";
 import { images, sections, theoryPlugins } from "./src/features/theory/blocks";
 import { routing } from "./src/i18n/routing";

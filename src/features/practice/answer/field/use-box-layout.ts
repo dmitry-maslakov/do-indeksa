@@ -11,7 +11,7 @@ import {
   layoutOf,
   noSolution,
   sentOf,
-} from "@/features/catalog/boxes";
+} from "@/features/catalog/answer/boxes";
 import {
   type Bracket,
   blankLayout,

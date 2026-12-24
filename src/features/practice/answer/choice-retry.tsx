@@ -7,7 +7,7 @@ import {
   pickedOf,
   pickOf,
   type RenderedChoice,
-} from "@/features/catalog/choice";
+} from "@/features/catalog/answer/choice";
 
 export function ChoiceRetry({
   choice,

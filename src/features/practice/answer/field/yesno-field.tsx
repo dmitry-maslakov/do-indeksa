@@ -5,7 +5,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { cva } from "class-variance-authority";
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
-import { yesNo } from "@/features/catalog/kinds";
+import { yesNo } from "@/features/catalog/answer/kinds";
 import { StatusIcon } from "@/features/progress/status-icon";
 import { countPick } from "../input-stats";
 import type { FieldProps } from "./field-frame";

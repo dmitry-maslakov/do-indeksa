@@ -3,7 +3,7 @@ import {
   type GradedTask,
   gradeTask,
   refusalOf,
-} from "@/features/catalog/checker";
+} from "@/features/catalog/answer/checker";
 import { isAnswered } from "./state";
 
 export function gradeTest(

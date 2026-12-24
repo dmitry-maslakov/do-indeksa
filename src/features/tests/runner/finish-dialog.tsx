@@ -15,7 +15,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { isDontKnow } from "@/features/catalog/choice";
+import { isDontKnow } from "@/features/catalog/answer/choice";
 import { nounCount } from "@/features/catalog/penalty";
 import { isAnswered, type TestTiming } from "@/features/tests/state";
 import type { VariantTask } from "@/features/variants/variants";

@@ -1,5 +1,5 @@
-import { groupOf, squash, topLevel } from "@/lib/tex";
 import { isEmptySet, isInfinite, type Kind, kindOf } from "./kinds";
+import { groupOf, squash, topLevel } from "./tex";
 
 export type BoxKind = Exclude<Kind, "value" | "yesno">;
 

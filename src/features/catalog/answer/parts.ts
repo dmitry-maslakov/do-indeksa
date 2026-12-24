@@ -1,6 +1,5 @@
 import { compact, uniq } from "es-toolkit";
 import { z } from "zod";
-import { squash, topLevel } from "@/lib/tex";
 import { arityOf } from "./boxes";
 import {
   inferKind,
@@ -12,6 +11,7 @@ import {
   yesNo,
 } from "./kinds";
 import type { AnswerSymbol } from "./symbols";
+import { squash, topLevel } from "./tex";
 
 export const maxParts = 6;
 

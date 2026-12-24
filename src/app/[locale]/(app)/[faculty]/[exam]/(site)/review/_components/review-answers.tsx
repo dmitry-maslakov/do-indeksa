@@ -3,7 +3,7 @@ import { CheckIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MathHtml } from "@/components/math-html";
 import type { PartOutcome } from "@/db/columns";
-import type { PartLabel } from "@/features/catalog/parts";
+import type { PartLabel } from "@/features/catalog/answer/parts";
 import type { PartAnswer, Shown } from "@/features/tests/comparisons";
 import type { ReviewEntry } from "./review-entry";
 

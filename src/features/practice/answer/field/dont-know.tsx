@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { dontKnow } from "@/features/catalog/choice";
+import { dontKnow } from "@/features/catalog/answer/choice";
 import type { Costs, PointsUnit } from "@/features/catalog/penalty";
 import { usePoints } from "@/lib/use-points";
 import { type OptionLook, optionKey } from "./option-row";

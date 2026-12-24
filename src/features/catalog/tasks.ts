@@ -5,14 +5,25 @@ import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
 import { cut } from "@/lib/cut";
 import { labelledMarkdown, renderMarkdown } from "@/lib/markdown";
-import { sentForm } from "./boxes";
-import { answerCount, choiceResult, isShort, keyOf, pickOf } from "./choice";
+import { sentForm } from "./answer/boxes";
+import {
+  answerCount,
+  choiceResult,
+  isShort,
+  keyOf,
+  pickOf,
+} from "./answer/choice";
+import { inForm, servesTest, type TaskForm } from "./answer/forms";
+import {
+  answerAddsText,
+  labelOf,
+  resultOf,
+  uncheckedLetters,
+} from "./answer/parts";
 import { servesExam } from "./exam-content";
 import { canonicalExam, examOf, examOfPaper, inExam, testForm } from "./exams";
-import { inForm, servesTest, type TaskForm } from "./forms";
 import { htmlCache } from "./html-cache";
 import { type Level, levelOf } from "./level";
-import { answerAddsText, labelOf, resultOf, uncheckedLetters } from "./parts";
 import { type ExamSource, examSource } from "./source";
 import { allTasks } from "./task-store";
 import { topicName, topics } from "./topics";
