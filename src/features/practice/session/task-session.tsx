@@ -21,15 +21,11 @@ import type { RevealPart } from "@/features/practice/reveal/reveals";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
 import { attemptGapMs } from "@/features/progress/learning/sittings";
 import { useExamPath } from "@/i18n/navigation";
-import {
-  type BrowserEvents,
-  type Intent,
-  queueEvent,
-  takeIntent,
-} from "@/lib/analytics-browser";
+import { type Intent, queueEvent, takeIntent } from "@/lib/analytics-browser";
 import { watchAttention } from "@/lib/attention";
 import { localTimeZone } from "@/lib/dates";
 import { isTransient } from "@/lib/use-error-text";
+import { watchLeaving } from "@/lib/watch-leaving";
 import { keepAliveMs } from "./session-kind";
 
 type Send = (sessionId?: string) => Promise<string | undefined>;
@@ -49,8 +45,6 @@ interface UnsavedReveal {
   openedAt: number;
   reported: boolean;
 }
-
-type Exit = BrowserEvents["task_left"]["exit"];
 
 interface TaskSession {
   track: (send: Send) => Promise<string | undefined>;
@@ -196,7 +190,7 @@ export function TaskSessionProvider({
         return kept?.id;
       });
     };
-    const leave = (exit: Exit) => {
+    const stop = watchLeaving((exit) => {
       current.seq += 1;
       queueEvent(
         "task_left",
@@ -212,22 +206,15 @@ export function TaskSessionProvider({
         },
         path,
       );
-    };
-    const toggle = () =>
-      document.visibilityState === "visible" ? keep() : leave("hidden");
-    const hide = () => leave("pagehide");
+    }, keep);
     whenFieldReady((ms) => {
       current.readyMs = ms;
     });
     keep(takeIntent());
     const timer = setInterval(keep, keepAliveMs);
-    document.addEventListener("visibilitychange", toggle);
-    addEventListener("pagehide", hide);
     return () => {
       clearInterval(timer);
-      document.removeEventListener("visibilitychange", toggle);
-      removeEventListener("pagehide", hide);
-      leave("navigate");
+      stop();
       attention.stop();
     };
   }, [taskId, exam, queue, saveReveals]);

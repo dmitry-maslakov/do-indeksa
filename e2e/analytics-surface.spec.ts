@@ -371,3 +371,25 @@ test("an idle theory page is not counted as reading", async ({ page }) => {
   expect(read?.active_ms).toBeGreaterThanOrEqual(30_000);
   expect(read?.active_ms).toBeLessThan(35_000);
 });
+
+for (const { path, left, ready } of [
+  {
+    path: "/bank/eks-001",
+    left: "task_left",
+    ready: (page: Page) =>
+      expect.poll(() => propsOf(page, "task_opened")).toHaveLength(1),
+  },
+  {
+    path: "/theory/exponential-equations",
+    left: "theory_read",
+    ready: (page: Page) => reading(page, "main article"),
+  },
+])
+  test(`a closed page records one ${left}`, async ({ page }) => {
+    await page.goto(at(path));
+    await ready(page);
+    await page.goto(at("/about"));
+    await expect
+      .poll(() => propsOf(page, left))
+      .toEqual([expect.objectContaining({ exit: "pagehide", seq: 1 })]);
+  });
