@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import { noId } from "@/db/columns";
 import { defineEvent } from "@/lib/analytics-schema";
 import { rowOf, track, trackBatch, visitorOf } from "./analytics";
 import { insertEvents } from "./clickhouse";
@@ -19,7 +20,7 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("./clickhouse", () => ({ insertEvents: vi.fn() }));
 vi.mock("./openpanel", () => ({ sendToOpenPanel: vi.fn() }));
-vi.mock("./profile", () => ({ findProfileId: vi.fn(), noId: "0" }));
+vi.mock("./profile", () => ({ findProfileId: vi.fn() }));
 
 const aid = "0b9f8a5e-5d47-4d1f-9a3e-1f2b3c4d5e6f";
 const iphone =
@@ -146,7 +147,7 @@ describe("rowOf", () => {
   it("fills missing ids and the page of a server event with blanks", () => {
     expect(
       rowOf(visitor({}, ""), pageView, { source: "server", at }),
-    ).toMatchObject({ aid: "0", profile_id: "0", route: "", locale: "" });
+    ).toMatchObject({ aid: noId, profile_id: noId, route: "", locale: "" });
   });
 });
 
@@ -222,7 +223,7 @@ describe("track", () => {
     await track(opened, { from: "bar" }, { anonymous: true });
     await Promise.all(pending);
     const [rows] = vi.mocked(insertEvents).mock.calls[0] ?? [];
-    expect(rows?.[0]).toMatchObject({ aid: "0", route: "" });
+    expect(rows?.[0]).toMatchObject({ aid: noId, route: "" });
   });
 
   it("computes lazy props inside after()", async () => {

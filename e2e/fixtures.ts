@@ -296,8 +296,6 @@ export async function finish(page: Page) {
     .click();
 }
 
-export const noId = "00000000-0000-0000-0000-000000000000";
-
 const recorder = process.env.ANALYTICS_CLICKHOUSE_URL;
 
 export const needsRecorder = () =>

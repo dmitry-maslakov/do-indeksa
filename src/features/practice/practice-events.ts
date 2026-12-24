@@ -1,6 +1,11 @@
 import { z } from "zod";
-import { partOutcomes, reportKinds, sessionKinds } from "@/db/columns";
-import { revealPart, testKind } from "@/db/schema";
+import {
+  partOutcomes,
+  reportKinds,
+  sessionKinds,
+  storedReveals,
+  testKinds,
+} from "@/db/columns";
 import { refusals } from "@/features/catalog/boxes";
 import { picks } from "@/features/catalog/choice";
 import { kinds } from "@/features/catalog/kinds";
@@ -122,7 +127,7 @@ export const answerSubmitted = defineEvent("answer_submitted", {
   ...answered,
   ...graded,
   answer_client_id: z.uuid(),
-  variant_kind: z.enum(testKind.enumValues).optional(),
+  variant_kind: z.enum(testKinds).optional(),
   duration_ms: count.optional(),
   visits: count.optional(),
 });
@@ -132,14 +137,14 @@ export const answerSaved = defineEvent("answer_saved", {
   ...graded,
   test_session_id: z.uuid(),
   position: z.int().positive(),
-  variant_kind: z.enum(testKind.enumValues),
+  variant_kind: z.enum(testKinds),
 });
 
 export const helpRevealed = defineEvent("help_revealed", {
   ...task,
   ...session,
   context: z.enum(["practice", "review"]),
-  part: z.enum(revealPart.enumValues),
+  part: z.enum(storedReveals),
   test_session_id: z.uuid().optional(),
 });
 

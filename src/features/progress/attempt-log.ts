@@ -1,11 +1,10 @@
 import "server-only";
 import { and, eq, gte, inArray, type SQL } from "drizzle-orm";
-import { isPractice, shownParts } from "@/db/columns";
+import { isPractice, noId, shownParts } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
 import { db } from "@/server/db";
-import { noId } from "@/server/profile";
 import {
   difficultyOf,
   type LoggedReveal,

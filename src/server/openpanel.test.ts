@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { noId } from "@/db/columns";
 import type { Tracked } from "./analytics";
 import { identifyOf, sendToOpenPanel, toOpenPanel } from "./openpanel";
 
@@ -20,7 +21,7 @@ const tracked = (context: Partial<Tracked> = {}): Tracked => ({
     ts: "2026-10-30T10:00:00.000Z",
     name: "page_view",
     source: "browser",
-    profile_id: "00000000-0000-0000-0000-000000000000",
+    profile_id: noId,
     aid,
     route: "/bank/[id]",
     locale: "ru",

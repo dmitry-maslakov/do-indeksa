@@ -1,3 +1,13 @@
+export const noId = "00000000-0000-0000-0000-000000000000";
+
+export const testKinds = [
+  "official",
+  "curated",
+  "random",
+  "custom",
+  "weekly",
+] as const;
+
 export const partOutcomes = [
   "right",
   "wrong",

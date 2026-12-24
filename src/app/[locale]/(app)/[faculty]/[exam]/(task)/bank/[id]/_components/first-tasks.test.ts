@@ -1,7 +1,7 @@
 import { uniq } from "es-toolkit";
 import { describe, expect, it, vi } from "vitest";
+import { noId } from "@/db/columns";
 import { nextTasks } from "@/features/bank/queue/queue";
-import { noId } from "@/server/profile";
 import { firstTasks } from "./first-tasks";
 
 const exam = "ftn-p1";
@@ -26,8 +26,6 @@ vi.mock("@/features/progress/attempt-log", () => ({
 }));
 
 vi.mock("@/server/db", () => ({ db: {} }));
-
-vi.mock("@/server/profile", () => ({ noId: "nobody" }));
 
 describe("firstTasks", () => {
   it("has the first task of a student without history", async () => {

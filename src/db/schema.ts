@@ -23,6 +23,7 @@ import {
   storedReveals,
   suggestionReasons,
   type TestRules,
+  testKinds,
 } from "./columns";
 import type { TestDraft } from "./test-draft";
 
@@ -47,13 +48,7 @@ const owner = () =>
     .notNull()
     .references(() => profiles.id, { onDelete: "cascade" });
 
-export const testKind = pgEnum("test_kind", [
-  "official",
-  "curated",
-  "random",
-  "custom",
-  "weekly",
-]);
+export const testKind = pgEnum("test_kind", testKinds);
 
 export const testSessions = pgTable(
   "test_sessions",

@@ -1,4 +1,5 @@
 import "server-only";
+import { noId } from "@/db/columns";
 import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
 import type { ExamSource } from "@/features/catalog/source";
@@ -15,7 +16,6 @@ import {
 import type { Answered, Touch, TouchStatus } from "@/features/progress/status";
 import { getTimeline } from "@/features/progress/student-learning";
 import { timeZone } from "@/lib/dates";
-import { noId } from "@/server/profile";
 import { earlierGroups, type Period } from "./earlier";
 import { type Pick, planQueue, startSize, upcomingSize } from "./picks";
 import { type PickReason, recommendationOf } from "./recommendation";

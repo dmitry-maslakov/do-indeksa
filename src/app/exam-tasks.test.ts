@@ -1,6 +1,7 @@
 import type { Task } from "content-collections";
 import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import { noId } from "@/db/columns";
 import { loadQueue, nextTasks, similarTask } from "@/features/bank/queue/queue";
 import { findTasks } from "@/features/bank/search";
 import { canonicalHref } from "@/features/catalog/exams";
@@ -16,7 +17,6 @@ import {
   swapIds,
 } from "@/features/variants/custom/compose-set";
 import { tasksFor } from "@/features/variants/variants";
-import { noId } from "@/server/profile";
 import messages from "../../messages/sr-Latn.json";
 import { generateStaticParams as methodPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/[method]/page";
 import { generateStaticParams as methodListsOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/page";
@@ -94,7 +94,7 @@ vi.mock("next-intl/server", async (importOriginal) => ({
 
 vi.mock("@/server/db", () => ({ db: {} }));
 
-vi.mock("@/server/profile", () => ({ noId: "nobody" }));
+vi.mock("@/server/profile", () => ({ getProfileId: vi.fn() }));
 
 const ids = (list: { id: string }[]) => list.map((t) => t.id).sort();
 

@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { noId } from "@/db/columns";
 import { profiles } from "@/db/schema";
 import { adoptGuestCookie, profileCookie } from "@/lib/cookies";
 import { daySeconds } from "@/lib/dates";
@@ -11,7 +12,6 @@ import { getSession } from "./auth";
 import { db } from "./db";
 import { requireThisRelease } from "./release";
 
-export const noId = "00000000-0000-0000-0000-000000000000";
 const profileCookieAge = 400 * daySeconds;
 const profileCookieOptions = {
   httpOnly: true,
