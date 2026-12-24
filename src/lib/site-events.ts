@@ -86,10 +86,6 @@ const listPageLoaded = defineEvent("list_page_loaded", {
   items: z.int().min(0),
 });
 
-export const analyticsOptedIn = defineEvent("analytics_opted_in", {});
-
-export const analyticsOptedOut = defineEvent("analytics_opted_out", {});
-
 export const actionFailed = defineEvent("action_failed", {
   reason: z.enum(["unexpected", "bot"]),
   error: text.optional(),

@@ -23,6 +23,10 @@ const signInStarted = defineEvent("sign_in_started", {
 
 const signedOut = defineEvent("signed_out", {});
 
+export const analyticsOptedIn = defineEvent("analytics_opted_in", {});
+
+export const analyticsOptedOut = defineEvent("analytics_opted_out", {});
+
 export const clientEvents = [
   signInPromptShown,
   signInPromptClosed,
