@@ -99,7 +99,7 @@ export async function MoneyFacts({
     .map((y) => ({
       key: y.year,
       text: facts.schoolYear(y.year),
-      label: t("konkursLabel", { short, year: facts.schoolYear(y.year) }),
+      label: t("callLabel", { short, year: facts.schoolYear(y.year) }),
       url: y.konkurs,
     }));
 
@@ -139,7 +139,7 @@ export async function MoneyFacts({
         )}
         <SourceYears
           years={cycles}
-          intro={(list) => t.rich("konkursSources", { short, list })}
+          intro={(list) => t.rich("callSources", { short, list })}
         />
       </div>
     </div>

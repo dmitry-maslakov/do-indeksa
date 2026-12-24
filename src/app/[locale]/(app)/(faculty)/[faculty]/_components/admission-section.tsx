@@ -69,7 +69,7 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
   ]).join(" ");
   const list = compact([
     {
-      title: t("konkursLink", {
+      title: t("callLink", {
         year: facts.schoolYear(year),
         pdf: konkurs.toLowerCase().endsWith(".pdf") ? "yes" : "no",
       }),
