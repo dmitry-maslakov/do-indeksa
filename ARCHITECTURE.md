@@ -18,7 +18,7 @@ Pages with nothing personal, theory, privacy and terms, are prerendered whole an
 
 Cloudflare serves `/_next/static` on doindeksa.rs from the R2 bucket `do-indeksa-static` through a Cloud Connector rule, not from the pods. CI uploads the static files of every build of `main` before the image is tagged, and the bucket keeps the files of all these builds. A pull request preview serves its static files from its own pod. During a rollout two builds run side by side, so a page always finds the scripts and styles of the build that rendered it, and so does a tab opened before the rollout.
 
-CI runs the image with the heap, memory, CPU, user and read-only file system of the production deployment, whose values are repeated in `ci.yml`. After the browser tests it requests every address of the sitemap from the same container, and the job fails when a request fails or the container has stopped.
+CI runs the image with the heap, memory, CPU, user and read-only file system of the production deployment, whose values are repeated in `ci.yml`. After the browser tests it requests every address of the sitemap from the same container, and the job fails when a request fails or the container has stopped. The image keeps idle connections open for 100 seconds, longer than the 90 seconds of the proxy, so the proxy never sends a request into a connection that the server is closing.
 
 ## Code map
 
