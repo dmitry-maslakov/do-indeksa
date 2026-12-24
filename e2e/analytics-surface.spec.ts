@@ -55,9 +55,12 @@ test("home records the suggestion and the picks a visitor sees", async ({
       headline: "first",
       shown_id: expect.any(String),
     });
-  expect(await propsOf(page, "recommendation_made")).toContainEqual(
-    expect.objectContaining({ surface: "topic_row" }),
-  );
+  await expect
+    .poll(async () => {
+      await flush(page);
+      return propsOf(page, "recommendation_made");
+    })
+    .toContainEqual(expect.objectContaining({ surface: "topic_row" }));
 
   await page.getByRole("banner").getByRole("link", { name: "Teorija" }).click();
   await expect(page).toHaveURL(/\/theory$/);
