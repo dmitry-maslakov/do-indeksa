@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Candidate } from "@/features/progress/learning/planner/contracts";
-import type { Difficulty } from "@/features/progress/learning/types";
+import type { Candidate, Difficulty } from "@/features/progress/learning/types";
 import type { Answered } from "@/features/progress/status";
 import { similarPool } from "./similar";
 

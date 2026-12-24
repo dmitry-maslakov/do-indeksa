@@ -1,12 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
 import type { TopicKnowledge } from "./knowledge/knowledge";
-import {
-  alphaFor,
-  candidate,
-  knowledgeFor,
-  start,
-} from "./planner/learning.fixture";
+import { alphaFor, candidate, knowledgeFor, start } from "./learning.fixture";
 import { masteredNow, topicStatus } from "./topic-status";
 
 const topic = "logarithms";

@@ -1,10 +1,9 @@
 import { round } from "es-toolkit";
 import type { placements } from "@/features/practice/practice-events";
-import { taskSignalNames } from "@/features/progress/learning/planner/contracts";
 
 export const algoVersion = 5 as const;
 
-export const pickReasons = [...taskSignalNames, "seen"] as const;
+export const pickReasons = ["examGain", "repeatDue", "seen"] as const;
 
 export type PickReason = (typeof pickReasons)[number];
 

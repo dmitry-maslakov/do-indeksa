@@ -2,12 +2,10 @@ import { uniq, uniqBy } from "es-toolkit";
 import { isPractice } from "@/db/columns";
 import { chanceOf } from "@/features/progress/learning/knowledge/estimates";
 import { groupOf } from "@/features/progress/learning/knowledge/task-value";
-import type { Candidate } from "@/features/progress/learning/planner/contracts";
-import { plan } from "@/features/progress/learning/planner/plan";
-import { rules } from "@/features/progress/learning/planner/rules/rules";
-import { signals } from "@/features/progress/learning/planner/signals/signals";
+import { pickTask } from "@/features/progress/learning/pick-task";
 import { isDue, isRepeat } from "@/features/progress/learning/repeats/history";
 import type { Learning } from "@/features/progress/learning/state";
+import type { Candidate } from "@/features/progress/learning/types";
 import type { TaskStatuses, Touch } from "@/features/progress/status";
 import type { PickReason } from "./recommendation";
 import { visitOf } from "./visit";
@@ -61,15 +59,10 @@ function pickNext(
     reason,
     chance: chanceOf(learning.knowledge, id, now),
   });
-  const [planned] = plan(candidates, learning, signals, 1, {
-    now,
-    picked,
-    rules,
-  });
-  if (planned) {
-    const id = planned.candidate.taskId;
-    const repeat = isRepeat(id, learning, now);
-    return pickOf(id, repeat, repeat ? "repeatDue" : planned.reason);
+  const best = pickTask({ learning, candidates, picked, now });
+  if (best) {
+    const repeat = isRepeat(best.taskId, learning, now);
+    return pickOf(best.taskId, repeat, repeat ? "repeatDue" : "examGain");
   }
   const [oldest] = open
     .filter(
