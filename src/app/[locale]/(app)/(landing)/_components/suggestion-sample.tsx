@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { topicName } from "@/features/catalog/topics";
-import { stuckTopic } from "./topic-map-sample";
+import { stuckTopic } from "./sample";
 
 export function SuggestionSample({ sample }: { sample: string }) {
   const t = useTranslations("Home");

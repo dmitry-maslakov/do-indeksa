@@ -9,8 +9,8 @@ import { examSource } from "@/features/catalog/source";
 import { getTask, renderStatement } from "@/features/catalog/tasks";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook, topicName } from "@/features/catalog/topics";
+import { delayed } from "./sample";
 import { SampleStage } from "./sample-stage";
-import { delayed } from "./topic-map-sample";
 
 interface TaskCardProps {
   task: Task;

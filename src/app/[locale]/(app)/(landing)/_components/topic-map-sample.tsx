@@ -1,37 +1,10 @@
 import { cn } from "cn";
-import { uniq } from "es-toolkit";
 import { useLocale, useTranslations } from "next-intl";
-import type { CSSProperties } from "react";
 import { ProgressBar } from "@/components/progress-bar";
-import { examOf } from "@/features/catalog/exams";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook, topicName } from "@/features/catalog/topics";
-import type { TopicState } from "@/features/progress/learning/status/topic-status";
 import { stateBar, statePill } from "@/features/progress/state-look";
-
-const demo: { state: TopicState; fill: number }[] = [
-  { state: "mastered", fill: 1 },
-  { state: "mastered", fill: 1 },
-  { state: "review", fill: 1 },
-  { state: "inProgress", fill: 0.7 },
-  { state: "warming", fill: 0.25 },
-  { state: "notStarted", fill: 0 },
-  { state: "inProgress", fill: 0.45 },
-];
-
-const stateAt = (i: number) =>
-  demo[i] ?? { state: "notStarted" as const, fill: 0 };
-
-export const delayed = (seconds: number) =>
-  ({ "--delay": `${seconds}s` }) as CSSProperties;
-
-export function sampleTopics(sample: string) {
-  const { placeTopics, topics } = examOf(sample);
-  return placeTopics.length > 0 ? uniq(placeTopics) : topics;
-}
-
-export const stuckTopic = (sample: string) =>
-  sampleTopics(sample)[demo.findIndex((d) => d.state === "warming")];
+import { delayed, sampleTopics, stateAt } from "./sample";
 
 export function TopicMapSample({ sample }: { sample: string }) {
   const t = useTranslations("Home");

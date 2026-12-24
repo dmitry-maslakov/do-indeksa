@@ -9,8 +9,8 @@ import type { Tone, TopicIconData } from "@/features/catalog/topic-look";
 import { Link } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import { useOpen } from "@/lib/use-open";
-import { VisitPosition } from "../../_components/queue-progress";
 import { Rail } from "../../_components/rail";
+import { VisitPosition } from "./visit-position";
 
 interface PhoneBarProps {
   title: string;
