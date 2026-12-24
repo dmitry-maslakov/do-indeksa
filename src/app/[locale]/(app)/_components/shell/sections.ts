@@ -4,7 +4,7 @@ import {
   HomeIcon,
   LibraryBigIcon,
 } from "lucide-react";
-import { useListHref } from "@/features/bank/last-list";
+import { useListHref } from "@/features/bank/list/last-list";
 
 export const sections = [
   { href: "/", key: "home", icon: HomeIcon },

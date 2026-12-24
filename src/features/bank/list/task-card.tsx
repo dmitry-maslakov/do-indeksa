@@ -10,7 +10,7 @@ import { TopicIcon } from "@/features/catalog/topic-icon";
 import type { TaskStatuses } from "@/features/progress/status";
 import { StatusIcon, statusTones } from "@/features/progress/status-icon";
 import { Link } from "@/i18n/navigation";
-import type { BankCard } from "./feed";
+import type { BankCard } from "../feed";
 import { rememberCard } from "./opened-card";
 
 function StatusMark({

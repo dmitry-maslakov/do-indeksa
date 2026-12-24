@@ -4,13 +4,16 @@ import { type ReactNode, Suspense } from "react";
 import { LoadFailed } from "@/components/load-failed";
 import { PersonalBoundary } from "@/components/personal-boundary";
 import { resultsShown } from "@/features/bank/bank-events";
-import { BankList } from "@/features/bank/bank-list";
-import { BankTabs } from "@/features/bank/bank-tabs";
-import { activeFilters, filterLabel } from "@/features/bank/filter-summary";
 import { BankFilters } from "@/features/bank/filters/bank-filters";
 import { FilterLabel } from "@/features/bank/filters/filter-label";
 import { FilterSearch } from "@/features/bank/filters/filter-search";
+import {
+  activeFilters,
+  filterLabel,
+} from "@/features/bank/filters/filter-summary";
 import { FiltersSheet } from "@/features/bank/filters/filters-sheet";
+import { BankList } from "@/features/bank/list/bank-list";
+import { BankTabs } from "@/features/bank/list/bank-tabs";
 import {
   bankHref,
   loadBankFilters,

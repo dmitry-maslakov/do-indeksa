@@ -9,15 +9,15 @@ import type { TaskStatuses } from "@/features/progress/status";
 import { useExamPath } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { type Page, useFeed } from "@/lib/use-feed";
-import type { BankCard } from "./feed";
-import { useBankFilters } from "./filters/use-bank-filters";
-import { useOpenedCard } from "./opened-card";
+import type { BankCard } from "../feed";
+import { useBankFilters } from "../filters/use-bank-filters";
 import {
   bankPageHref,
   loadBankFilters,
   pageAt,
   serializeBankFilters,
-} from "./params";
+} from "../params";
+import { useOpenedCard } from "./opened-card";
 import { TaskCard } from "./task-card";
 
 interface BankFeedProps {

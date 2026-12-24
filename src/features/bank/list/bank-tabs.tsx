@@ -6,8 +6,8 @@ import { LinkTabs } from "@/components/link-tabs";
 import { useExamPath, useRouter } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { useExposure } from "@/lib/use-exposure";
+import type { TopicStart } from "../queue/queue";
 import { rememberList } from "./last-list";
-import type { TopicStart } from "./queue/queue";
 
 interface TabsProps extends Partial<TopicStart> {
   start: string;
