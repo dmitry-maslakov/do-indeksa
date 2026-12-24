@@ -1,16 +1,11 @@
-import { getLocale } from "next-intl/server";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
 import { PersonalBoundary } from "@/components/personal-boundary";
 import { pointsUnit, testPenalty } from "@/features/catalog/exams";
-import {
-  summarizeLatest,
-  type TestSummary,
-  testPage,
-} from "@/features/tests/summaries";
+import type { TestSummary } from "@/features/tests/summaries";
 import { variantsOf } from "@/features/variants/variants";
-import { getProfileId } from "@/server/profile";
 import { ExamRow } from "./exam-row";
+import { loadHistory, loadLatest } from "./personal";
 import { TestHistory } from "./test-history";
 import { TestsTable } from "./tests-table";
 
@@ -25,19 +20,6 @@ const scoringOf = (examId: string) => ({
   penalized: testPenalty(examId) !== undefined,
   unit: pointsUnit(examId),
 });
-
-async function loadHistory(examId: string) {
-  return testPage(await getProfileId(), examId, 0, await getLocale());
-}
-
-export async function loadLatest(examId: string, variantIds: string[]) {
-  return summarizeLatest(
-    await getProfileId(),
-    examId,
-    variantIds,
-    await getLocale(),
-  );
-}
 
 export async function CatalogTab({
   examId,

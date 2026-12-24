@@ -5,18 +5,15 @@ import { PageTitle } from "@/components/page-title";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf, inExam } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
-import { getTaskStats } from "@/features/progress/task-stats";
-import { weakTopics } from "@/features/progress/weak-topics";
 import { WeeklyCard } from "@/features/tests/weekly/weekly-card";
 import { variantsOf } from "@/features/variants/variants";
 import { currentWeekly } from "@/features/variants/weekly";
 import { alternates } from "@/i18n/alternates";
-import { getProfileId } from "@/server/profile";
 import { examAt } from "../../_components/exam-at";
 import { CatalogTab, kindsOf, VariantTable } from "./_components/catalog-tab";
 import { ComposeCard } from "./_components/compose-card";
+import { loadWeak, loadWeeklyTest } from "./_components/personal";
 import { SearchTabs } from "./_components/search-tabs";
-import { loadWeeklyTest } from "./_components/weekly-test";
 
 export async function generateMetadata({
   params,
@@ -32,13 +29,6 @@ export async function generateMetadata({
     description: t("variantsDescription", words),
     alternates: alternates(inExam(examId, "/variants"), locale),
   };
-}
-
-async function loadWeak(examId: string) {
-  return weakTopics(
-    await getTaskStats(await getProfileId()),
-    examOf(examId).topics,
-  );
 }
 
 export default async function VariantsPage({
