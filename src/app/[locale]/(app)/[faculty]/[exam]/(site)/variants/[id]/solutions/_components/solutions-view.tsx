@@ -116,7 +116,7 @@ export async function SolutionsView({
           </Link>
         </header>
         <nav aria-label={t("tasks")} className="md:hidden print:hidden">
-          <ol className="grid auto-cols-fr grid-flow-col gap-1">
+          <ol className="grid grid-cols-10 gap-1">
             {solutions.map((s) => (
               <li key={s.taskId}>
                 <a
