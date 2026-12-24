@@ -10,6 +10,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOSTNAME=:: \
     PORT=3000 \
+    KEEP_ALIVE_TIMEOUT=100000 \
     NEXT_TELEMETRY_DISABLED=1
 COPY --chown=node:node public ./public
 COPY --chown=node:node .next/standalone ./
