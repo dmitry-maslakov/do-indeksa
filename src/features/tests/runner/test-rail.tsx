@@ -40,7 +40,7 @@ export function TestRail({
   onSkip,
   onFinish,
 }: TestRailProps) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const variants = useTranslations("Variants");
   const done = answeredCount(test);
 

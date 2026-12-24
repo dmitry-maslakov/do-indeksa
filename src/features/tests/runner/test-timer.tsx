@@ -30,7 +30,7 @@ export function useClock(timing: TestTiming) {
 }
 
 export function TimeUp({ className }: { className?: string }) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   return (
     <p role="alert" className={cn("text-[13px] text-overtime-text", className)}>
       {t("timeUp")}
@@ -39,7 +39,7 @@ export function TimeUp({ className }: { className?: string }) {
 }
 
 export function TestTimer({ timing }: { timing: TestTiming }) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const { over, text } = useClock(timing);
   const [hidden, setHidden] = useState(false);
 

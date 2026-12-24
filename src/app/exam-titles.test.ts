@@ -8,7 +8,6 @@ import en from "../../messages/en.json";
 import ru from "../../messages/ru.json";
 import sr from "../../messages/sr-Latn.json";
 import { generateMetadata as landing } from "./[locale]/(app)/(landing)/page";
-import { generateMetadata as testPage } from "./[locale]/(app)/[faculty]/[exam]/(exam)/variants/[id]/page";
 import { generateMetadata as theoryTopic } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/page";
 import { generateMetadata as about } from "./[locale]/(app)/[faculty]/[exam]/(site)/about/page";
 import { generateMetadata as bank } from "./[locale]/(app)/[faculty]/[exam]/(site)/bank/page";
@@ -18,6 +17,7 @@ import { generateMetadata as home } from "./[locale]/(app)/[faculty]/[exam]/(sit
 import { generateMetadata as theory } from "./[locale]/(app)/[faculty]/[exam]/(site)/theory/page";
 import { generateMetadata as solutions } from "./[locale]/(app)/[faculty]/[exam]/(site)/variants/[id]/solutions/page";
 import { generateMetadata as variants } from "./[locale]/(app)/[faculty]/[exam]/(site)/variants/page";
+import { generateMetadata as testPage } from "./[locale]/(app)/[faculty]/[exam]/(test)/variants/[id]/page";
 import { generateMetadata as examLayout } from "./[locale]/(app)/[faculty]/[exam]/layout";
 
 const catalogs = { "sr-Latn": sr, ru, en };

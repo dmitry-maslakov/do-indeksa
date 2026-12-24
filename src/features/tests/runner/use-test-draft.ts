@@ -61,7 +61,7 @@ export function useTestDraft(
   const test = kept && inOrder(kept, taskIds);
   const placed = test === kept;
   const fields = { taskIds, parts: tasks.map(fieldCount) };
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const errors = useTranslations("Errors");
   const locale = useLocale();
   const errorText = useErrorText();

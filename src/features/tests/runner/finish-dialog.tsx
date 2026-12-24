@@ -49,7 +49,7 @@ function lookOf(answers: string[], penalized: boolean) {
 }
 
 function TimeChip({ timing }: { timing: TestTiming }) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const { over, text } = useClock(timing);
   return (
     <span
@@ -77,7 +77,7 @@ export function FinishDialog({
   trigger,
   children,
 }: FinishDialogProps) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const points = usePoints();
   const [open, setOpen] = useOpen();
   const finishButton = useRef<HTMLButtonElement>(null);

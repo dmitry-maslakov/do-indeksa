@@ -17,7 +17,7 @@ import type { InputStats } from "../input-stats";
 import { focusBox } from "./box-keys";
 import { loadMathlive } from "./use-math-box";
 
-type Variant = "exam" | "solve";
+type Variant = "test" | "solve";
 
 export type FieldState = Exclude<PartOutcome, "dontKnow"> | "shown";
 
@@ -43,7 +43,7 @@ export interface FieldProps {
 const frame = cva("flex items-center transition-colors", {
   variants: {
     variant: {
-      exam: "min-h-13 rounded-xl border-[1.5px] bg-card px-3.5 focus-within:ring-2 focus-within:ring-foreground/10",
+      test: "min-h-13 rounded-xl border-[1.5px] bg-card px-3.5 focus-within:ring-2 focus-within:ring-foreground/10",
       solve:
         "min-h-14 rounded-xl border-2 bg-card focus-within:ring-2 focus-within:ring-foreground/10",
     },
@@ -70,7 +70,7 @@ const affix = cva(
   "flex items-center gap-2 overflow-hidden whitespace-nowrap font-math italic",
   {
     variants: {
-      variant: { exam: "text-lg", solve: "text-xl" },
+      variant: { test: "text-lg", solve: "text-xl" },
       shown: { true: "text-data", false: "text-muted-foreground" },
     },
   },

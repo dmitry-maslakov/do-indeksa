@@ -57,7 +57,7 @@ function TestFields({
             : solve("answerPart", { number: i + 1 })
         }
         part={part}
-        variant="exam"
+        variant="test"
         defaultValue={answers[i]}
         stats={stats}
         onChange={(index, value) => {
@@ -82,7 +82,7 @@ export function TestTask({
   onPrev,
   onNext,
 }: TestTaskProps) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const solve = useTranslations("Solve");
 
   return (
@@ -120,7 +120,7 @@ export function TestTask({
           <ChoiceField
             id={`answer-${task.taskId}`}
             choice={task.choice}
-            variant="exam"
+            variant="test"
             value={answers}
             stakes={
               task.costs && {

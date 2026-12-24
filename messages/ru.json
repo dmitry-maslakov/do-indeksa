@@ -155,7 +155,7 @@
     "one": "Верный ответ один.",
     "many": "Верных ответов может быть несколько. Отметь все верные.",
     "keys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> отмечает и снимает · <kbd>Enter</kbd> проверяет} other {<kbd>A</kbd>–<kbd>{last}</kbd> выбирает ответ · <kbd>↑</kbd> <kbd>↓</kbd> переключают · <kbd>Enter</kbd> проверяет}}",
-    "examKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> отмечает и снимает. Ответы можно менять до конца варианта.} other {<kbd>A</kbd>–<kbd>{last}</kbd> выбирает ответ. Ответ можно менять до конца варианта.}}",
+    "testKeys": "{pick, select, many {<kbd>A</kbd>–<kbd>{last}</kbd> отмечает и снимает. Ответы можно менять до конца варианта.} other {<kbd>A</kbd>–<kbd>{last}</kbd> выбирает ответ. Ответ можно менять до конца варианта.}}",
     "retry": "{pick, select, many {Отмечено верных: {right, number} из {total, number}{wrong, plural, =0 {} other {, неверных: #}}.} other {Выбери другой ответ и проверь снова.}}",
     "tag": "{tag, select, yours {твой ответ} key {верный ответ} marked {отмечено, верно} markedWrong {отмечено, неверно} missed {верно, не отмечено} other {}}",
     "scoring": "Несколько верных · {unit, select, test {баллы} other {баллы}}{scoring, select, whole {, только если отмечены все верные и ни одного неверного} other { пропорционально верно отмеченным и неотмеченным вариантам}}",
@@ -218,7 +218,7 @@
     "testKind": "{kind, select, official {Вступительный экзамен} curated {Наш вариант} other {{count, plural, one {# задача} few {# задачи} other {# задач}}}}",
     "solutions": "Решения"
   },
-  "Exam": {
+  "Test": {
     "timeLeft": "Осталось",
     "hideTime": "Скрыть",
     "showTime": "Показать",

@@ -62,7 +62,7 @@ export function TestRunner({
     left,
     ...draft
   } = useTestDraft(exam, variantId, tasks, saved);
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const locale = useLocale();
   const errorText = useErrorText();
   const { executeAsync: swapTasks } = useAction(swapTask, {
