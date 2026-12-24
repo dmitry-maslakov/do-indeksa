@@ -8,10 +8,10 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
-import { chipOf } from "@/components/segment-tone";
 import { Button } from "@/components/ui/button";
 import { ReportTask } from "@/features/practice/report-task";
 import { RevealSolution } from "@/features/practice/reveal/reveal";
+import { chipOf } from "@/features/tests/segment-tone";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
 import { usePoints } from "@/lib/use-points";

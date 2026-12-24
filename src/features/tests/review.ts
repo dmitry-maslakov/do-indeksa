@@ -3,7 +3,8 @@ import { isRight, type PartOutcome } from "@/db/columns";
 import { type Costs, costDigits } from "@/features/catalog/penalty";
 import type { Slot } from "@/features/variants/variants";
 import { minuteMs } from "@/lib/dates";
-import { type Segment, segmentOf } from "@/lib/strip";
+
+export type Segment = "none" | "dontKnow" | "done" | "error" | "partial";
 
 export interface ReviewAttempt {
   taskId: string;
@@ -38,6 +39,12 @@ const timedFromMs = minuteMs;
 
 const isBlank = (outcomes: PartOutcome[]) =>
   outcomes.every((outcome) => outcome === "empty");
+
+function segmentOf(outcomes: PartOutcome[]): Segment {
+  if (isBlank(outcomes)) return "none";
+  if (outcomes.every(isRight)) return "done";
+  return outcomes.some(isRight) ? "partial" : "error";
+}
 
 export const reviewHref = (testId: string) => `/review/${testId.slice(0, 8)}`;
 
@@ -81,7 +88,7 @@ function scored(
   if (costs) return penalized(attempt, points, costs);
   const outcomes = attempt?.outcomes ?? [];
   return {
-    segment: isBlank(outcomes) ? "none" : segmentOf(outcomes.map(isRight)),
+    segment: segmentOf(outcomes),
     earned: creditOf(outcomes, points, scoring),
   };
 }
