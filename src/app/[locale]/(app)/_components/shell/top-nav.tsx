@@ -3,8 +3,8 @@ import { useLocale } from "next-intl";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { Logo } from "@/components/logo";
 import { UserMenu } from "@/features/account/user-menu";
-import { ExamSwitcher } from "@/features/catalog/exam-switcher";
 import { examGroups } from "@/features/catalog/exams";
+import { ExamSwitcher } from "./exam-switcher";
 import { NavLinks } from "./nav-links";
 
 interface TopNavProps {

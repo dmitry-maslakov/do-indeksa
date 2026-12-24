@@ -19,11 +19,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ExamBadge } from "@/features/catalog/exam-badge";
+import type { ExamGroup } from "@/features/catalog/exams";
 import { Link } from "@/i18n/navigation";
 import { rememberExam } from "@/lib/cookies";
 import { useOpen } from "@/lib/use-open";
-import { ExamBadge } from "./exam-badge";
-import type { ExamGroup } from "./exams";
 
 interface ExamSwitcherProps {
   groups: ExamGroup[];
