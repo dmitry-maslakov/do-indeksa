@@ -3,7 +3,7 @@ import { bankPage } from "@/features/bank/feed";
 import { loadBankFilters } from "@/features/bank/params";
 import { findTasks } from "@/features/bank/search";
 import { examPathSchema } from "@/features/catalog/exams";
-import { getTaskStatuses } from "@/features/progress/progress";
+import { getTaskStatuses } from "@/features/progress/task-statuses";
 import { pageQuery } from "@/lib/page-query";
 import { getProfileId } from "@/server/profile";
 

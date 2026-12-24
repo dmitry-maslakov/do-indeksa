@@ -1,6 +1,6 @@
 import { GoogleOneTap } from "@/features/account/google-one-tap";
 import { isReturningGuest } from "@/features/account/nudge";
-import { getSolved } from "@/features/progress/progress";
+import { getSolved } from "@/features/progress/task-statuses";
 import { getSession } from "@/server/auth";
 import { env } from "@/server/env";
 import { findProfileId } from "@/server/profile";

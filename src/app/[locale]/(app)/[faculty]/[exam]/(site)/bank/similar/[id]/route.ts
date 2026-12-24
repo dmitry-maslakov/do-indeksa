@@ -5,7 +5,7 @@ import { noId } from "@/db/columns";
 import { similarTask } from "@/features/bank/queue/queue";
 import { inExam } from "@/features/catalog/exams";
 import { getTask } from "@/features/catalog/tasks";
-import { getTopicPlan } from "@/features/progress/progress";
+import { getTopicPlan } from "@/features/progress/student-learning";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { getProfileId } from "@/server/profile";

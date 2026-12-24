@@ -1,5 +1,17 @@
 import "server-only";
-import { and, count, eq, gte, inArray, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
+import { noId } from "@/db/columns";
 import { attempts, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
@@ -93,4 +105,17 @@ export async function getTaskOutcomes(
       ? { ...row, topic: task.topic, ms: ms.get(row.taskId) ?? 0 }
       : [];
   });
+}
+
+export async function getZone(profileId: string) {
+  if (profileId === noId) return null;
+  const [row] = await db
+    .select({ tz: taskSessions.tz })
+    .from(taskSessions)
+    .where(
+      and(eq(taskSessions.profileId, profileId), isNotNull(taskSessions.tz)),
+    )
+    .orderBy(desc(taskSessions.startedAt))
+    .limit(1);
+  return row?.tz ?? null;
 }

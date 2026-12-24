@@ -9,7 +9,7 @@ import { examProfile } from "./learning/knowledge/profile";
 import { history, start as now } from "./learning/planner/learning.fixture";
 import type { Learning, TaskHistory } from "./learning/state";
 import { topicStatus } from "./learning/topic-status";
-import { isStuck, suggest } from "./topic-progress";
+import { isStuck, suggest } from "./suggestion";
 
 const topics = ["a", "b", "c"];
 

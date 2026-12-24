@@ -8,10 +8,10 @@ import {
   regularity,
   streakOf,
 } from "@/features/progress/practice-days";
-import { getZone } from "@/features/progress/progress";
 import {
   getPracticeSpans,
   getTaskOutcomes,
+  getZone,
 } from "@/features/progress/task-stats";
 import { mistakeDays, topicMistakes } from "@/features/progress/topic-mistakes";
 import { getTests } from "@/features/tests/finished-tests";

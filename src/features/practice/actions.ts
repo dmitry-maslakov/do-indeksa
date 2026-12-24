@@ -10,8 +10,8 @@ import {
   factsAt,
   keepSession,
 } from "@/features/practice/session/task-sessions";
-import { getTaskStatuses } from "@/features/progress/progress";
 import { getSittingState } from "@/features/progress/sitting";
+import { getTaskStatuses } from "@/features/progress/task-statuses";
 import { timeZoneSchema } from "@/lib/time-zone";
 import { actionClient } from "@/server/action-client";
 import { track } from "@/server/analytics";

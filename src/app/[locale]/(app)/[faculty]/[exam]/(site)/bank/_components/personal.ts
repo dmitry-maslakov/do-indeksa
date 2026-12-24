@@ -1,6 +1,6 @@
 import "server-only";
 import { nextTasks, startOf } from "@/features/bank/queue/queue";
-import { getTaskStatuses } from "@/features/progress/progress";
+import { getTaskStatuses } from "@/features/progress/task-statuses";
 import { getProfileId } from "@/server/profile";
 
 export async function loadPersonal(examId: string, topic: string) {

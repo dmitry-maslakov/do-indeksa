@@ -5,7 +5,7 @@ import { taskIdSchema } from "@/features/catalog/tasks";
 import { topicIdSchema } from "@/features/catalog/topics";
 import { placements } from "@/features/practice/practice-events";
 import { taskStatuses } from "@/features/progress/status";
-import { topicReasons } from "@/features/progress/topic-progress";
+import { topicReasons } from "@/features/progress/suggestion";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
 import { type BankQuery, maxQueryLength, sources } from "./params";
 import { algoVersion, pickReasons } from "./queue/recommendation";
