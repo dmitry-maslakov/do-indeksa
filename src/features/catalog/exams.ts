@@ -79,8 +79,6 @@ export const examPathSchema = z.string().transform((path, context) => {
   return z.NEVER;
 });
 
-export const requestExamSchema = examPathSchema.default(firstOpenExam);
-
 export const inExam = (examId: string, href: string) =>
   `${examOf(examId).path}${href === "/" ? "" : href}`;
 

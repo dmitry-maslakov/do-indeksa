@@ -682,6 +682,6 @@ test("the filters sheet is closed when the bank is opened again", {
 });
 
 test("the bank feed rejects a malformed page request", async ({ request }) => {
-  const page = await request.get("/api/bank?offset=-1&locale=xx");
+  const page = await request.get("/api/bank?exam=/ftn/p1&offset=-1&locale=xx");
   expect(page.status()).toBe(400);
 });
