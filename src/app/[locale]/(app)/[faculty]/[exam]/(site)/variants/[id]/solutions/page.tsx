@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { inExam } from "@/features/catalog/exams";
-import { solutionsMetadata } from "@/features/variants/variant-title";
 import { listedVariants, variantsOf } from "@/features/variants/variants";
 import { untranslated } from "@/i18n/alternates";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { examAt } from "../../../../_components/exam-at";
+import { solutionsMetadata } from "./_components/solutions-metadata";
 import { SolutionsView } from "./_components/solutions-view";
 
 export function generateStaticParams({ params }: ExamStaticParams) {
