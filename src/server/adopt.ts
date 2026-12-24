@@ -18,7 +18,7 @@ import {
   guestToken,
   isAdoptionMarked,
   tokenHashOf,
-} from "./profile";
+} from "./profile-store";
 import { isFromThisRelease } from "./release";
 
 const hasProgress = async (tx: Tx, profileId: string) =>

@@ -18,7 +18,7 @@ import {
   guestToken,
   markGuestToAdopt,
   profileIdsOf,
-} from "./profile";
+} from "./profile-store";
 import { isFromThisRelease } from "./release";
 import { reportServerError } from "./report";
 import { isOneTap, signInSource, signUpSource } from "./sign-up-source";

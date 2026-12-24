@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
 import { seedProfile, seedUser } from "@/db/seed.fixture";
-import { ensureProfileOf, profileIdsOf, tokenHashOf } from "./profile";
+import { ensureProfileOf, profileIdsOf, tokenHashOf } from "./profile-store";
 
 it("creates one profile for an account signing in twice at once", async () => {
   const userId = await seedUser();

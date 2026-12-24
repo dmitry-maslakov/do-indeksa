@@ -9,6 +9,7 @@ import { batchParser } from "@/lib/analytics-schema";
 import { batchBytes } from "@/lib/analytics-transport";
 import { clientEvents } from "@/lib/site-events";
 import { keepAid, trackBatch, visitorOf } from "@/server/analytics";
+import { findProfileId } from "@/server/profile";
 import { refusal } from "@/server/refusal";
 
 const parseBatch = batchParser([
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
   const batch = parseBatch(await request.text());
   if (!batch) return new Response(null, { status: 400 });
   const visitor = visitorOf(headers, request.cookies);
-  trackBatch(visitor, batch);
+  trackBatch(visitor, batch, findProfileId);
   const response = new NextResponse(null, { status: 204 });
   keepAid(response, visitor);
   return response;
