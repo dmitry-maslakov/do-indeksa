@@ -3,21 +3,20 @@ import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
 import { PersonalBoundary } from "@/components/personal-boundary";
-import { segmentTone } from "@/components/segment-tone";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopicGlyph, TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook } from "@/features/catalog/topics";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
-import type { Segment } from "@/lib/strip";
 import { usePoints } from "@/lib/use-points";
-import { reviewHref } from "../review";
+import { reviewHref, type Segment } from "../review";
+import { segmentTone } from "../segment-tone";
 import type { TestSummary } from "../summaries";
 import { WeeklyWave } from "./weekly-wave";
 
 const chipTone = (segment: Segment) =>
-  segment === "done" ? "bg-card text-success-text" : segmentTone[segment].chip;
+  segment === "done" ? "bg-card text-success-text" : segmentTone[segment];
 
 function ResultChips({ test }: { test: TestSummary }) {
   return test.tasks.map(({ number, segment, icon }) => (

@@ -10,10 +10,9 @@ import {
   slotsOf,
 } from "@/features/variants/variants";
 import { type WeeklyVariant, weeklyVariant } from "@/features/variants/weekly";
-import type { Segment } from "@/lib/strip";
 import type { Page } from "@/lib/use-feed";
 import { getLatestTests, getTestAttempts, getTests } from "./finished-tests";
-import { review } from "./review";
+import { review, type Segment } from "./review";
 import { rulesOf } from "./test-rules";
 
 type TestRow = Awaited<ReturnType<typeof getTests>>[number];

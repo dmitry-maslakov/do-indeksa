@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { useFormatter, useTranslations } from "next-intl";
 import { ExternalLink } from "@/components/external-link";
-import { chipOf } from "@/components/segment-tone";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TopicGlyph } from "@/features/catalog/topic-icon";
 import { reviewHref } from "@/features/tests/review";
+import { chipOf } from "@/features/tests/segment-tone";
 import type { TestSummary } from "@/features/tests/summaries";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";

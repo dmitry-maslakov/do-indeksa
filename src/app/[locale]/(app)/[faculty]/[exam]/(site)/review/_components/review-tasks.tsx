@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { chipOf } from "@/components/segment-tone";
+import { chipOf } from "@/features/tests/segment-tone";
 import { controlOf } from "@/lib/analytics-browser";
 import { focusInView } from "@/lib/focus-in-view";
 import { usePoints } from "@/lib/use-points";

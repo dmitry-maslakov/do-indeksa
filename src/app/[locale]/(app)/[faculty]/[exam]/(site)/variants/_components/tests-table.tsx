@@ -1,8 +1,8 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { chipOf } from "@/components/segment-tone";
 import type { PointsUnit } from "@/features/catalog/penalty";
+import { chipOf } from "@/features/tests/segment-tone";
 import { tableGrid } from "./exam-row";
 
 const legend = ["done", "partial", "error"] as const;
