@@ -28,7 +28,7 @@ import {
   testTaskProblem,
   weekOf,
 } from "./src/features/catalog/content-rules";
-import { answerForms, servesTest } from "./src/features/catalog/forms";
+import { servesTest, taskForms } from "./src/features/catalog/forms";
 import {
   labelOf,
   markupOf,
@@ -382,7 +382,7 @@ const tests = defineCollection({
   schema: z.strictObject({
     faculty: z.string(),
     subject: z.enum(["math", "physics", "logic"]),
-    answers: z.enum(answerForms),
+    answers: z.enum(taskForms),
     options: z.number().int().min(2).max(optionLetters.length).optional(),
     minutes: z.number().int().positive(),
     penalty: penalty.optional(),

@@ -12,7 +12,7 @@ import {
   testForm,
   testPenalty,
 } from "@/features/catalog/exams";
-import type { AnswerForm } from "@/features/catalog/forms";
+import type { TaskForm } from "@/features/catalog/forms";
 import type { PartLabel } from "@/features/catalog/parts";
 import {
   type Costs,
@@ -179,7 +179,7 @@ export async function tasksFor(
   {
     formOf = () => testForm(examId),
     rules,
-  }: { formOf?: (taskId: string) => AnswerForm; rules?: SlotRules } = {},
+  }: { formOf?: (taskId: string) => TaskForm; rules?: SlotRules } = {},
 ): Promise<VariantTask[]> {
   const tasks = await Promise.all(
     slotsOf(examId, taskIds, rules).map(async (slot) => {

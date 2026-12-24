@@ -2,7 +2,7 @@ import "server-only";
 import katex from "katex";
 import { isBoxKind } from "@/features/catalog/boxes";
 import { type OptionLetter, pickedOf } from "@/features/catalog/choice";
-import { type AnswerForm, answerForms } from "@/features/catalog/forms";
+import { type TaskForm, taskForms } from "@/features/catalog/forms";
 import {
   isYesNo,
   type Kind,
@@ -45,7 +45,7 @@ function partAnswer(
 }
 
 function answersOfTask(
-  form: AnswerForm,
+  form: TaskForm,
   taskId: string,
   given: string[] = [],
 ): PartAnswer[] {
@@ -65,18 +65,18 @@ function answersOfTask(
 }
 
 export function formsOf(
-  test: AnswerForm,
+  test: TaskForm,
   attempts: { taskId: string; keyRev: string }[],
 ) {
   const keys = new Map(attempts.map((a) => [a.taskId, a.keyRev]));
-  return (taskId: string): AnswerForm =>
-    answerForms.find(
+  return (taskId: string): TaskForm =>
+    taskForms.find(
       (form) => getTask(taskId, form)?.keyRev === keys.get(taskId),
     ) ?? test;
 }
 
 export function answersOf(
-  formOf: (taskId: string) => AnswerForm,
+  formOf: (taskId: string) => TaskForm,
   taskIds: string[],
   attempts: { taskId: string; answers: string[] }[],
 ) {

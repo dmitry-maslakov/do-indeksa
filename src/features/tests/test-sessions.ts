@@ -7,7 +7,7 @@ import { attempts, taskSessions, testSessions } from "@/db/schema";
 import { testDraft, type Visit } from "@/db/test-draft";
 import { checkerVersion } from "@/features/catalog/checker";
 import { maxPlaces, testForm } from "@/features/catalog/exams";
-import type { AnswerForm } from "@/features/catalog/forms";
+import type { TaskForm } from "@/features/catalog/forms";
 import { maxParts } from "@/features/catalog/parts";
 import { getTask } from "@/features/catalog/tasks";
 import { verdictOf } from "@/features/practice/answer/verdicts";
@@ -249,7 +249,7 @@ function attemptsOf(
   graded: GradedTest,
   sessions: ReturnType<typeof sessionsOf>,
   visits: Visit[],
-  form: AnswerForm,
+  form: TaskForm,
   now: number,
 ) {
   return graded.flatMap((g, index) => {

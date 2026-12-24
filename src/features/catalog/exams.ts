@@ -12,7 +12,7 @@ import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { type ExamContent, isOwn } from "./exam-content";
 import { faculties, facultyNames, facultyOf } from "./faculties";
-import type { AnswerForm } from "./forms";
+import type { TaskForm } from "./forms";
 import type { PointsUnit } from "./penalty";
 import { rankedOf, topicsOf } from "./places";
 import { paperExam, pastPaper } from "./source";
@@ -160,7 +160,7 @@ export type AboutExam = NonNullable<ReturnType<typeof aboutExam>>;
 
 export const examSubject = (id: string) => examOf(id).test?.subject;
 
-export const testForm = (examId: string): AnswerForm =>
+export const testForm = (examId: string): TaskForm =>
   examOf(examId).test?.answers ?? "written";
 
 export const testPenalty = (examId: string) => examOf(examId).test?.penalty;
