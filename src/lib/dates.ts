@@ -26,3 +26,13 @@ export function dateIn(at: Date | number, zone?: string | null) {
 }
 
 export const belgradeDate = (at = new Date()) => dateIn(at);
+
+export const dayNumber = (day: string) => Date.parse(day) / dayMs;
+
+export const dayAt = (n: number) =>
+  new Date(n * dayMs).toISOString().slice(0, 10);
+
+export function mondayOf(day: string) {
+  const n = dayNumber(day);
+  return dayAt(n - ((n + 3) % 7));
+}

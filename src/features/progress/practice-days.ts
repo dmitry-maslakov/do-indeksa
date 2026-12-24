@@ -1,5 +1,5 @@
 import { sumBy } from "es-toolkit";
-import { dateIn, dayMs } from "@/lib/dates";
+import { dateIn, dayAt, dayNumber, mondayOf } from "@/lib/dates";
 
 export interface PracticeSpan {
   at: number;
@@ -24,14 +24,7 @@ export const practiceMonths = 6;
 
 export const gridWeeks = Math.round((practiceMonths * 365) / 12 / 7);
 
-const dayNumber = (day: string) => Date.parse(`${day}T00:00:00Z`) / dayMs;
-
-const dayAt = (n: number) => new Date(n * dayMs).toISOString().slice(0, 10);
-
 const shift = (day: string, days: number) => dayAt(dayNumber(day) + days);
-
-export const mondayOf = (day: string) =>
-  shift(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
 
 export function practiceDays(spans: PracticeSpan[]) {
   const days = new Map<string, number>();
