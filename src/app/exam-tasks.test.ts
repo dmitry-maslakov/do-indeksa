@@ -1,11 +1,9 @@
-import type { Task } from "content-collections";
-import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
 import { noId } from "@/db/columns";
 import { loadQueue, nextTasks, similarTask } from "@/features/bank/queue/queue";
 import { findTasks } from "@/features/bank/search";
 import { canonicalHref } from "@/features/catalog/exams";
-import { getTask, taskHref, taskIn, taskTitle } from "@/features/catalog/tasks";
+import { getTask, ordinalOf, taskHref, taskIn } from "@/features/catalog/tasks";
 import {
   getMethod,
   getTheory,
@@ -17,7 +15,6 @@ import {
   swapIds,
 } from "@/features/variants/custom/compose-set";
 import { tasksFor } from "@/features/variants/variants";
-import messages from "../../messages/sr-Latn.json";
 import { generateStaticParams as methodPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/[method]/page";
 import { generateStaticParams as methodListsOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/methods/page";
 import { generateStaticParams as theoryPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(read)/theory/[topic]/page";
@@ -184,15 +181,8 @@ describe("a task that names its exams", () => {
   });
 
   it("is numbered among the tasks of the exam", () => {
-    const meta = createTranslator({
-      locale: "sr-Latn",
-      messages,
-      namespace: "Metadata",
-    });
-    const titleIn = (examId: string) =>
-      taskTitle(examId, getTask("eks-003") as Task, "sr-Latn", meta);
-    expect(titleIn(third)).toMatch(/, zadatak 1:/);
-    expect(titleIn(first)).toMatch(/, zadatak 2:/);
+    expect(ordinalOf(third, "eks-003")).toBe(1);
+    expect(ordinalOf(first, "eks-003")).toBe(2);
   });
 
   it("is shown in the review of a test of another exam", async () => {
