@@ -7,13 +7,11 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!node_modules", "!.next", "!dist", "!build", "!drizzle"]
+    "includes": ["**", "!drizzle"]
   },
   "plugins": ["./navigation.grit", "./refresh.grit"],
   "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2
+    "indentStyle": "space"
   },
   "css": {
     "parser": {
@@ -21,9 +19,7 @@
     }
   },
   "linter": {
-    "enabled": true,
     "rules": {
-      "preset": "recommended",
       "a11y": {
         "noLabelWithoutControl": {
           "level": "error",
@@ -36,13 +32,6 @@
     "domains": {
       "next": "recommended",
       "react": "recommended"
-    }
-  },
-  "assist": {
-    "actions": {
-      "source": {
-        "organizeImports": "on"
-      }
     }
   },
   "overrides": [
