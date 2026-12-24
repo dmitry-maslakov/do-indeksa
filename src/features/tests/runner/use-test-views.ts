@@ -11,16 +11,15 @@ import type { UnfinishedTest } from "@/features/tests/test-sessions";
 import type { VariantTask } from "@/features/variants/variants";
 import {
   type BrowserEvents,
-  flush,
   queueEvent,
   takeIntent,
 } from "@/lib/analytics-browser";
+import { watchLeaving } from "@/lib/watch-leaving";
 import { useTestStore } from "./test-store";
 
 type Started = BrowserEvents["test_started"];
 type Entry = Partial<Pick<Started, "via" | "placement">>;
 type Nav = BrowserEvents["test_task_viewed"]["nav"];
-type Exit = BrowserEvents["test_left"]["exit"];
 
 interface ViewedTest {
   testKey: string;
@@ -121,11 +120,9 @@ export function useTestViews(
     if (!testId) return;
     show(testId);
     const path = location.pathname;
-    let away = false;
-    const leave = (exit: Exit) => {
+    return watchLeaving((exit) => {
       const test = testOf(testKey);
-      if (away || test?.testId !== testId) return;
-      away = true;
+      if (test?.testId !== testId) return;
       recordInputOnLeave();
       const now = Date.now();
       leftAt.set(testId, now);
@@ -142,22 +139,7 @@ export function useTestViews(
         },
         path,
       );
-    };
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") leave("hidden");
-      else away = false;
-    };
-    const onPageHide = () => {
-      leave("pagehide");
-      flush();
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    addEventListener("pagehide", onPageHide);
-    return () => {
-      document.removeEventListener("visibilitychange", onVisibility);
-      removeEventListener("pagehide", onPageHide);
-      leave("navigate");
-    };
+    });
   }, [testId, testKey, minutes]);
 
   return {

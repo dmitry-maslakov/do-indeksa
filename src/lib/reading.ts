@@ -1,7 +1,7 @@
 import { clamp } from "es-toolkit";
-import { flush } from "./analytics-browser";
 import { secondMs } from "./dates";
 import type { Reading } from "./reading-schema";
+import { type Exit, watchLeaving } from "./watch-leaving";
 
 const idleMs = 30 * secondMs;
 const activity = ["pointerdown", "pointermove", "keydown", "scroll"];
@@ -45,7 +45,8 @@ export function watchReading(
     }
     activeAt = since === undefined ? undefined : now;
   };
-  const send = (exit: Reading["exit"]) => {
+  const leave = (exit: Exit) => {
+    if (exit !== "navigate") measure();
     act();
     if (since !== undefined) visibleMs += performance.now() - since;
     since = undefined;
@@ -66,19 +67,9 @@ export function watchReading(
       path,
     );
   };
-  const onVisibility = () => {
-    if (document.visibilityState === "hidden") {
-      measure();
-      send("hidden");
-    } else {
-      since = visibleNow();
-      activeAt = since;
-    }
-  };
-  const onPageHide = () => {
-    measure();
-    send("pagehide");
-    flush();
+  const back = () => {
+    since = visibleNow();
+    activeAt = since;
   };
 
   measure();
@@ -86,10 +77,9 @@ export function watchReading(
   const options = { passive: true, signal: listening.signal };
   for (const type of activity) addEventListener(type, act, options);
   addEventListener("scroll", measure, options);
-  document.addEventListener("visibilitychange", onVisibility, options);
-  addEventListener("pagehide", onPageHide, options);
+  const stop = watchLeaving(leave, back);
   return () => {
     listening.abort();
-    send("navigate");
+    stop();
   };
 }

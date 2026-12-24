@@ -320,7 +320,10 @@ export const propsOf = async (page: Page, name: string) =>
   (await recorded(page, name)).map(({ props }) => props);
 
 export const flush = (page: Page) =>
-  page.evaluate(() => dispatchEvent(new Event("pagehide")));
+  page.evaluate(() => {
+    dispatchEvent(new Event("pagehide"));
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
 
 export const hydrated = (page: Page) =>
   page.waitForFunction(() =>
