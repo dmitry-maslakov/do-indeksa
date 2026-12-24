@@ -184,14 +184,16 @@ test("opening Rezultat records the answer as revealed", async ({ page }) => {
   await page.getByRole("button", { name: "Rezultat" }).click();
   await page.getByRole("link", { name: "Sledeći zadatak" }).click();
   await expect(page).toHaveURL(/\/bank\/(?!eks-001$)[\w-]+$/);
-  await flush(page);
   await expect
     .poll(() => propsOf(page, "help_revealed"))
     .toEqual([
       expect.objectContaining({ part: "answer", context: "practice" }),
     ]);
   await expect
-    .poll(() => propsOf(page, "task_left"))
+    .poll(async () => {
+      await flush(page);
+      return propsOf(page, "task_left");
+    })
     .toContainEqual(
       expect.objectContaining({
         task_id: "eks-001",
@@ -284,9 +286,11 @@ test("leaving a task records how it was left", async ({ page }) => {
   await answer(page, "1");
   await page.getByRole("link", { name: "Preskoči" }).click();
   await expect(page).toHaveURL(/\/bank\/(?!eks-001$)[\w-]+$/);
-  await flush(page);
   await expect
-    .poll(() => propsOf(page, "task_left"))
+    .poll(async () => {
+      await flush(page);
+      return propsOf(page, "task_left");
+    })
     .toContainEqual(
       expect.objectContaining({
         task_id: "eks-001",
@@ -307,6 +311,40 @@ test("leaving a task records how it was left", async ({ page }) => {
       ["direct", undefined],
       ["picker", "skip"],
     ]);
+});
+
+test("a task left before its session is saved is recorded with the session", async ({
+  page,
+}) => {
+  const left = Promise.withResolvers<void>();
+  await page.route("**/bank/eks-001", async (route) => {
+    if ("next-action" in route.request().headers()) await left.promise;
+    await route.continue();
+  });
+  const saving = page.waitForRequest(
+    (request) => "next-action" in request.headers(),
+  );
+  await page.goto(at("/bank/eks-001"));
+  await saving;
+  await page.getByRole("link", { name: "Svi zadaci" }).click();
+  await expect(page).toHaveURL(/\/bank\/topic\//);
+  left.resolve();
+  await expect
+    .poll(async () => {
+      await flush(page);
+      return propsOf(page, "task_left");
+    })
+    .toHaveLength(1);
+  const [opened] = await propsOf(page, "task_opened");
+  expect(opened?.task_session_id).toEqual(expect.any(String));
+  expect(await propsOf(page, "task_left")).toEqual([
+    expect.objectContaining({
+      task_id: "eks-001",
+      task_session_id: opened?.task_session_id,
+      exit: "navigate",
+      seq: 1,
+    }),
+  ]);
 });
 
 test("a task in a window behind another one adds nothing to the time on it", async ({
@@ -390,16 +428,16 @@ test("opens from the hero, the next link and a reload are told apart", async ({
   await expectOpens([hero, direct, next, again]);
   await page.getByRole("link", { name: "Svi zadaci" }).click();
   await expect(page).toHaveURL(/\/bank\/topic\//);
-  await flush(page);
   await expect
-    .poll(async () =>
-      (await recorded(page, "task_left"))
+    .poll(async () => {
+      await flush(page);
+      return (await recorded(page, "task_left"))
         .filter(({ props }) => props.exit === "navigate")
         .map(({ route, props }) => [route, props.task_id, props.state])
         .toSorted(
           ([, a], [, b]) => Number(b === "eks-001") - Number(a === "eks-001"),
-        ),
-    )
+        );
+    })
     .toEqual([
       ["/bank/[id]", "eks-001", "revealed"],
       ["/bank/[id]", nextId, "untouched"],

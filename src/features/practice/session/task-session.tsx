@@ -192,20 +192,19 @@ export function TaskSessionProvider({
     };
     const stop = watchLeaving((exit) => {
       current.seq += 1;
-      queueEvent(
-        "task_left",
-        {
-          task_id: taskId,
-          task_session_id: sessionId.current,
-          seq: current.seq,
-          exit,
-          state: stateOf(current),
-          visible_ms: Math.round(attention.read()),
-          typed_len: current.typed,
-          field_ready_ms: current.readyMs,
-        },
-        path,
-      );
+      const left = {
+        task_id: taskId,
+        seq: current.seq,
+        exit,
+        state: stateOf(current),
+        visible_ms: Math.round(attention.read()),
+        typed_len: current.typed,
+        field_ready_ms: current.readyMs,
+      } as const;
+      const send = (id?: string) =>
+        queueEvent("task_left", { ...left, task_session_id: id }, path);
+      if (exit === "navigate" && !sessionId.current) latest.current.then(send);
+      else send(sessionId.current);
     }, keep);
     whenFieldReady((ms) => {
       current.readyMs = ms;
