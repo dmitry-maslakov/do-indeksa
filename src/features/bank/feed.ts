@@ -2,15 +2,12 @@ import "server-only";
 import type { Locale } from "next-intl";
 import type { Level } from "@/features/catalog/level";
 import type { ExamSource } from "@/features/catalog/source";
-import {
-  getTask,
-  renderStatement,
-  type TaskSummary,
-} from "@/features/catalog/tasks";
+import { getTask, renderStatement } from "@/features/catalog/tasks";
 import type { Tone, TopicIconData } from "@/features/catalog/topic-look";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import type { Page } from "@/lib/use-feed";
 import { firstPageSize, pageSize } from "./params";
+import type { TaskSummary } from "./search";
 
 export interface BankCard {
   id: string;

@@ -9,7 +9,6 @@ import {
   renderStatement,
   renderTask,
   sourceIn,
-  summarize,
   taskIdSchema,
   tasks,
 } from "./tasks";
@@ -151,18 +150,6 @@ describe("task headlines", () => {
       "trig-001":
         "Naći sva rešenja jednačine tg^2 x - 3 tg x + 2 = 0, koja pripadaju intervalu [0, π), i posebno ona od njih koja leže u (π/3, π/2)",
     });
-  });
-});
-
-describe("task numbers", () => {
-  const taskOn = (topic: string) => ({ id: "t", topic, difficulty: 2 }) as Task;
-
-  it("take the exam position of the topic", () => {
-    expect(summarize(examId, taskOn("logarithms")).number).toBe(3);
-  });
-
-  it("are missing for topics outside the exam", () => {
-    expect(summarize(examId, taskOn("sequences")).number).toBeNull();
   });
 });
 

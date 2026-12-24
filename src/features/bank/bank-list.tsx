@@ -1,8 +1,8 @@
 import { getLocale } from "next-intl/server";
-import type { TaskSummary } from "@/features/catalog/tasks";
 import type { TaskStatuses } from "@/features/progress/status";
 import { BankFeed } from "./bank-feed";
 import { bankPage } from "./feed";
+import type { TaskSummary } from "./search";
 
 interface BankListProps {
   tasks: TaskSummary[];

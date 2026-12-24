@@ -17,9 +17,12 @@ import {
   pagedTopic,
   serializeBankFilters,
 } from "@/features/bank/params";
-import { type BankQuery, findTasks } from "@/features/bank/search";
+import {
+  type BankQuery,
+  findTasks,
+  type TaskSummary,
+} from "@/features/bank/search";
 import { examOf, inExam } from "@/features/catalog/exams";
-import type { TaskSummary } from "@/features/catalog/tasks";
 import { redirect } from "@/i18n/navigation";
 import { EmptyResults } from "./empty-results";
 import { loadPersonal } from "./personal";

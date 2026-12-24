@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { summarize, tasks } from "@/features/catalog/tasks";
+import { getTask } from "@/features/catalog/tasks";
 import { renderMarkdown } from "@/lib/markdown";
 import { bankPage } from "./feed";
+import { findTasks } from "./search";
 
-const summaries = tasks.map((task) => summarize("ftn-p1", task));
+const tasks = findTasks("ftn-p1", {});
 
 describe("bankPage", () => {
   it("sends each statement as the HTML of its Markdown", async () => {
-    const { items } = await bankPage(summaries, 0, "sr-Latn");
+    const { items } = await bankPage(tasks, 0, "sr-Latn");
     const expected = await Promise.all(
-      tasks.slice(0, items.length).map((t) => renderMarkdown(t.text, t.id)),
+      tasks
+        .slice(0, items.length)
+        .map(({ id }) => renderMarkdown(getTask(id)?.text ?? "", id)),
     );
     expect(items.length).toBeGreaterThan(0);
     expect(items.map((card) => card.statement)).toEqual(expected);
@@ -19,7 +22,7 @@ describe("bankPage", () => {
   });
 
   it("continues from the offset and ends on the last page", async () => {
-    const list = Array.from({ length: 18 }, () => summaries)
+    const list = Array.from({ length: 18 }, () => tasks)
       .flat()
       .slice(0, 18);
     const pages = [
