@@ -76,7 +76,7 @@ A block that shows the student's data sits in a `PersonalBoundary` around its Su
 - `account` is Google sign-in, the prompts that ask a guest to save their progress, and the request that merges a guest into an account.
 - `admission` reads study programmes and admission years (places, tuition, cutoffs, scoring, wishes and the sources they come from) and checks programme and admission records against each other.
 
-`catalog` imports no other feature. `progress` builds on `catalog`, `practice` on both, `bank` on all three. `variants` builds on `catalog`, `tests` on `variants` and `practice`, `account` on `tests`, `admission` on `catalog`. Biome rejects an import that goes the other way.
+`catalog` imports no other feature. `progress` builds on `catalog`, `practice` on both, `bank` on all three. `variants` builds on `catalog`, `tests` on `variants` and `practice`, `account` on `tests`, `admission` and `theory` on `catalog`. No feature imports a route. Biome rejects an import that goes the other way.
 
 `src/components` is UI shared by several features, with shadcn in `components/ui`. `src/lib` is helpers that know nothing about exams or students. `src/db` has the Drizzle schema, the column types, shared SQL helpers and the migrate and cleanup scripts. `src/server` is infrastructure: the database client, env, auth, the current profile, the action clients and the analytics sinks. None of these import features or routes.
 

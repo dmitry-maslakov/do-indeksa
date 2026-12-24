@@ -1,0 +1,32 @@
+language js
+
+or {
+  JsModuleSource(),
+  JsImportCallExpression(),
+  TsImportType()
+} as $import where {
+  $filename <: r".*/src/(lib|db|server|components|i18n|features/[^/]+)/.*"($from),
+  $import <: contains r"[\"']@/(app|features/[^/\"']+)(?:/.*)?[\"']"($to),
+  not or {
+    $to <: $from,
+    and {
+      $from <: r"features/(?:admission|progress|theory|variants)",
+      $to <: "features/catalog"
+    },
+    and {
+      $from <: "features/practice",
+      $to <: r"features/(?:catalog|progress)"
+    },
+    and {
+      $from <: "features/bank",
+      $to <: r"features/(?:catalog|progress|practice)"
+    },
+    and {
+      $from <: "features/tests",
+      $to <: r"features/(?:catalog|progress|practice|variants)"
+    },
+    and { $from <: "features/account", $to <: "features/tests" }
+  },
+  $message = `$from may not import $to: imports follow the order of modules in ARCHITECTURE.md.`,
+  register_diagnostic(span=$import, message=$message)
+}
