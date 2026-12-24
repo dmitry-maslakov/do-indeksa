@@ -1,4 +1,5 @@
 import { getLocale } from "next-intl/server";
+import { SavedTest } from "@/features/tests/runner/saved-test";
 import { getUnfinishedTest } from "@/features/tests/test-sessions";
 import type { ComposeMode } from "@/features/variants/custom/compose";
 import { swapIds } from "@/features/variants/custom/compose-set";
@@ -9,7 +10,6 @@ import {
   tasksFor,
 } from "@/features/variants/variants";
 import { getProfileId } from "@/server/profile";
-import { SavedTest } from "./saved-test";
 
 export async function TestScreen({
   examId,

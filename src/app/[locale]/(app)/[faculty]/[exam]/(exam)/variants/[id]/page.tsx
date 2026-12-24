@@ -2,9 +2,7 @@ import { attemptAsync } from "es-toolkit";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { inExam } from "@/features/catalog/exams";
-import { TestScreen } from "@/features/tests/runner/test-screen";
 import { findSetCode } from "@/features/variants/custom/sets";
-import { variantMetadata } from "@/features/variants/variant-title";
 import {
   getVariant,
   listedVariants,
@@ -14,6 +12,8 @@ import { redirect } from "@/i18n/navigation";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { reportServerError } from "@/server/report";
 import { examAt } from "../../../_components/exam-at";
+import { TestScreen } from "../../_components/test-screen";
+import { variantMetadata } from "../../_components/variant-metadata";
 
 export const instant = false;
 

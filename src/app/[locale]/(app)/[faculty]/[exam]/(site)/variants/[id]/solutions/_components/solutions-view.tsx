@@ -10,11 +10,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { testForm } from "@/features/catalog/exams";
 import { answerSource, figureOf, getTask } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
-import { solutionsTitle } from "@/features/variants/variant-title";
 import { minutesOf, slotsOf } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { controlOf, intentOf } from "@/lib/analytics-browser";
 import { type Solution, SolutionTask } from "./solution-task";
+import { solutionsTitle } from "./solutions-metadata";
 import { SolutionsReading } from "./solutions-reading";
 
 function solutionsOf(
