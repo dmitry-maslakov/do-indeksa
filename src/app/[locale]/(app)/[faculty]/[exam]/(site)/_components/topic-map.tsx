@@ -6,7 +6,7 @@ import { PersonalBoundary } from "@/components/personal-boundary";
 import {
   type TopicState,
   topicStates,
-} from "@/features/progress/learning/status/topic-status";
+} from "@/features/progress/learning/types";
 import { Link } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import type { HomeData } from "./personal";

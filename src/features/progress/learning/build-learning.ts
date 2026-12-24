@@ -12,7 +12,7 @@ import { taskHistory } from "./repeats/history";
 import { tasksToday } from "./rhythm";
 import { sittingGapMs } from "./sittings";
 import type { Learning } from "./state";
-import { topicStatus } from "./status/topic-status";
+import { topicStatus } from "./topic-status";
 import type { TaskLog } from "./types";
 
 const bankTask = (task: Task) => ({

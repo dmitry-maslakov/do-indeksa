@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
 import { topicScores } from "../../topic-progress";
-import { topicStatus } from "../status/topic-status";
+import { topicStatus } from "../topic-status";
 import { chanceOf, examChance } from "./estimates";
 import type { LearningEvent } from "./events";
 import { advance, startFold } from "./observe";
