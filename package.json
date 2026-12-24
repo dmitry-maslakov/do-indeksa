@@ -83,6 +83,7 @@
     "drizzle-kit": "0.31.11",
     "esbuild": "0.25.12",
     "knip": "^6.39.0",
+    "squawk-cli": "2.75.0",
     "tailwindcss": "^4",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
