@@ -1,0 +1,30 @@
+diff --git a/dist/index.js b/dist/index.js
+index 440bd809b3e342b278afe85d5ad799e5db002796..d78642600f288fc88af25476d0f4b4dc2d5daa6d 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -555,7 +555,7 @@ function createCollector(emitter, baseDirectory = ".") {
+ 			return null;
+ 		}
+ 	}
+-	async function collectCollectionFile(collection, filePath) {
++	async function collectCollectionFile(collection, filePath, strict = false) {
+ 		const file = await read(path.join(baseDirectory, collection.directory, filePath));
+ 		if (!file) return null;
+ 		try {
+@@ -564,6 +564,7 @@ function createCollector(emitter, baseDirectory = ".") {
+ 				path: filePath
+ 			};
+ 		} catch (error) {
++			if (strict) throw new CollectError("Parse", `Failed to parse file ${path.join(collection.directory, filePath)}: ${error}`);
+ 			emitter.emit("collector:parse-error", {
+ 				filePath: path.join(collection.directory, filePath),
+ 				error: new CollectError("Parse", String(error))
+@@ -605,7 +606,7 @@ function createCollector(emitter, baseDirectory = ".") {
+ 			onlyFiles: true,
+ 			absolute: false,
+ 			ignore: createIgnorePattern(collection)
+-		})).map((filePath) => collectCollectionFile(collection, posixToNativePath(filePath)));
++		})).map((filePath) => collectCollectionFile(collection, posixToNativePath(filePath), true));
+ 		const files = await Promise.all(promises);
+ 		return {
+ 			...collection,

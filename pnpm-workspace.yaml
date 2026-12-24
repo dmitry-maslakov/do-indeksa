@@ -7,3 +7,5 @@ trustPolicyExclude:
   - semver@6.3.1
 overrides:
   katex: ^0.19.0
+patchedDependencies:
+  '@content-collections/core@0.15.3': patches/@content-collections__core@0.15.3.patch
