@@ -23,7 +23,7 @@ export async function OfficialBand({ program }: { program: CheckedProgram }) {
       url: program.links.planPdf,
     },
     {
-      title: tf("konkursLink", {
+      title: tf("callLink", {
         year: facts.schoolYear(year),
         pdf: konkurs.toLowerCase().endsWith(".pdf") ? "yes" : "no",
       }),

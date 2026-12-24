@@ -448,7 +448,7 @@
     "word": "{n, plural, =1 {jedan} =2 {dva} =3 {tri} =4 {četiri} =5 {pet} =6 {šest} other {#}}",
     "unpublished": "{short} nije objavio",
     "sourceLine": "Izvor: {lead, select, yes {{short}, } other {}}<list></list>{stop}",
-    "konkurs": "konkurs {short}-a za upis {year}.",
+    "call": "konkurs {short}-a za upis {year}.",
     "section": ", tačka {section}{more, select, yes {,} other {}}",
     "linkTitle": "{mixed, select, yes {„<link>{title}</link>“} other {<link>{title}</link>}}",
     "clock": "{whole, select, yes {{hours}} other {{hours}.{minutes}}}"
@@ -495,7 +495,7 @@
     "wishes": "Prijava ide na najviše {max} {count, plural, one {smer} few {smera} other {smerova}}, po redu želja.",
     "wishesAlso": "Ko polaže {exam}, kao želje može da navede i smerove sa prijemnim {exams} i bira da li će {count, plural, one {taj ispit} other {te ispite}} posebno polagati.",
     "wishesRules": "Pravila za ostale prijemne: stranica <link></link> na sajtu {short}-a.",
-    "konkursLink": "Konkurs za upis {year}{pdf, select, yes { (PDF)} other {}}",
+    "callLink": "Konkurs za upis {year}{pdf, select, yes { (PDF)} other {}}",
     "aboutExam": "O prijemnom {exam, select, none {iz {subject}} other {{exam}}}"
   },
   "Program": {
@@ -540,8 +540,8 @@
     "runOlder": "{value} u {count, plural, one {konkursu} other {konkursima}} {years}",
     "schoolYear": "{year}.",
     "missing": "Konkurs {year}. ne navodi sve brojeve.",
-    "konkursSources": "Izvor: konkursi {short}-a za upis <list></list>",
-    "konkursLabel": "Konkurs {short}-a za upis {year}",
+    "callSources": "Izvor: konkursi {short}-a za upis <list></list>",
+    "callLabel": "Konkurs {short}-a za upis {year}",
     "cutoffsTitle": "Najniži bodovi upisanih",
     "cutoffsCaption": "Od {max} mogućih. <link>Kako se računaju bodovi</link>",
     "colYear": "Godina upisa",
