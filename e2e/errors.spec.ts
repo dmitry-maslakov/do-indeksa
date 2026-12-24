@@ -45,8 +45,7 @@ test("a link pressed offline opens when the connection returns", async ({
   page,
   context,
 }) => {
-  await page.goto(at("/bank/eks-001"));
-  await hydrated(page);
+  await page.goto(at("/bank/eks-001"), { waitUntil: "networkidle" });
   const loads: string[] = [];
   page.on("request", (request) => {
     if (request.isNavigationRequest()) loads.push(request.url());
@@ -57,7 +56,11 @@ test("a link pressed offline opens when the connection returns", async ({
     .getByRole("link", { name: "Testovi" })
     .click();
   await expect(page.getByText(waiting)).toBeVisible();
+  const retried = page.waitForResponse(
+    (response) => response.url().includes("/variants?_rsc") && response.ok(),
+  );
   await context.setOffline(false);
+  await retried;
   await expect(page).toHaveURL(at("/variants"));
   await expect(page.locator('a[href$="/variants/ftn-p1-2025"]')).toBeVisible();
   await expect(page.getByText(waiting)).toBeHidden();
@@ -760,6 +763,46 @@ for (const [path, other] of [
       await page.getByRole("link", { name: "Osveži", exact: true }).click();
       await expect(notice).toHaveCount(0);
     });
+
+for (const recovers of [true, false])
+  test(`a page whose code is lost ${recovers ? "opens when the connection returns" : "asks for a reload and makes no loop"}`, async ({
+    page,
+    request: http,
+  }) => {
+    const from = at("/bank/eks-001");
+    const known = await scriptsOf(http, from);
+    const [lost = ""] = (await scriptsOf(http, at("/variants"))).filter(
+      (file) => !known.includes(file),
+    );
+    expect(lost).not.toBe("");
+    let loads = 0;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest()) loads += 1;
+    });
+    await page.route(`**${lost}*`, (route) =>
+      recovers && loads > 1 ? route.continue() : route.abort(),
+    );
+    await page.goto(from);
+    await hydrated(page);
+    await page
+      .getByRole("navigation", { name: "Glavna navigacija" })
+      .getByRole("link", { name: "Testovi" })
+      .click();
+    await expect.poll(() => loads).toBe(2);
+    await expect(page).toHaveURL(at("/variants"));
+    if (recovers)
+      await expect(
+        page
+          .locator('a[href$="/variants/ftn-p1-2025"]')
+          .filter({ visible: true }),
+      ).toHaveCount(1);
+    else
+      await expect(page.getByText(incomplete)).toBeVisible({
+        timeout: 15 * secondMs,
+      });
+    await page.waitForTimeout(2 * secondMs);
+    expect(loads).toBe(2);
+  });
 
 test("a page whose scripts are slow does not ask for a reload", async ({
   page,
