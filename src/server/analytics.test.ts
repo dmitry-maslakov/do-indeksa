@@ -6,7 +6,6 @@ import { defineEvent } from "@/lib/analytics-schema";
 import { rowOf, track, trackBatch, visitorOf } from "./analytics";
 import { insertEvents } from "./clickhouse";
 import { sendToOpenPanel } from "./openpanel";
-import { findProfileId } from "./profile";
 
 const pending: Promise<unknown>[] = [];
 
@@ -20,7 +19,6 @@ vi.mock("next/headers", () => ({
 }));
 vi.mock("./clickhouse", () => ({ insertEvents: vi.fn() }));
 vi.mock("./openpanel", () => ({ sendToOpenPanel: vi.fn() }));
-vi.mock("./profile", () => ({ findProfileId: vi.fn() }));
 
 const aid = "0b9f8a5e-5d47-4d1f-9a3e-1f2b3c4d5e6f";
 const iphone =
@@ -155,7 +153,6 @@ describe("trackBatch", () => {
   beforeEach(() => {
     pending.length = 0;
     vi.mocked(insertEvents).mockReset();
-    vi.mocked(findProfileId).mockResolvedValue("p1");
   });
 
   const batch = {
@@ -171,7 +168,7 @@ describe("trackBatch", () => {
   };
 
   it("sends the batch with a token for deduplication", async () => {
-    trackBatch(visitor(), batch);
+    trackBatch(visitor(), batch, async () => "p1");
     await Promise.all(pending);
     const [rows, token] = vi.mocked(insertEvents).mock.calls[0] ?? [];
     expect(token).toBe(`${aid}:b1`);
@@ -181,7 +178,7 @@ describe("trackBatch", () => {
   });
 
   it("sends nothing for a visitor who opted out", async () => {
-    trackBatch(visitor({ "sec-gpc": "1" }), batch);
+    trackBatch(visitor({ "sec-gpc": "1" }), batch, async () => "p1");
     await Promise.all(pending);
     expect(pending).toEqual([]);
     expect(insertEvents).not.toHaveBeenCalled();

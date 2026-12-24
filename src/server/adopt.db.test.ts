@@ -19,7 +19,7 @@ import {
 } from "@/db/seed.fixture";
 import { mergeGuest } from "./adopt";
 import { db } from "./db";
-import { profileIdsOf, tokenHashOf } from "./profile";
+import { profileIdsOf, tokenHashOf } from "./profile-store";
 
 async function seedGuest() {
   const token = randomUUID();

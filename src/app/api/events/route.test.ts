@@ -65,7 +65,7 @@ describe("POST /api/events", () => {
       new RegExp(`^aid=${aid}; Path=/; .*Max-Age=34560000`),
     );
     const [rows] = vi.mocked(insertEvents).mock.calls[0] ?? [];
-    expect(rows).toHaveLength(1);
+    expect(rows).toMatchObject([{ name: "page_view", profile_id: "p1" }]);
   });
 
   it("takes the browser events of features", async () => {

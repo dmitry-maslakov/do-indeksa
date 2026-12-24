@@ -2,11 +2,11 @@ import { getOAuthState } from "better-auth/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { track } from "./analytics";
 import { auth, getSession } from "./auth";
-import { ensureProfileOf, guestToken, markGuestToAdopt } from "./profile";
+import { ensureProfileOf, guestToken, markGuestToAdopt } from "./profile-store";
 import { reportServerError } from "./report";
 
 vi.mock("./analytics", () => ({ track: vi.fn() }));
-vi.mock("./profile", () => ({
+vi.mock("./profile-store", () => ({
   ensureProfileOf: vi.fn(),
   guestToken: vi.fn(),
   markGuestToAdopt: vi.fn(),

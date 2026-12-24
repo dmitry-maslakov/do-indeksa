@@ -28,7 +28,6 @@ import { routeOf } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
 import { insertEvents } from "./clickhouse";
 import { sendToOpenPanel } from "./openpanel";
-import { findProfileId } from "./profile";
 import { reportServerError } from "./report";
 
 type Visitor = ReturnType<typeof visitorOf>;
@@ -138,6 +137,7 @@ async function deliver(tracked: Tracked[], token: string) {
 export function trackBatch(
   visitor: Visitor,
   { id, events }: { id: string; events: BrowserEvent[] },
+  findProfileId: () => Promise<string | undefined>,
 ) {
   if (visitor.optedOut || !events.length) return;
   const receivedAt = Date.now();
