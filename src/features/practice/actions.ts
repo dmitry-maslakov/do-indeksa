@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { zfd } from "zod-form-data";
-import { reportKinds } from "@/db/columns";
+import { maxAnswerLength, maxReportLength, reportKinds } from "@/db/columns";
 import { examPathSchema } from "@/features/catalog/exams";
 import { maxParts } from "@/features/catalog/parts";
 import { taskFacts, taskIdSchema } from "@/features/catalog/tasks";
@@ -67,7 +67,7 @@ export const checkAnswer = actionClient
   .inputSchema(
     z.object({
       taskId: taskIdSchema,
-      answers: z.array(z.string().max(500)).max(maxParts),
+      answers: z.array(z.string().max(maxAnswerLength)).max(maxParts),
       sessionId: z.uuid().optional(),
       clientId: z.uuid(),
       exam: examPathSchema,
@@ -199,7 +199,7 @@ export const reportTask = actionClient
       id: z.uuid().optional(),
       taskId: taskIdSchema,
       kind: z.enum(reportKinds),
-      message: z.string().trim().max(1000),
+      message: z.string().trim().max(maxReportLength),
       exam: examPathSchema,
     }),
   )

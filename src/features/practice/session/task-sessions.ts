@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, gt, inArray, lt, type SQL, sql } from "drizzle-orm";
 import { unionAll } from "drizzle-orm/pg-core";
+import { hintParts, shownParts } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { taskFacts } from "@/features/catalog/tasks";
 import { verdictOf } from "@/features/practice/answer/verdicts";
@@ -27,7 +28,7 @@ async function kindFor(executor: Executor, profileId: string, taskId: string) {
       .where(and(eq(table.profileId, profileId), eq(table.taskId, taskId)));
   const events = unionAll(
     eventsIn(attempts, decidingAnswer),
-    eventsIn(reveals, inArray(reveals.part, ["answer", "solution"])),
+    eventsIn(reveals, inArray(reveals.part, shownParts)),
     eventsIn(skips, sql`false`),
   ).as("events");
   const [last] = await executor
@@ -130,7 +131,7 @@ async function sessionFacts(profileId: string, sessionId: string, at: Date) {
       startedAt: taskSessions.startedAt,
       attempts: db.$count(attempts, before(attempts)),
       outcomes: sql`(${last})`.mapWith(attempts.outcomes),
-      hints: revealed("hint1", "hint2", "hint3"),
+      hints: revealed(...hintParts),
       solution: revealed("solution"),
       answer: revealed("answer"),
     })

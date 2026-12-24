@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { text } from "./analytics-schema";
+import { exit, text } from "./analytics-schema";
 
 const reading = z.strictObject({
   read_id: z.uuid(),
@@ -10,7 +10,7 @@ const reading = z.strictObject({
   max_scroll_pct: z.int().min(0).max(100),
   visible_ms: z.int().min(0),
   active_ms: z.int().min(0).optional(),
-  exit: z.enum(["hidden", "pagehide", "navigate"]),
+  exit,
   seq: z.int().min(1),
 });
 

@@ -6,7 +6,8 @@ import { picks } from "@/features/catalog/choice";
 import { kinds } from "@/features/catalog/kinds";
 import { levels } from "@/features/catalog/level";
 import { maxParts } from "@/features/catalog/parts";
-import { defineEvent, type EventMap, text } from "@/lib/analytics-schema";
+import { taskStatuses } from "@/features/progress/status";
+import { defineEvent, type EventMap, exit, text } from "@/lib/analytics-schema";
 import { structureKinds } from "./answer/input-stats";
 import { verdicts } from "./answer/verdicts";
 
@@ -71,7 +72,7 @@ export const taskOpened = defineEvent("task_opened", {
   session_kind: session.session_kind,
   ...taskIntent.shape,
   via: z.enum([...taskIntent.shape.via.options, "direct"]),
-  status_before: z.enum(["new", "solved", "wrong"]),
+  status_before: z.enum(taskStatuses),
 });
 
 export const taskResumed = defineEvent("task_resumed", {
@@ -148,7 +149,7 @@ const taskLeft = defineEvent("task_left", {
   task_id: text,
   task_session_id: z.uuid().optional(),
   seq: z.int().min(1),
-  exit: z.enum(["navigate", "hidden", "pagehide"]),
+  exit,
   state: z.enum([
     "untouched",
     "typing",

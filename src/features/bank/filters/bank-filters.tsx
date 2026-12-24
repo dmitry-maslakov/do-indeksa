@@ -4,11 +4,12 @@ import {
   type NativeSelect,
   NativeSelectOption,
 } from "@/components/ui/native-select";
-import { sources, statusFilters } from "@/features/bank/params";
+import { sources } from "@/features/bank/params";
 import { hasPapers } from "@/features/bank/search";
 import { examOf } from "@/features/catalog/exams";
 import { levels } from "@/features/catalog/level";
 import { topics } from "@/features/catalog/topics";
+import { taskStatuses } from "@/features/progress/status";
 import { FilterSelect } from "./filter-select";
 import { ResetLink } from "./reset-link";
 
@@ -73,7 +74,7 @@ export function BankFilters({
       </FilterSelect>
       <FilterSelect name="status" label={t("status")} variant={variant}>
         <NativeSelectOption value="">{t("allStatuses")}</NativeSelectOption>
-        {statusFilters.map((status) => (
+        {taskStatuses.map((status) => (
           <NativeSelectOption key={status} value={status}>
             {t("statuses", { status })}
           </NativeSelectOption>

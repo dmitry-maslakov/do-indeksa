@@ -18,6 +18,10 @@ const batchLimit = 50;
 
 export const text = z.string().overwrite((value) => value.slice(0, textLimit));
 
+export const exit = z.enum(["hidden", "pagehide", "navigate"]);
+
+export type Exit = z.infer<typeof exit>;
+
 export const defineEvent = <
   const Name extends string,
   Shape extends z.ZodRawShape,

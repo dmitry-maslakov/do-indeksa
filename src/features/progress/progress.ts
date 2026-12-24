@@ -1,6 +1,7 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { cache } from "react";
+import { shownParts } from "@/db/columns";
 import { attempts, reveals, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { db } from "@/server/db";
@@ -122,7 +123,7 @@ export async function getOutcomes(
         and(
           eq(reveals.profileId, profileId),
           inArray(reveals.taskId, taskIds),
-          inArray(reveals.part, ["answer", "solution"]),
+          inArray(reveals.part, shownParts),
           inPractice,
         ),
       ),

@@ -13,13 +13,11 @@ export const isRight = (outcome: PartOutcome) => outcome === "right";
 export const decides = (outcomes: PartOutcome[]) =>
   outcomes.every(isRight) || outcomes.includes("wrong");
 
-export const storedReveals = [
-  "hint1",
-  "hint2",
-  "hint3",
-  "answer",
-  "solution",
-] as const;
+export const hintParts = ["hint1", "hint2", "hint3"] as const;
+
+export const shownParts = ["answer", "solution"] as const;
+
+export const storedReveals = [...hintParts, ...shownParts] as const;
 
 export type StoredReveal = (typeof storedReveals)[number];
 
@@ -46,6 +44,10 @@ export const reportKinds = [
   "solution",
   "other",
 ] as const;
+
+export const maxAnswerLength = 500;
+
+export const maxReportLength = 1000;
 
 export interface Penalty {
   wrong: { share: number } | { points: number };

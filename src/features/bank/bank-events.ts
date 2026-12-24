@@ -4,9 +4,10 @@ import { levels } from "@/features/catalog/level";
 import { taskIdSchema } from "@/features/catalog/tasks";
 import { topicIdSchema } from "@/features/catalog/topics";
 import { placements } from "@/features/practice/practice-events";
+import { taskStatuses } from "@/features/progress/status";
 import { topicReasons } from "@/features/progress/topic-progress";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
-import { sources, statusFilters } from "./params";
+import { maxQueryLength, sources } from "./params";
 import { algoVersion, pickReasons } from "./queue/recommendation";
 import type { BankQuery } from "./search";
 
@@ -30,8 +31,8 @@ const bankResultsShown = defineEvent("bank_results_shown", {
   number: position.optional(),
   source: z.enum(sources).optional(),
   level: z.enum(levels).optional(),
-  status: z.enum(statusFilters).optional(),
-  q_len: z.int().min(1).max(100).optional(),
+  status: z.enum(taskStatuses).optional(),
+  q_len: z.int().min(1).max(maxQueryLength).optional(),
   results: z.int().min(0),
   shown_id: z.uuid().optional(),
 });

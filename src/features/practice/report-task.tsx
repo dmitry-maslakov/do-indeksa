@@ -10,7 +10,7 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
-import { reportKinds } from "@/db/columns";
+import { maxReportLength, reportKinds } from "@/db/columns";
 import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import { type ActionError, useErrorText } from "@/lib/use-error-text";
@@ -67,7 +67,7 @@ export function ReportTask({ taskId }: { taskId: string }) {
           </NativeSelect>
           <Textarea
             name="message"
-            maxLength={1000}
+            maxLength={maxReportLength}
             aria-label={t("message")}
             placeholder={t("message")}
           />
