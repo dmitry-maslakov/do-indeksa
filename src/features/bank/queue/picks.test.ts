@@ -6,7 +6,7 @@ import {
   history,
   learningAt as learningFor,
   start as now,
-} from "@/features/progress/learning/planner/learning.fixture";
+} from "@/features/progress/learning/learning.fixture";
 import type { Learning, TaskHistory } from "@/features/progress/learning/state";
 import type { Answered, Touch } from "@/features/progress/status";
 import { dayMs, minuteMs } from "@/lib/dates";

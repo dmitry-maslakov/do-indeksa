@@ -6,7 +6,7 @@ import {
   type TopicKnowledge,
 } from "./learning/knowledge/knowledge";
 import { examProfile } from "./learning/knowledge/profile";
-import { history, start as now } from "./learning/planner/learning.fixture";
+import { history, start as now } from "./learning/learning.fixture";
 import type { Learning, TaskHistory } from "./learning/state";
 import { topicStatus } from "./learning/topic-status";
 import { isStuck, suggest } from "./suggestion";

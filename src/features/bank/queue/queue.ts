@@ -4,7 +4,7 @@ import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
 import type { ExamSource } from "@/features/catalog/source";
 import { bankOf, getTask, sourceIn } from "@/features/catalog/tasks";
-import type { Candidate } from "@/features/progress/learning/planner/contracts";
+import type { Candidate } from "@/features/progress/learning/types";
 import { difficultyOf } from "@/features/progress/learning/types";
 import type { Answered, Touch, TouchStatus } from "@/features/progress/status";
 import { getTimeline } from "@/features/progress/student-learning";

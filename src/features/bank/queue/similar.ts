@@ -1,4 +1,4 @@
-import type { Candidate } from "@/features/progress/learning/planner/contracts";
+import type { Candidate } from "@/features/progress/learning/types";
 import type { TaskStatuses } from "@/features/progress/status";
 
 const nearby = 1;

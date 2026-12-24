@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dayMs } from "@/lib/dates";
-import { candidate, knowledgeFor } from "../planner/learning.fixture";
+import { candidate, knowledgeFor } from "../learning.fixture";
 import { topicStatus } from "../topic-status";
 import { daysLeft } from "./estimates";
 

@@ -12,6 +12,13 @@ export const hardest = difficulties[3];
 export const difficultyOf = (label: number) =>
   clamp(label, easiest, hardest) as Difficulty;
 
+export interface Candidate {
+  taskId: string;
+  topic: string;
+  type: string;
+  difficulty: Difficulty;
+}
+
 export const topicStates = [
   "notStarted",
   "warming",

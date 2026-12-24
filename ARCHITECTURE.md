@@ -145,7 +145,7 @@ An answer with an empty or unreadable part and no wrong part is unfinished: it c
 
 The exam date comes from the `schedule` of the admission years. After the last known date the next one is estimated a year later.
 
-`progress/learning/planner` picks tasks by the sum of two signals: `examGain`, the expected gain of exam points per minute around a target chance, and `repeatDue`. Rules limit the share and the level of repeats. The intervals and priorities of repeats were chosen by hand and are not fitted to data.
+`pickTask` in `progress/learning/pick-task.ts` picks the task with the highest sum of its value, the expected gain of exam points per minute around a target chance, and its repeat score. `repeats/repeat-rules.ts` limits the share and the level of repeats. The intervals and priorities of repeats were chosen by hand and are not fitted to data.
 
 `progress/suggestion.ts` picks the topic for today. A new student gets the first topic. During a visit the topic stays while its best task is worth a set share of the best one in any topic, and a run of misses in the topic ends it. A miss is a first answer at most half right, a first answer after a hint that is not fully right, or a result or solution opened before the first answer.
 

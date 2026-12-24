@@ -1,11 +1,10 @@
 import { dayMs } from "@/lib/dates";
-import { slip } from "../knowledge/estimates";
-import { initialKnowledge } from "../knowledge/knowledge";
-import { examProfile, labelDeltas } from "../knowledge/profile";
-import { fittingDifficulty, targetOf } from "../knowledge/task-value";
-import type { Learning, TaskHistory } from "../state";
-import type { Difficulty } from "../types";
-import type { Candidate } from "./contracts";
+import { slip } from "./knowledge/estimates";
+import { initialKnowledge } from "./knowledge/knowledge";
+import { examProfile, labelDeltas } from "./knowledge/profile";
+import { fittingDifficulty, targetOf } from "./knowledge/task-value";
+import type { Learning, TaskHistory } from "./state";
+import type { Candidate, Difficulty } from "./types";
 
 export const start = Date.parse("2026-10-01T09:00:00Z");
 
