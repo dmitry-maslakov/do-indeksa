@@ -1,16 +1,18 @@
 import { attempt, noop, round } from "es-toolkit";
 import InAppSpy from "inapp-spy";
 import type { EventMap } from "./analytics-schema";
-import { readCookie } from "./cookies";
-import { daySeconds, secondMs } from "./dates";
+import { batchBytes, isUtm, utmOnly } from "./analytics-transport";
+import {
+  aidCookie,
+  analyticsCookieAge,
+  automatedCookie,
+  consentCookie,
+  readCookie,
+} from "./cookies";
+import { secondMs } from "./dates";
 import { type RouteTemplate, routeOf } from "./routes";
 import type { clientEvents } from "./site-events";
 
-export const aidCookie = "aid";
-export const automatedCookie = "automated";
-export const consentCookie = "analytics";
-export const analyticsCookieAge = 400 * daySeconds;
-export const batchBytes = 32 * 1024;
 export const shareSource = "share";
 export const shownAttribute = "data-shown";
 
@@ -64,15 +66,8 @@ let transition: { nav: Navigation; at: number } | undefined;
 let pendingIntent: Intent | null | undefined;
 let intent: Intent | undefined;
 
-const isUtm = (key: string) => key.startsWith("utm_");
 const adClickIds = new Set(["fbclid", "gclid", "ttclid"]);
 const isTracking = (key: string) => isUtm(key) || adClickIds.has(key);
-
-export function utmOnly(url: URL) {
-  for (const key of [...url.searchParams.keys()])
-    if (!isUtm(key)) url.searchParams.delete(key);
-  return url;
-}
 
 function currentPath() {
   const { pathname, search } = utmOnly(new URL(location.href));

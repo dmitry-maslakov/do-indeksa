@@ -3,6 +3,10 @@ import { daySeconds } from "./dates";
 export const adoptGuestCookie = "adopt-guest";
 export const profileCookie = "__Host-profile";
 export const examCookie = "__Host-exam";
+export const aidCookie = "aid";
+export const automatedCookie = "automated";
+export const consentCookie = "analytics";
+export const analyticsCookieAge = 400 * daySeconds;
 
 export const readCookie = (name: string) =>
   document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))?.[1];
