@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/page-title";
-import { SearchTabs } from "@/components/search-tabs";
 import { examWords } from "@/features/catalog/exam-words";
 import { examOf, inExam } from "@/features/catalog/exams";
 import { topicLook, topicName } from "@/features/catalog/topics";
@@ -16,6 +15,7 @@ import { getProfileId } from "@/server/profile";
 import { examAt } from "../../_components/exam-at";
 import { CatalogTab, kindsOf, VariantTable } from "./_components/catalog-tab";
 import { ComposeCard } from "./_components/compose-card";
+import { SearchTabs } from "./_components/search-tabs";
 import { loadWeeklyTest } from "./_components/weekly-test";
 
 export async function generateMetadata({

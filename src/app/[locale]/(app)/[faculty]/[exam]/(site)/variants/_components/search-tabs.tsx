@@ -1,8 +1,8 @@
 "use client";
 
 import type { ComponentProps } from "react";
-import { LinkTabs } from "./link-tabs";
-import { WithSearchParams } from "./with-url";
+import { LinkTabs } from "@/components/link-tabs";
+import { WithSearchParams } from "@/components/with-url";
 
 interface SearchTabsProps
   extends Pick<ComponentProps<typeof LinkTabs>, "label"> {

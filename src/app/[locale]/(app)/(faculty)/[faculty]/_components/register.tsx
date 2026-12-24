@@ -6,18 +6,18 @@ import {
   latestResults,
   maxPoints,
 } from "@/features/admission/admissions";
-import {
-  FilterGroup,
-  NoResults,
-  ProgramSearch,
-  SearchField,
-} from "@/features/admission/program-search";
 import { programGroups } from "@/features/admission/programs";
 import { examOf } from "@/features/catalog/exams";
 import { getFacts } from "@/i18n/facts";
 import { fold } from "@/lib/text";
 import { ExamGroup, type Group } from "./exam-group";
 import { tracks } from "./program-row";
+import {
+  FilterGroup,
+  NoResults,
+  ProgramSearch,
+  SearchField,
+} from "./program-search";
 
 const caption = "lg:col-span-full lg:mb-1 lg:block lg:border-b lg:pb-1";
 const glance = 2;

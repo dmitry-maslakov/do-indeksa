@@ -1,10 +1,10 @@
 import { cn } from "cn";
 import { useLocale } from "next-intl";
-import { LocaleSwitcher } from "@/components/locale-switcher";
-import { Logo } from "@/components/logo";
 import { UserMenu } from "@/features/account/user-menu";
 import { examGroups } from "@/features/catalog/exams";
 import { ExamSwitcher } from "./exam-switcher";
+import { LocaleSwitcher } from "./locale-switcher";
+import { Logo } from "./logo";
 import { NavLinks } from "./nav-links";
 
 interface TopNavProps {
