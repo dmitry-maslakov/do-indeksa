@@ -50,10 +50,10 @@ export async function AboutHead({ exam }: { exam: AboutExam }) {
     t("aids", { aids: aids.length === 2 ? "both" : (aids[0] ?? "none") }),
   ].filter(Boolean);
   const toc = [
-    ["teme", t("tocTopics")],
-    ["arhiva", t("tocArchive")],
-    ...(about.exemption ? [["oslobadjanje", t("tocExemption")]] : []),
-    ["smerovi", t("tocPrograms")],
+    ["topics", t("tocTopics")],
+    ["archive", t("tocArchive")],
+    ...(about.exemption ? [["exemption", t("tocExemption")]] : []),
+    ["programs", t("tocPrograms")],
   ];
 
   return (

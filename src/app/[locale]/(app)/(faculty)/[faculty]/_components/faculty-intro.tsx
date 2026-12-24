@@ -29,10 +29,10 @@ export async function FacultyIntro({ faculty: id }: { faculty: string }) {
         aria-label={t("onPage")}
         className="mt-2 flex flex-wrap gap-x-5 gap-y-1 font-medium text-sm"
       >
-        <a href="#bodovi" className={jumpLink}>
+        <a href="#scoring" className={jumpLink}>
           {t("scoringTitle")}
         </a>
-        <a href="#upis" className={jumpLink}>
+        <a href="#admission" className={jumpLink}>
           {t("admissionTitle", { short })}
         </a>
       </nav>

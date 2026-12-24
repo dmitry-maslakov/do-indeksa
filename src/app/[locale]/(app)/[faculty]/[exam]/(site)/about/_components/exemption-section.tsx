@@ -11,7 +11,7 @@ export async function ExemptionSection({ exam }: { exam: AboutExam }) {
   if (!exemption) return null;
 
   return (
-    <AboutSection id="oslobadjanje" title={t("exemptionTitle")}>
+    <AboutSection id="exemption" title={t("exemptionTitle")}>
       <MathHtml
         html={await renderMarkdown(exemption.text, exam.id)}
         className="leading-normal [&_p+p]:mt-3"

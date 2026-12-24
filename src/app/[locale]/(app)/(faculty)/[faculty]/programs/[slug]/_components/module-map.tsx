@@ -37,7 +37,7 @@ export async function ModuleMap({ program }: { program: CheckedProgram }) {
         <dt className={cn(year, "row-start-1")}>{label(1, modulesFrom - 1)}</dt>
         <dd className={cn(plate, "col-start-2 row-start-1 rounded-xl")}>
           <Link
-            href="#predmeti"
+            href="#subjects"
             className={cn(plateLink, "min-h-11 text-muted-foreground")}
           >
             {program.beforeModules ?? t("shared")}

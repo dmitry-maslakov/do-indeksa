@@ -41,7 +41,7 @@ export async function CutoffsTable({
             max: String(maxPoints(current)),
             link: (chunks) => (
               <Link
-                href={`/${program.faculty}#bodovi`}
+                href={`/${program.faculty}#scoring`}
                 className="whitespace-nowrap text-data underline underline-offset-3"
               >
                 {chunks}

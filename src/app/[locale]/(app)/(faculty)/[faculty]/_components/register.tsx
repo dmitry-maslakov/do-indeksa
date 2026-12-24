@@ -103,9 +103,9 @@ export async function Register({ faculty }: { faculty: string }) {
   return (
     <ProgramSearch keys={all}>
       {all.length > glance && (
-        <SearchField controls="registar" className="mt-3 lg:mt-6 lg:w-90" />
+        <SearchField controls="register" className="mt-3 lg:mt-6 lg:w-90" />
       )}
-      <div id="registar" className="lg:mt-2">
+      <div id="register" className="lg:mt-2">
         {open.map((group) => (
           <ExamGroup
             key={group.exam.id}

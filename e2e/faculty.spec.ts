@@ -1,7 +1,7 @@
 import type { Page, Request } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
-const register = "#registar";
+const register = "#register";
 
 const searchReady = (page: Page) =>
   page.waitForFunction(() =>
@@ -35,7 +35,7 @@ test("lists the programmes of a faculty by exam", async ({ page }) => {
 
 test("dates the sentence about the next konkurs", async ({ page }) => {
   await page.goto("/ftn");
-  await expect(page.locator("#upis p").first()).toHaveText(
+  await expect(page.locator("#admission p").first()).toHaveText(
     /^FTN nije objavio konkurs za upis \d{4}\/\d{2}\. do \d+\. \p{L}+ \d{4}\./u,
   );
 });

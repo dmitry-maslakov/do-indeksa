@@ -9,7 +9,7 @@ const figures = async (page: Page, cells: string) =>
 async function firstProgram(page: Page) {
   await page.goto("/ftn");
   const row = page
-    .locator("#registar tr[id]")
+    .locator("#register tr[id]")
     .filter({ has: page.locator("th a") })
     .first();
   test.skip((await row.count()) === 0, "no programme is checked");
@@ -45,19 +45,31 @@ test("shows the numbers of the faculty register on a programme page", async ({
   await expect(neighbours.locator("li a")).toHaveCount(program.linked - 1);
 });
 
-test("points every in-page link at a part of the page", async ({ page }) => {
+test("points every link with a fragment at a part of its page", async ({
+  page,
+  request,
+}) => {
   const program = await firstProgram(page);
-  await page.goto(program.href);
-  const targets = await page
-    .locator('main a[href^="#"]')
-    .evaluateAll((links) =>
-      links.map((link) => link.getAttribute("href")?.slice(1) ?? ""),
-    );
-  expect(targets).toEqual(expect.arrayContaining(["upis"]));
-  for (const id of targets)
-    await expect(page.locator(`[id="${id}"]`), id).toHaveCount(1);
-  await page.goto(`${program.href}#upis`);
-  await expect(page.locator("#upis h2")).toBeInViewport();
+  for (const path of ["/ftn", "/ftn/p1/about", program.href]) {
+    await page.goto(path);
+    const links = await page
+      .locator('main a[href*="#"]')
+      .evaluateAll((all) =>
+        all.flatMap((a) =>
+          a instanceof HTMLAnchorElement && a.origin === location.origin
+            ? [a.href]
+            : [],
+        ),
+      );
+    expect(links.length, path).toBeGreaterThan(0);
+    for (const link of new Set(links)) {
+      const id = decodeURIComponent(new URL(link).hash.slice(1));
+      const html = await (await request.get(link)).text();
+      expect(html.split(` id="${id}"`), link).toHaveLength(2);
+    }
+  }
+  await page.goto(`${program.href}#admission`);
+  await expect(page.locator("#admission h2")).toBeInViewport();
 });
 
 test("fits a phone", { tag: "@responsive" }, async ({ page, errors }) => {
@@ -86,7 +98,7 @@ test("answers 404 for a programme that has no page", async ({
 }) => {
   await page.goto("/ftn");
   const plain = page
-    .locator("#registar tr[id]")
+    .locator("#register tr[id]")
     .filter({ hasNot: page.locator("th a") })
     .first();
   for (const slug of ["nema-smera", await plain.getAttribute("id")]) {
@@ -99,7 +111,7 @@ test("compares the programme with similar ones", {
   tag: "@responsive",
 }, async ({ page, errors }) => {
   await page.goto("/ftn/programs/ra");
-  const band = page.locator('section[aria-labelledby="h-slicni"]');
+  const band = page.locator('section[aria-labelledby="h-similar"]');
   await expect(
     band.getByRole("heading", { name: "Slični smerovi" }),
   ).toBeVisible();

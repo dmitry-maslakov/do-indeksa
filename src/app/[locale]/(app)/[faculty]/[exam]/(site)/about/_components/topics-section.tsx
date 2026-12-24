@@ -50,7 +50,7 @@ export async function TopicsSection({
 
   return (
     <AboutSection
-      id="teme"
+      id="topics"
       title={placed ? t("topicsTitle") : t("tocTopics")}
       caption={
         placed &&
