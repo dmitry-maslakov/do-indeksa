@@ -4,25 +4,27 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import {
   type BoxKind,
-  type Bracket,
-  blankLayout,
   boxesOf,
   groupsOf,
-  grown,
   isFilled,
-  isOpening,
   type Layout,
   layoutOf,
-  locate,
   noSolution,
-  pastedLayout,
   sentOf,
+} from "@/features/catalog/boxes";
+import {
+  type Bracket,
+  blankLayout,
+  grown,
+  isOpening,
+  locate,
+  pastedLayout,
   shrunk,
   splitAtComma,
   trimComma,
   withBox,
   withBracket,
-} from "@/features/catalog/boxes";
+} from "./box-edits";
 import { type BoxKeys, closing, focusBox, typeInto } from "./box-keys";
 import type { FieldProps } from "./field-frame";
 
