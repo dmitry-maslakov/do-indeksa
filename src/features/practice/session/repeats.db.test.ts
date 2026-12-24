@@ -42,7 +42,7 @@ const records = [
 ];
 
 describe.each(records)("$name sent twice", ({ table, record }) => {
-  const sessionsOf = async (profileId: string) =>
+  const sessionIdsOf = async (profileId: string) =>
     (
       await db
         .select({ id: table.sessionId })
@@ -58,7 +58,7 @@ describe.each(records)("$name sent twice", ({ table, record }) => {
     ]);
     expect(sent.map(({ session }) => session)).toEqual([sessionId, sessionId]);
     expect(sent.filter(({ stored }) => stored)).toHaveLength(1);
-    expect(await sessionsOf(profileId)).toEqual([sessionId]);
+    expect(await sessionIdsOf(profileId)).toEqual([sessionId]);
   });
 
   it("keeps the session it opened when no reply came", async () => {
@@ -69,7 +69,7 @@ describe.each(records)("$name sent twice", ({ table, record }) => {
       record(profileId, id),
     ]);
     expect(second.session).toBe(first.session);
-    expect(await sessionsOf(profileId)).toEqual([first.session]);
+    expect(await sessionIdsOf(profileId)).toEqual([first.session]);
   });
 
   it("moves to the session the page has now", async () => {
@@ -79,7 +79,7 @@ describe.each(records)("$name sent twice", ({ table, record }) => {
       session: sessionId,
       stored: false,
     });
-    expect(await sessionsOf(profileId)).toEqual([sessionId]);
+    expect(await sessionIdsOf(profileId)).toEqual([sessionId]);
   });
 
   it("is stored for a second profile too", async () => {
@@ -88,8 +88,8 @@ describe.each(records)("$name sent twice", ({ table, record }) => {
     await record(lost, id);
     const { session, stored } = await record(kept, id);
     expect(stored).toBe(true);
-    expect(await sessionsOf(lost)).toHaveLength(1);
-    expect(await sessionsOf(kept)).toEqual([session]);
+    expect(await sessionIdsOf(lost)).toHaveLength(1);
+    expect(await sessionIdsOf(kept)).toEqual([session]);
   });
 });
 

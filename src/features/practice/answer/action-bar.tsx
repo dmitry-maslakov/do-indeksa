@@ -24,7 +24,7 @@ interface ActionBarProps {
   disabled: boolean;
 }
 
-export function PhoneBar({ children }: { children: ReactNode }) {
+export function BottomActions({ children }: { children: ReactNode }) {
   return (
     <div
       data-phone-bar
@@ -109,7 +109,7 @@ export function ActionBar({ go, onSkip, checked, disabled }: ActionBarProps) {
     </>
   );
   return (
-    <PhoneBar>
+    <BottomActions>
       {go && step ? (
         <Link
           key={step.href}
@@ -128,6 +128,6 @@ export function ActionBar({ go, onSkip, checked, disabled }: ActionBarProps) {
       {!go && (!step || step.href) && (
         <Skip key={step?.href} step={step} checked={checked} onSkip={onSkip} />
       )}
-    </PhoneBar>
+    </BottomActions>
   );
 }
