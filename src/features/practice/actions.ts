@@ -26,7 +26,7 @@ import {
   taskResumed,
   taskSkipped,
 } from "./practice-events";
-import { saveReport } from "./reports";
+import { saveReport } from "./report/reports";
 import { recordReveal, revealOwner, revealPartSchema } from "./reveal/reveals";
 import { recordSkip } from "./session/skips";
 

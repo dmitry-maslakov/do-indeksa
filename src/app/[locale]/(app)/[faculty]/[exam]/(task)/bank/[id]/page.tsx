@@ -20,11 +20,10 @@ import {
 } from "@/features/catalog/tasks";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { AnswerForm } from "@/features/practice/answer/answer-form";
-import { ReportTask } from "@/features/practice/report-task";
+import { ReportTask } from "@/features/practice/report/report-task";
 import { HelpPanel } from "@/features/practice/reveal/help-panel";
 import { SittingFeed } from "@/features/practice/session/sitting-feed";
 import { TaskSessionProvider } from "@/features/practice/session/task-session";
-import { TaskFigure } from "@/features/practice/task-figure";
 import { untranslated } from "@/i18n/alternates";
 import { type ExamStaticParams, prerendered } from "@/lib/prerender";
 import { examAt } from "../../../_components/exam-at";
@@ -32,6 +31,7 @@ import { LiveNextTask, QueueFeed } from "../_components/queue-store";
 import { firstTasks } from "./_components/first-tasks";
 import { loadPersonal, loadSitting } from "./_components/personal";
 import { PhoneBar } from "./_components/phone-bar";
+import { TaskFigure } from "./_components/task-figure";
 import { TaskMeta } from "./_components/task-meta";
 
 export async function generateStaticParams({ params }: ExamStaticParams) {
