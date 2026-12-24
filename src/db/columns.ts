@@ -37,17 +37,6 @@ export type SessionKind = (typeof sessionKinds)[number];
 
 export const isPractice = ({ kind }: { kind: SessionKind }) => kind !== "mock";
 
-export const suggestionReasons = [
-  "first",
-  "stuck",
-  "change",
-  "next",
-  "almost",
-  "started",
-  "done",
-  "review",
-] as const;
-
 export const reportKinds = [
   "statement",
   "answer",
