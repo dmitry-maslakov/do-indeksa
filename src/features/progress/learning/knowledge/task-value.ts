@@ -51,7 +51,7 @@ export function targetOf({ failStreak, successStreak }: Knowledge) {
   return clamp(target.chance + shift, target.low, target.high);
 }
 
-export function levelOf(
+export function fittingDifficulty(
   knowledge: Knowledge,
   topic: string,
   now: number,

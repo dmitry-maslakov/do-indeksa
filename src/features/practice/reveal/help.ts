@@ -2,12 +2,12 @@ import { range } from "es-toolkit";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
 import type { RevealPart } from "./reveals";
 
-export const isHint = (part: RevealPart): part is number =>
+export const isHintIndex = (part: RevealPart): part is number =>
   typeof part === "number";
 
 export function helpOf(opened: RevealPart[]) {
   return {
-    hints: opened.filter(isHint).length,
+    hints: opened.filter(isHintIndex).length,
     shown: opened.find((part) => typeof part === "string"),
     solution: opened.includes("solution"),
   };

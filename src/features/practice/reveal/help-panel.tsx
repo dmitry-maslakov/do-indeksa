@@ -9,7 +9,7 @@ import { MathHtml } from "@/components/math-html";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { focusInView } from "@/lib/focus-in-view";
 import { useExposure } from "@/lib/use-exposure";
-import { blocksOf, cardsOf, type HelpHtml, isHint, offered } from "./help";
+import { blocksOf, cardsOf, type HelpHtml, isHintIndex, offered } from "./help";
 import type { RevealPart } from "./reveals";
 
 interface HelpPanelProps extends HelpHtml {
@@ -23,7 +23,7 @@ const icons = {
   solution: BookOpenIcon,
 };
 
-const kindOf = (part: RevealPart) => (isHint(part) ? "hint" : part);
+const kindOf = (part: RevealPart) => (isHintIndex(part) ? "hint" : part);
 
 function Block({
   part,
@@ -106,7 +106,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
   const { note, opened, correct, open, stuck } = useTaskSession();
   const panel = useRef<HTMLDivElement>(null);
   const choose = (part: RevealPart) => {
-    if (!isHint(part)) note({ revealed: true });
+    if (!isHintIndex(part)) note({ revealed: true });
     flushSync(() => open(part));
     const heading = `[data-part="${part}"] > h2`;
     focusInView(
@@ -132,7 +132,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
           hidden={!cards.includes(part)}
           quiet={part === "answer" && !answerText}
           label={
-            isHint(part)
+            isHintIndex(part)
               ? t("hintTitle", { number: part + 1, total: hintCount })
               : t(part)
           }
@@ -160,7 +160,7 @@ export function HelpPanel({ taskId, answerText, ...help }: HelpPanelProps) {
               part={part}
               label={t(kindOf(part))}
               count={
-                isHint(part)
+                isHintIndex(part)
                   ? t("hintStep", { next: part + 1, total: hintCount })
                   : undefined
               }

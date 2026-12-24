@@ -7,7 +7,7 @@ import { eventsOf } from "./knowledge/events";
 import type { Knowledge } from "./knowledge/knowledge";
 import { advance, startFold } from "./knowledge/observe";
 import { examProfile } from "./knowledge/profile";
-import { levelOf } from "./knowledge/task-value";
+import { fittingDifficulty } from "./knowledge/task-value";
 import { taskHistory } from "./repeats/history";
 import { tasksToday } from "./rhythm";
 import { sittingGapMs } from "./sittings";
@@ -92,7 +92,7 @@ export function learningAsOf(examId: string, logs: TaskLog[], now: number) {
           {
             status: topicStatus(knowledge, topic, moment),
             tasksToday: tasksToday(logsOf.get(topic) ?? [], moment),
-            level: levelOf(knowledge, topic, moment),
+            level: fittingDifficulty(knowledge, topic, moment),
           },
         ] as const,
     );

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { MathHtml } from "@/components/math-html";
 import { Button } from "@/components/ui/button";
-import { PhoneBar } from "@/features/practice/answer/action-bar";
+import { BottomActions } from "@/features/practice/answer/action-bar";
 import { AnswerField } from "@/features/practice/answer/answer-field";
 import { ChoiceField } from "@/features/practice/answer/field/choice-field";
 import type { InputStats } from "@/features/practice/answer/input-stats";
@@ -148,7 +148,7 @@ export function TestTask({
         </>
       )}
       <div className="md:mt-8 md:flex md:items-center md:gap-6">
-        <PhoneBar>
+        <BottomActions>
           <Button
             variant="ghost"
             size="pill"
@@ -170,7 +170,7 @@ export function TestTask({
               <ArrowRightIcon />
             </Button>
           )}
-        </PhoneBar>
+        </BottomActions>
       </div>
     </article>
   );
