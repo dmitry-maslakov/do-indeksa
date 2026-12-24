@@ -2,12 +2,9 @@ import "server-only";
 import { escapeRegExp, memoize, sortBy } from "es-toolkit";
 import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
-import {
-  bankOf,
-  isOwnPaper,
-  summarize,
-  type TaskSummary,
-} from "@/features/catalog/tasks";
+import { type Level, levelOf } from "@/features/catalog/level";
+import type { ExamSource } from "@/features/catalog/source";
+import { bankOf, sourceIn } from "@/features/catalog/tasks";
 import { topicName } from "@/features/catalog/topics";
 import type { TaskStatuses } from "@/features/progress/status";
 import { routing } from "@/i18n/routing";
@@ -16,6 +13,14 @@ import type { bankParsers } from "./params";
 
 export type BankQuery = Partial<inferParserType<typeof bankParsers>>;
 
+export interface TaskSummary {
+  id: string;
+  number: number | null;
+  topic: string;
+  level: Level;
+  exam: ExamSource | null;
+}
+
 interface Entry {
   summary: TaskSummary;
   text: string;
@@ -23,9 +28,15 @@ interface Entry {
 }
 
 const entriesOf = memoize((examId: string) => {
-  const { topics, placeTopics } = examOf(examId);
+  const { topics, placeTopics, numberOf } = examOf(examId);
   const entries: Entry[] = bankOf(examId).tasks.map((task) => ({
-    summary: summarize(examId, task),
+    summary: {
+      id: task.id,
+      number: numberOf(task.topic),
+      topic: task.topic,
+      level: levelOf(task.difficulty),
+      exam: sourceIn(examId, task),
+    },
     text: fold(
       [
         task.id,
@@ -86,5 +97,5 @@ export function findTasks(
 }
 
 export const hasPapers = memoize((examId: string) =>
-  bankOf(examId).tasks.some((task) => isOwnPaper(examId, task)),
+  entriesOf(examId).some(({ summary }) => isFrom("exam", summary)),
 );

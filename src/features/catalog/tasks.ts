@@ -21,18 +21,10 @@ import {
 import { servesExam } from "./exam-content";
 import { canonicalExam, examOf, examOfPaper, inExam, testForm } from "./exams";
 import { htmlCache } from "./html-cache";
-import { type Level, levelOf } from "./level";
+import { levelOf } from "./level";
 import { type ExamSource, examSource } from "./source";
 import { allTasks } from "./task-store";
 import { topics } from "./topics";
-
-export interface TaskSummary {
-  id: string;
-  number: number | null;
-  topic: string;
-  level: Level;
-  exam: ExamSource | null;
-}
 
 export function sourceIn(
   examId: string,
@@ -46,19 +38,6 @@ export function sourceIn(
   return exam.facultyShort === facultyShort
     ? { ...paper, faculty: `${facultyShort} ${exam.title}` }
     : paper;
-}
-
-export const isOwnPaper = (examId: string, task: Pick<Task, "source">) =>
-  sourceIn(examId, task)?.faculty === "own";
-
-export function summarize(examId: string, task: Task): TaskSummary {
-  return {
-    id: task.id,
-    number: examOf(examId).numberOf(task.topic),
-    topic: task.topic,
-    level: levelOf(task.difficulty),
-    exam: sourceIn(examId, task),
-  };
 }
 
 const unreleased = new Set(
