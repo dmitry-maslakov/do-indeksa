@@ -1,0 +1,10 @@
+language js
+
+or {
+  JsModuleSource(),
+  JsImportCallExpression(),
+  TsImportType()
+} as $import where {
+  $import <: contains r"[\"'](?:@/server/db|(?:@/db|\.)/(?:auth-schema|schema|sql)|drizzle-orm(?:/.*)?)[\"']",
+  register_diagnostic(span=$import, message="Pages, route handlers, actions and db/columns.ts never import the database. Call a function of the feature.")
+}
