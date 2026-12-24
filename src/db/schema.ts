@@ -21,7 +21,6 @@ import {
   reportKinds,
   sessionKinds,
   storedReveals,
-  suggestionReasons,
   type TestRules,
   testKinds,
 } from "./columns";
@@ -187,21 +186,6 @@ export const skips = pgTable(
     index().on(t.sessionId),
     inTaskSession(t),
   ],
-);
-
-export const suggestionReason = pgEnum("suggestion_reason", suggestionReasons);
-
-export const suggestions = pgTable(
-  "suggestions",
-  {
-    id: uuid().primaryKey().defaultRandom(),
-    profileId: owner(),
-    topic: text().notNull(),
-    reason: suggestionReason().notNull(),
-    shownAt: stampNow(),
-    openedAt: stamp(),
-  },
-  (t) => [index().on(t.profileId, t.topic, t.shownAt.desc())],
 );
 
 export const reportKind = pgEnum("report_kind", reportKinds);
