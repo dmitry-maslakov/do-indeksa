@@ -1,13 +1,19 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
-import { useEffect } from "react";
-import { reportVital, viewPage } from "@/lib/analytics-browser";
+import { useEffect, useEffectEvent } from "react";
+import { dropTracking, reportVital, viewPage } from "@/lib/analytics-browser";
 
 export function PageAnalytics() {
   const pathname = usePathname();
   useReportWebVitals(reportVital);
-  useEffect(() => viewPage(pathname), [pathname]);
+  const router = useRouter();
+  const view = useEffectEvent((path: string) => {
+    viewPage(path);
+    const href = dropTracking();
+    if (href) router.replace(href, { scroll: false });
+  });
+  useEffect(() => view(pathname), [pathname]);
   return null;
 }

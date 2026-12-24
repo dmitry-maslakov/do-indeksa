@@ -79,11 +79,13 @@ function currentPath() {
   return pathname + search;
 }
 
-function dropTracking() {
+export function dropTracking() {
   const url = new URL(location.href);
   const tracking = [...url.searchParams.keys()].filter(isTracking);
   for (const key of tracking) url.searchParams.delete(key);
-  if (tracking.length) history.replaceState(null, "", url);
+  if (!tracking.length) return;
+  history.replaceState(null, "", url);
+  return url.href;
 }
 
 export function analyticsConsent() {
@@ -275,8 +277,8 @@ export function viewPage(pathname: string) {
   lastRoute = routeOf(pathname).route;
   transition = undefined;
   if (!first) return;
+  pendingIntent = undefined;
   flush();
-  dropTracking();
 }
 
 export const recordError = (kind: ErrorKind, digest?: string) =>
