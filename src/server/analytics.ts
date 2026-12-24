@@ -11,18 +11,18 @@ import {
 } from "next/server";
 import { z } from "zod";
 import { noId } from "@/db/columns";
-import {
-  aidCookie,
-  analyticsCookieAge,
-  automatedCookie,
-  consentCookie,
-  utmOnly,
-} from "@/lib/analytics-browser";
 import type {
   BrowserEvent,
   EventDefinition,
   ParsedEvent,
 } from "@/lib/analytics-schema";
+import { utmOnly } from "@/lib/analytics-transport";
+import {
+  aidCookie,
+  analyticsCookieAge,
+  automatedCookie,
+  consentCookie,
+} from "@/lib/cookies";
 import { minuteMs } from "@/lib/dates";
 import { routeOf } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
