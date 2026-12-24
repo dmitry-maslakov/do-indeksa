@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import type { Client } from "pg";
+import { noId } from "../src/db/columns";
 import {
   answer,
   at,
@@ -7,7 +8,6 @@ import {
   finish,
   flush,
   needsRecorder,
-  noId,
   propsOf,
   type Row,
   recorded,

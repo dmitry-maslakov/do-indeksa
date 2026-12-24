@@ -10,6 +10,7 @@ import {
   userAgent,
 } from "next/server";
 import { z } from "zod";
+import { noId } from "@/db/columns";
 import {
   aidCookie,
   analyticsCookieAge,
@@ -27,7 +28,7 @@ import { routeOf } from "@/lib/routes";
 import { siteUrl } from "@/lib/site";
 import { insertEvents } from "./clickhouse";
 import { sendToOpenPanel } from "./openpanel";
-import { findProfileId, noId } from "./profile";
+import { findProfileId } from "./profile";
 import { reportServerError } from "./report";
 
 type Visitor = ReturnType<typeof visitorOf>;

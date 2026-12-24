@@ -1,13 +1,14 @@
 import { attemptAsync } from "es-toolkit";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
+import { noId } from "@/db/columns";
 import { similarTask } from "@/features/bank/queue/queue";
 import { inExam } from "@/features/catalog/exams";
 import { getTask } from "@/features/catalog/tasks";
 import { getTopicPlan } from "@/features/progress/progress";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { getProfileId, noId } from "@/server/profile";
+import { getProfileId } from "@/server/profile";
 import { reportServerError } from "@/server/report";
 import { examAt } from "../../../../_components/exam-at";
 

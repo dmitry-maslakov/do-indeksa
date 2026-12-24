@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { noId } from "@/db/columns";
 import { bankOf } from "@/features/catalog/tasks";
-import { noId } from "@/server/profile";
 import { nextTasks } from "./queue/queue";
 import { findTasks, hasPapers } from "./search";
 
@@ -30,8 +30,6 @@ vi.mock("@/features/progress/attempt-log", () => ({
 }));
 
 vi.mock("@/server/db", () => ({ db: {} }));
-
-vi.mock("@/server/profile", () => ({ noId: "nobody" }));
 
 describe("past papers", () => {
   it("come first only in their own exam", () => {

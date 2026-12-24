@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { testKind } from "@/db/schema";
+import { testKinds } from "@/db/columns";
 import { composeModes } from "@/features/variants/custom/compose";
 import { defineEvent, type EventMap, exit, text } from "@/lib/analytics-schema";
 
@@ -7,7 +7,7 @@ const count = z.int().min(0);
 const duration = z.int().overwrite((ms) => Math.max(0, ms));
 const ordinal = z.int().positive();
 const testSessionId = z.uuid();
-const variantKind = z.enum(testKind.enumValues);
+const variantKind = z.enum(testKinds);
 
 const testFacts = {
   test_session_id: testSessionId,

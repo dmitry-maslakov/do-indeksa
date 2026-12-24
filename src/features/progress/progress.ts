@@ -1,11 +1,10 @@
 import "server-only";
 import { and, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
 import { cache } from "react";
-import { shownParts } from "@/db/columns";
+import { noId, shownParts } from "@/db/columns";
 import { attempts, reveals, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { db } from "@/server/db";
-import { noId } from "@/server/profile";
 import { getShownTasks, getSkippedTasks } from "./attempt-log";
 import type {
   Answered,

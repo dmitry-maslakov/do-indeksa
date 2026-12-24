@@ -1,6 +1,7 @@
 import * as rootParams from "next/root-params";
 import { hasLocale } from "next-intl";
 import { getRequestConfig } from "next-intl/server";
+import { timeZone } from "@/lib/dates";
 import { routing } from "./routing";
 
 export default getRequestConfig(async ({ locale }) => {
@@ -11,7 +12,7 @@ export default getRequestConfig(async ({ locale }) => {
 
   return {
     locale: resolved,
-    timeZone: "Europe/Belgrade",
+    timeZone,
     messages: (await import(`../../messages/${resolved}.json`)).default,
   };
 });

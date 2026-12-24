@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { noId } from "../src/db/columns";
 import {
   aidOf,
   answer,
@@ -7,7 +8,6 @@ import {
   expect,
   flush,
   needsRecorder,
-  noId,
   rows,
   test,
 } from "./fixtures";
