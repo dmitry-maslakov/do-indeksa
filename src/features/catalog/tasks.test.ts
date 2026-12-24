@@ -1,11 +1,6 @@
 import type { Task } from "content-collections";
-import { createTranslator } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
-import { routing } from "@/i18n/routing";
 import { renderMarkdown } from "@/lib/markdown";
-import en from "../../../messages/en.json";
-import ru from "../../../messages/ru.json";
-import sr from "../../../messages/sr-Latn.json";
 import {
   bankOf,
   getTask,
@@ -15,11 +10,8 @@ import {
   renderTask,
   sourceIn,
   summarize,
-  taskDescription,
-  taskHeading,
   taskIdSchema,
   tasks,
-  taskTitle,
 } from "./tasks";
 
 vi.mock("@/lib/markdown", async (importOriginal) => {
@@ -27,22 +19,10 @@ vi.mock("@/lib/markdown", async (importOriginal) => {
   return { ...actual, renderMarkdown: vi.fn(actual.renderMarkdown) };
 });
 
-const messages = { "sr-Latn": sr, ru, en };
-
-const metaIn = (locale: (typeof routing.locales)[number]) =>
-  createTranslator({
-    locale,
-    messages: messages[locale],
-    namespace: "Metadata",
-  });
-
 const fromExam = {
   ...getTask("eks-001"),
   source: "FTN prijemni 2019, zadatak 4",
 } as Task;
-
-const byId = (pick: (t: (typeof tasks)[number]) => string) =>
-  Object.fromEntries(tasks.map((t) => [t.id, pick(t)]));
 
 const examId = "ftn-p1";
 
@@ -153,9 +133,11 @@ describe("part symbols", () => {
   });
 });
 
-describe("task titles", () => {
+describe("task headlines", () => {
   it("take the first sentence of the statement", () => {
-    expect(byId((t) => t.headline)).toMatchObject({
+    expect(
+      Object.fromEntries(tasks.map((t) => [t.id, t.headline])),
+    ).toMatchObject({
       "eks-001": "Rešiti jednačinu 4^x - 3·2^x - 4 = 0",
       "fun-002": "Data je funkcija f(x) = (x^2+2)/(x+1)",
       "kb-003": "Dat je kompleksan broj",
@@ -169,97 +151,6 @@ describe("task titles", () => {
       "trig-001":
         "Naći sva rešenja jednačine tg^2 x - 3 tg x + 2 = 0, koja pripadaju intervalu [0, π), i posebno ona od njih koja leže u (π/3, π/2)",
     });
-  });
-
-  it("name the topic and the task's number in it", () => {
-    const meta = metaIn("sr-Latn");
-    expect(taskTitle(examId, getTask("log-001") as Task, "sr-Latn", meta)).toBe(
-      "Logaritmi, zadatak 1: Rešiti jednačinu log_2 x + log_x 2 = 5/2",
-    );
-    expect(
-      taskTitle(examId, getTask("eks-003") as Task, "en", metaIn("en")),
-    ).toMatch(/^Exponential equations and inequalities, task 3: /);
-  });
-
-  it("name the year and the position of an exam task", () => {
-    expect(taskTitle(examId, fromExam, "sr-Latn", metaIn("sr-Latn"))).toBe(
-      "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
-    );
-  });
-
-  it("name the exam as the source does", () => {
-    const source = "FTN P3 prijemni 2019, zadatak 4";
-    expect(
-      taskHeading(
-        examId,
-        { ...fromExam, source },
-        "sr-Latn",
-        metaIn("sr-Latn"),
-      ),
-    ).toMatch(/^FTN P3 prijemni 2019, zadatak 4: /);
-  });
-
-  it("cut the statement and the heading keeps it whole", () => {
-    const task = getTask("ster-001") as Task;
-    const meta = metaIn("sr-Latn");
-    const place = "Stereometrija, zadatak 1: ";
-    const long = { ...task, headline: `${"reč ".repeat(20)}kraj` };
-    expect(taskHeading(examId, long, "sr-Latn", meta)).toBe(
-      `${place}${long.headline}`,
-    );
-    expect(taskTitle(examId, long, "sr-Latn", meta)).toBe(
-      `${place}${"reč ".repeat(16)}reč…`,
-    );
-  });
-
-  it.each(routing.locales)("are short and unique in %s", (locale) => {
-    const meta = metaIn(locale);
-    const titles = tasks.map((t) => taskTitle(examId, t, locale, meta));
-    for (const title of titles) {
-      const subject = title.slice(title.indexOf(": ") + 2);
-      expect(subject.length).toBeLessThanOrEqual(70);
-      expect(title).not.toMatch(/[\\$]/);
-    }
-    expect(new Set(titles).size).toBe(tasks.length);
-  });
-});
-
-describe("task descriptions", () => {
-  it("put the task's place before the statement", () => {
-    expect(
-      taskDescription(
-        examId,
-        getTask("log-001") as Task,
-        "matematike",
-        "sr-Latn",
-        metaIn("sr-Latn"),
-      ),
-    ).toBe(
-      "Logaritmi, zadatak 1 za prijemni iz matematike. Rešiti jednačinu log_2 x + log_x 2 = 5/2. Sa nagoveštajima i rešenjem.",
-    );
-  });
-
-  it("name the exam of an exam task without more words", () => {
-    const task = {
-      ...getTask("log-001"),
-      source: "FTN prijemni 2025, zadatak 3",
-    } as Task;
-    expect(
-      taskDescription(examId, task, "matematike", "sr-Latn", metaIn("sr-Latn")),
-    ).toBe(
-      "FTN prijemni 2025, zadatak 3. Rešiti jednačinu log_2 x + log_x 2 = 5/2. Sa nagoveštajima i rešenjem.",
-    );
-  });
-
-  it.each(routing.locales)("are short and unique in %s", (locale) => {
-    const meta = metaIn(locale);
-    const descriptions = tasks.map((t) =>
-      taskDescription(examId, t, "matematike", locale, meta),
-    );
-    for (const description of descriptions) {
-      expect(description.length).toBeLessThanOrEqual(160);
-    }
-    expect(new Set(descriptions).size).toBe(tasks.length);
   });
 });
 

@@ -10,14 +10,7 @@ import { bankHref } from "@/features/bank/params";
 import { examWords } from "@/features/catalog/exam-words";
 import { canonicalHref, examOf } from "@/features/catalog/exams";
 import { levelOf } from "@/features/catalog/level";
-import {
-  renderTask,
-  sourceIn,
-  taskDescription,
-  taskHeading,
-  taskIn,
-  taskTitle,
-} from "@/features/catalog/tasks";
+import { renderTask, sourceIn, taskIn } from "@/features/catalog/tasks";
 import { topicLook, topicName } from "@/features/catalog/topics";
 import { AnswerForm } from "@/features/practice/answer/answer-form";
 import { ReportTask } from "@/features/practice/report/report-task";
@@ -33,6 +26,11 @@ import { loadPersonal, loadSitting } from "./_components/personal";
 import { PhoneBar } from "./_components/phone-bar";
 import { TaskFigure } from "./_components/task-figure";
 import { TaskMeta } from "./_components/task-meta";
+import {
+  taskDescription,
+  taskHeading,
+  taskTitle,
+} from "./_components/task-metadata";
 
 export async function generateStaticParams({ params }: ExamStaticParams) {
   const ids = await firstTasks(examAt(params));

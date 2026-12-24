@@ -1,9 +1,7 @@
 import "server-only";
 import { allVariants, type Task } from "content-collections";
 import { memoize, sortBy } from "es-toolkit";
-import type { Locale, useTranslations } from "next-intl";
 import { z } from "zod";
-import { cut } from "@/lib/cut";
 import { labelledMarkdown, renderMarkdown } from "@/lib/markdown";
 import { sentForm } from "./answer/boxes";
 import {
@@ -26,7 +24,7 @@ import { htmlCache } from "./html-cache";
 import { type Level, levelOf } from "./level";
 import { type ExamSource, examSource } from "./source";
 import { allTasks } from "./task-store";
-import { topicName, topics } from "./topics";
+import { topics } from "./topics";
 
 export interface TaskSummary {
   id: string;
@@ -121,6 +119,9 @@ const ordinalsOf = memoize((examId: string) => {
     groups.flatMap((group) => group.map((t, i) => [t.id, i + 1] as const)),
   );
 });
+
+export const ordinalOf = (examId: string, id: string) =>
+  ordinalsOf(examId).get(id);
 
 export function taskFacts(examId: string, id: string, form?: TaskForm) {
   const task = getTask(id, form);
@@ -226,65 +227,4 @@ export async function renderTask(id: string, form?: TaskForm) {
           task.check.map((c) => c.expected),
         )),
   };
-}
-
-const subjectLength = 70;
-const descriptionLength = 160;
-
-function heading(
-  examId: string,
-  task: Task,
-  locale: Locale,
-  meta: ReturnType<typeof useTranslations<"Metadata">>,
-) {
-  const topic = topicName(task.topic, locale);
-  const exam = examSource(task.source);
-  if (exam) {
-    const place = meta("examTaskPlace", { ...exam, year: String(exam.year) });
-    return { place, subject: topic };
-  }
-  const number = ordinalsOf(examId).get(task.id);
-  if (number === undefined) throw new Error(`unknown task ${task.id}`);
-  return {
-    place: meta("taskPlace", { topic, number }),
-    subject: task.headline,
-  };
-}
-
-export function taskHeading(
-  examId: string,
-  task: Task,
-  locale: Locale,
-  meta: ReturnType<typeof useTranslations<"Metadata">>,
-) {
-  return meta("task", heading(examId, task, locale, meta));
-}
-
-export function taskTitle(
-  examId: string,
-  task: Task,
-  locale: Locale,
-  meta: ReturnType<typeof useTranslations<"Metadata">>,
-) {
-  const { place, subject } = heading(examId, task, locale, meta);
-  return meta("task", { place, subject: cut(subject, subjectLength) });
-}
-
-export function taskDescription(
-  examId: string,
-  task: Task,
-  subject: string,
-  locale: Locale,
-  meta: ReturnType<typeof useTranslations<"Metadata">>,
-) {
-  const { place } = heading(examId, task, locale, meta);
-  return cut(
-    meta("taskDescription", {
-      place,
-      subject,
-      exam: examSource(task.source) ? "yes" : "no",
-      excerpt: task.excerpt,
-    }),
-    descriptionLength,
-  );
 }
