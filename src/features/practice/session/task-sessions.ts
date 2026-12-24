@@ -5,7 +5,7 @@ import { hintParts, shownParts } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { taskFacts } from "@/features/catalog/tasks";
 import { verdictOf } from "@/features/practice/answer/verdicts";
-import { attemptGapMs } from "@/features/progress/learning/sittings";
+import { sittingGapMs } from "@/features/progress/learning/sittings";
 import { db } from "@/server/db";
 import { practiceKind, sessionLiveMs } from "./session-kind";
 
@@ -34,7 +34,7 @@ async function kindFor(executor: Executor, profileId: string, taskId: string) {
   const [last] = await executor
     .select({
       kind: taskSessions.kind,
-      recent: sql<boolean>`${events.createdAt} > now() - ${attemptGapMs} * interval '1 millisecond'`,
+      recent: sql<boolean>`${events.createdAt} > now() - ${sittingGapMs} * interval '1 millisecond'`,
       worked: sql<boolean>`bool_or(${events.worked}) over ()`,
     })
     .from(events)

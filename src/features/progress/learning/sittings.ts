@@ -2,7 +2,7 @@ import { decides, isRight } from "@/db/columns";
 import { hourMs } from "@/lib/dates";
 import type { LoggedReveal, LoggedSubmit, TaskLog } from "./types";
 
-export const attemptGapMs = hourMs;
+export const sittingGapMs = hourMs;
 
 interface Sitting<S extends LoggedSubmit = LoggedSubmit> {
   submits: S[];
@@ -33,9 +33,9 @@ export function sittings<S extends LoggedSubmit>(
     ...skips,
   ].toSorted((a, b) => a - b);
   const starts = times.filter(
-    (at, i) => at - (times[i - 1] ?? -Infinity) >= attemptGapMs,
+    (at, i) => at - (times[i - 1] ?? -Infinity) >= sittingGapMs,
   );
-  const silent = now - (times.at(-1) ?? now) >= attemptGapMs;
+  const silent = now - (times.at(-1) ?? now) >= sittingGapMs;
   return starts
     .map((start, i) => {
       const end = starts[i + 1] ?? Infinity;
