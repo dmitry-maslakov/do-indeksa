@@ -31,9 +31,6 @@
             "inputComponents": ["Input", "FilterSearch", "FilterSelect"]
           }
         }
-      },
-      "correctness": {
-        "noUnusedImports": "error"
       }
     },
     "domains": {

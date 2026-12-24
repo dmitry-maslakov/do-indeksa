@@ -75,7 +75,7 @@ jobs:
       - if: github.event_name == 'pull_request'
         name: Task ids are stable
         run: test -z "$(git diff --diff-filter=DR --name-only ${{ github.event.pull_request.base.sha }} HEAD -- content/tasks)"
-      - run: pnpm exec biome ci
+      - run: pnpm exec biome ci --error-on-warnings
       - run: pnpm typecheck
       - run: pnpm knip
       - run: pnpm i18n
