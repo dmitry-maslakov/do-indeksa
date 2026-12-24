@@ -22,7 +22,7 @@ import {
   pickedOf,
   pickOf,
   type RenderedChoice,
-  sentOf,
+  sentLetters,
 } from "@/features/catalog/choice";
 import { StatusIcon } from "@/features/progress/status-icon";
 import { countPick, type InputStats } from "../input-stats";
@@ -94,7 +94,7 @@ export function ChoiceField({
   const pick = pickOf(choice);
   const change = (next: string[]) => {
     countPick(stats.current);
-    onChange(next.at(-1) === dontKnow ? [dontKnow] : sentOf(choice, next));
+    onChange(next.at(-1) === dontKnow ? [dontKnow] : sentLetters(choice, next));
   };
   const keys = stakes ? [...letters, dontKnow] : letters;
   useLetterKeys(!locked, keys, (letter) => {

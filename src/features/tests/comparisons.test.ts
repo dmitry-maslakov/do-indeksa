@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type AnswerForm, answerForms } from "@/features/catalog/forms";
+import { type TaskForm, taskForms } from "@/features/catalog/forms";
 import { getTask } from "@/features/catalog/tasks";
 import { answersOf, formsOf } from "./comparisons";
 
@@ -78,23 +78,23 @@ describe("answersOf", () => {
 
 describe("formsOf", () => {
   const both = "eks-002";
-  const given = (form: AnswerForm, answer: string) => [
+  const given = (form: TaskForm, answer: string) => [
     {
       taskId: both,
       answers: [answer],
       keyRev: getTask(both, form)?.keyRev ?? "",
     },
   ];
-  const shown = (test: AnswerForm, attempts: ReturnType<typeof given>) =>
+  const shown = (test: TaskForm, attempts: ReturnType<typeof given>) =>
     answersOf(formsOf(test, attempts), [both], attempts)[both];
 
-  it.each(answerForms)("shows an option as an option, in a %s test", (test) => {
+  it.each(taskForms)("shows an option as an option, in a %s test", (test) => {
     expect(shown(test, given("choice", "B"))).toEqual([
       { key: { letters: ["C"] }, given: { letters: ["B"] } },
     ]);
   });
 
-  it.each(answerForms)("shows a formula as a formula, in a %s test", (test) => {
+  it.each(taskForms)("shows a formula as a formula, in a %s test", (test) => {
     const [part] = shown(test, given("written", "x^2")) ?? [];
     expect(html(part?.given)).toContain('class="katex"');
   });

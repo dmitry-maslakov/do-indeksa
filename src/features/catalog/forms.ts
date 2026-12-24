@@ -1,6 +1,6 @@
-export const answerForms = ["written", "choice"] as const;
+export const taskForms = ["written", "choice"] as const;
 
-export type AnswerForm = (typeof answerForms)[number];
+export type TaskForm = (typeof taskForms)[number];
 
 interface Answerable {
   check: unknown[];
@@ -10,7 +10,7 @@ interface Answerable {
   choiceRev: string | null;
 }
 
-export function inForm<T extends Answerable>(task: T, form: AnswerForm): T {
+export function inForm<T extends Answerable>(task: T, form: TaskForm): T {
   const { check, choiceRev } = task;
   if (check.length === 0 || choiceRev === null) return task;
   return form === "choice"
@@ -19,6 +19,6 @@ export function inForm<T extends Answerable>(task: T, form: AnswerForm): T {
 }
 
 export const servesTest = (
-  answers: AnswerForm,
+  answers: TaskForm,
   task: { choice?: object | null } | undefined,
 ) => answers === "written" || Boolean(task?.choice);

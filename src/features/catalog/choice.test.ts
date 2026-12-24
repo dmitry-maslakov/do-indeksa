@@ -7,7 +7,7 @@ import {
   isShort,
   keyOf,
   pickedOf,
-  sentOf,
+  sentLetters,
 } from "./choice";
 
 const one: Choice = {
@@ -64,12 +64,12 @@ describe("don't know", () => {
 
 describe("sent answers", () => {
   it("sends one letter for a single choice", () => {
-    expect(sentOf(one, ["C"])).toEqual(["C"]);
-    expect(sentOf(one, [])).toEqual([""]);
+    expect(sentLetters(one, ["C"])).toEqual(["C"]);
+    expect(sentLetters(one, [])).toEqual([""]);
   });
 
   it("sends a slot per option for a multiple choice", () => {
-    expect(sentOf(many, ["D", "A"])).toEqual(["A", "", "", "D", ""]);
+    expect(sentLetters(many, ["D", "A"])).toEqual(["A", "", "", "D", ""]);
     expect(pickedOf(["A", "", "", "D", ""])).toEqual(["A", "D"]);
   });
 

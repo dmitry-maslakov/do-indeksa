@@ -9,7 +9,7 @@ import { sentForm } from "./boxes";
 import { answerCount, choiceResult, isShort, keyOf, pickOf } from "./choice";
 import { servesExam } from "./exam-content";
 import { canonicalExam, examOf, examOfPaper, inExam, testForm } from "./exams";
-import { type AnswerForm, inForm, servesTest } from "./forms";
+import { inForm, servesTest, type TaskForm } from "./forms";
 import { htmlCache } from "./html-cache";
 import { type Level, levelOf } from "./level";
 import { answerAddsText, labelOf, resultOf, uncheckedLetters } from "./parts";
@@ -58,12 +58,12 @@ const unreleased = new Set(
   ),
 );
 
-const tasksIn = (form: AnswerForm) =>
+const tasksIn = (form: TaskForm) =>
   new Map(allTasks.map((t) => [t.id, inForm(t, form)]));
 
 const byForm = { written: tasksIn("written"), choice: tasksIn("choice") };
 
-export const getTask = (id: string, form: AnswerForm = "written") =>
+export const getTask = (id: string, form: TaskForm = "written") =>
   byForm[form].get(id);
 
 export const tasks = [...byForm.written.values()].filter(
@@ -111,7 +111,7 @@ const ordinalsOf = memoize((examId: string) => {
   );
 });
 
-export function taskFacts(examId: string, id: string, form?: AnswerForm) {
+export function taskFacts(examId: string, id: string, form?: TaskForm) {
   const task = getTask(id, form);
   if (!task) throw new Error(`unknown task ${id}`);
   const exam = examSource(task.source);
@@ -191,7 +191,7 @@ export async function renderChoice({ id, choice }: Task) {
 export const answerSource = ({ answer, choice, check }: Task) =>
   answer ?? (choice ? choiceResult(choice) : resultOf(check));
 
-export async function renderTask(id: string, form?: AnswerForm) {
+export async function renderTask(id: string, form?: TaskForm) {
   const task = getTask(id, form);
   if (!task) return null;
   const unchecked = uncheckedLetters(task.text, labelsOf(task));

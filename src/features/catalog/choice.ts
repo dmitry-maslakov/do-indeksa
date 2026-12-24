@@ -40,7 +40,7 @@ export const fieldCount = (task: {
   choice: Omit<Choice, "correct"> | null;
 }) => (task.choice ? answerCount(task.choice) : task.parts.length);
 
-export const sentOf = (
+export const sentLetters = (
   { many, options }: Omit<Choice, "correct">,
   picked: readonly string[],
 ) =>
@@ -53,7 +53,7 @@ export const sentOf = (
 export const pickedOf = (answers: readonly string[]) =>
   answers.filter(isLetter);
 
-export const keyOf = (choice: Choice) => sentOf(choice, choice.correct);
+export const keyOf = (choice: Choice) => sentLetters(choice, choice.correct);
 
 export function gradeChoice(
   { many, options, correct }: Choice,

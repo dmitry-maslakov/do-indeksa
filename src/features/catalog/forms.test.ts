@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { gradeTask } from "./checker";
-import { type AnswerForm, answerForms, servesTest } from "./forms";
+import { servesTest, type TaskForm, taskForms } from "./forms";
 import { getTask, renderParts, renderTask, taskFacts } from "./tasks";
 
 const written = "eks-001";
 const chosen = "log-002";
 const both = "eks-002";
 
-function taskIn(id: string, form?: AnswerForm) {
+function taskIn(id: string, form?: TaskForm) {
   const task = getTask(id, form);
   if (!task) throw new Error(`unknown task ${id}`);
   return task;
 }
 
-const gradesOf = (form: AnswerForm, answers: string[]) =>
+const gradesOf = (form: TaskForm, answers: string[]) =>
   gradeTask(taskIn(both, form), answers).map((g) => g.outcome);
 
 describe("the form of a task", () => {
-  it.each(answerForms)("is its only one when the test is %s", (form) => {
+  it.each(taskForms)("is its only one when the test is %s", (form) => {
     expect(taskIn(written, form)).toBe(taskIn(written));
     expect(taskIn(written, form)).toMatchObject({
       check: [{ expected: "2" }],
@@ -96,8 +96,8 @@ describe("servesTest", () => {
     [chosen, true, true],
     [both, true, true],
   ])("puts %s in a written test: %s, in a choice test: %s", (id, ...serves) => {
-    expect(
-      answerForms.map((form) => servesTest(form, taskIn(id, form))),
-    ).toEqual(serves);
+    expect(taskForms.map((form) => servesTest(form, taskIn(id, form)))).toEqual(
+      serves,
+    );
   });
 });

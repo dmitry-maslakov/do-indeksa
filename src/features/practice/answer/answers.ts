@@ -6,7 +6,7 @@ import {
   gradeTask,
   refusalOf,
 } from "@/features/catalog/checker";
-import type { AnswerForm } from "@/features/catalog/forms";
+import type { TaskForm } from "@/features/catalog/forms";
 import { getTask } from "@/features/catalog/tasks";
 import {
   factsAt,
@@ -67,7 +67,7 @@ export async function submitAnswer(
 export function gradedFacts(
   taskId: string,
   answers: string[],
-  form?: AnswerForm,
+  form?: TaskForm,
 ) {
   const task = getTask(taskId, form);
   if (!task) throw new Error(`unknown task ${taskId}`);
