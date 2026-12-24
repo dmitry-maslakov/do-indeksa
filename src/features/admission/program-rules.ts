@@ -26,7 +26,7 @@ export interface ProgramRecord {
   similar: { program: string }[];
 }
 
-const anchors = ["upis", "predmeti", "slicni"];
+const anchors = ["admission", "subjects", "similar"];
 
 const tagsOf = (p: Pick<ProgramRecord, "short" | "aliases">) =>
   compact([p.short, ...p.aliases]);

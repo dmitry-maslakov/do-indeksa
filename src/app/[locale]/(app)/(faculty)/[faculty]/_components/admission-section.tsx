@@ -82,10 +82,10 @@ export async function AdmissionSection({ faculty: id }: { faculty: string }) {
   ]);
 
   return (
-    <InfoSection id="upis" title={t("admissionTitle", { short })}>
+    <InfoSection id="admission" title={t("admissionTitle", { short })}>
       {dates && <p>{dates}</p>}
       {wishesHtml && (
-        <div id="zelje" className="mt-3">
+        <div id="wishes" className="mt-3">
           <MathHtml html={wishesHtml} className="leading-normal [&_p+p]:mt-3" />
         </div>
       )}

@@ -123,7 +123,7 @@ export async function NowTable({
         </p>
       )}
       <Link
-        href="#upis"
+        href="#admission"
         className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-medium text-[15px] text-data underline-offset-4 hover:[&>span]:underline"
       >
         <span>{t("admissionTitle", { results: results ? "yes" : "no" })}</span>

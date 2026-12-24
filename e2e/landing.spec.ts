@@ -126,8 +126,8 @@ test("spans the same years as the exam page", async ({ page }) => {
     /(\d{4})–(\d{4})/.exec(await button.innerText()) ?? [];
   expect(first).not.toBe("");
   await page.goto(`${href}/about`);
-  const years = page.locator("#arhiva ul > li");
-  await expect(page.locator("#arhiva")).toContainText(`${last}–${first}`);
+  const years = page.locator("#archive ul > li");
+  await expect(page.locator("#archive")).toContainText(`${last}–${first}`);
   await expect(years.first()).toContainText(last);
   await expect(years.last()).toContainText(first);
 });

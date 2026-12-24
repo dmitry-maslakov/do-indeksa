@@ -22,7 +22,7 @@ export async function ScoringSection({ faculty }: { faculty: string }) {
   const { cutoffs } = facultyOf(faculty);
 
   return (
-    <InfoSection id="bodovi" title={t("scoringTitle")}>
+    <InfoSection id="scoring" title={t("scoringTitle")}>
       <p>{t("scoringTotal", scoringFacts(current, facts.count))}</p>
       <p>
         {t("thresholds", {

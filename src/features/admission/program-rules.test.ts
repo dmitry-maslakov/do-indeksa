@@ -139,7 +139,7 @@ describe("programProblem", () => {
     ],
     [
       "a module named like an anchor",
-      { ...checked, modules: [{ name: "Upis" }] },
+      { ...checked, modules: [{ name: "Admission" }] },
       /cannot be a module id/,
     ],
     [
@@ -169,7 +169,7 @@ describe("programProblem", () => {
     ],
     [
       "a module named like the similar anchor",
-      { ...checked, modules: [{ name: "Slični" }] },
+      { ...checked, modules: [{ name: "Similar" }] },
       /cannot be a module id/,
     ],
     [

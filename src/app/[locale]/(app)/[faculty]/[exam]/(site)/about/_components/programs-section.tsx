@@ -35,7 +35,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
 
   return (
     <AboutSection
-      id="smerovi"
+      id="programs"
       title={t("programsTitle", words)}
       caption={t("programsCaption", {
         ...words,
@@ -73,7 +73,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
         />
       </div>
       <p className="mt-1 flex flex-col items-start lg:flex-row lg:items-center">
-        <Link serbian href={`/${faculty.id}#bodovi`} className={actionClass}>
+        <Link serbian href={`/${faculty.id}#scoring`} className={actionClass}>
           {t("scoringLink")}
         </Link>
         <span aria-hidden className="hidden px-2 text-subtle lg:inline">

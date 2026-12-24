@@ -30,10 +30,10 @@ test("describes the exam with the faculty's numbers", async ({ page }) => {
   );
   expect(head).toContain(composition);
   const tasks = Number(/\d+/.exec(composition)?.[0]);
-  await expect(page.locator("#teme ol > li")).toHaveCount(tasks);
-  await expect(page.locator("#smerovi ul > li")).toHaveCount(programs);
-  await expect(page.locator("#smerovi")).toContainText(String(programs));
-  for (const id of ["teme", "arhiva", "smerovi"])
+  await expect(page.locator("#topics ol > li")).toHaveCount(tasks);
+  await expect(page.locator("#programs ul > li")).toHaveCount(programs);
+  await expect(page.locator("#programs")).toContainText(String(programs));
+  for (const id of ["topics", "archive", "programs"])
     await expect(
       page
         .getByRole("navigation", { name: "Na ovoj stranici" })
@@ -43,7 +43,7 @@ test("describes the exam with the faculty's numbers", async ({ page }) => {
 
 test("opens a task of the latest paper and its solution", async ({ page }) => {
   await page.goto(about);
-  const task = page.locator("#teme details").first();
+  const task = page.locator("#topics details").first();
   await task.locator("summary").click();
   const link = task.getByRole("link", { name: /rešenje/ });
   await expect(link).toBeVisible();
@@ -57,8 +57,8 @@ test("links every past paper to its solutions and a timed sitting", async ({
   request,
 }) => {
   await page.goto(about);
-  const papers = page.locator("#arhiva ul > li");
-  await expect(page.locator("#arhiva")).toContainText(
+  const papers = page.locator("#archive ul > li");
+  await expect(page.locator("#archive")).toContainText(
     `${await papers.count()} prijemn`,
   );
   for (const link of await papers.first().getByRole("link").all()) {

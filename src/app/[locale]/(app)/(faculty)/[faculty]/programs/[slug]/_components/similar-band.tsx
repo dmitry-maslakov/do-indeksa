@@ -135,7 +135,7 @@ export async function SimilarBand({ program }: { program: CheckedProgram }) {
   const row = { faculty: program.faculty, results: Boolean(results) };
 
   return (
-    <Band id="slicni" title={t("similarTitle")} wide>
+    <Band id="similar" title={t("similarTitle")} wide>
       <table className="block w-full">
         <caption className="sr-only">
           {t("similarCaption", {

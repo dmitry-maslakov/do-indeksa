@@ -371,7 +371,7 @@ test("a test started from the past papers list records about_archive", async ({
   await page.goto(at("/about"));
   await hydrated(page);
   const timed = page
-    .locator("#arhiva")
+    .locator("#archive")
     .getByRole("link", { name: /^Reši na vreme/ })
     .first();
   const href = await timed.getAttribute("href");

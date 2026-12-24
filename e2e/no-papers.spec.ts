@@ -166,7 +166,7 @@ test("the exam page has no archive and links the official one", async ({
 }) => {
   test.skip(!exam?.about, "the exam has no page");
   await page.goto(`${path}/about`);
-  const archive = page.locator("#arhiva");
+  const archive = page.locator("#archive");
   await expect(archive.getByRole("listitem")).toHaveCount(0);
   const hrefs = await archive
     .getByRole("link")

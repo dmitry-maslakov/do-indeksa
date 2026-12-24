@@ -75,7 +75,7 @@ export async function ArchiveSection({
 
   return (
     <AboutSection
-      id="arhiva"
+      id="archive"
       title={t("archiveTitle")}
       caption={
         years &&

@@ -31,7 +31,7 @@ export async function NeighbourLinks({
   const exam = examOf(program.exam);
   const { wishes } = currentAdmission(faculty);
   const papers = exam.about && officialYears(exam.id);
-  const wishesHref = `/${faculty}#zelje`;
+  const wishesHref = `/${faculty}#wishes`;
 
   return (
     <div className={cn("space-y-3 text-[15px]", className)}>
@@ -50,7 +50,7 @@ export async function NeighbourLinks({
           </Link>
         )}
         {papers && (
-          <Link exam={exam.path} href="/about#arhiva" className={action}>
+          <Link exam={exam.path} href="/about#archive" className={action}>
             {t("archive", {
               ...words,
               first: String(papers.first),

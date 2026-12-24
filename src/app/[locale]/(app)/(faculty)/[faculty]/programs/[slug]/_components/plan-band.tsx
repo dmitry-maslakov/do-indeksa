@@ -137,7 +137,7 @@ export async function PlanBand({ program }: { program: CheckedProgram }) {
 
   return (
     <Band
-      id="predmeti"
+      id="subjects"
       title={t("planTitle", { kind })}
       meta={
         <>
