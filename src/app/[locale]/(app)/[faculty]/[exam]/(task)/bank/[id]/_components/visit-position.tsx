@@ -1,12 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
-import { useVisitProgress } from "./queue-store";
-
-const tags = {
-  ok: (chunks: ReactNode) => (
-    <span className="text-success-text">{chunks}</span>
-  ),
-};
+import { useVisitProgress } from "../../_components/queue-store";
 
 export function VisitPosition() {
   const t = useTranslations("Solve");
@@ -15,6 +8,6 @@ export function VisitPosition() {
   return t.rich("visitPosition", {
     position: progress.position,
     right: progress.right,
-    ...tags,
+    ok: (chunks) => <span className="text-success-text">{chunks}</span>,
   });
 }

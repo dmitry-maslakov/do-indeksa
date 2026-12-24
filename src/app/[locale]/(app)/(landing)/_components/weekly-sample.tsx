@@ -3,7 +3,7 @@ import { TopicIcon } from "@/features/catalog/topic-icon";
 import { topicLook } from "@/features/catalog/topics";
 import { WeeklyWave } from "@/features/tests/weekly/weekly-wave";
 import type { WeeklyVariant } from "@/features/variants/weekly";
-import { delayed, sampleTopics } from "./topic-map-sample";
+import { delayed, sampleTopics } from "./sample";
 
 interface WeeklySampleProps {
   sample: string;

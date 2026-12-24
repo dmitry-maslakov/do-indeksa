@@ -7,7 +7,7 @@ import { arrange, shownUpcoming } from "@/features/bank/queue/arrange";
 import type { Queue, QueueRow } from "@/features/bank/queue/queue";
 import { recommendationOf } from "@/features/bank/queue/recommendation";
 import { intentOf } from "@/lib/analytics-browser";
-import { EarlierHeading } from "./earlier";
+import { EarlierHeading } from "./earlier-heading";
 import { JumpPill } from "./jump-pill";
 import { QueueLink } from "./queue-link";
 import type { RowState } from "./queue-mark";
