@@ -3,8 +3,8 @@ import type { Admission, Program } from "content-collections";
 import { getTranslations } from "next-intl/server";
 import { Figure, figureNote, PairCell } from "@/features/admission/figure";
 import { OtherExams } from "@/features/admission/other-exams";
-import { FilterRow } from "@/features/admission/program-search";
 import { Link } from "@/i18n/navigation";
+import { FilterRow } from "./program-search";
 
 export const tracks =
   "grid grid-cols-[minmax(0,--spacing(25))_minmax(0,1fr)_minmax(0,--spacing(29))] gap-x-3 lg:grid-cols-[--spacing(80)_--spacing(32)_--spacing(40)_--spacing(44)] lg:gap-x-8";

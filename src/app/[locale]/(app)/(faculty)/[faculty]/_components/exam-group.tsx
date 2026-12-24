@@ -7,7 +7,6 @@ import {
   latestResults,
   maxPoints,
 } from "@/features/admission/admissions";
-import { FilterGroup } from "@/features/admission/program-search";
 import type { programGroups } from "@/features/admission/programs";
 import { examWords } from "@/features/catalog/exam-words";
 import { examHeading, examHours, pointsUnit } from "@/features/catalog/exams";
@@ -16,6 +15,7 @@ import { getFacts } from "@/i18n/facts";
 import { Link } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { ProgramRow } from "./program-row";
+import { FilterGroup } from "./program-search";
 
 export type Group = ReturnType<typeof programGroups>[number] & {
   keys: string[];
