@@ -1,0 +1,18 @@
+assume_in_transaction = true
+excluded_paths = ["drizzle/00[0-2]*.sql", "drizzle/0032_*.sql"]
+excluded_rules = [
+  "adding-field-with-default",
+  "adding-foreign-key-constraint",
+  "ban-drop-not-null",
+  "constraint-missing-not-valid",
+  "disallowed-unique-constraint",
+  "identifier-too-long",
+  "prefer-bigint-over-int",
+  "prefer-bigint-over-smallint",
+  "prefer-timestamp-tz",
+  "require-concurrent-index-creation",
+  "require-concurrent-index-deletion",
+  "require-enum-value-ordering",
+  "require-lock-timeout",
+  "require-statement-timeout",
+]
