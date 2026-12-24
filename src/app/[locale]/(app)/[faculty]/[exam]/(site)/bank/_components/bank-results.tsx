@@ -15,16 +15,13 @@ import { FiltersSheet } from "@/features/bank/filters/filters-sheet";
 import { BankList } from "@/features/bank/list/bank-list";
 import { BankTabs } from "@/features/bank/list/bank-tabs";
 import {
+  type BankQuery,
   bankHref,
   loadBankFilters,
   pagedTopic,
   serializeBankFilters,
 } from "@/features/bank/params";
-import {
-  type BankQuery,
-  findTasks,
-  type TaskSummary,
-} from "@/features/bank/search";
+import { findTasks, type TaskSummary } from "@/features/bank/search";
 import { examOf, inExam } from "@/features/catalog/exams";
 import { redirect } from "@/i18n/navigation";
 import { EmptyResults } from "./empty-results";

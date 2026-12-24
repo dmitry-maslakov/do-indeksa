@@ -7,9 +7,8 @@ import { placements } from "@/features/practice/practice-events";
 import { taskStatuses } from "@/features/progress/status";
 import { topicReasons } from "@/features/progress/topic-progress";
 import { defineEvent, type EventMap } from "@/lib/analytics-schema";
-import { maxQueryLength, sources } from "./params";
+import { type BankQuery, maxQueryLength, sources } from "./params";
 import { algoVersion, pickReasons } from "./queue/recommendation";
-import type { BankQuery } from "./search";
 
 const position = z.int().min(1).max(maxPlaces);
 

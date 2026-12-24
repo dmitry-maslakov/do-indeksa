@@ -3,11 +3,11 @@ import {
   createLoader,
   createParser,
   createSerializer,
+  type inferParserType,
   parseAsStringLiteral,
 } from "nuqs/server";
 import { levels } from "@/features/catalog/level";
 import { taskStatuses } from "@/features/progress/status";
-import type { BankQuery } from "./search";
 
 export const sources = ["exam", "ours"] as const;
 
@@ -33,6 +33,8 @@ export const bankParsers = {
   level: parseAsStringLiteral(levels),
   status: parseAsStringLiteral(taskStatuses),
 };
+
+export type BankQuery = Partial<inferParserType<typeof bankParsers>>;
 
 export const queryParsers = omit(bankParsers, ["topic"]);
 

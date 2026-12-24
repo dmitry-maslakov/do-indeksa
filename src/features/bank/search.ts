@@ -1,6 +1,5 @@
 import "server-only";
 import { escapeRegExp, memoize, sortBy } from "es-toolkit";
-import type { inferParserType } from "nuqs/server";
 import { examOf } from "@/features/catalog/exams";
 import { type Level, levelOf } from "@/features/catalog/level";
 import type { ExamSource } from "@/features/catalog/source";
@@ -9,9 +8,7 @@ import { topicName } from "@/features/catalog/topics";
 import type { TaskStatuses } from "@/features/progress/status";
 import { routing } from "@/i18n/routing";
 import { fold } from "@/lib/text";
-import type { bankParsers } from "./params";
-
-export type BankQuery = Partial<inferParserType<typeof bankParsers>>;
+import type { BankQuery } from "./params";
 
 export interface TaskSummary {
   id: string;
