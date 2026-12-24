@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, gte, inArray, isNotNull, ne } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, ne } from "drizzle-orm";
 import { cache } from "react";
 import { noId, shownParts } from "@/db/columns";
 import { attempts, reveals, taskSessions } from "@/db/schema";
@@ -13,9 +13,7 @@ import type {
   Touch,
   TouchStatus,
 } from "./status";
-import { getLearning } from "./student-learning";
 import { decisiveAttempts } from "./task-stats";
-import { isStuck, suggest } from "./topic-progress";
 
 const latestAttemptsOf = (profileId: string, taskIds?: string[], since = 0) =>
   db
@@ -136,33 +134,7 @@ export async function getOutcomes(
   ].sort((a, b) => a.at - b.at);
 }
 
-export async function getZone(profileId: string) {
-  if (profileId === noId) return null;
-  const [row] = await db
-    .select({ tz: taskSessions.tz })
-    .from(taskSessions)
-    .where(
-      and(eq(taskSessions.profileId, profileId), isNotNull(taskSessions.tz)),
-    )
-    .orderBy(desc(taskSessions.startedAt))
-    .limit(1);
-  return row?.tz ?? null;
-}
-
 export async function getSolved(profileId: string) {
   const rows = await getLatestAttempts(profileId);
   return rows.filter((row) => row.correct);
-}
-
-export async function getStuck(profileId: string, examId: string) {
-  return isStuck((await getLearning(profileId, examId)).knowledge, Date.now());
-}
-
-export async function getTopicPlan(profileId: string, examId: string) {
-  const learning = await getLearning(profileId, examId);
-  const topics = [...learning.topics].map(([topic, { status }]) => ({
-    topic,
-    ...status,
-  }));
-  return { topics, suggestion: suggest(learning, Date.now()) };
 }

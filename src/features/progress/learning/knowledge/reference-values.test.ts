@@ -2,7 +2,7 @@ import { maxBy } from "es-toolkit";
 import { describe, expect, it } from "vitest";
 import type { PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
-import { topicScores } from "../../topic-progress";
+import { topicScores } from "../../suggestion";
 import { topicStatus } from "../topic-status";
 import { chanceOf, examChance } from "./estimates";
 import type { LearningEvent } from "./events";

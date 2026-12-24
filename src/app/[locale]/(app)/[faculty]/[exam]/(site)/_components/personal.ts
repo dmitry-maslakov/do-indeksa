@@ -1,7 +1,7 @@
 import "server-only";
 import { getLocale } from "next-intl/server";
 import { nextTasks, startOf } from "@/features/bank/queue/queue";
-import { getTopicPlan } from "@/features/progress/progress";
+import { getTopicPlan } from "@/features/progress/student-learning";
 import { summarizeWeekly } from "@/features/tests/summaries";
 import type { WeeklyVariant } from "@/features/variants/weekly";
 import { getProfileId } from "@/server/profile";

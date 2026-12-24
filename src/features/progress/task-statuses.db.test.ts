@@ -7,13 +7,13 @@ import { seedProfile, seedVisit } from "@/db/seed.fixture";
 import { hourMs, minuteMs } from "@/lib/dates";
 import { db } from "@/server/db";
 import { getTaskLogs } from "./attempt-log";
+import { getTaskOutcomes, getTaskStats } from "./task-stats";
 import {
   getOutcomes,
   getTaskStatuses,
   getTouches,
   getVisitStatuses,
-} from "./progress";
-import { getTaskOutcomes, getTaskStats } from "./task-stats";
+} from "./task-statuses";
 
 const tz = "Europe/Belgrade";
 

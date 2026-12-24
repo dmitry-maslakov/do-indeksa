@@ -1,7 +1,8 @@
 import "server-only";
 import { loadQueue, nextTasks } from "@/features/bank/queue/queue";
-import { getSolved, getStuck } from "@/features/progress/progress";
 import { getSittingState } from "@/features/progress/sitting";
+import { getStuck } from "@/features/progress/student-learning";
+import { getSolved } from "@/features/progress/task-statuses";
 import { getSession } from "@/server/auth";
 import { getProfileId } from "@/server/profile";
 
