@@ -1,11 +1,17 @@
 import { sumBy } from "es-toolkit";
 import type { RefObject } from "react";
-import { filledCount } from "@/features/catalog/boxes";
+import {
+  boxesOf,
+  isBoxKind,
+  isFilled,
+  layoutOf,
+} from "@/features/catalog/boxes";
 import {
   pickedOf,
   pickOf,
   type RenderedChoice,
 } from "@/features/catalog/choice";
+import type { Kind } from "@/features/catalog/kinds";
 import type { PartLabel } from "@/features/catalog/parts";
 import { secondMs } from "@/lib/dates";
 
@@ -139,6 +145,13 @@ export function latexStats(values: string[]) {
     latex_len: latex.length,
     structures: structures.length ? structures : undefined,
   };
+}
+
+function filledCount(kind: Kind | null, text: string) {
+  const layout = isBoxKind(kind) ? layoutOf(kind, text) : null;
+  return layout
+    ? boxesOf(layout).filter(isFilled).length
+    : Number(isFilled(text));
 }
 
 export const boxStats = (

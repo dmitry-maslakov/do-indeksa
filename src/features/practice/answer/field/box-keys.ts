@@ -1,10 +1,6 @@
 import type { MathfieldElement } from "mathlive";
-import {
-  type Bracket,
-  isOpening,
-  noSolution,
-  pastedComma,
-} from "@/features/catalog/boxes";
+import { noSolution } from "@/features/catalog/boxes";
+import { type Bracket, isOpening, pastedComma } from "./box-edits";
 
 export interface BoxKeys {
   next: (carry?: string) => boolean;
