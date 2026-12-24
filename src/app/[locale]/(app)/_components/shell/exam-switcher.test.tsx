@@ -1,9 +1,9 @@
 import { NextIntlClientProvider } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import messages from "../../../messages/sr-Latn.json";
+import { type ExamGroup, examGroups } from "@/features/catalog/exams";
+import messages from "../../../../../../messages/sr-Latn.json";
 import { ExamSwitcher } from "./exam-switcher";
-import { type ExamGroup, examGroups } from "./exams";
 
 vi.mock("@/i18n/navigation", () => ({ Link: "a" }));
 
