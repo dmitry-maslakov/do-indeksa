@@ -31,10 +31,21 @@
     },
     "domains": {
       "next": "recommended",
+      "project": "recommended",
       "react": "recommended"
     }
   },
   "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noImportCycles": "error"
+          }
+        }
+      }
+    },
     {
       "includes": ["src/lib/analytics-browser.ts", "src/lib/cookies.ts"],
       "linter": {
