@@ -1,7 +1,7 @@
 import { sortBy } from "es-toolkit";
 import { decides, type PartOutcome } from "@/db/columns";
 import { dateIn } from "@/lib/dates";
-import { attemptGapMs, isHint } from "../sittings";
+import { isHint, sittingGapMs } from "../sittings";
 import type { TaskLog } from "../types";
 
 type Step =
@@ -42,7 +42,7 @@ function eventsOfLog(log: TaskLog): LearningEvent[] {
   return steps.flatMap(({ at, test, step }, i) => {
     const before = steps[i - 1];
     const testBegins = step.kind === "submit" && test && !inTest;
-    const opens = !before || at - before.at >= attemptGapMs || testBegins;
+    const opens = !before || at - before.at >= sittingGapMs || testBegins;
     inTest = test && (opens || inTest);
     const base = { taskId: log.taskId, at, day: dateIn(at, log.tz) };
     const event = { ...step, ...base };

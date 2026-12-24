@@ -9,7 +9,7 @@ const resultsOf = (log: Parameters<typeof taskLog>[0]) =>
   tries(taskLog(log), later).map((t) => t.result);
 
 describe("tries", () => {
-  it("splits the attempts into tries at an hour without events", () => {
+  it("splits the log into tries at an hour without events", () => {
     expect(
       tries(
         taskLog({
@@ -38,7 +38,7 @@ describe("tries", () => {
     ]);
   });
 
-  it("gives each try a result by the rules of the first attempt", () => {
+  it("gives each try the result of its sitting", () => {
     expect(resultsOf({ submits: [submit(0, ["right"])] })).toEqual(["clean"]);
     expect(
       resultsOf({

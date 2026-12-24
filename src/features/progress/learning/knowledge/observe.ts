@@ -13,7 +13,7 @@ import {
 } from "./knowledge";
 import type { ExamProfile } from "./profile";
 
-interface Attempt {
+interface Sitting {
   test: boolean;
   hints: number;
   revealed: boolean;
@@ -35,7 +35,7 @@ const hintedCredit = 0.5;
 
 function calibrate(
   knowledge: Knowledge,
-  { chance, difficulty }: NonNullable<Attempt["open"]>,
+  { chance, difficulty }: NonNullable<Sitting["open"]>,
   correct: boolean,
 ) {
   const { offsets } = knowledge;
@@ -50,7 +50,7 @@ function calibrate(
 function practise(
   knowledge: Knowledge,
   { task, topic, at }: Moment,
-  { test }: Attempt,
+  { test }: Sitting,
 ) {
   topic.practicedAt = at;
   if (!ongoing(knowledge, at)) {
@@ -68,19 +68,19 @@ function clearMisses(knowledge: Knowledge, topic: string) {
 function answer(
   knowledge: Knowledge,
   moment: Moment,
-  attempt: Attempt,
+  sitting: Sitting,
   { outcomes, correct }: Extract<LearningEvent, { kind: "submit" }>,
 ) {
   const { task, topic } = moment;
-  if (attempt.revealed || attempt.submitted) {
-    if (correct && !attempt.revealed)
+  if (sitting.revealed || sitting.submitted) {
+    if (correct && !sitting.revealed)
       count(moment, retryCredit * task.credit, 0);
-    attempt.submitted = true;
+    sitting.submitted = true;
     return;
   }
-  attempt.submitted = true;
-  practise(knowledge, moment, attempt);
-  if (attempt.test) knowledge.visit = undefined;
+  sitting.submitted = true;
+  practise(knowledge, moment, sitting);
+  if (sitting.test) knowledge.visit = undefined;
   topic.answers += 1;
   if (outcomes.includes("dontKnow")) {
     knowledge.dontKnows += 1;
@@ -92,7 +92,7 @@ function answer(
   const score = correct
     ? 1
     : outcomes.filter((o) => o === "right").length / outcomes.length;
-  const hints = Math.min(attempt.hints, hintCredits.length - 1);
+  const hints = Math.min(sitting.hints, hintCredits.length - 1);
   const x = score * (hintCredits[hints] ?? 0);
   const choice = task.guess > 0;
   if (choice && score < 1 && hints === 0) knowledge.wrongChoices += 1;
@@ -113,11 +113,11 @@ function answer(
 
 export const startFold = (profile: ExamProfile) => ({
   knowledge: initialKnowledge(profile),
-  attempts: new Map<string, Attempt>(),
+  sittings: new Map<string, Sitting>(),
 });
 
 export function advance(
-  { knowledge, attempts }: ReturnType<typeof startFold>,
+  { knowledge, sittings }: ReturnType<typeof startFold>,
   events: LearningEvent[],
 ) {
   for (const event of events) {
@@ -129,7 +129,7 @@ export function advance(
     if (event.kind === "open") {
       knowledge.opened.add(event.taskId);
       const chance = chanceOf(knowledge, event.taskId, event.at);
-      attempts.set(event.taskId, {
+      sittings.set(event.taskId, {
         test: event.test,
         hints: 0,
         revealed: false,
@@ -138,28 +138,28 @@ export function advance(
       });
       continue;
     }
-    const attempt = attempts.get(event.taskId);
-    if (!attempt) continue;
-    const { open } = attempt;
-    attempt.open = undefined;
-    const fresh = !attempt.submitted && !attempt.revealed;
+    const sitting = sittings.get(event.taskId);
+    if (!sitting) continue;
+    const { open } = sitting;
+    sitting.open = undefined;
+    const fresh = !sitting.submitted && !sitting.revealed;
     if (event.kind === "submit") {
       if (open) calibrate(knowledge, open, event.correct);
       topic.touched = true;
-      answer(knowledge, moment, attempt, event);
-      if (event.correct && !attempt.revealed)
+      answer(knowledge, moment, sitting, event);
+      if (event.correct && !sitting.revealed)
         clearMisses(knowledge, task.topic);
     } else if (event.kind === "hint") {
-      attempt.hints = Math.max(attempt.hints, event.n);
+      sitting.hints = Math.max(sitting.hints, event.n);
       topic.touched = true;
     } else if (event.kind === "reveal") {
       if (fresh) {
         learn(knowledge, moment, 0, weights.reveal, false);
         count(moment, 0, fails.reveal);
-        practise(knowledge, moment, attempt);
+        practise(knowledge, moment, sitting);
         recordFirst(knowledge, moment, 0, false);
       }
-      attempt.revealed = true;
+      sitting.revealed = true;
       topic.touched = true;
     } else if (fresh) {
       learn(knowledge, moment, 0, weights.skip, false);

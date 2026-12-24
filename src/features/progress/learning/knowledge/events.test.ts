@@ -8,7 +8,7 @@ const kinds = (...logs: Parameters<typeof taskLog>[0][]) =>
   );
 
 describe("eventsOf", () => {
-  it("opens an attempt before the first event and after an hour without one", () => {
+  it("opens a sitting before the first event and after an hour without one", () => {
     expect(
       kinds({
         submits: [
@@ -20,7 +20,7 @@ describe("eventsOf", () => {
     ).toEqual(["open", "submit", "submit", "open", "submit"]);
   });
 
-  it("opens a test attempt for answers given in a test", () => {
+  it("opens a test sitting for answers given in a test", () => {
     expect(
       kinds({
         submits: [
@@ -31,7 +31,7 @@ describe("eventsOf", () => {
     ).toEqual(["open", "submit", "open test", "submit"]);
   });
 
-  it("keeps one attempt across a test review and the bank", () => {
+  it("keeps one sitting across a test review and the bank", () => {
     const wrong = { ...submit(0, ["wrong"]), kind: "mock" as const };
     const solution = (minutes: number) => ({
       ...reveal(minutes, "solution"),
@@ -45,7 +45,7 @@ describe("eventsOf", () => {
     ).toEqual(["open test", "submit", "submit", "reveal"]);
   });
 
-  it("opens a test attempt after practice with a look at a review", () => {
+  it("opens a test sitting after practice with a look at a review", () => {
     expect(
       kinds({
         submits: [

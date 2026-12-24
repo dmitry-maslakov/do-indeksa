@@ -1,5 +1,5 @@
 import { isRight, type StoredReveal } from "@/db/columns";
-import { attemptGapMs, firstShown, isHint, sittings } from "./sittings";
+import { firstShown, isHint, sittingGapMs, sittings } from "./sittings";
 import type { LoggedReveal, StoredSubmit, TaskLog } from "./types";
 
 export interface SittingState {
@@ -34,7 +34,7 @@ export function sittingState(
   if (!current || current.closed)
     return {
       ...openSitting,
-      hints: hintsOf(log.reveals.filter((r) => now - r.at < attemptGapMs)),
+      hints: hintsOf(log.reveals.filter((r) => now - r.at < sittingGapMs)),
     };
   const shownAt = firstShown(current.reveals);
   const before = current.submits.filter(

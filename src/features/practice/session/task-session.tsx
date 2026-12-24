@@ -19,7 +19,7 @@ import type { Verdict } from "@/features/practice/answer/verdicts";
 import { helpOf, openedOf } from "@/features/practice/reveal/help";
 import type { RevealPart } from "@/features/practice/reveal/reveals";
 import type { SittingState } from "@/features/progress/learning/sitting-state";
-import { attemptGapMs } from "@/features/progress/learning/sittings";
+import { sittingGapMs } from "@/features/progress/learning/sittings";
 import { useExamPath } from "@/i18n/navigation";
 import { type Intent, queueEvent, takeIntent } from "@/lib/analytics-browser";
 import { watchAttention } from "@/lib/attention";
@@ -74,7 +74,7 @@ function stateOf({ verdict, revealed, typed }: Visit) {
 }
 
 const inSitting = ({ openedAt }: UnsavedReveal) =>
-  Date.now() - openedAt < attemptGapMs;
+  Date.now() - openedAt < sittingGapMs;
 
 function failed() {
   queueEvent("request_failed", {

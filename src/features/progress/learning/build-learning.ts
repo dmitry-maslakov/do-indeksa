@@ -10,7 +10,7 @@ import { examProfile } from "./knowledge/profile";
 import { levelOf } from "./knowledge/task-value";
 import { taskHistory } from "./repeats/history";
 import { tasksToday } from "./rhythm";
-import { attemptGapMs } from "./sittings";
+import { sittingGapMs } from "./sittings";
 import type { Learning } from "./state";
 import { topicStatus } from "./status/topic-status";
 import type { TaskLog } from "./types";
@@ -77,7 +77,7 @@ export function learningAsOf(examId: string, logs: TaskLog[], now: number) {
     const end = asked < now ? asked : Infinity;
     const knowledge = knowledgeBefore(end);
     const past = entries.map((entry) =>
-      end - entry.last < attemptGapMs
+      end - entry.last < sittingGapMs
         ? entryOf(before(entry.log, end), moment)
         : entry,
     );
