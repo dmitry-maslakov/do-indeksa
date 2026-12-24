@@ -1,6 +1,6 @@
 import { uniq } from "es-toolkit";
 import type { Outcome, Result, Touch } from "@/features/progress/status";
-import { dateIn, dayMs } from "@/lib/dates";
+import { dateIn, dayAt, dayNumber, mondayOf } from "@/lib/dates";
 import { earlierRuns, visitOf } from "./visit";
 
 export type Period =
@@ -18,26 +18,15 @@ const sessionDays = 2;
 
 const weekDays = 7;
 
-const lastWeekDay = weekDays - 1;
-
-const dayNumber = (day: string) => Date.parse(day) / dayMs;
-
-const dateOf = (day: number) =>
-  new Date(day * dayMs).toISOString().slice(0, 10);
-
 export function periodOf(at: number, now: number, tz?: string | null): Period {
   const day = dateIn(at, tz);
   const today = dayNumber(dateIn(now, tz));
   const ago = today - dayNumber(day);
   if (ago < sessionDays) return { kind: ago ? "yesterday" : "today", at };
   if (ago < weekDays) return { kind: "day", day };
-  const weekday = (new Date(day).getUTCDay() + lastWeekDay) % weekDays;
-  const monday = dayNumber(day) - weekday;
-  return {
-    kind: "week",
-    from: dateOf(monday),
-    to: dateOf(Math.min(monday + lastWeekDay, today - weekDays)),
-  };
+  const from = mondayOf(day);
+  const sunday = dayNumber(from) + weekDays - 1;
+  return { kind: "week", from, to: dayAt(Math.min(sunday, today - weekDays)) };
 }
 
 const keyOf = (period: Period) => {

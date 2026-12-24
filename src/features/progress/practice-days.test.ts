@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { minuteMs } from "@/lib/dates";
-import { mondayOf, practiceDays, regularity, streakOf } from "./practice-days";
+import { practiceDays, regularity, streakOf } from "./practice-days";
 
 const at = (day: string, hour = 12) =>
   Date.parse(`${day}T${String(hour).padStart(2, "0")}:00:00Z`);
@@ -9,14 +9,6 @@ const span = (day: string, minutes: number, hour = 12) => ({
   at: at(day, hour),
   tz: "UTC",
   ms: minutes * minuteMs,
-});
-
-describe("mondayOf", () => {
-  it("finds the Monday of the week", () => {
-    expect(mondayOf("2026-11-04")).toBe("2026-11-02");
-    expect(mondayOf("2026-11-02")).toBe("2026-11-02");
-    expect(mondayOf("2026-11-08")).toBe("2026-11-02");
-  });
 });
 
 describe("regularity", () => {
