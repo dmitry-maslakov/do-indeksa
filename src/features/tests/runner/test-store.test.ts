@@ -52,7 +52,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("exam store", () => {
+describe("test store", () => {
   it("starts a test once with empty answers", () => {
     store().open("v", tasks);
     const first = test()?.testId;

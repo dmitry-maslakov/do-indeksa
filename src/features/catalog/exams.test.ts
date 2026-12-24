@@ -115,8 +115,8 @@ describe("pointsUnit", () => {
     const blank = { count: 2, minus: "−1", cost: 1, unit, b };
     const weekly = { tasks: 4, hours: 1, points: 20, days: 3, unit };
     return [
-      t("Exam.meta", { number: 1, points: 3, topic: "Logaritmi", unit }),
-      t.markup("Exam.finishBlank", blank),
+      t("Test.meta", { number: 1, points: 3, topic: "Logaritmi", unit }),
+      t.markup("Test.finishBlank", blank),
       t("Choice.noPoints", { unit }),
       t("Choice.scoring", scoring),
       t("Choice.scoring", { ...scoring, scoring: "proportional" }),

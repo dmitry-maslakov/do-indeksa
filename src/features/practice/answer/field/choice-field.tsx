@@ -40,7 +40,7 @@ export type ChoiceResult = "right" | "shown" | PartOutcome[];
 interface ChoiceFieldProps {
   id: string;
   choice: RenderedChoice;
-  variant: "exam" | "solve";
+  variant: "test" | "solve";
   value: string[];
   result?: ChoiceResult;
   locked?: boolean;
@@ -104,7 +104,7 @@ export function ChoiceField({
       ?.focus();
   });
   const submit = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" || variant === "exam") return;
+    if (event.key !== "Enter" || variant === "test") return;
     event.preventDefault();
     event.currentTarget
       .closest("form")
@@ -185,7 +185,7 @@ export function ChoiceField({
           !locked && "pointer-fine:block",
         )}
       >
-        {t.rich(variant === "exam" ? "examKeys" : "keys", {
+        {t.rich(variant === "test" ? "testKeys" : "keys", {
           pick,
           last: letters.at(-1) ?? "",
           kbd: Kbd,

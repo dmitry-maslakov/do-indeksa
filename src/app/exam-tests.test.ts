@@ -9,8 +9,8 @@ import {
   variantsOf,
 } from "@/features/variants/variants";
 import { weeklyVariant } from "@/features/variants/weekly";
-import { generateStaticParams as testPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(exam)/variants/[id]/page";
 import { generateStaticParams as solutionPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(site)/variants/[id]/solutions/page";
+import { generateStaticParams as testPagesOf } from "./[locale]/(app)/[faculty]/[exam]/(test)/variants/[id]/page";
 import sitemap, { generateSitemaps } from "./sitemap";
 
 const first = "ftn-p1";

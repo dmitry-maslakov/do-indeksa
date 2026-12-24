@@ -33,7 +33,7 @@ export function LeftDialog({
   onContinue,
   onRestart,
 }: LeftDialogProps) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const [now] = useState(Date.now);
   const resumeButton = useRef<HTMLButtonElement>(null);
   const days = Math.max(1, Math.floor((now - test.startedAt) / dayMs));

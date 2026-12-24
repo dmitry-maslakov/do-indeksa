@@ -9,7 +9,7 @@ import { LoadNotice } from "./load-notice";
 import { TopNav } from "./top-nav";
 
 interface ShellProps {
-  mode?: "site" | "read" | "task" | "exam";
+  mode?: "site" | "read" | "task" | "test";
   exam?: string;
   languages?: boolean;
   note?: ReactNode;
@@ -41,7 +41,7 @@ export function Shell({
         exam &&
           "max-lg:pb-[calc(var(--nav-bottom)+env(safe-area-inset-bottom))]",
         mode === "task" && "max-md:[--nav-bottom:0rem]",
-        mode === "exam" && "[--nav-bottom:0rem]",
+        mode === "test" && "[--nav-bottom:0rem]",
       )}
     >
       <LoadNotice />
@@ -53,7 +53,7 @@ export function Shell({
         />
       </ExamNav>
       {children}
-      {mode !== "exam" && (
+      {mode !== "test" && (
         <>
           <Footer
             note={note}

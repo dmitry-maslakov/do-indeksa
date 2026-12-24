@@ -59,7 +59,7 @@ export function TestBar({
   onSkip,
   onFinish,
 }: TestBarProps) {
-  const t = useTranslations("Exam");
+  const t = useTranslations("Test");
   const { over, text } = useClock(timing);
   const long = tasks.length > fitting;
 

@@ -19,7 +19,7 @@ interface AnswerFieldProps {
   name: string;
   label: string;
   part: PartLabel;
-  variant: "exam" | "solve";
+  variant: "test" | "solve";
   state?: FieldState;
   problem?: Problem | null;
   locked?: boolean;
@@ -45,7 +45,7 @@ function Caption({
   part,
   variant,
 }: Pick<AnswerFieldProps, "id" | "part" | "variant">) {
-  if (!part.caption && !(variant === "exam" && part.letter)) return null;
+  if (!part.caption && !(variant === "test" && part.letter)) return null;
   return (
     <label
       id={`${id}-label`}

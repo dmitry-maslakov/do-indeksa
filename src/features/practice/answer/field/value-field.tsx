@@ -7,7 +7,7 @@ import { SymbolTray } from "./symbol-tray";
 
 const input = cva("min-w-0 flex-1 self-center bg-transparent outline-none", {
   variants: {
-    variant: { exam: "py-2.5 text-lg", solve: "pr-4 pl-2 text-xl" },
+    variant: { test: "py-2.5 text-lg", solve: "pr-4 pl-2 text-xl" },
     shown: { true: "text-data", false: "text-foreground" },
   },
 });
