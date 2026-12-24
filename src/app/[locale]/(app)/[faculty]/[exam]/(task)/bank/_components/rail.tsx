@@ -7,7 +7,7 @@ import { LoadFailed } from "@/components/load-failed";
 import { RailContent, RailSelect, type RailVariant } from "@/components/rail";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useListHref } from "@/features/bank/last-list";
+import { useListHref } from "@/features/bank/list/last-list";
 import { listed } from "@/features/bank/queue/arrange";
 import { rememberIntent } from "@/lib/analytics-browser";
 import { QueueList } from "./queue-list";

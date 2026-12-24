@@ -3,7 +3,7 @@
 import { ChevronDownIcon, ChevronLeftIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Drawer, DrawerContent, DrawerTrigger } from "@/components/ui/drawer";
-import { useListHref } from "@/features/bank/last-list";
+import { useListHref } from "@/features/bank/list/last-list";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import type { Tone, TopicIconData } from "@/features/catalog/topic-look";
 import { Link } from "@/i18n/navigation";

@@ -2,7 +2,7 @@ import "server-only";
 import type { Locale, useTranslations } from "next-intl";
 import { examOf } from "@/features/catalog/exams";
 import { topicName } from "@/features/catalog/topics";
-import type { BankQuery } from "./search";
+import type { BankQuery } from "../search";
 
 export function activeFilters(
   examId: string,
