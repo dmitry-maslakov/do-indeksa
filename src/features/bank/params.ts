@@ -6,9 +6,8 @@ import {
   parseAsStringLiteral,
 } from "nuqs/server";
 import { levels } from "@/features/catalog/level";
+import { taskStatuses } from "@/features/progress/status";
 import type { BankQuery } from "./search";
-
-export const statusFilters = ["new", "solved", "wrong"] as const;
 
 export const sources = ["exam", "ours"] as const;
 
@@ -32,7 +31,7 @@ export const bankParsers = {
   topic: createParser({ parse: (value) => value || null, serialize: String }),
   source: parseAsStringLiteral(sources),
   level: parseAsStringLiteral(levels),
-  status: parseAsStringLiteral(statusFilters),
+  status: parseAsStringLiteral(taskStatuses),
 };
 
 export const queryParsers = omit(bankParsers, ["topic"]);

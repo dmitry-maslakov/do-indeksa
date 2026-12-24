@@ -1,6 +1,6 @@
 import "server-only";
 import { and, eq, gte, inArray, type SQL } from "drizzle-orm";
-import { isPractice } from "@/db/columns";
+import { isPractice, shownParts } from "@/db/columns";
 import { attempts, reveals, skips, taskSessions } from "@/db/schema";
 import { epochMs } from "@/db/sql";
 import { getTask } from "@/features/catalog/tasks";
@@ -158,7 +158,7 @@ export async function getShownTasks(profileId: string, since: number) {
     .where(
       and(
         eq(reveals.profileId, profileId),
-        inArray(reveals.part, ["answer", "solution"]),
+        inArray(reveals.part, shownParts),
         gte(reveals.createdAt, new Date(since)),
       ),
     );

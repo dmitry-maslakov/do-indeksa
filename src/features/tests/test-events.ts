@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { testKind } from "@/db/schema";
 import { composeModes } from "@/features/variants/custom/compose";
-import { defineEvent, type EventMap, text } from "@/lib/analytics-schema";
+import { defineEvent, type EventMap, exit, text } from "@/lib/analytics-schema";
 
 const count = z.int().min(0);
 const duration = z.int().overwrite((ms) => Math.max(0, ms));
@@ -71,7 +71,7 @@ const testLeft = defineEvent("test_left", {
   answered: count,
   elapsed_ms: duration,
   over: z.boolean(),
-  exit: z.enum(["hidden", "pagehide", "navigate"]),
+  exit,
   seq: ordinal,
 });
 

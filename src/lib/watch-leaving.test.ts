@@ -1,6 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { flush } from "./analytics-browser";
-import { type Exit, watchLeaving } from "./watch-leaving";
+import type { Exit } from "./analytics-schema";
+import { watchLeaving } from "./watch-leaving";
 
 vi.mock("./analytics-browser", () => ({ flush: vi.fn() }));
 

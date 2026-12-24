@@ -1,6 +1,7 @@
 import "server-only";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { hintParts, shownParts } from "@/db/columns";
 import { reveals } from "@/db/schema";
 import { getTask } from "@/features/catalog/tasks";
 import { findRepeat } from "@/features/practice/session/repeats";
@@ -11,7 +12,7 @@ import {
 import { db } from "@/server/db";
 
 export const revealPartSchema = z.union([
-  z.enum(["answer", "solution"]),
+  z.enum(shownParts),
   z.number().int().min(0).max(2),
 ]);
 
@@ -28,8 +29,6 @@ interface Opening {
   part: RevealPart;
   owner: z.infer<typeof revealOwner>;
 }
-
-const hintParts = ["hint1", "hint2", "hint3"] as const;
 
 function storedPart(taskId: string, part: RevealPart) {
   const task = getTask(taskId);

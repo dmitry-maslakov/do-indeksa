@@ -1,5 +1,6 @@
 import { sortBy } from "es-toolkit";
 import { z } from "zod";
+import { maxAnswerLength } from "./columns";
 
 const visit = z.object({
   task: z.number().int().min(0),
@@ -25,7 +26,9 @@ interface DraftLimits {
 
 export const testDraft = ({ tasks, parts }: DraftLimits) =>
   z.object({
-    answers: z.array(z.array(z.string().max(500)).max(parts)).max(tasks),
+    answers: z
+      .array(z.array(z.string().max(maxAnswerLength)).max(parts))
+      .max(tasks),
     visits: z
       .array(visit.refine((v) => v.task < tasks))
       .transform(longestVisits),

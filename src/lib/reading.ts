@@ -1,7 +1,8 @@
 import { clamp } from "es-toolkit";
+import type { Exit } from "./analytics-schema";
 import { secondMs } from "./dates";
 import type { Reading } from "./reading-schema";
-import { type Exit, watchLeaving } from "./watch-leaving";
+import { watchLeaving } from "./watch-leaving";
 
 const idleMs = 30 * secondMs;
 const activity = ["pointerdown", "pointermove", "keydown", "scroll"];

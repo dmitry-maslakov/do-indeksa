@@ -1,6 +1,5 @@
 import { flush } from "./analytics-browser";
-
-export type Exit = "hidden" | "pagehide" | "navigate";
+import type { Exit } from "./analytics-schema";
 
 export function watchLeaving(leave: (exit: Exit) => void, back?: () => void) {
   let away = false;

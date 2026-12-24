@@ -1,6 +1,8 @@
 import type { SessionKind } from "@/db/columns";
 
-export type TaskStatus = "new" | "solved" | "wrong";
+export const taskStatuses = ["new", "solved", "wrong"] as const;
+
+export type TaskStatus = (typeof taskStatuses)[number];
 
 export type Answered = Exclude<TaskStatus, "new">;
 
