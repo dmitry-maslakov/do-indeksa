@@ -14,7 +14,7 @@ import { maxReportLength, reportKinds } from "@/db/columns";
 import { useExamPath } from "@/i18n/navigation";
 import { queueEvent } from "@/lib/analytics-browser";
 import { type ActionError, useErrorText } from "@/lib/use-error-text";
-import { reportTask } from "./actions";
+import { reportTask } from "../actions";
 
 export function ReportTask({ taskId }: { taskId: string }) {
   const t = useTranslations("Report");

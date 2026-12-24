@@ -3,7 +3,7 @@ import { ArrowUpRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { MathHtml } from "@/components/math-html";
 import { MathMarkdown } from "@/components/math-markdown";
-import { ReportTask } from "@/features/practice/report-task";
+import { ReportTask } from "@/features/practice/report/report-task";
 import type { Slot } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";

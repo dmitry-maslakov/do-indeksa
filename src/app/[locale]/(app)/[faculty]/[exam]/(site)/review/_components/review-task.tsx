@@ -9,7 +9,7 @@ import {
 import { useTranslations } from "next-intl";
 import type { RefObject } from "react";
 import { Button } from "@/components/ui/button";
-import { ReportTask } from "@/features/practice/report-task";
+import { ReportTask } from "@/features/practice/report/report-task";
 import { RevealSolution } from "@/features/practice/reveal/reveal";
 import { chipOf } from "@/features/tests/segment-tone";
 import { Link } from "@/i18n/navigation";

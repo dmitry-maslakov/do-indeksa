@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { reports, reveals, skips } from "@/db/schema";
 import { seedProfile, seedVisit } from "@/db/seed.fixture";
 import { db } from "@/server/db";
-import { saveReport } from "./reports";
-import { recordReveal } from "./reveal/reveals";
-import { recordSkip } from "./session/skips";
+import { saveReport } from "../report/reports";
+import { recordReveal } from "../reveal/reveals";
+import { recordSkip } from "./skips";
 
 const taskId = "eks-001";
 
