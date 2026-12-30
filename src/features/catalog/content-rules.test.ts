@@ -19,7 +19,7 @@ import {
 } from "./content-rules";
 
 describe("facultyProblem", () => {
-  const filled = { programs: 1, openExams: 1 };
+  const filled = { programs: 1, opened: true, openExams: 1 };
 
   it("accepts a lower-case id", () => {
     expect(facultyProblem("etf", filled)).toBeUndefined();
@@ -42,6 +42,12 @@ describe("facultyProblem", () => {
     );
   });
 
+  it("accepts a faculty without programmes until its exam opens", () => {
+    expect(
+      facultyProblem("fon", { ...filled, programs: 0, opened: false }),
+    ).toBeUndefined();
+  });
+
   it("rejects content without an open exam", () => {
     expect(facultyProblem("etf", { ...filled, openExams: 0 })).toMatch(
       /no exam is open/,
@@ -58,6 +64,7 @@ const open: ExamRecord = {
   test: "uni-math",
   topics: ["algebra"],
   open: true,
+  planned: false,
   label: { ru: "Математика", en: "Mathematics" },
   sampleTasks: ["task-1", "task-1b", "task-1c"],
   about: {
@@ -73,6 +80,7 @@ const closed: ExamRecord = {
   title: "M2",
   order: 2,
   open: false,
+  planned: false,
   summary: "Opis",
 };
 
@@ -96,6 +104,11 @@ const context: ExamContext = {
 describe("examProblem", () => {
   it.each([open, closed])("accepts $id", (exam) => {
     expect(examProblem(exam, context)).toBeUndefined();
+  });
+
+  it("accepts a planned exam", () => {
+    const planned = { ...closed, planned: true, label: open.label };
+    expect(examProblem(planned, context)).toBeUndefined();
   });
 
   it("accepts a sample task of a topic the exam lists", () => {
@@ -155,6 +168,8 @@ describe("examProblem", () => {
       { ...open, label: undefined },
       /needs a label/,
     ],
+    ["a planned exam without a label", { ...closed, planned: true }, /label/],
+    ["an open planned exam", { ...open, planned: true }, /not planned/],
     [
       "a link the faculty lacks",
       { ...open, about: { rulesSources: [{ link: "faq" }] } },

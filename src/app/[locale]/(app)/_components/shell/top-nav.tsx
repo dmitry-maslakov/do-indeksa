@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { useLocale } from "next-intl";
 import { UserMenu } from "@/features/account/user-menu";
-import { examGroups } from "@/features/catalog/exams";
+import { listedExams } from "@/features/catalog/exams";
 import { ExamSwitcher } from "./exam-switcher";
 import { LocaleSwitcher } from "./locale-switcher";
 import { Logo } from "./logo";
@@ -25,7 +25,7 @@ export function TopNav({ exam, languages, className }: TopNavProps) {
       <Logo />
       {exam && (
         <>
-          <ExamSwitcher groups={examGroups(locale)} current={exam} />
+          <ExamSwitcher groups={listedExams(locale)} current={exam} />
           <NavLinks />
         </>
       )}

@@ -12,6 +12,7 @@ import {
   examOf,
   examPathSchema,
   firstOpenExam,
+  listedExams,
   pointsUnit,
   siteNames,
 } from "./exams";
@@ -215,6 +216,43 @@ describe("examGroups", () => {
     ["en", ["Novi Sad", "Belgrade"]],
   ] as const)("names the city of a faculty in %s", (locale, cities) => {
     expect(examGroups(locale).map((group) => group.city)).toEqual(cities);
+  });
+});
+
+describe("listedExams", () => {
+  afterEach(() => {
+    vi.doUnmock("content-collections");
+  });
+
+  it("lists the planned exams of a faculty beside its open ones", () => {
+    const [ftn] = listedExams("en");
+    expect(ftn?.exams).toMatchObject([
+      { id: "ftn-p1", planned: false },
+      { id: "ftn-p3", planned: true, title: "P3", name: "Exam 3" },
+    ]);
+    const [open] = examGroups("en");
+    expect(open?.exams.map((e) => e.id)).toEqual(["ftn-p1"]);
+  });
+
+  it("lists a faculty with planned exams only, but not among the open ones", async () => {
+    const exams = await withExams((exam) => [
+      { ...exam, faculty: "ftn", open: true },
+      {
+        ...exam,
+        id: "etf-math",
+        faculty: "etf",
+        open: false,
+        planned: true,
+      },
+    ]);
+    const ids = (groups: { id: string }[]) => groups.map((g) => g.id);
+    expect(ids(exams.listedExams("ru"))).toEqual(["ftn", "etf"]);
+    expect(ids(exams.examGroups("ru"))).toEqual(["ftn"]);
+  });
+
+  it("leaves out an exam that is neither open nor planned", async () => {
+    const exams = await withExams((exam) => [{ ...exam, open: false }]);
+    expect(exams.listedExams("en")).toEqual([]);
   });
 });
 

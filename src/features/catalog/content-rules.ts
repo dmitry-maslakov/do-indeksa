@@ -20,11 +20,16 @@ const examPages = ["programs", "about"];
 
 export function facultyProblem(
   id: string,
-  { programs, openExams }: { programs: number; openExams: number },
+  {
+    programs,
+    opened,
+    openExams,
+  }: { programs: number; opened: boolean; openExams: number },
 ) {
   if (!/^[a-z]+$/.test(id)) return "a faculty id is lower-case letters";
   if (reserved.has(id)) return `"${id}" is a reserved address`;
-  if (programs === 0) return "the faculty has no programmes";
+  if (opened && programs === 0)
+    return "a faculty with an open exam has no programmes";
   if (openExams === 0)
     return "no exam is open; set open: true in one exams/<faculty>-<segment>.yaml";
 }
@@ -38,6 +43,7 @@ export interface ExamRecord {
   topics?: string[];
   test?: string;
   open: boolean;
+  planned: boolean;
   minutes?: number;
   summary?: string;
   label?: object;
@@ -110,7 +116,9 @@ export function examProblem(exam: ExamRecord, context: ExamContext) {
   if (closed) return closed;
   const listed = topicsProblem(exam, context);
   if (listed) return listed;
-  if (exam.open && !exam.label) return "an open exam needs a label";
+  if (exam.open && exam.planned) return "an open exam is not planned";
+  if ((exam.open || exam.planned) && !exam.label)
+    return "an open or planned exam needs a label";
   const unsourced = refsProblem(
     [
       ...(exam.about?.rulesSources ?? []),

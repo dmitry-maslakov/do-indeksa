@@ -28,6 +28,15 @@ test("shows the landing to a new visitor", async ({ page }) => {
   await expect(page.getByRole("banner").getByRole("navigation")).toHaveCount(0);
 });
 
+test("announces the planned exams without a link", async ({ page }) => {
+  await page.goto("/");
+  const main = page.getByRole("main");
+  const mark = page.getByText(sr.Landing.planned, { exact: true });
+  const planned = allExams.filter((e) => e.planned);
+  await expect(mark).toHaveCount(planned.length);
+  await expect(main.getByRole("link").filter({ has: mark })).toHaveCount(0);
+});
+
 test("keeps the years of an exam button on one line", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 844 });
   for (const path of ["/", "/ru", "/en"]) {
