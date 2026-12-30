@@ -627,7 +627,7 @@
     "sitting": "Prijemni {exam, select, none {iz {subject}} other {{exam}}} {year}: {day}, {closed, select, yes {od {from} do {to} časova} other {od {from} časova}} (konkurs {schoolYear}.){missing, select, yes {; njegovih zadataka tamo nema} other {}}.",
     "exemptionTitle": "Oslobađanje od prijemnog",
     "programsTitle": "Smerovi sa prijemnim {exam, select, none {iz {subject}} other {{exam}}}",
-    "programsCaption": "Prijemni {exam, select, none {iz {subject}} other {{exam}}} polaže se za {count, plural, one {# smer} few {# smera} other {# smerova}} (konkurs {schoolYear}.).{pages, select, yes { Na stranici smera su mesta, školarina i najniži bodovi upisanih.} other {}}",
+    "programsCaption": "Prijemni {exam, select, none {iz {subject}} other {{exam}}} polaže se za {count, plural, one {# smer} few {# smera} other {# smerova}} (konkurs {schoolYear}.).{pages, select, results { Na stranici smera su mesta, školarina i najniži bodovi upisanih.} places { Na stranici smera su mesta i školarina.} other {}}",
     "scoring": "Za upis se sabiraju uspeh u srednjoj školi, od {schoolMin} do {schoolMax} bodova, i prijemni, od {examMin} do {examMax}; ukupno najviše {max}.{factor, select, none {} other { Poeni sa testa množe se sa {factor}.}}",
     "scoringLink": "Kako se računaju bodovi za upis",
     "allPrograms": "Svi smerovi {short}-a"

@@ -154,7 +154,9 @@ export async function ExamGroup({
                 <th scope="col">
                   {t("thTuition", { year: facts.schoolYear(current.year) })}
                 </th>
-                <th scope="col">{t("thCutoffs", { year, max })}</th>
+                {results && (
+                  <th scope="col">{t("thCutoffs", { year, max })}</th>
+                )}
               </tr>
             </thead>
             <tbody className="block">
@@ -166,6 +168,7 @@ export async function ExamGroup({
                   searchKey={keys[i] ?? ""}
                   program={program}
                   places={current.programs[program.slug]}
+                  hasCutoffs={results !== undefined}
                   cutoff={results?.programs[program.slug]?.cutoff}
                 />
               ))}
