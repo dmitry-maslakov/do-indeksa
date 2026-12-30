@@ -262,9 +262,11 @@ export const faculties = defineCollection({
     );
     const origin = faculty._meta.filePath;
     const id = faculty._meta.path;
+    const open = documents(exams).filter((e) => e.open);
     const problem = facultyProblem(id, {
       programs: programs.length,
-      openExams: documents(exams).filter((e) => e.open).length,
+      opened: open.some((e) => e.faculty === id),
+      openExams: open.length,
     });
     if (problem) throw new Error(`${origin}: ${problem}`);
     const unlinked = refsProblem(
@@ -358,6 +360,7 @@ export const exams = defineCollection({
       minutes: z.number().int().positive().optional(),
       summary: z.string().min(1).optional(),
       open: z.boolean().default(false),
+      planned: z.boolean().default(false),
       order: z.number().int(),
       sampleTasks: z.array(z.string()).length(3).optional(),
       about: z

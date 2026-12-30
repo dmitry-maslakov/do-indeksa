@@ -63,6 +63,7 @@
     "title": "{faculty} · {exam}",
     "group": "{faculty} · {city}",
     "label": "Экзамен",
+    "planned": "скоро",
     "about": "Об экзамене {exam, select, none {по {subject}} other {{exam}}}",
     "faculty": "Направления {faculty}",
     "all": "Все экзамены"
@@ -514,6 +515,8 @@
     "title": "Сдай вступительный до вступительного.",
     "lead": "Подготовка к вступительному экзамену по {subject}: {papers, select, yes {прошлые экзамены с решениями, задачи по темам и пробные экзамены} other {задачи по темам с решениями, прошлые экзамены и пробные варианты}} на время.",
     "choose": "Выбери свой экзамен",
+    "planned": "Скоро",
+    "place": "{faculty} · {city}",
     "placeYears": "{faculty} · {city} · <whole>экзамены {first}–{last}</whole>",
     "placeFormat": "{faculty} · {city} · <whole>{tasks, plural, one {# задача} few {# задачи} other {# задач}}, {hours, plural, one {# час} few {# часа} other {# часов}}</whole>",
     "years": "экзамены {faculties, select, all {} other {{faculties} }}{first}–{last}",

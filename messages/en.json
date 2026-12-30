@@ -63,6 +63,7 @@
     "title": "{faculty} · {exam}",
     "group": "{faculty} · {city}",
     "label": "Exam",
+    "planned": "soon",
     "about": "About {exam, select, none {the {subject} exam} other {{exam}}}",
     "faculty": "{faculty} programmes",
     "all": "All exams"
@@ -514,6 +515,8 @@
     "title": "Take the entrance exam before the entrance exam.",
     "lead": "Preparation for the university entrance exam in {subject}: {papers, select, yes {past exams with solutions, tasks by topic and practice exams} other {tasks by topic with solutions, past exams and practice tests}} against the clock.",
     "choose": "Choose your entrance exam",
+    "planned": "Soon",
+    "place": "{faculty} · {city}",
     "placeYears": "{faculty} · {city} · <whole>exams {first}–{last}</whole>",
     "placeFormat": "{faculty} · {city} · <whole>{tasks, plural, one {# task} other {# tasks}}, {hours, plural, one {# hour} other {# hours}}</whole>",
     "years": "{faculties, select, all {} other {{faculties} }}exams {first}–{last}",

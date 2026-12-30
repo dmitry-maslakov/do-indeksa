@@ -2,6 +2,7 @@ import "server-only";
 import {
   allAdmissions,
   allExams,
+  allFaculties,
   allTests,
   allTopics,
   allVariants,
@@ -12,7 +13,7 @@ import { z } from "zod";
 import { hourMs, minuteMs } from "@/lib/dates";
 import type { TaskForm } from "./answer/forms";
 import { type ExamContent, isOwn } from "./exam-content";
-import { faculties, facultyNames, facultyOf } from "./faculties";
+import { facultyNames, facultyOf } from "./faculties";
 import type { PointsUnit } from "./penalty";
 import { rankedOf, topicsOf } from "./places";
 import { paperExam, pastPaper } from "./source";
@@ -184,21 +185,29 @@ export const examDates = (id: string) =>
     .flatMap((a) => a.schedule?.exams[id] ?? [])
     .map((sitting) => Date.parse(sitting.date));
 
-export const examGroups = (locale: Locale) =>
-  faculties
+export const listedExams = (locale: Locale) =>
+  sortBy(allFaculties, ["order"])
     .map((faculty) => ({
       ...pick(faculty, ["id", "short"]),
       city: facultyNames(faculty.id, locale).city,
-      exams: openExams
-        .filter((e) => e.faculty === faculty.id)
+      exams: facultyExams(faculty.id)
+        .filter((e) => e.open || e.planned)
         .map((e) => ({
-          ...pick(e, ["id", "path", "tone"]),
+          ...pick(e, ["id", "path", "tone", "planned"]),
           title: examTitle(e, locale),
           code: examCode(e),
           subject: examSubject(e.id) ?? "",
           name: examLabel(e, locale),
           about: e.about !== undefined,
         })),
+    }))
+    .filter((group) => group.exams.length > 0);
+
+export const examGroups = (locale: Locale) =>
+  listedExams(locale)
+    .map((group) => ({
+      ...group,
+      exams: group.exams.filter((e) => !e.planned),
     }))
     .filter((group) => group.exams.length > 0);
 

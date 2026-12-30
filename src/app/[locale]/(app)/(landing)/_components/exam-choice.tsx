@@ -1,4 +1,5 @@
-import { mapValues } from "es-toolkit";
+import { cn } from "cn";
+import { mapValues, partition } from "es-toolkit";
 import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
@@ -8,6 +9,7 @@ import {
   examGroups,
   examHours,
   examOf,
+  listedExams,
 } from "@/features/catalog/exams";
 import { officialYears } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
@@ -16,12 +18,52 @@ const whole = (chunks: ReactNode) => (
   <span className="whitespace-nowrap">{chunks}</span>
 );
 
-interface ExamButtonProps {
+const card =
+  "flex min-h-19 items-center gap-3 rounded-3xl bg-muted py-3 pr-3 pl-2.5 md:min-h-21 md:w-min md:min-w-115 md:gap-3.5 md:px-3.5 md:text-left";
+
+interface ExamCardProps {
   exam: ExamGroup["exams"][number];
   faculty: ExamGroup;
 }
 
-function ExamButton({ exam, faculty }: ExamButtonProps) {
+function ExamTitle({
+  exam,
+  children,
+}: {
+  exam: ExamCardProps["exam"];
+  children: ReactNode;
+}) {
+  return (
+    <>
+      <ExamBadge exam={exam} size="md" />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-0">
+        <span className="font-semibold text-base leading-[21px] wrap-anywhere md:text-[17px] md:leading-[23px]">
+          {exam.name}
+        </span>
+        <span className="font-medium text-[13px] leading-4.5 md:whitespace-nowrap md:text-sm md:leading-5">
+          {children}
+        </span>
+      </span>
+    </>
+  );
+}
+
+function PlannedExam({ exam, faculty }: ExamCardProps) {
+  const t = useTranslations("Landing");
+
+  return (
+    <div className={card}>
+      <ExamTitle exam={exam}>
+        {t("place", { faculty: faculty.short, city: faculty.city })}
+      </ExamTitle>
+      <span className="shrink-0 px-2 font-medium text-[13px] text-muted-foreground md:px-4 md:text-[15px]">
+        {t("planned")}
+      </span>
+    </div>
+  );
+}
+
+function ExamButton({ exam, faculty }: ExamCardProps) {
   const t = useTranslations("Landing");
   const years = officialYears(exam.id);
   const record = examOf(exam.id);
@@ -31,23 +73,20 @@ function ExamButton({ exam, faculty }: ExamButtonProps) {
     <Link
       exam={exam.path}
       href="/"
-      className="group flex min-h-19 items-center gap-3 rounded-3xl bg-muted py-3 pr-3 pl-2.5 outline-none transition-colors hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring md:min-h-21 md:w-min md:min-w-115 md:gap-3.5 md:px-3.5 md:text-left"
+      className={cn(
+        card,
+        "group outline-none transition-colors hover:bg-untouched focus-visible:ring-2 focus-visible:ring-ring",
+      )}
     >
-      <ExamBadge exam={exam} size="md" />
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:gap-0">
-        <span className="font-semibold text-base leading-[21px] wrap-anywhere md:text-[17px] md:leading-[23px]">
-          {exam.name}
-        </span>
-        <span className="font-medium text-[13px] leading-4.5 md:whitespace-nowrap md:text-sm md:leading-5">
-          {years
-            ? t.rich("placeYears", { ...place, ...mapValues(years, String) })
-            : t.rich("placeFormat", {
-                ...place,
-                tasks: record.positions.length,
-                hours: examHours(record),
-              })}
-        </span>
-      </span>
+      <ExamTitle exam={exam}>
+        {years
+          ? t.rich("placeYears", { ...place, ...mapValues(years, String) })
+          : t.rich("placeFormat", {
+              ...place,
+              tasks: record.positions.length,
+              hours: examHours(record),
+            })}
+      </ExamTitle>
       <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card font-semibold text-[15px] leading-5 md:w-auto md:gap-2 md:pr-3 md:pl-4">
         <span className="max-md:sr-only">{t("start")}</span>
         <ArrowRightIcon
@@ -61,10 +100,14 @@ function ExamButton({ exam, faculty }: ExamButtonProps) {
 
 export function ExamChoice() {
   const t = useTranslations("Landing");
-  const groups = examGroups(useLocale());
+  const locale = useLocale();
+  const groups = examGroups(locale);
   const several = groups.length > 1;
-  const exams = groups.flatMap((group) =>
-    group.exams.map((exam) => ({ exam, faculty: group })),
+  const [planned, open] = partition(
+    listedExams(locale).flatMap((group) =>
+      group.exams.map((exam) => ({ exam, faculty: group })),
+    ),
+    ({ exam }) => exam.planned,
   );
 
   return (
@@ -73,8 +116,11 @@ export function ExamChoice() {
         {t("choose")}
       </p>
       <div className="mt-3 flex flex-col gap-2 md:mt-4 md:w-full md:max-w-250 md:flex-row md:flex-wrap md:justify-center md:gap-x-4 md:gap-y-3">
-        {exams.map(({ exam, faculty }) => (
+        {open.map(({ exam, faculty }) => (
           <ExamButton key={exam.id} exam={exam} faculty={faculty} />
+        ))}
+        {planned.map(({ exam, faculty }) => (
+          <PlannedExam key={exam.id} exam={exam} faculty={faculty} />
         ))}
       </div>
       <p className="mt-4 font-medium text-[15px] md:mt-5 md:text-base">

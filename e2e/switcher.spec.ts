@@ -61,6 +61,28 @@ test(
   },
 );
 
+test(
+  "the exam switcher marks the planned exams as coming soon",
+  { tag: "@responsive" },
+  async ({ page }, { project }) => {
+    const phone = project.name === "mobile";
+    await page.goto(at("/bank"));
+    const list = await openList(page, phone, "Ispit");
+    const row = list
+      .getByRole(phone ? "listitem" : "menuitem")
+      .filter({ hasText: sr.ExamSwitcher.planned });
+    const titles = allExams
+      .filter((e) => e.planned && e.faculty === faculty.id)
+      .map((e) => e.title);
+    for (const title of titles) {
+      const planned = row.filter({ hasText: title });
+      await expect(planned).toBeVisible();
+      if (!phone) await expect(planned).toBeDisabled();
+    }
+    await expect(row.getByRole("link")).toHaveCount(0);
+  },
+);
+
 function menuLinks(
   locale: "sr-Latn" | "en",
   messages: Pick<typeof en, "ExamSwitcher">,

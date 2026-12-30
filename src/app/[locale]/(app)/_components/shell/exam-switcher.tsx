@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { compact } from "es-toolkit";
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -45,6 +46,8 @@ interface ExamLink {
   href: string | typeof pickAll;
 }
 
+const sheetRow =
+  "flex min-h-12 flex-1 items-center gap-3 rounded-lg px-2 py-1.5";
 const pickAll = { pathname: "/", query: { pick: "1" } };
 
 function entriesOf(groups: ExamGroup[], current: string) {
@@ -64,7 +67,7 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
   const exam = group?.exams.find((e) => e.id === current);
   if (!group || !exam) return null;
   const pill = t("title", { faculty: group.short, exam: exam.title });
-  const uncoded = group.exams.filter((e) => e.code === "none");
+  const uncoded = group.exams.filter((e) => e.code === "none" && !e.planned);
   const alone = exam.code === "none" && uncoded.length === 1;
   const entries = entriesOf(groups, current);
   const links: ExamLink[] = compact([
@@ -98,6 +101,23 @@ export function ExamSwitcher({ groups, current }: ExamSwitcherProps) {
   );
 }
 
+function ExamRow({ exam }: { exam: Entries[number]["exams"][number] }) {
+  const t = useTranslations("ExamSwitcher");
+
+  return (
+    <>
+      <ExamBadge exam={exam} size="pill" />
+      <span className="min-w-0 flex-1">{exam.name}</span>
+      {exam.planned && (
+        <span className="font-normal text-[13px] text-muted-foreground">
+          {t("planned")}
+        </span>
+      )}
+      {exam.checked && <CheckIcon className="size-4 max-md:size-4.5" />}
+    </>
+  );
+}
+
 function ExamMenu({ entries, links, pill }: ExamListProps) {
   const t = useTranslations("ExamSwitcher");
   const [open, setOpen] = useOpen();
@@ -120,7 +140,7 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
         aria-label={t("label")}
         aria-labelledby={undefined}
         sideOffset={12}
-        className="w-75 rounded-xl p-1.5"
+        className="w-90 rounded-xl p-1.5"
       >
         {entries.map((group) => (
           <DropdownMenuGroup key={group.id} className="flex flex-col pb-1">
@@ -130,15 +150,17 @@ function ExamMenu({ entries, links, pill }: ExamListProps) {
             {group.exams.map((exam) => (
               <DropdownMenuItem
                 key={exam.id}
-                role="menuitemradio"
-                aria-checked={exam.checked}
-                onClick={() => rememberExam(exam.id)}
-                render={<Link exam={exam.path} href="/" />}
-                className="h-10 gap-2.5 rounded-md px-2.5 font-medium aria-checked:bg-muted"
+                {...(exam.planned
+                  ? { disabled: true }
+                  : {
+                      role: "menuitemradio",
+                      "aria-checked": exam.checked,
+                      onClick: () => rememberExam(exam.id),
+                      render: <Link exam={exam.path} href="/" />,
+                    })}
+                className="min-h-10 gap-2.5 rounded-md px-2.5 py-1.5 font-medium aria-checked:bg-muted data-disabled:opacity-100"
               >
-                <ExamBadge exam={exam} size="pill" />
-                <span className="min-w-0 flex-1">{exam.name}</span>
-                {exam.checked && <CheckIcon />}
+                <ExamRow exam={exam} />
               </DropdownMenuItem>
             ))}
           </DropdownMenuGroup>
@@ -210,21 +232,28 @@ function ExamSheet({
                 </p>
                 <ul aria-label={place}>
                   {group.exams.map((exam) => (
-                    <li key={exam.id} className="-mx-2 flex">
-                      <Link
-                        exam={exam.path}
-                        href="/"
-                        aria-current={exam.checked || undefined}
-                        onClick={() => {
-                          rememberExam(exam.id);
-                          setOpen(false);
-                        }}
-                        className="flex min-h-12 flex-1 items-center gap-3 rounded-lg px-2 font-medium text-[15px] leading-5 aria-[current]:bg-muted"
-                      >
-                        <ExamBadge exam={exam} size="pill" />
-                        <span className="min-w-0 flex-1">{exam.name}</span>
-                        {exam.checked && <CheckIcon className="size-4.5" />}
-                      </Link>
+                    <li
+                      key={exam.id}
+                      className="-mx-2 flex font-medium text-[15px] leading-5"
+                    >
+                      {exam.planned ? (
+                        <span className={sheetRow}>
+                          <ExamRow exam={exam} />
+                        </span>
+                      ) : (
+                        <Link
+                          exam={exam.path}
+                          href="/"
+                          aria-current={exam.checked || undefined}
+                          onClick={() => {
+                            rememberExam(exam.id);
+                            setOpen(false);
+                          }}
+                          className={cn(sheetRow, "aria-[current]:bg-muted")}
+                        >
+                          <ExamRow exam={exam} />
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

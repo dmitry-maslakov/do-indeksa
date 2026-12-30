@@ -63,6 +63,7 @@
     "title": "{faculty} · {exam}",
     "group": "{faculty} · {city}",
     "label": "Ispit",
+    "planned": "uskoro",
     "about": "O ispitu {exam, select, none {iz {subject}} other {{exam}}}",
     "faculty": "Smerovi {faculty}-a",
     "all": "Svi ispiti"
@@ -637,6 +638,8 @@
     "title": "Odradi prijemni pre prijemnog.",
     "lead": "Priprema za prijemni iz {subject} za upis na fakultet: {papers, select, yes {stari prijemni sa rešenjima, zadaci po temama i probni prijemni} other {zadaci po temama sa rešenjima, stari prijemni i probni testovi}} sa satom.",
     "choose": "Izaberi svoj prijemni",
+    "planned": "Uskoro",
+    "place": "{faculty} · {city}",
     "placeYears": "{faculty} · {city} · <whole>prijemni {first}–{last}</whole>",
     "placeFormat": "{faculty} · {city} · <whole>{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {hours, plural, one {# sat} few {# sata} other {# sati}}</whole>",
     "years": "prijemni {faculties, select, all {} other {{faculties} }}{first}–{last}",
