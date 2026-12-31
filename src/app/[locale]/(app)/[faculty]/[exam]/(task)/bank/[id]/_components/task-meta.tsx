@@ -7,7 +7,7 @@ import { use } from "react";
 import { ExamMark } from "@/components/exam-mark";
 import type { Before } from "@/features/bank/queue/queue";
 import type { Level } from "@/features/catalog/level";
-import type { ExamSource } from "@/features/catalog/source";
+import { type ExamSource, paperFacts } from "@/features/catalog/source";
 import { useTaskSession } from "@/features/practice/session/task-session";
 import { StatusIcon, statusTones } from "@/features/progress/status-icon";
 
@@ -62,24 +62,21 @@ export function TaskMeta({ id, topic, exam, level, ...props }: TaskMetaProps) {
   const loaded = props.before && use(props.before);
   const before = answered ? undefined : loaded;
   const bank = useTranslations("Bank");
+  const paper = exam && { ...exam, year: t("paper", paperFacts(exam)) };
   return (
     <div className="flex min-w-0 flex-1 items-center gap-x-2 gap-y-1 overflow-hidden whitespace-nowrap pt-2 text-subtle text-xs leading-snug md:flex-wrap md:pt-0 md:text-sm">
       {before && <BeforeIcon before={before} className="md:hidden" />}
       <span className="min-w-0 truncate">{topic}</span>
       <span
-        className={`items-center gap-2 ${exam ? "flex" : "hidden md:flex"}`}
+        className={`items-center gap-2 ${paper ? "flex" : "hidden md:flex"}`}
       >
         <Dot />
-        {exam ? (
+        {paper ? (
           <>
             <span className="md:hidden">
-              <ExamMark>
-                {t("exam", { ...exam, year: String(exam.year) })}
-              </ExamMark>
+              <ExamMark>{t("exam", paper)}</ExamMark>
             </span>
-            <span className="hidden md:inline">
-              {bank("exam", { ...exam, year: String(exam.year) })}
-            </span>
+            <span className="hidden md:inline">{bank("exam", paper)}</span>
           </>
         ) : (
           bank("sources", { source: "ours" })

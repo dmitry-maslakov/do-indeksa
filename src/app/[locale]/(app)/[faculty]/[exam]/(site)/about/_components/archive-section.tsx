@@ -4,6 +4,7 @@ import { ExternalLink } from "@/components/external-link";
 import { currentAdmission } from "@/features/admission/admissions";
 import { examWords } from "@/features/catalog/exam-words";
 import { type AboutExam, examHours } from "@/features/catalog/exams";
+import { isMainPaper, paperFacts } from "@/features/catalog/source";
 import { differentLayout } from "@/features/variants/exam-layout";
 import { examPapers, variantsOf } from "@/features/variants/variants";
 import { getFacts } from "@/i18n/facts";
@@ -62,9 +63,10 @@ export async function ArchiveSection({
   exam: AboutExam;
   years?: Years;
 }) {
-  const [t, facts] = await Promise.all([
+  const [t, facts, solve] = await Promise.all([
     getTranslations("ExamAbout"),
     getFacts(),
+    getTranslations("Solve"),
   ]);
   const words = await examWords(exam.id, await getLocale());
   const { facultyShort: short } = exam;
@@ -91,7 +93,7 @@ export async function ArchiveSection({
     >
       <ul className={cn(listClass, "empty:hidden sm:max-w-88")}>
         {papers.map((paper, i) => {
-          const year = String(paper.year);
+          const year = solve("paper", paperFacts(paper));
           return (
             <li
               key={paper.id}
@@ -102,7 +104,7 @@ export async function ArchiveSection({
                 className="group flex min-h-11 items-center gap-6"
               >
                 <span className="whitespace-nowrap font-medium tabular-nums">
-                  {t("yearName", { year })}
+                  {isMainPaper(paper) ? t("yearName", { year }) : year}
                 </span>
                 <span className={cn(actionClass, "group-hover:underline")}>
                   {t("solutions")}
@@ -158,7 +160,8 @@ export async function ArchiveSection({
             closed: sitting.to ? "yes" : "no",
             schoolYear: facts.schoolYear(admission.year),
             missing:
-              years && papers.every((p) => p.year !== admission.year)
+              years &&
+              !papers.some((p) => isMainPaper(p) && p.year === admission.year)
                 ? "yes"
                 : "no",
           })}`}

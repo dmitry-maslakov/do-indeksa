@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import type { Locale } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { examWords } from "@/features/catalog/exam-words";
+import { paperFacts } from "@/features/catalog/source";
+import { paperName } from "@/features/variants/variant-title";
 
 const solutionsFacts = async (
   examId: string,
@@ -12,8 +14,9 @@ const solutionsFacts = async (
 ) => ({
   ...(await examWords(examId, locale)),
   kind: variant.kind,
-  year: variant.kind === "official" ? String(variant.year) : "",
-  title: variant.title,
+  ...(variant.kind === "official"
+    ? { ...paperFacts(variant), title: await paperName(variant, locale) }
+    : { year: "", sitting: 0, mock: 0, title: variant.title }),
   tasks: variant.taskIds.length,
 });
 

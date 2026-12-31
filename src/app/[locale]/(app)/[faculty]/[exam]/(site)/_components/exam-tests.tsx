@@ -1,6 +1,7 @@
 import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { examCode, examOf } from "@/features/catalog/exams";
+import { isMainPaper } from "@/features/catalog/source";
 import { variantsOf } from "@/features/variants/variants";
 import { Link } from "@/i18n/navigation";
 import { intentOf } from "@/lib/analytics-browser";
@@ -11,7 +12,7 @@ export function ExamTests({ examId }: { examId: string }) {
   const t = useTranslations("Home");
   const { official, curated } = variantsOf(examId);
   const kind = official.length > 0 ? "official" : "curated";
-  const tests = kind === "official" ? official : curated;
+  const tests = kind === "official" ? official.filter(isMainPaper) : curated;
   const exam = examOf(examId);
 
   return (

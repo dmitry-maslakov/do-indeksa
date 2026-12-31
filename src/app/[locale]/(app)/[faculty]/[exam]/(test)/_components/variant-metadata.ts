@@ -2,7 +2,8 @@ import "server-only";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { examWords } from "@/features/catalog/exam-words";
-import { variantTitle } from "@/features/variants/variant-title";
+import { paperFacts } from "@/features/catalog/source";
+import { paperName, variantTitle } from "@/features/variants/variant-title";
 import { type ExamVariant, minutesOf } from "@/features/variants/variants";
 
 export async function variantMetadata(
@@ -19,10 +20,13 @@ export async function variantMetadata(
     const facts = {
       ...format,
       ...(await examWords(examId, locale)),
-      year: String(variant.year),
+      ...paperFacts(variant),
     };
     return {
-      title: t("examTestTitle", facts),
+      title: t("examTestTitle", {
+        ...facts,
+        year: await paperName(variant, locale),
+      }),
       description: t("examTestDescription", facts),
     };
   }

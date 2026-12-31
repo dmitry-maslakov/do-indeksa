@@ -13,7 +13,7 @@
     "variantsTitle": "Вступительные {exam, select, none {} other {{exam} }}по {subject} в {faculty}: задачи с решениями и пробные варианты",
     "variantsDescription": "Пробные вступительные по {subject} в {faculty} {inCity}: варианты в формате экзамена и наши подборки, с таймером, как на экзамене.",
     "examTestTitle": "Вступительный {faculty} {exam, select, none {по {subject}} other {{exam}}} {year}: пробный вариант",
-    "examTestDescription": "Вступительный по {subject} в {faculty} {year} года как пробный вариант: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {minutes, number} мин, с таймером. Решения на отдельной странице.",
+    "examTestDescription": "{mock, plural, =0 {Вступительный} other {#-й пробный вступительный}} по {subject} в {faculty} {year} года{sitting, plural, =0 {} other { (#-й срок)}} как пробный вариант: {tasks, plural, one {# задача} few {# задачи} other {# задач}}, {minutes, number} мин, с таймером. Решения на отдельной странице.",
     "taskPlace": "{topic}, задача {number, number}",
     "examTaskPlace": "Вступительный {faculty} {year}, задача {position, number}",
     "task": "{place}: {subject}",
@@ -26,8 +26,8 @@
     "theoryMethodsDescription": "Методы решения по теме «{topic}»: {methods}.",
     "theoryMethod": "{method} · {topic}",
     "theoryMethodDescription": "{method}, метод решения по теме «{topic}»: когда применять, порядок решения, пример и частая ошибка.",
-    "solutionsTitle": "{kind, select, official {Вступительный {faculty} {exam, select, none {по {subject}} other {{exam}}} {year}} other {{title}, вступительный {exam, select, none {по {subject}} other {{exam}}} в {faculty}}}: задачи с решениями",
-    "solutionsDescription": "{kind, select, official {{tasks, plural, one {# задача} few {# задачи} other {# задач}} вступительного по {subject} в {faculty} {year} года} other {{title}: {tasks, plural, one {# задача} few {# задачи} other {# задач}} в формате вступительного по {subject} в {faculty}}} с ответами и решениями. Их можно решить и как пробный вариант с таймером."
+    "solutionsTitle": "{kind, select, official {Вступительный {faculty} {exam, select, none {по {subject}} other {{exam}}} {title}} other {{title}, вступительный {exam, select, none {по {subject}} other {{exam}}} в {faculty}}}: задачи с решениями",
+    "solutionsDescription": "{kind, select, official {{tasks, plural, one {# задача} few {# задачи} other {# задач}} {mock, plural, =0 {вступительного} other {#-го пробного вступительного}} по {subject} в {faculty} {year} года{sitting, plural, =0 {} other { (#-й срок)}}} other {{title}: {tasks, plural, one {# задача} few {# задачи} other {# задач}} в формате вступительного по {subject} в {faculty}}} с ответами и решениями. Их можно решить и как пробный вариант с таймером."
   },
   "NotFound": {
     "title": "Страница не найдена",
@@ -131,6 +131,7 @@
     "skip": "Пропустить",
     "status": "{status, select, solved {верно} wrong {неверно} revealed {ответ показан} skipped {пропущена} other {не решена}}",
     "repeat": "повторение",
+    "paper": "{year}{sitting, plural, =0 {} other {, #-й срок}}{mock, plural, =0 {} other {, #-й пробный}}",
     "exam": "Экзамен {faculty, select, own {} other {{faculty} }}{year}",
     "visitPosition": "{position, number}-я задача{right, plural, =0 {} other { · <ok># верно</ok>}}",
     "current": "Сейчас решаешь",

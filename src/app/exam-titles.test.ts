@@ -24,6 +24,13 @@ const catalogs = { "sr-Latn": sr, ru, en };
 
 const request = vi.hoisted(() => ({ locale: "sr-Latn" as Locale }));
 
+const rounds = vi.hoisted(() => [
+  { id: "etf-math-2025-2", sitting: 2 },
+  { id: "etf-math-2025-3", sitting: 3 },
+  { id: "etf-math-2025-mock-1", mock: 1 },
+  { id: "etf-math-2025-mock-2", mock: 2 },
+]);
+
 vi.mock("next-intl/server", () => ({
   getLocale: async () => request.locale,
   getFormatter: async () => createFormatter({ locale: request.locale }),
@@ -92,7 +99,7 @@ vi.mock("content-collections", async (importOriginal) => {
       { ...paper, id: "ftn-p2-2025", test: "p2-math" },
       {
         ...paper,
-        title: mix.title,
+        title: "Mix",
         kind: "curated",
         id: "ftn-p2-mix-1",
         test: "p2-math",
@@ -104,6 +111,13 @@ vi.mock("content-collections", async (importOriginal) => {
         id: `${test}-2025`,
         test,
       })),
+      ...rounds.map((round) => ({
+        ...mix,
+        ...round,
+        kind: "official",
+        year: 2025,
+        test: "etf-math",
+      })),
       { ...mix, id: "etf-physics-mix-1", test: "etf-physics" },
     ],
   };
@@ -112,6 +126,19 @@ vi.mock("content-collections", async (importOriginal) => {
 const exams = ["ftn-p1", "ftn-p2", "etf-math", "etf-physics"];
 
 const topic = "logarithms";
+
+const roundPages = (locale: Locale) =>
+  Promise.all(
+    ["etf-math-2025", ...rounds.map(({ id }) => id)].flatMap(
+      (id): Promise<Metadata>[] => {
+        const props = {
+          params: Promise.resolve({ locale, faculty: "etf", exam: "math", id }),
+          searchParams: Promise.resolve({}),
+        };
+        return [testPage(props), solutions(props)];
+      },
+    ),
+  );
 
 async function pagesOf(id: string) {
   const [faculty = "", exam = ""] = id.split("-");
@@ -156,6 +183,13 @@ describe.each(routing.locales)("the pages of an exam in %s", (locale) => {
     ).flatMap((pages) => Object.values(pages).map(titleOf));
     expect(titles.every(Boolean)).toBe(true);
     expect(titles).toEqual([...new Set(titles)]);
+  });
+
+  it("tell the papers of one year apart", async () => {
+    request.locale = locale;
+    const pages = await roundPages(locale);
+    for (const texts of [pages.map(titleOf), pages.map((p) => p.description)])
+      expect(new Set(texts).size).toBe(pages.length);
   });
 
   it("name the subject of the exam", async () => {

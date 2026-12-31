@@ -6,9 +6,9 @@ import {
   examProblem,
   examsProblem,
   facultyProblem,
-  heldProblem,
   methodProblem,
   officialTaskProblem,
+  paperProblem,
   placeProblem,
   placesProblem,
   sectionsProblem,
@@ -361,17 +361,44 @@ describe("placeProblem", () => {
   });
 });
 
-describe("heldProblem", () => {
+describe("paperProblem", () => {
   it.each([{ year: 2025, held: "2025-07-01" }, { year: 2025 }])(
     "accepts %j",
     (paper) => {
-      expect(heldProblem(paper)).toBeUndefined();
+      expect(paperProblem(paper, [])).toBeUndefined();
     },
   );
 
   it("rejects a date outside the year of the paper", () => {
-    expect(heldProblem({ year: 2024, held: "2025-07-01" })).toMatch(
+    expect(paperProblem({ year: 2024, held: "2025-07-01" }, [])).toMatch(
       /not in 2024/,
+    );
+  });
+});
+
+describe("paperProblem in a year with several papers", () => {
+  const others = [
+    { id: "main", year: 2025 },
+    { id: "second", year: 2025, sitting: 2 },
+    { id: "mock", year: 2025, mock: 1 },
+  ];
+
+  it("accepts a new round", () => {
+    expect(paperProblem({ year: 2025, mock: 2 }, others)).toBeUndefined();
+    expect(paperProblem({ year: 2026, sitting: 2 }, others)).toBeUndefined();
+  });
+
+  it.each([
+    [{ year: 2025 }, "main"],
+    [{ year: 2025, sitting: 2 }, "second"],
+    [{ year: 2025, mock: 1 }, "mock"],
+  ])("rejects %j, which is there already", (paper, id) => {
+    expect(paperProblem(paper, others)).toContain(`"${id}"`);
+  });
+
+  it("rejects a mock of a sitting", () => {
+    expect(paperProblem({ year: 2025, sitting: 3, mock: 3 }, others)).toMatch(
+      /either/,
     );
   });
 });
@@ -449,9 +476,21 @@ describe("officialTaskProblem", () => {
     },
   );
 
-  it("rejects a task of another year or position", () => {
-    expect(problemOf("FTN prijemni 2024, zadatak 3")).toMatch(/3 of 2024/);
-    expect(problemOf("FTN prijemni 2025, zadatak 4")).toMatch(/4 of 2025/);
+  it.each([
+    "FTN prijemni 2024, zadatak 3",
+    "FTN prijemni 2025, zadatak 4",
+    "FTN prijemni 2025, 2. rok, zadatak 3",
+    "FTN prijemni 2025, 1. probni, zadatak 3",
+  ])("rejects %s, a task of another paper or position", (source) => {
+    expect(problemOf(source)).toMatch(/not task 3 of this paper/);
+  });
+
+  it("accepts a task of the same sitting", () => {
+    const source = "FTN prijemni 2025, 2. rok, zadatak 3";
+    const second = { ...place, sitting: 2 };
+    expect(
+      officialTaskProblem({ id: "log-001", source }, second, paperExams),
+    ).toBeUndefined();
   });
 
   it("rejects a task of another exam", () => {

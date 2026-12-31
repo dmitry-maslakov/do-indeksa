@@ -14,7 +14,6 @@ const metaIn = (locale: (typeof routing.locales)[number]) =>
   createTranslator({
     locale,
     messages: messages[locale],
-    namespace: "Metadata",
   });
 
 const fromExam = {
@@ -40,6 +39,22 @@ describe("task titles", () => {
       "FTN prijemni 2019, zadatak 4: Eksponencijalne jednačine i nejednačine",
     );
   });
+
+  it.each([
+    ["sr-Latn", ", 2. rok", "FTN prijemni 2019, 2. rok, zadatak 4: "],
+    ["sr-Latn", ", 1. probni", "FTN prijemni 2019, 1. probni, zadatak 4: "],
+    ["ru", ", 2. rok", "Вступительный FTN 2019, 2-й срок, задача 4: "],
+    ["en", ", 1. probni", "FTN entrance exam 2019, mock 1, task 4: "],
+  ] as const)(
+    "name the round of the paper in %s: %s",
+    (locale, round, start) => {
+      const source = `FTN prijemni 2019${round}, zadatak 4`;
+      const task = { ...fromExam, source };
+      expect(
+        taskTitle(examId, task, locale, metaIn(locale)).startsWith(start),
+      ).toBe(true);
+    },
+  );
 
   it("name the exam as the source does", () => {
     const source = "FTN P3 prijemni 2019, zadatak 4";
