@@ -15,8 +15,8 @@ import {
   year,
 } from "@/features/catalog/content-build";
 import {
-  heldProblem,
   officialTaskProblem,
+  paperProblem,
   placeProblem,
   testTaskProblem,
   weekOf,
@@ -38,6 +38,8 @@ export const variants = defineCollection({
       ...variantFields,
       kind: z.literal("official"),
       year,
+      sitting: z.int().min(2).max(9).optional(),
+      mock: z.int().min(1).max(9).optional(),
       held: isoDate.optional(),
     }),
     z.strictObject({
@@ -52,11 +54,16 @@ export const variants = defineCollection({
       released: z.boolean().default(false),
     }),
   ]),
-  transform: (variant, { documents }) => {
+  transform: async (variant, { documents, collection }) => {
     const origin = variant._meta.filePath;
     const id = variant._meta.path;
-    const problem = variant.kind === "official" && heldProblem(variant);
-    if (problem) throw new Error(`${origin}: ${problem}`);
+    if (variant.kind === "official") {
+      const others = withIds(await collection.documents())
+        .filter((v) => v.kind === "official")
+        .filter((v) => v.test === variant.test && v.id !== id);
+      const problem = paperProblem(variant, others);
+      if (problem) throw new Error(`${origin}: ${problem}`);
+    }
     const weekly = variant.kind === "weekly";
     const week = weekly ? weekOf(id, variant.test) : undefined;
     if (weekly && !week) {
@@ -87,11 +94,7 @@ export const variants = defineCollection({
       if (foreign) throw new Error(`${origin}: ${foreign}`);
       const misprinted =
         variant.kind === "official" &&
-        officialTaskProblem(
-          task,
-          { test: variant.test, year: variant.year, position: i + 1 },
-          examRecords,
-        );
+        officialTaskProblem(task, { ...variant, position: i + 1 }, examRecords);
       if (misprinted) throw new Error(`${origin}: ${misprinted}`);
       if (week && taskId !== `${id}-${String(i + 1).padStart(2, "0")}`) {
         throw new Error(`${origin}: task ${i + 1} is named ${id}-NN`);
@@ -103,8 +106,6 @@ export const variants = defineCollection({
         throw new Error(`${origin}: "${taskId}" is easier than difficulty 3`);
       }
     });
-    const title =
-      variant.kind === "official" ? String(variant.year) : variant.title;
-    return { ...variant, id, title, week };
+    return { ...variant, id, week };
   },
 });

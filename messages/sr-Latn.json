@@ -13,7 +13,7 @@
     "variantsTitle": "{faculty} {exam, select, none {} other {{exam} }}prijemni iz {subject}: zadaci sa rešenjima i probni testovi",
     "variantsDescription": "Probni prijemni iz {subject} za {faculty} u {inCity}: testovi po formatu prijemnog i naši testovi, sa merenjem vremena kao na ispitu.",
     "examTestTitle": "{faculty} {exam, select, none {prijemni iz {subject}} other {{exam} prijemni}} {year}: probni test",
-    "examTestDescription": "Prijemni iz {subject} na {faculty}-u {year}. godine kao probni test: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {minutes, number} min, sa merenjem vremena. Rešenja su na posebnoj strani.",
+    "examTestDescription": "{mock, plural, =0 {Prijemni} other {#. probni prijemni}} iz {subject} na {faculty}-u {year}. godine{sitting, plural, =0 {} other { (#. rok)}} kao probni test: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}}, {minutes, number} min, sa merenjem vremena. Rešenja su na posebnoj strani.",
     "taskPlace": "{topic}, zadatak {number, number}",
     "examTaskPlace": "{faculty} prijemni {year}, zadatak {position, number}",
     "task": "{place}: {subject}",
@@ -26,8 +26,8 @@
     "theoryMethodsDescription": "Metodi rešavanja za temu {topic}: {methods}.",
     "theoryMethod": "{method} · {topic}",
     "theoryMethodDescription": "{method}, metod rešavanja za temu {topic}: kada se primenjuje, postupak, primer i česta greška.",
-    "solutionsTitle": "{kind, select, official {{faculty} {exam, select, none {prijemni iz {subject}} other {{exam} prijemni}} {year}} other {{title} za prijemni {exam, select, none {iz {subject}} other {{exam}}} na {faculty}-u}}: zadaci sa rešenjima",
-    "solutionsDescription": "{kind, select, official {{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} sa prijemnog iz {subject} na {faculty}-u {year}. godine} other {{title}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} po formatu prijemnog iz {subject} na {faculty}-u}}, sa rezultatima i rešenjima. Možeš ih rešiti i kao probni test sa merenjem vremena."
+    "solutionsTitle": "{kind, select, official {{faculty} {exam, select, none {prijemni iz {subject}} other {{exam} prijemni}} {title}} other {{title} za prijemni {exam, select, none {iz {subject}} other {{exam}}} na {faculty}-u}}: zadaci sa rešenjima",
+    "solutionsDescription": "{kind, select, official {{tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} sa {mock, plural, =0 {prijemnog} other {#. probnog prijemnog}} iz {subject} na {faculty}-u {year}. godine{sitting, plural, =0 {} other { (#. rok)}}} other {{title}: {tasks, plural, one {# zadatak} few {# zadatka} other {# zadataka}} po formatu prijemnog iz {subject} na {faculty}-u}}, sa rezultatima i rešenjima. Možeš ih rešiti i kao probni test sa merenjem vremena."
   },
   "NotFound": {
     "title": "Stranica nije pronađena",
@@ -131,6 +131,7 @@
     "skip": "Preskoči",
     "status": "{status, select, solved {tačno} wrong {netačno} revealed {pogledan odgovor} skipped {preskočen} other {nije rešen}}",
     "repeat": "ponavljanje",
+    "paper": "{year}{sitting, plural, =0 {} other {, #. rok}}{mock, plural, =0 {} other {, #. probni}}",
     "exam": "{faculty, select, own {Prijemni} other {{faculty} prijemni}} {year}",
     "visitPosition": "{position, number}. zadatak{right, plural, =0 {} other { · <ok># tačno</ok>}}",
     "current": "Sada rešavaš",

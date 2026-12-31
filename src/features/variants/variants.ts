@@ -30,7 +30,12 @@ import { customTaskIds } from "./variant-id";
 
 const official = allVariants
   .filter((v) => v.kind === "official")
-  .sort((a, b) => b.year - a.year);
+  .sort(
+    (a, b) =>
+      b.year - a.year ||
+      (a.mock ?? 0) - (b.mock ?? 0) ||
+      (a.sitting ?? 1) - (b.sitting ?? 1),
+  );
 
 const curated = allVariants.filter(
   (v) => v.kind === "curated" || (v.kind === "weekly" && v.released),

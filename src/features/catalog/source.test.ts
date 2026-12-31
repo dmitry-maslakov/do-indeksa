@@ -10,6 +10,18 @@ describe("examSource", () => {
     });
   });
 
+  it.each([
+    ["2. rok", { sitting: 2 }],
+    ["1. probni", { mock: 1 }],
+  ])("reads the round of the paper: %s", (round, expected) => {
+    expect(examSource(`FON prijemni 2025, ${round}, zadatak 9`)).toEqual({
+      faculty: "FON",
+      year: 2025,
+      position: 9,
+      ...expected,
+    });
+  });
+
   it("keeps the title of the exam after the faculty", () => {
     expect(examSource("FTN P3 prijemni 2025, zadatak 9")?.faculty).toBe(
       "FTN P3",
@@ -20,6 +32,8 @@ describe("examSource", () => {
     "Do indeksa",
     "FTN prijemi 2025, zadatak 9",
     "FTN prijemni 2025, zadatak 9 i 10",
+    "FTN prijemni 2025, 1. rok, zadatak 9",
+    "FTN prijemni 2025, 2. rok, 1. probni, zadatak 9",
   ])("leaves %s without an exam", (source) => {
     expect(examSource(source)).toBeNull();
   });

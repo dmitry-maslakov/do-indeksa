@@ -1,7 +1,9 @@
+import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 import { Await } from "@/components/await";
 import { PersonalBoundary } from "@/components/personal-boundary";
 import { pointsUnit, testPenalty } from "@/features/catalog/exams";
+import { paperFacts } from "@/features/catalog/source";
 import type { TestSummary } from "@/features/tests/summaries";
 import { variantsOf } from "@/features/variants/variants";
 import { ExamRow } from "./exam-row";
@@ -79,6 +81,7 @@ export function VariantTable({
   tests?: TestSummary[];
   pending?: boolean;
 }) {
+  const t = useTranslations("Solve");
   return (
     <TestsTable
       first={kind === "official" ? "year" : "test"}
@@ -87,7 +90,7 @@ export function VariantTable({
       {variantsOf(examId)[kind].map((v) => (
         <ExamRow
           key={v.id}
-          title={v.title}
+          title={v.kind === "official" ? t("paper", paperFacts(v)) : v.title}
           href={`/variants/${v.id}`}
           original={v.original}
           solutions={`/variants/${v.id}/solutions`}

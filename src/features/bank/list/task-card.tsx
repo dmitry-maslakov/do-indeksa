@@ -6,6 +6,7 @@ import { Suspense, use, useRef, useState } from "react";
 import { ExamMark } from "@/components/exam-mark";
 import { MathHtml } from "@/components/math-html";
 import { PersonalBoundary } from "@/components/personal-boundary";
+import { paperFacts } from "@/features/catalog/source";
 import { TopicIcon } from "@/features/catalog/topic-icon";
 import type { TaskStatuses } from "@/features/progress/status";
 import { StatusIcon, statusTones } from "@/features/progress/status-icon";
@@ -38,8 +39,13 @@ function StatusMark({
 
 function Source({ exam }: Pick<BankCard, "exam">) {
   const t = useTranslations("Bank");
+  const solve = useTranslations("Solve");
   if (!exam) return <span>{t("sources", { source: "ours" })}</span>;
-  return <ExamMark>{t("exam", { ...exam, year: String(exam.year) })}</ExamMark>;
+  return (
+    <ExamMark>
+      {t("exam", { ...exam, year: solve("paper", paperFacts(exam)) })}
+    </ExamMark>
+  );
 }
 
 interface TaskCardProps {

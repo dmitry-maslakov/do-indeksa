@@ -4,7 +4,14 @@ import { legacyPages } from "@/lib/legacy-addresses";
 import { type Choice, choiceProblem } from "./answer/choice";
 import { type ExamContent, isOwn, servesExam } from "./exam-content";
 import { type Place, rankedOf } from "./places";
-import { ownSource, type PaperExam, paperExam, pastPaper } from "./source";
+import {
+  ownSource,
+  type PaperExam,
+  type PaperRound,
+  paperExam,
+  pastPaper,
+  samePaper,
+} from "./source";
 
 export type Ref = { cycle: number; section?: string } | { link: string };
 
@@ -189,19 +196,19 @@ export function sourceProblem(source: string, exams: PaperExam[]) {
   if (source === ownSource) return;
   const paper = pastPaper(source);
   if (!paper)
-    return `source "${source}" is neither "${ownSource}" nor "<faculty> [<exam>] prijemni <year>, zadatak <number>"`;
+    return `source "${source}" is neither "${ownSource}" nor "<faculty> [<exam>] prijemni <year>[, <n>. rok|probni], zadatak <number>"`;
   if (!paperExam(paper, exams)) return `source "${source}" names no exam`;
 }
 
 export function officialTaskProblem(
   { id, source }: { id: string; source: string },
-  place: { test: string; year?: number; position: number },
+  place: PaperRound & { test: string; position: number },
   exams: (PaperExam & Pick<ExamRecord, "test">)[],
 ) {
   const paper = pastPaper(source);
   if (!paper) return;
-  if (paper.year !== place.year || paper.position !== place.position)
-    return `"${id}" is task ${paper.position} of ${paper.year}, not ${place.position}`;
+  if (!samePaper(paper, place) || paper.position !== place.position)
+    return `"${id}" is "${source}", not task ${place.position} of this paper`;
   if (paperExam(paper, exams)?.test !== place.test)
     return `"${id}" is from a past paper of another exam`;
 }
@@ -249,9 +256,16 @@ export function placeProblem(place: Place, task: { difficulty: number }) {
     return `is not of difficulty ${place.difficulty.join(" or ")}`;
 }
 
-export function heldProblem({ year, held }: { year: number; held?: string }) {
-  if (held && Number(held.slice(0, 4)) !== year)
-    return `held is not in ${year}`;
+export function paperProblem(
+  paper: PaperRound & { held?: string },
+  others: (PaperRound & { id: string })[],
+) {
+  if (paper.held && Number(paper.held.slice(0, 4)) !== paper.year)
+    return `held is not in ${paper.year}`;
+  if (paper.sitting && paper.mock)
+    return "a paper is either of a sitting or a mock";
+  const same = others.find((other) => samePaper(other, paper));
+  if (same) return `the same paper as "${same.id}"`;
 }
 
 export function weekOf(id: string, test: string) {

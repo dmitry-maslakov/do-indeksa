@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { ExamMark } from "@/components/exam-mark";
 import type { QueueRow } from "@/features/bank/queue/queue";
+import { paperFacts } from "@/features/catalog/source";
 import { statusTones } from "@/features/progress/status-icon";
 import { type RowState, resultOf } from "./queue-mark";
 
@@ -59,7 +60,10 @@ export function QueueMeta({
       {task.exam && (
         <Part>
           <ExamMark>
-            {t("exam", { ...task.exam, year: String(task.exam.year) })}
+            {t("exam", {
+              ...task.exam,
+              year: t("paper", paperFacts(task.exam)),
+            })}
           </ExamMark>
         </Part>
       )}

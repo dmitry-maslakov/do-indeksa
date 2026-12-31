@@ -17,6 +17,14 @@ const first = "ftn-p1";
 const second = "ftn-p2";
 const bare = "ftn-p4";
 
+const shortPapers = [
+  "short-2020",
+  "short-2019",
+  "short-2019-2",
+  "short-2019-3",
+  "short-2019-mock",
+];
+
 const stored = vi.hoisted(() => ({ rows: [] as object[] }));
 
 vi.mock("content-collections", async (importOriginal) => {
@@ -53,6 +61,17 @@ vi.mock("content-collections", async (importOriginal) => {
     allVariants: [
       ...content.allVariants,
       { ...variant, id: "short-2020", test: "short-math", year: 2020 },
+      ...[
+        { id: "short-2019-mock", mock: 1 },
+        { id: "short-2019-3", sitting: 3 },
+        { id: "short-2019" },
+        { id: "short-2019-2", sitting: 2 },
+      ].map((paper) => ({
+        ...variant,
+        ...paper,
+        test: "short-math",
+        year: 2019,
+      })),
       {
         ...variant,
         id: "nedelja-2026-11-02",
@@ -110,8 +129,8 @@ describe("the variants of an exam", () => {
       "ftn-p1-2025",
     ]);
     expect(idsOf(variantsOf(first).curated)).toEqual(["ftn-p1-mix-1"]);
-    expect(idsOf(variantsOf(second).listed)).toEqual(["short-2020"]);
-    expect(idsOf(examPapers(second))).toEqual(["short-2020"]);
+    expect(idsOf(variantsOf(second).listed)).toEqual(shortPapers);
+    expect(idsOf(examPapers(second))).toEqual(shortPapers);
     expect(variantsOf(bare).listed).toEqual([]);
   });
 
@@ -136,7 +155,7 @@ describe("the variants of an exam", () => {
       "/ftn/p1/variants/ftn-p1-2026/solutions",
       "/ftn/p1/variants/ftn-p1-2025/solutions",
       "/ftn/p1/variants/ftn-p1-mix-1/solutions",
-      "/ftn/p2/variants/short-2020/solutions",
+      ...shortPapers.map((id) => `/ftn/p2/variants/${id}/solutions`),
     ]);
   });
 
@@ -151,7 +170,7 @@ describe("the variants of an exam", () => {
       { id: "ftn-p1-2025" },
       { id: "ftn-p1-mix-1" },
     ]);
-    expect(pages("p2")).toEqual([{ id: "short-2020" }]);
+    expect(pages("p2")).toEqual(shortPapers.map((id) => ({ id })));
     expect(pages("p4")).toHaveLength(1);
   });
 

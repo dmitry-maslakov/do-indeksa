@@ -44,12 +44,12 @@ export async function generateMetadata({
   const examId = examAt(exam);
   const task = taskIn(examId, id);
   if (!task) return {};
-  const meta = await getTranslations("Metadata");
+  const t = await getTranslations();
   const locale = await getLocale();
   const { subject } = await examWords(examId, locale);
   return {
-    title: taskTitle(examId, task, locale, meta),
-    description: taskDescription(examId, task, subject, locale, meta),
+    title: taskTitle(examId, task, locale, t),
+    description: taskDescription(examId, task, subject, locale, t),
     ...untranslated(canonicalHref(task, `/bank/${task.id}`), locale),
   };
 }
@@ -64,7 +64,7 @@ export default async function SolvePage({
 
   const [locale, t, html] = await Promise.all([
     getLocale(),
-    getTranslations("Metadata"),
+    getTranslations(),
     renderTask(id),
   ]);
   if (!html) notFound();
