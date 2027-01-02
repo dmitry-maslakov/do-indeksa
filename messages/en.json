@@ -505,7 +505,7 @@
     "sitting": "The {year} {exam, select, none {{subject}} other {{exam}}} exam: {day}, {closed, select, yes {from {from} to {to}} other {from {from}}} (admission {schoolYear}){missing, select, yes {; its tasks are not there} other {}}.",
     "exemptionTitle": "Exemption from the exam",
     "programsTitle": "Programmes with the {exam, select, none {{subject}} other {{exam}}} exam",
-    "programsCaption": "The {exam, select, none {{subject}} other {{exam}}} exam leads to {count, plural, one {# programme} other {# programmes}} (admission {schoolYear}).{pages, select, yes { Each programme page has places, tuition and the lowest admitted scores.} other {}}",
+    "programsCaption": "The {exam, select, none {{subject}} other {{exam}}} exam leads to {count, plural, one {# programme} other {# programmes}} (admission {schoolYear}).{pages, select, results { Each programme page has places, tuition and the lowest admitted scores.} places { Each programme page has places and tuition.} other {}}",
     "scoring": "Admission adds the school record, {schoolMin} to {schoolMax} points, and the exam, {examMin} to {examMax}; at most {max} in total.{factor, select, none {} other { The test result is multiplied by {factor}.}}",
     "scoringLink": "How admission points are counted",
     "allPrograms": "All {short} programmes"

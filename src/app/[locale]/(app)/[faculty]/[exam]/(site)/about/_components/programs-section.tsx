@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
   currentAdmission,
+  latestResults,
   scoringFacts,
 } from "@/features/admission/admissions";
 import { programsWith } from "@/features/admission/programs";
@@ -32,6 +33,8 @@ export async function ProgramsSection({ examId }: { examId: string }) {
   const programs = programsWith(examId);
   const admission = currentAdmission(faculty.id);
   const { year, scoring } = admission;
+  const shown = latestResults(faculty.id) ? "results" : "places";
+  const pages = programs.some((p) => p.checked) ? shown : "none";
 
   return (
     <AboutSection
@@ -41,7 +44,7 @@ export async function ProgramsSection({ examId }: { examId: string }) {
         ...words,
         count: programs.length,
         schoolYear: facts.schoolYear(year),
-        pages: programs.some((p) => p.checked) ? "yes" : "no",
+        pages,
       })}
     >
       <ul className={listClass}>

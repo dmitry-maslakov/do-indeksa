@@ -505,7 +505,7 @@
     "sitting": "Экзамен {exam, select, none {по {subject}} other {{exam}}} {year} года: {day}, {closed, select, yes {с {from} до {to}} other {с {from}}} (конкурс {schoolYear}){missing, select, yes {; его задач там нет} other {}}.",
     "exemptionTitle": "Освобождение от экзамена",
     "programsTitle": "Направления с экзаменом {exam, select, none {по {subject}} other {{exam}}}",
-    "programsCaption": "Экзамен {exam, select, none {по {subject}} other {{exam}}} сдают на {count, plural, one {# направление} few {# направления} other {# направлений}} (конкурс {schoolYear}).{pages, select, yes { На странице направления — места, стоимость обучения и проходные баллы.} other {}}",
+    "programsCaption": "Экзамен {exam, select, none {по {subject}} other {{exam}}} сдают на {count, plural, one {# направление} few {# направления} other {# направлений}} (конкурс {schoolYear}).{pages, select, results { На странице направления — места, стоимость обучения и проходные баллы.} places { На странице направления — места и стоимость обучения.} other {}}",
     "scoring": "При поступлении складываются баллы за школу, от {schoolMin} до {schoolMax}, и за экзамен, от {examMin} до {examMax}; всего не больше {max}.{factor, select, none {} other { Результат теста умножается на {factor}.}}",
     "scoringLink": "Как считаются баллы при поступлении",
     "allPrograms": "Все направления {short}"

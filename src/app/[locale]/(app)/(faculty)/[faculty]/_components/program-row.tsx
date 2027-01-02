@@ -19,6 +19,7 @@ interface ProgramRowProps {
   searchKey: string;
   program: Program;
   places?: Places;
+  hasCutoffs: boolean;
   cutoff?: Places["cutoff"];
 }
 
@@ -28,6 +29,7 @@ export async function ProgramRow({
   searchKey,
   program,
   places,
+  hasCutoffs,
   cutoff,
 }: ProgramRowProps) {
   const t = await getTranslations("Faculty");
@@ -85,7 +87,9 @@ export async function ProgramRow({
           </span>
         )}
       </td>
-      <PairCell pair={cutoff} kind="score" short={short} className={cell} />
+      {hasCutoffs && (
+        <PairCell pair={cutoff} kind="score" short={short} className={cell} />
+      )}
     </FilterRow>
   );
 }
